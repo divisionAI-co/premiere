@@ -47,6 +47,11 @@ model User {
 model Warehouse {
   id              String         @id @default(uuid())
   name            String
+  streetName      String?
+  postCode        String?
+  locality        String?
+  province        String?
+  country         String?
   location        Location[]
   clientCompany   ClientCompany? @relation(fields: [clientCompanyId], references: [id])
   clientCompanyId String?

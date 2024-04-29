@@ -104,15 +104,14 @@ async function findWarehouseById(id: string, userFromToken: User) {
   }
 }
 
-async function modifyWarehouse(id: string, newName: string) {
-  if (await prismaClient.warehouse.count({ where: { name: newName, id: { not: id } } })) {
+async function modifyWarehouse(id: string, dataWarehouse: WarehouseType) {
+  if (await prismaClient.warehouse.count({ where: { name: dataWarehouse.name, id: { not: id } } })) {
     throw new Error('Warehouse with this name already exists. Please, try a new name!')
   }
+  removeUndefined(dataWarehouse);
   return prismaClient.warehouse.update({
     where: { id },
-    data: {
-      name: newName
-    }
+    data: {...dataWarehouse}
   })
 }
 
@@ -135,8 +134,19 @@ async function deleteWarehouse(warehouseId: string) {
   await prismaClient.warehouse.delete({ where: { id: warehouseId } })
 }
 
-async function createWarehouse(warehouseDetails: { name: string; clientCompanyId?: string }) {
+type WarehouseType = {
+  name: string;
+  clientCompanyId?: string;
+  streetName?: string;
+  postCode?: string;
+  locality?: string;
+  province?: string;
+  country?: string;
+}
+
+async function createWarehouse(warehouseDetails: WarehouseType) {
   const warehouseNumber = await prismaClient.warehouse.count({ where: { name: warehouseDetails.name } })
+
   if (warehouseNumber) {
     throw new Error('Warehouse with this name already exists!')
   }
@@ -158,7 +168,7 @@ async function createWarehouse(warehouseDetails: { name: string; clientCompanyId
           warehouseId: warehouse.id
         }
       })
-      await createPallet({ locationId: location.id, dimension: '9999x9999x9999', code: SPECIAL_LOCATION_COORDINATES })
+      await createPallet({ locationId: location.id, dimension: '2', code: SPECIAL_LOCATION_COORDINATES })
       return warehouse
     })
   } catch (error) {

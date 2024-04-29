@@ -93,7 +93,11 @@ const useClientDetails = (
       departmentName: "",
     },
     magazine: {
-      locationName: "",
+        locationName: "",
+        postCode:'',
+        locality: '',
+        province: '',
+        country: '',
     },
     user: {
       userName: "",
@@ -241,6 +245,11 @@ const useClientDetails = (
           {
             name: editInfo.magazine.locationName,
             clientCompanyId: clientId,
+            streetName: editInfo.magazine.locationName,
+            postCode: editInfo.magazine.postCode,
+            locality: editInfo.magazine.locality,
+            province: editInfo.magazine.province,
+            country: editInfo.magazine.country,
           }
         );
 
@@ -269,6 +278,11 @@ const useClientDetails = (
           `${process.env.REACT_URI}/api/warehouses/${id}`,
           {
             name: editInfo.magazine.locationName,
+            streetName: editInfo.magazine.locationName,
+            postCode: editInfo.magazine.postCode,
+            locality: editInfo.magazine.locality,
+            province: editInfo.magazine.province,
+            country: editInfo.magazine.country,
           }
         );
 
@@ -514,7 +528,7 @@ const useClientDetails = (
       type: INPUT_TYPES.INPUT,
     },
     {
-      name: "localita",
+      name: "locality",
       label: "LOCALITA",
       type: INPUT_TYPES.INPUT,
     },

@@ -61,7 +61,7 @@ warehouseRouter.patch(
   permissionMiddleware,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      res.status(200).json(await modifyWarehouse(req.params.id, req.body.name))
+      res.status(200).json(await modifyWarehouse(req.params.id, req.body))
     } catch (error) {
       next(error)
     }
@@ -73,8 +73,12 @@ warehouseRouter.post(
   permissionMiddleware,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { name, clientCompanyId } = req.body
-      res.status(200).json(await createWarehouse({ name, clientCompanyId }))
+      const {
+        name,
+        clientCompanyId,
+        ...body
+      } = req.body
+      res.status(200).json(await createWarehouse({ name, clientCompanyId, ...body }))
     } catch (error) {
       next(error)
     }
