@@ -212,22 +212,26 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
           ...selectedObject,
           entryDate: new Date(selectedObject?.entryDate).getDate(),
           magazine: {
-            label: 'TBD',
-            value: ''
+            label: selectedObject?.pallet?.location?.warehouse?.name,
+            value: selectedObject?.pallet?.location?.warehouse?.id
           },
-          "note": "whatever",
+          "note": selectedObject?.note,
           company: {
             label: selectedObject?.department?.clientCompany?.name,
             value: selectedObject?.department?.clientCompany?.id
+          },
+          state: {
+            label: selectedObject?.state,
+            value: selectedObject?.state
           },
           department: {
             label: selectedObject.department.name,
             value: selectedObject.department.id
           },
-          pallet: [{
+          pallet: {
             label: selectedObject.pallet.code,
             value: selectedObject.pallet.id
-          }]
+          }
         })
         setShowObjectInputs(true);
         setIsModifyingObject(true)
@@ -570,7 +574,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
       departmentId: objectInputValues[objectFieldNames.department]?.value,
     };
 
-    objectMutate({ action: ACTION_TYPES.EDIT, data });
+    objectMutate({ action: ACTION_TYPES.EDIT, data, id: selectedObject.id });
   };
 
 
@@ -683,7 +687,6 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
         { label: "Nuovo", value: "NUOVO" },
         { label: "Buono", value: "BUONO" },
         { label: "Pessimo", value: "PESSIMO" },
-
       ],
     },
     {
