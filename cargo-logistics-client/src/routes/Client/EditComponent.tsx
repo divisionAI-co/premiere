@@ -106,7 +106,6 @@ const EditComponent = ({
                       className="w-[21px] cursor-pointer"
                       onClick={() => {
                         inputs.forEach((element) => {
-                          debugger;
                           setEditInfo((prev) => ({
                             ...prev,
                             [element.name]: item[element.name],
