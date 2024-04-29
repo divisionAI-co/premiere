@@ -158,7 +158,7 @@ async function createWarehouse(warehouseDetails: { name: string; clientCompanyId
           warehouseId: warehouse.id
         }
       })
-      await createPallet({ locationId: location.id, dimension: '9999x9999x9999', code: SPECIAL_LOCATION_COORDINATES })
+      await createPallet({ locationId: location.id, dimension: '2', code: SPECIAL_LOCATION_COORDINATES })
       return warehouse
     })
   } catch (error) {
