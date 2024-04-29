@@ -241,11 +241,10 @@ const useNewBancale = ({
 
     const data = {
       locationId: locationId[0]?.id,
-      dimension: formValues.mq,
+      dimension: formValues.dimension.value == "STANDARD" ? "2" : formValues.mq,
       isOccupiedBySingleObject:
         formValues.dimension?.value === "dimension 2" ? true : false,
     };
-
     mutate({
       type: ACTION_TYPES.ADD,
       data,
