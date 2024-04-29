@@ -5,7 +5,7 @@ import { generateEanCode } from '@services/storageObjectType/storageObjectType.u
 import { categoriseByTypes } from '@services/pallet/pallet.utils'
 
 const includes = {
-  location: { select: { warehouse: { select: { name: true } } } },
+  location: { select: { warehouse: { select: { name: true, id: true } } } },
   storageObject: { include: { storageObjectType: true } }
 }
 
@@ -126,6 +126,7 @@ async function findAllPallets(
     data: pallets?.map(({ location, storageObject, ...others }) => ({
       ...others,
       warehouse: location.warehouse.name,
+      warehouseId: location.warehouse.id,
       storageObjectType: categoriseByTypes(storageObject)
     }))
   }
