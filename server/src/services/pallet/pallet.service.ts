@@ -149,7 +149,8 @@ async function createPallet(palletDetails: {
   if (location && location.pallet.length && location.coordinates !== SPECIAL_LOCATION_COORDINATES) {
     throw new Error('Location coordinates are already used in this warehouse')
   }
-  validateDimensions(palletDetails.dimension)
+  if(isNaN(Number(palletDetails.dimension))) throw new Error('Invalid dimension')
+  // validateDimensions(palletDetails.dimension)
   if (!palletDetails.code) {
     palletDetails.code = generateEanCode()
   }
