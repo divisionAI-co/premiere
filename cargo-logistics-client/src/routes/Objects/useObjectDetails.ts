@@ -539,9 +539,9 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
 
   const addNewObject = () => {
     const data = {
-      name: objectInputValues[objectFieldNames.name] || "",
+      name: objectInputValues[objectFieldNames.id] || "",
       note: objectInputValues[objectFieldNames.note],
-      description: "N",
+      description: "description",
       company: objectInputValues[objectFieldNames.company].value,
       quantity: parseInt(objectInputValues[objectFieldNames.quantity]),
       state: objectInputValues[objectFieldNames.state].value,
@@ -556,9 +556,9 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
 
   const editObject = () => {
     const data = {
-      name: objectInputValues[objectFieldNames.name] || "",
+      name: objectInputValues[objectFieldNames.id] || "",
       note: objectInputValues[objectFieldNames.note],
-      description: "N",
+      description: "description",
       company: objectInputValues[objectFieldNames.company].value,
       quantity: parseInt(objectInputValues[objectFieldNames.quantity]),
       state: objectInputValues[objectFieldNames.state].value,
