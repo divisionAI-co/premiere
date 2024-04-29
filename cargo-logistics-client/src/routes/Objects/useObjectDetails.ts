@@ -496,7 +496,6 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
               data
             );
 
-
             setObjectInputValues({});
             setShowObjectInputs(false);
 
@@ -539,7 +538,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
 
   const addNewObject = () => {
     const data = {
-      name: objectInputValues[objectFieldNames.name] || "",
+      name: objectInputValues[objectFieldNames.name] || objectInputValues['id'],
       note: objectInputValues[objectFieldNames.note],
       description: "N",
       company: objectInputValues[objectFieldNames.company].value,

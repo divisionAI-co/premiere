@@ -313,8 +313,6 @@ const Bancali = () => {
     );
   }
 
-  console.log(isLoadingMagazines, isLoadingPallets, "loading");
-
   if (isLoadingMagazines || isLoadingPallets) {
     return <BancaliShimmering />;
   }
@@ -510,7 +508,7 @@ const EditComponent = ({
     queryFn: async () => {
       const res = await axios.get(`${process.env.REACT_URI}/api/locations`, {
         params: {
-          // warehouseId: selectedMagazine.id,
+          warehouseId: selectedMagazine.id,
           available: true,
         },
       });
@@ -543,7 +541,7 @@ const EditComponent = ({
           `${process.env.REACT_URI}/api/pallets/${palletId}`,
           {
             locationId: selectedPosition.value,
-            // magazine here
+            warehouseId: selectedMagazine.id
           }
         );
 
@@ -589,9 +587,10 @@ const EditComponent = ({
             name="magazine"
             label="MAGAZZINO"
             options={magazines && Array.isArray(magazines) ? magazines : []}
-            selectedOption={{label: selectedMagazine?.label, value: selectedMagazine?.name}}
+            selectedOption={{value: selectedMagazine?.name, label: selectedMagazine?.label}}
             onOptionSelect={(e) => {
-              setSelectedMagazine(e.target.value);
+              const newSelected = magazines?.filter((value) => value.name === e.target.value.value);
+              setSelectedMagazine(newSelected[0]);
             }}
           />
         </div>
@@ -600,9 +599,10 @@ const EditComponent = ({
           name="position"
           label="CAMPATA"
           options={positions}
-          selectedOption={selectedPosition}
+          selectedOption={{value: selectedPosition?.value, label: selectedPosition?.label}}
           onOptionSelect={(e) => {
-            setSelectedPosition(e.target.value);
+            const newSelected = positions?.filter((item) => item.value === e.target.value.value);
+            setSelectedPosition(newSelected[0]);
           }}
         />
       </div>
