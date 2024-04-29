@@ -15,7 +15,7 @@ const QuickActions: React.FC<QuickActionsProps> = ({ actions }) => {
   >();
 
   return (
-    <div className="flex flex-row gap-2 my-8 justify-start">
+    <div className="flex flex-row gap-2 my-18 justify-start">
       {actions?.map((action, ind) => {
         return (
           <div key={`quick_actions_${ind}`} className="flex flex-row justify-between gap-2">

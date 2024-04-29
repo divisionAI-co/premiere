@@ -44,7 +44,7 @@ const Objects = () => {
   return (
     <div>
       {/* Title */}
-      <h1 className="w-fit text-2xl my-8 ml-4">Oggetti</h1>
+      <h1 className="w-fit text-2xl my-8">Oggetti</h1>
       <QuickActions
         actions={
           tabs &&

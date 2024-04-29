@@ -583,6 +583,15 @@ video {
   margin-bottom: 2rem;
 }
 
+.my-18 {
+  margin-top: 18px;
+  margin-bottom: 18px;
+}
+
+.ml-xl {
+  margin-left: 32px;
+}
+
 .mb-10 {
   margin-bottom: 2.5rem;
 }

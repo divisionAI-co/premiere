@@ -59,7 +59,7 @@ const Users = () => {
       <QuickActions actions={actions} />
 
       {/* Title */}
-      <h1 className="w-fit text-2xl my-8 ml-4">Utenti</h1>
+      <h1 className="w-fit text-2xl my-8">Utenti</h1>
 
       <div className="grid grid-cols-3 gap-4">
         <div className="flex flex-col justify-start items-start">
