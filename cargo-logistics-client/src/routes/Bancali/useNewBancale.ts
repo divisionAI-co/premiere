@@ -9,16 +9,7 @@ export enum Types {
   SELECTION = "selection",
 }
 
-const useNewBancale = ({
-  magazines,
-  onSave,
-  enqueueSnackbar
-}: {
-  magazines: MagazineType[];
-  onSave: () => void;
-  enqueueSnackbar: EnqueueSnackbar
-}) => {
-  const [formValues, setFormValues] = useState({
+const initialFormSate = {
     name: "",
     code: "",
     date: "",
@@ -29,7 +20,18 @@ const useNewBancale = ({
     dimension: "",
     mq: "",
     note: "",
-  });
+}
+
+const useNewBancale = ({
+  magazines,
+  onSave,
+  enqueueSnackbar
+}: {
+  magazines: MagazineType[];
+  onSave: () => void;
+  enqueueSnackbar: EnqueueSnackbar
+}) => {
+  const [formValues, setFormValues] = useState(initialFormSate);
 
   const fieldNames = {
     code: "code",
@@ -200,7 +202,6 @@ const useNewBancale = ({
   ];
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    console.log(e.target.name, e.target.value, "lalalallalala");
     setFormValues((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
@@ -239,7 +240,7 @@ const useNewBancale = ({
     );
 
     const data = {
-      locationId: locationId[0].id,
+      locationId: locationId[0]?.id,
       dimension: formValues.mq,
       isOccupiedBySingleObject:
         formValues.dimension?.value === "dimension 2" ? true : false,

@@ -1,0 +1,13 @@
+.header-navigation {
+    border-color: #004188;
+    border-width: 2px 1px 2px 1px;
+    border-style: solid;
+}
+
+.selected-tab {
+    border-width: 2px;
+}
+
+.edge-tab {
+    border-width: 0 0 10px;
+}

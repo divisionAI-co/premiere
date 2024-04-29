@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
 import { ACTION_TYPES, OptionType, UserTypes } from "../../enum";
 import { Context } from "../../context";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -274,6 +274,30 @@ const useUsers = (enqueueSnackbar: EnqueueSnackbar) => {
     }
   };
 
+  const showEditForm = () => {
+    const filteredUser = users?.find(
+      (item: { id: string }) => item.id === selectedUserId
+    );
+
+    filteredUser.userType = {
+      label: filteredUser.role,
+      value: filteredUser.role,
+    };
+
+    filteredUser.clients = filteredUser.company;
+    setFormValues(filteredUser);
+    setShowUtilsColumn(() => ({
+      status: true,
+      state: "EDIT",
+    }));
+  }
+
+  useEffect(() => {
+    if (selectedUserId && showUtilsColumn.state === "EDIT") {
+      showEditForm();
+    }
+  }, [selectedUserId])
+
   const actions = [
     {
       label: "Nuovo",
@@ -298,23 +322,7 @@ const useUsers = (enqueueSnackbar: EnqueueSnackbar) => {
       label: "Modifica selezionato",
       onClick: () => {
         if (selectedUserId) {
-          const filteredUser = users?.find(
-            (item: { id: string }) => item.id === selectedUserId
-          );
-
-          console.log(filteredUser, formValues, "value");
-
-          filteredUser.userType = {
-            label: filteredUser.role,
-            value: filteredUser.role,
-          };
-
-          filteredUser.clients = filteredUser.company;
-          setFormValues(filteredUser);
-          setShowUtilsColumn(() => ({
-            status: true,
-            state: "EDIT",
-          }));
+          showEditForm()
         }
       },
     },

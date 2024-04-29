@@ -345,9 +345,9 @@ const Bancali = () => {
             <h3 className="w-fit my-4">MAGAZZINI PREMIERE</h3>
             {magazines &&
               Array.isArray(magazines) &&
-              addTuttiOption(magazines)?.map((magazine) => {
+              addTuttiOption(magazines)?.map((magazine, index) => {
                 return (
-                  <div key={magazine.id} className="flex flex-row gap-2">
+                  <div key={magazine?.id ?? index} className="flex flex-row gap-2">
                     <input
                       type="radio"
                       checked={selectedRadioInput?.id == magazine?.id}
@@ -431,7 +431,7 @@ const Bancali = () => {
                                 setShowEdit(false);
                                 refetchPallets();
                               }}
-                              prefilledMagazine={magazines[1]}
+                              prefilledMagazine={magazines[index]}
                               prefilledPosition={row.code}
                               palletId={row.id}
                             />
@@ -510,7 +510,7 @@ const EditComponent = ({
     queryFn: async () => {
       const res = await axios.get(`${process.env.REACT_URI}/api/locations`, {
         params: {
-          warehouseId: selectedMagazine.id,
+          // warehouseId: selectedMagazine.id,
           available: true,
         },
       });
@@ -543,6 +543,7 @@ const EditComponent = ({
           `${process.env.REACT_URI}/api/pallets/${palletId}`,
           {
             locationId: selectedPosition.value,
+            // magazine here
           }
         );
 
@@ -588,7 +589,7 @@ const EditComponent = ({
             name="magazine"
             label="MAGAZZINO"
             options={magazines && Array.isArray(magazines) ? magazines : []}
-            selectedOption={selectedMagazine}
+            selectedOption={{label: selectedMagazine?.label, value: selectedMagazine?.name}}
             onOptionSelect={(e) => {
               setSelectedMagazine(e.target.value);
             }}

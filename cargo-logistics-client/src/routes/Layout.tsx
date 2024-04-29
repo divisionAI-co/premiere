@@ -10,6 +10,7 @@ import DangerIcon from "../assets/Danger.svg";
 import ErrorIcon from "../assets/Error.svg";
 import { UserTypes, rolePermissionsMap } from "../enum";
 import SearchCriteriaSideBar from "../components/core/SearchCriteriaSideBar";
+import './Layout.css';
 
 const Layout = () => {
   const {
@@ -94,16 +95,16 @@ const Layout = () => {
         <div className="w-full mb-20">
           {/* Link Bar */}
           <div className="flex flex-row justify-between align-middle items-end w-full">
-            <div className="flex flex-row w-full items-end">
-              {links?.map((link) => {
+            <div className="flex flex-row w-full items-end px-4">
+              {links?.map((link, index) => {
                 return (
                   <NavLink
                     to={link.to}
                     key={link.label}
                     className={({ isActive }) => {
-                      return `border border-1 border-blue px-4 py-2 h-fit ${
-                        isActive && "pt-4"
-                      }`;
+                      return `header-navigation px-4 py-2 h-fit text-blue font-bold ${
+                        isActive && "pt-4 selected-tab"
+                      } ${index === 0 || index === links?.length - 1 ? 'selected-tab': ''}`;
                     }}
                   >
                     {link.label}

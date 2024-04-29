@@ -21,11 +21,13 @@ const Select = ({
   const [internalOptions, setInternalOptions] = useState<OptionType[]>([]);
 
   useEffect(() => {
-    const modifiedOptions = options || [];
-    modifiedOptions.push({
-      label: "",
+    const modifiedOptions = [{
+      label: "Selezionare il valore",
       value: "",
-    });
+    }]
+    if (options) {
+      modifiedOptions.push(...options);
+    }
     setInternalOptions(modifiedOptions);
   }, [options]);
 
@@ -39,7 +41,6 @@ const Select = ({
         id="selectField"
         value={selectedOption?.value}
         onChange={(e) => {
-          console.log(e.target.value, "value");
           onOptionSelect({
             target: {
               name: name,
@@ -54,8 +55,8 @@ const Select = ({
         }}
       >
         {Array.isArray(internalOptions) &&
-          internalOptions?.map((option: OptionType) => (
-            <option key={`select_unique_${option.value}`} value={option.value}>
+          internalOptions?.map((option: OptionType, index) => (
+            <option key={`select_unique_${option.value}_${index}`} value={option.value}>
               {option.label}
             </option>
           ))}

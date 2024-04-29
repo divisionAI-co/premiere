@@ -32,7 +32,7 @@ const useMagazineDetails = (
             [editFields.corsia]: positions[selectedRow].code.split("-")[0],
             [editFields.campata]: positions[selectedRow].code.split("-")[1],
             [editFields.posto]: positions[selectedRow].code.split("-")[2],
-            [editFields.nota]: positions[selectedRow].note,
+            [editFields.note]: positions[selectedRow].note,
           });
         setShowInputs(true);
       },
@@ -72,7 +72,7 @@ const useMagazineDetails = (
     corsia: "corsia",
     campata: "campata",
     posto: "posto",
-    nota: "nota",
+    note: "note",
   };
 
   const navigate = useNavigate();
@@ -234,6 +234,7 @@ const useMagazineDetails = (
       data: {
         coordinates: `${formFields.corsia}-${formFields.campata}-${formFields.posto}`,
         warehouseId: magazziniId,
+        note: formFields.note
       },
     });
   };
@@ -247,6 +248,7 @@ const useMagazineDetails = (
       data: {
         coordinates: `${formFields.corsia}-${formFields.campata}-${formFields.posto}`,
         warehouseId: magazziniId,
+        note: formFields.note
       },
       id: id,
     });

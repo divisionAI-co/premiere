@@ -176,7 +176,6 @@ const MagazineDetails = () => {
                     />
                   );
                 })}
-                {/* Buttons */}
                 <SaveCancelButtons
                   onCancel={() => {
                     setShowInputs(false);

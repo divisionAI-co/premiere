@@ -21,7 +21,6 @@ const NewBancale = ({
   return (
     <div className="mb-20">
       <h2 className="text-lg font-bold">Nuovo Bancale</h2>
-
       <img src="" alt="" />
 
       <div className="flex flex-col gap-4 min-w-[300px]">
@@ -51,8 +50,6 @@ const NewBancale = ({
             );
           }
         })}
-
-        {/* Buttons */}
         <SaveCancelButtons onCancel={() => {}} onSave={addPallet} />
       </div>
     </div>
