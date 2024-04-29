@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  CLIENT
+  COWORKER
+}
+
+model ClientCompany {
+  id         String       @id @default(uuid())
+  name       String       @unique
+  code       String       @unique
+  department Department[]
+  warehouse  Warehouse[]
+  coworker   User[]       @relation("CoworkerToCompany")
+  order      Int          @default(autoincrement())
+}
+
+model Department {
+  id              String          @id @default(uuid())
+  name            String
+  storageObject   StorageObject[]
+  clientCompany   ClientCompany   @relation(fields: [clientCompanyId], references: [id])
+  clientCompanyId String
+  clients         User[]          @relation("CompanyClientsToDepartment")
+  order           Int             @default(autoincrement())
+}
+
+model User {
+  id         String          @id @default(uuid())
+  username   String          @unique
+  password   String
+  email      String?
+  role       Role
+  department Department[]    @relation("CompanyClientsToDepartment")
+  company    ClientCompany[] @relation("CoworkerToCompany")
+  order      Int             @default(autoincrement())
+}
+
+model Warehouse {
+  id              String         @id @default(uuid())
+  name            String
+  location        Location[]
+  clientCompany   ClientCompany? @relation(fields: [clientCompanyId], references: [id])
+  clientCompanyId String?
+  order           Int            @default(autoincrement())
+}
+
+model Pallet {
+  id                       String          @id @default(uuid())
+  note                     String?
+  code                     String?
+  dimension                String
+  isOccupiedBySingleObject Boolean         @default(false)
+  location                 Location        @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  locationId               String
+  storageObject            StorageObject[]
+  createdAt                DateTime        @default(now())
+}
+
+model Location {
+  id          String    @id @default(uuid())
+  note        String?
+  coordinates String
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  warehouseId String
+  pallet      Pallet[]
+}
+
+enum QuantityType {
+  SINGLE
+  MULTIPLE
+}
+
+model StorageObjectType {
+  id            String          @id @default(uuid())
+  name          String
+  eanCode       String
+  dimensions    String
+  description   String?
+  quantityType  QuantityType
+  storageObject StorageObject[]
+}
+
+model File {
+  id              String         @id @default(uuid())
+  path            String
+  storageObject   StorageObject? @relation(fields: [storageObjectId], references: [id])
+  storageObjectId String?
+}
+
+enum State {
+  NUOVO
+  BUONO
+  PESSIMO
+}
+
+model StorageObject {
+  id                  String            @id @default(uuid())
+  name                String
+  note                String?
+  description         String?
+  company             String?
+  quantity            Int
+  state               State
+  files               File[]
+  flag                Boolean           @default(false)
+  entryDate           DateTime          @default(now())
+  origin              String?
+  updatedAt           DateTime          @updatedAt
+  storageObjectType   StorageObjectType @relation(fields: [storageObjectTypeId], references: [id])
+  storageObjectTypeId String
+  pallet              Pallet            @relation(fields: [palletId], references: [id])
+  palletId            String
+  department          Department        @relation(fields: [departmentId], references: [id])
+  departmentId        String
+}

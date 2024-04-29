@@ -1,0 +1,377 @@
+import { useContext, useState } from "react";
+import { ACTION_TYPES, OptionType, UserTypes } from "../../enum";
+import { Context } from "../../context";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import axios from "axios";
+import { FieldTypes } from "../../components/core/RenderInput";
+import { EnqueueSnackbar } from "notistack";
+import _ from "lodash";
+
+const useUsers = (enqueueSnackbar: EnqueueSnackbar) => {
+  const { setShowConfirmationModal } = useContext(Context);
+
+  const fieldNames = {
+    name: "name",
+    email: "email",
+    userType: "userType",
+    clients: "clients",
+  };
+
+  const [showUtilsColumn, setShowUtilsColumn] = useState<{
+    status: boolean;
+    state: "NEW" | "EDIT" | "VISUALIZE";
+  }>({
+    status: false,
+    state: "VISUALIZE",
+  });
+
+  const [selectedUserId, setSelectedUserId] = useState();
+
+  const [formValues, setFormValues] = useState<{
+    name?: string;
+    email?: string;
+    userType?: OptionType[];
+    clients?: string[];
+  }>({
+    name: "",
+    email: "",
+    userType: [
+      {
+        label: "",
+        value: "",
+      },
+    ],
+    clients: ["", ""],
+  });
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFormValues((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const { data: clients = [] } = useQuery({
+    queryKey: ["clients"],
+    queryFn: async () => {
+      try {
+        const res = await axios.get(
+          `${process.env.REACT_URI}/api/clientCompanies`
+        );
+
+        return res?.data?.data;
+      } catch (error) {
+        enqueueSnackbar(
+          // @ts-expect-error-error
+          (error?.response?.data || error?.message || "Something went wrong") +
+          " | Trying to fetch clients",
+          {
+            variant: "error",
+          }
+        );
+      }
+    },
+  });
+
+  const userInputs = [
+    {
+      fieldName: fieldNames.name,
+      label: "Nome Utente",
+      fieldType: FieldTypes.INPUT,
+    },
+    {
+      fieldName: fieldNames.email,
+      label: "EMAIL",
+      fieldType: FieldTypes.INPUT,
+    },
+    {
+      fieldName: fieldNames.userType,
+      label: "TIPO UTENTE",
+      fieldType: FieldTypes.CHECKBOX,
+      isInputRadio: true,
+      options: [
+        { label: "Amministratore", value: UserTypes.ADMINISTRATOR },
+        { label: "Coworker", value: UserTypes.COWORKER },
+      ],
+    },
+    {
+      fieldName: fieldNames.clients,
+      label: "CLIENTI ABILITATI",
+      fieldType: FieldTypes.CHECKBOX,
+      options: [
+        { label: "Tutti", value: "all", shouldSelectAll: true },
+        ...(Array.isArray(clients) && clients
+          ? clients.map((it: { name: string; id: string }) => ({
+            label: it.name,
+            value: it.id,
+          }))
+          : []),
+      ],
+    },
+  ];
+
+  const {
+    data: users,
+    isFetching: isLoadingUsers,
+    error: isErrorUsers,
+    refetch: refetchUsers,
+  } = useQuery({
+    queryKey: ["users"],
+    queryFn: async () => {
+      try {
+        const res = await axios.get(`${process.env.REACT_URI}/api/users`);
+
+        return res?.data?.data?.map((item: { name: string; username: string }) => ({
+          ...item,
+          name: item.username,
+        }));
+      } catch (error) {
+        enqueueSnackbar(
+          // @ts-expect-error-error
+          (error?.response?.data || error?.message || "Something went wrong") +
+          " | Trying to fetch users",
+          {
+            variant: "error",
+          }
+        );
+      }
+    },
+  });
+
+  const { mutate } = useMutation({
+    mutationFn: async ({
+      type,
+      id,
+      data,
+    }: {
+      type: ACTION_TYPES;
+      id?: string;
+      data?: object;
+    }) => {
+      switch (type) {
+        case ACTION_TYPES.ADD: {
+          try {
+            const res = await axios.post(
+              `${process.env.REACT_URI}/api/users/add`,
+              {
+                ...data,
+              }
+            );
+
+            return res.data;
+          } catch (error) {
+            enqueueSnackbar(
+              // @ts-expect-error-error
+              (error?.response?.data ||
+                // @ts-expect-error-error
+                error?.message ||
+                "Something went wrong") + " | Trying to add new user",
+              {
+                variant: "error",
+              }
+            );
+            return;
+          } finally {
+            refetchUsers();
+            setShowUtilsColumn((prev) => ({ ...prev, status: false }));
+            setFormValues({});
+          }
+        }
+        case ACTION_TYPES.EDIT: {
+          try {
+            const res = await axios.patch(
+              `${process.env.REACT_URI}/api/users/${id}`,
+              {
+                ...data,
+              }
+            );
+            refetchUsers();
+            return res.data;
+          } catch (error) {
+            enqueueSnackbar(
+              // @ts-expect-error-error
+              (error?.response?.data ||
+                // @ts-expect-error-error
+                error?.message ||
+                "Something went wrong") + ` | Trying to edit user ${id}`,
+              {
+                variant: "error",
+              }
+            );
+            return;
+          } finally {
+            refetchUsers();
+            setShowUtilsColumn((prev) => ({ ...prev, status: false }));
+            setFormValues({});
+          }
+        }
+        case ACTION_TYPES.DELETE: {
+          try {
+            await axios.delete(`${process.env.REACT_URI}/api/users/${id}`);
+
+            refetchUsers();
+            return true;
+          } catch (error) {
+            enqueueSnackbar(
+              // @ts-expect-error-error
+              (error?.response?.data ||
+                // @ts-expect-error-error
+                error?.message ||
+                "Something went wrong") + ` | Trying to delete user ${id}`,
+              {
+                variant: "error",
+              }
+            );
+            return;
+          }
+        }
+      }
+    },
+  });
+
+  const saveUser = () => {
+    const isClientsArrayEmpty = _.every(formValues?.clients, _.isEmpty);
+
+    const data = {
+      username: formValues.name,
+      // @ts-expect-error-err
+      role: formValues?.userType[0]?.value,
+      email: formValues.email,
+      clientCompanyIds: isClientsArrayEmpty
+        ? null
+        : ((formValues?.clients || [])
+          // @ts-expect-error-err
+          .map(({ value }) => {
+            if (value === 'all') {
+              return undefined;
+            }
+            return value;
+          })
+          .filter(Boolean)) as string[],
+    };
+    mutate({ type: ACTION_TYPES.ADD, data });
+  };
+
+  const editUser = (id: string) => {
+    const data = {
+      username: formValues.name,
+      // @ts-expect-error-err
+      role: formValues?.userType[0]?.value,
+      email: formValues.email,
+      clientCompanyIds: ((formValues?.clients || [])
+        // @ts-expect-error-err
+        .map(({ value }) => {
+          if (value === 'all') {
+            return undefined;
+          }
+          return value;
+        })
+        .filter(Boolean)) as string[],
+    };
+    mutate({ type: ACTION_TYPES.EDIT, id, data });
+  };
+
+  const deleteUser = () => {
+    if (selectedUserId) {
+      mutate({ type: ACTION_TYPES.DELETE, id: selectedUserId });
+    }
+  };
+
+  const actions = [
+    {
+      label: "Nuovo",
+      onClick: () => {
+        setFormValues({});
+        setShowUtilsColumn(() => ({
+          status: true,
+          state: "NEW",
+        }));
+      },
+    },
+    {
+      label: "Visualizza selezionato",
+      onClick: () => {
+        setShowUtilsColumn(() => ({
+          status: true,
+          state: "VISUALIZE",
+        }));
+      },
+    },
+    {
+      label: "Modifica selezionato",
+      onClick: () => {
+        if (selectedUserId) {
+          const filteredUser = users?.find(
+            (item: { id: string }) => item.id === selectedUserId
+          );
+
+          console.log(filteredUser, formValues, "value");
+
+          filteredUser.userType = {
+            label: filteredUser.role,
+            value: filteredUser.role,
+          };
+
+          filteredUser.clients = filteredUser.company;
+          setFormValues(filteredUser);
+          setShowUtilsColumn(() => ({
+            status: true,
+            state: "EDIT",
+          }));
+        }
+      },
+    },
+    {
+      label: "Elimina selezionato",
+      onClick: () => {
+        setShowConfirmationModal?.({
+          status: true,
+          type: "error",
+          text: `Non puoi cancellare utenti ${
+            // @ts-expect-error-err
+            users.find((user) => user.id == selectedUserId).name
+            }?`,
+          onContinue: () => {
+            deleteUser();
+          },
+          onCancel: () => { },
+        });
+      },
+    },
+  ];
+
+  return {
+    // QuickActions
+    actions,
+
+    // Data
+    users,
+
+    // Used to show the edit buttons
+    showUtilsColumn,
+    setShowUtilsColumn,
+
+    // Handle form creation and change
+    formValues,
+    setFormValues,
+    fieldNames,
+    userInputs,
+    handleInputChange,
+
+    // Keep track of selected user
+    selectedUserId,
+    setSelectedUserId,
+
+    // Modify user
+    editUser,
+    saveUser,
+
+    // Loading
+    isLoadingUsers,
+
+    // Error
+    isErrorUsers,
+
+    // Retry
+    refetchUsers,
+  };
+};
+
+export default useUsers;

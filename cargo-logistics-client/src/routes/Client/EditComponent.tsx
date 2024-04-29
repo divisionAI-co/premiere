@@ -1,0 +1,202 @@
+import { useEffect, useState } from "react";
+import EditIcon from "../../assets/Edit.svg";
+import MinusIcon from "../../assets/Minus.svg";
+import HandleIcon from "../../assets/Handle.svg";
+import SaveCancelButtons from "../../components/SaveCancelButtons";
+import renderInput from "../../components/core/RenderInput";
+import useModifyOrder, { OrderEntities } from "../../hooks/useModifyOrder";
+import { enqueueSnackbar } from "notistack";
+import useDrag from "../../components/core/DraggableList/useDrag";
+
+type EditComponentProps = {
+  label: string;
+  items: {
+    label: string;
+    departments?: string[];
+  }[];
+  showModify: {
+    status: boolean;
+    newInput: boolean;
+  };
+  inputs: object[];
+  onChange: (val: unknown) => void;
+  onCancel: () => void;
+  onSave: () => void;
+  onEditSave: (id: string) => void;
+  onDelete: (id: string) => void;
+  orderEntity: OrderEntities;
+};
+
+const EditComponent = ({
+  label,
+  items,
+  showModify,
+  inputs,
+  onChange,
+  onCancel,
+  onSave,
+  onEditSave,
+  onDelete,
+  orderEntity,
+}: EditComponentProps) => {
+  // Department
+  const [editInfo, setEditInfo] = useState({});
+  const [showEditRow, setShowEditRow] = useState({
+    status: false,
+    row: 0,
+  });
+
+  useEffect(() => {
+    setEditInfo("");
+    setShowEditRow((prev) => ({ ...prev, status: false }));
+  }, [showModify.newInput]);
+
+  useEffect(() => {
+    onChange(editInfo);
+  }, [editInfo]);
+
+  const { changeOrder, isOrderLoading } = useModifyOrder(enqueueSnackbar);
+
+  const { list, handleDragStart, handleDragOver, handleDrop } = useDrag({
+    items,
+    // @ts-expect-error-err
+    onListChange: (elements) => {
+      changeOrder({
+        entity: orderEntity,
+        elements,
+      });
+    },
+  });
+
+  if (isOrderLoading) {
+    return <div>Loading...</div>;
+  }
+
+  if (!items || !Array.isArray(items)) {
+    return;
+  }
+
+  return (
+    <div>
+      <h2 className="w-fit text-xl my-8">{label}</h2>
+      <ul className="flex flex-col list-disc">
+        {list.map((item, ind) => {
+          return (
+            <li
+              key={`edit_component_${ind}`}
+              className="w-fit"
+              draggable
+              onDragStart={(e) => handleDragStart(e, ind)}
+            >
+              <div className="flex flex-row">
+                {showModify.status && !showModify.newInput && (
+                  <div className="flex flex-row gap-2 mr-2">
+                    <img
+                      draggable={false}
+                      onDragOver={handleDragOver}
+                      onDrop={handleDrop}
+                      data-index={ind}
+                      src={HandleIcon}
+                      alt="Handle Icon"
+                      className="w-[21px] cursor-pointer"
+                    />
+                    <img
+                      src={EditIcon}
+                      alt="Edit Icon"
+                      className="w-[21px] cursor-pointer"
+                      onClick={() => {
+                        inputs.forEach((element) => {
+                          debugger;
+                          setEditInfo((prev) => ({
+                            ...prev,
+                            [element.name]: item[element.name],
+                          }));
+                        });
+
+                        setShowEditRow({ status: true, row: ind });
+                      }}
+                    />
+                    <img
+                      src={MinusIcon}
+                      alt="Minus Icon"
+                      className="w-[21px] cursor-pointer"
+                      onClick={() => {
+                        onDelete(item.id);
+                      }}
+                    />
+                  </div>
+                )}
+
+                <div className="flex flex-col items-start">
+                  <p>{item[inputs[0]?.name]}</p>
+                  <p> {item?.departments && item.departments.join(",")}</p>
+                </div>
+              </div>
+
+              {showEditRow.status && showEditRow.row === ind && (
+                <div className="my-8">
+                  {inputs?.map((input) => {
+                    return renderInput({
+                      fieldName: input.name,
+                      value: editInfo[input.name],
+                      label: input.label,
+                      fieldType: input.type,
+                      handleInputChange: (e) => {
+                        setEditInfo((prev) => ({
+                          ...prev,
+                          [input.name]: e.target.value,
+                        }));
+                      },
+                      options: input.options,
+                      isInputRadio: false,
+                      pattern: input?.pattern,
+                    });
+                  })}
+
+                  {/* Buttons */}
+                  <SaveCancelButtons
+                    onCancel={onCancel}
+                    onSave={() => {
+                      onEditSave(item.id);
+                    }}
+                  />
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {showModify?.status && showModify?.newInput && (
+        <div className="my-8">
+          {inputs?.map((input) => {
+            return renderInput({
+              fieldName: input.name,
+              value: editInfo[input.name],
+              label: input.label,
+              fieldType: input.type,
+              handleInputChange: (e) => {
+                setEditInfo((prev) => ({
+                  ...prev,
+                  [input.name]: e.target.value,
+                }));
+              },
+              options: input.options,
+              isInputRadio: false,
+              pattern: input?.pattern,
+            });
+          })}
+
+          {/* Buttons */}
+          <SaveCancelButtons
+            onCancel={onCancel}
+            onSave={() => {
+              onSave?.();
+            }}
+          />
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default EditComponent;

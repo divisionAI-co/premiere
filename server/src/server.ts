@@ -1,0 +1,28 @@
+import * as dotenv from 'dotenv'
+import express, { Request, Response } from 'express'
+import cors from 'cors'
+import helmet from 'helmet'
+import routes from '../src/routes'
+import errorHandler from '../src/middlewares/errorHandler.middleware'
+import { createPermanentAdmin } from '@/utils'
+
+dotenv.config()
+const app = express()
+app.use(helmet())
+app.use(cors())
+app.use(express.json())
+app.get('/', (req: Request, res: Response) => {
+  res.json({ status: 'API is running on /api' })
+})
+app.use(routes)
+app.use(errorHandler)
+const PORT = process.env.PORT || 3000
+if (!process.env.JWT_SECRET) {
+  console.error('JWT_SECRET is required')
+  process.exit(1)
+}
+app.listen(PORT, async () => {
+  await createPermanentAdmin()
+  console.log(`listening on port ${PORT}`)
+  console.log(`http://localhost:${PORT}`)
+})

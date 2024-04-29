@@ -1,0 +1,29 @@
+import { Router } from 'express'
+import authMiddleware from '@middlewares/auth.middleware'
+import userRouter from '@routes/user/user.controller'
+import warehouseRouter from '@routes/warehouse/warehouse.controller'
+import searchRouter from '@routes/search/search.controller'
+import authenticateRouter from '@routes/authenticate/authenticate.controller'
+import departmentRouter from '@routes/department/department.controller'
+import locationRouter from '@routes/location/location.controller'
+import palletRouter from '@routes/pallet/pallet.controller'
+import storageObjectRouter from '@routes/storageObject/storageObject.controller'
+import storageObjectTypeRouter from '@routes/storageObjectType/storageObjectType.controller'
+import clientCompanyRouter from '@routes/clientCompany/clientCompany.controller'
+import orderRouter from '@routes/order/order.controller'
+
+const apiRouter = Router()
+  .use(authenticateRouter)
+  .use(authMiddleware)
+  .use(userRouter)
+  .use(clientCompanyRouter)
+  .use(storageObjectRouter)
+  .use(storageObjectTypeRouter)
+  .use(warehouseRouter)
+  .use(departmentRouter)
+  .use(locationRouter)
+  .use(palletRouter)
+  .use(searchRouter)
+  .use(orderRouter)
+
+export default Router().use('/api', apiRouter)

@@ -1,0 +1,263 @@
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { ACTION_TYPES } from "../Magazines/useMagazines";
+import axios from "axios";
+import { useEffect, useState } from "react";
+import { MagazineType } from "../Magazines";
+import { EnqueueSnackbar } from "notistack";
+export enum Types {
+  TEXT = "text",
+  SELECTION = "selection",
+}
+
+const useNewBancale = ({
+  magazines,
+  onSave,
+  enqueueSnackbar
+}: {
+  magazines: MagazineType[];
+  onSave: () => void;
+  enqueueSnackbar: EnqueueSnackbar
+}) => {
+  const [formValues, setFormValues] = useState({
+    name: "",
+    code: "",
+    date: "",
+    magazine: "",
+    aisle: "",
+    position: "",
+    post: "",
+    dimension: "",
+    mq: "",
+    note: "",
+  });
+
+  const fieldNames = {
+    code: "code",
+    date: "date",
+    magazine: "magazine",
+    aisle: "aisle",
+    position: "position",
+    post: "post",
+    dimension: "dimension",
+    mq: "mq",
+    note: "note",
+  };
+
+  const { data: locations, refetch: refetchLocations } = useQuery({
+    queryKey: ["locations"],
+    queryFn: async () => {
+      try {
+        if (!formValues.magazine.value) {
+          return;
+        }
+        const res = await axios.get(`${process.env.REACT_URI}/api/locations`, {
+          params: {
+            warehouseId: formValues.magazine.value,
+            available: true,
+          },
+        });
+        return res?.data?.data;
+      } catch (error) {
+        enqueueSnackbar(
+          // @ts-expect-error-error
+          (error?.response?.data || error?.message || "Something went wrong") +
+          " | Trying to get available positions",
+          {
+            variant: "error",
+          }
+        );
+        return error;
+      }
+    },
+  });
+
+  useEffect(() => {
+    refetchLocations();
+  }, [formValues.magazine]);
+
+  const createTreeFromLocations = (coordinates: string[]) => {
+    const availableCoordinates = {};
+
+    Array.isArray(coordinates) &&
+      coordinates?.forEach((element) => {
+        const [first, second, third] = element.split("-");
+
+        if (!availableCoordinates[first]) {
+          availableCoordinates[first] = {};
+        }
+
+        if (!availableCoordinates[first][second]) {
+          availableCoordinates[first][second] = [];
+        }
+
+        if (!availableCoordinates[first][second].includes(third)) {
+          availableCoordinates[first][second].push(third);
+        }
+      });
+    return availableCoordinates;
+  };
+
+  const [coordinates, setCoordinates] = useState({});
+
+  useEffect(() => {
+    const arrayOfCoordinates = [];
+
+    Array.isArray(locations) &&
+      locations?.forEach((el: { coordinates: string }) => {
+        arrayOfCoordinates.push(el.coordinates);
+      });
+
+    setCoordinates(createTreeFromLocations(arrayOfCoordinates));
+  }, [locations]);
+
+  const fields = [
+    {
+      label: "CODICE",
+      name: fieldNames.code,
+      value: formValues[fieldNames.code],
+      type: Types.TEXT,
+      pattern: "^[A-Za-z0-9]{0,8}$"
+    },
+    {
+      label: "DATA CREAZIONE",
+      name: fieldNames.date,
+      value: formValues[fieldNames.date],
+      type: Types.TEXT,
+      pattern: '^[0-9]{0,2}\/?[0-9]{0,2}\/?[0-9]{0,4}$'
+    },
+    {
+      label: "MAGAZZINO",
+      name: fieldNames.magazine,
+      value: formValues[fieldNames.magazine],
+      type: Types.SELECTION,
+      options:
+        Array.isArray(magazines) &&
+        magazines?.map((el: { label: string; name: string; id: string }) => {
+          return {
+            label: el.name,
+            value: el.id,
+          };
+        }),
+    },
+    {
+      label: "CORSIA",
+      name: fieldNames.aisle,
+      value: formValues[fieldNames.aisle],
+      type: Types.SELECTION,
+      options:
+        Object.keys(coordinates)?.map((it) => ({ label: it, value: it })) ?? [],
+    },
+    {
+      label: "CAMPATA",
+      name: fieldNames.position,
+      value: formValues[fieldNames.position],
+      type: Types.SELECTION,
+      options: Object.keys(coordinates[formValues.aisle.value] || {})?.map(
+        (it) => ({
+          label: it,
+          value: it,
+        })
+      ),
+    },
+    {
+      label: "POSTO",
+      name: fieldNames.post,
+      value: formValues[fieldNames.post],
+      type: Types.SELECTION,
+      options:
+        coordinates[formValues.aisle.value]?.[formValues.position.value]?.map(
+          (it) => ({ label: it, value: it })
+        ) ?? [],
+    },
+    {
+      label: "DIMENSIONE",
+      name: fieldNames.dimension,
+      value: formValues[fieldNames.dimension],
+      type: Types.SELECTION,
+      options: [
+        {
+          label: "Standard",
+          value: "STANDARD",
+        },
+        {
+          label: "Fuori Misura",
+          value: "FUORI_MISURA",
+        },
+      ],
+    },
+    {
+      label: "MQ",
+      name: fieldNames.mq,
+      value: formValues[fieldNames.mq],
+      type: Types.TEXT,
+    },
+    {
+      label: "NOTE",
+      name: fieldNames.note,
+      value: formValues[fieldNames.note],
+      type: Types.TEXT,
+    },
+  ];
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    console.log(e.target.name, e.target.value, "lalalallalala");
+    setFormValues((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const { mutate } = useMutation({
+    mutationFn: async ({
+      type,
+      id,
+      data,
+    }: {
+      type: ACTION_TYPES;
+      id?: string;
+      data?: object;
+    }) => {
+      switch (type) {
+        case ACTION_TYPES.ADD: {
+          try {
+            await axios.post(`${process.env.REACT_URI}/api/pallets/add`, {
+              ...data,
+            });
+            onSave();
+            refetchLocations();
+            return true;
+          } catch (error) {
+            return error;
+          }
+        }
+      }
+    },
+  });
+
+  const addPallet = () => {
+    const locationId = locations?.filter(
+      (el) =>
+        el.coordinates ==
+        `${formValues.aisle.label}-${formValues.position.label}-${formValues.post.label}`
+    );
+
+    const data = {
+      locationId: locationId[0].id,
+      dimension: formValues.mq,
+      isOccupiedBySingleObject:
+        formValues.dimension?.value === "dimension 2" ? true : false,
+    };
+
+    mutate({
+      type: ACTION_TYPES.ADD,
+      data,
+    });
+  };
+
+  return {
+    fields,
+    formValues,
+    fieldNames,
+    addPallet,
+    handleInputChange,
+  };
+};
+
+export default useNewBancale;

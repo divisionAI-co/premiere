@@ -1,0 +1,217 @@
+import { useParams } from "react-router-dom";
+import Input from "../../components/core/Input";
+import QuickActions from "../../components/QuickActions";
+import SaveCancelButtons from "../../components/SaveCancelButtons";
+import useMagazineDetails from "./useMagazineDetails";
+import { useContext } from "react";
+import { Context } from "../../context";
+import { Tabs } from "../../enum";
+import { enqueueSnackbar } from "notistack";
+import MagazineDetailsShimmering from "./MagazineDetailsShimmering";
+import TryAgain from "../../components/core/TryAgain";
+import FilesInput from "../../components/core/FilesInput";
+import FilesViewer from "../../components/core/FilesViewer";
+
+const MagazineDetails = () => {
+  const { magazziniId } = useParams();
+
+  const { tabs } = useContext(Context);
+
+  const {
+    // QuickActions
+    actions,
+    // Data
+    positions,
+    columns,
+
+    selectedRow,
+    setSelectedRow,
+
+    showInputs,
+    setShowInputs,
+
+    formFields,
+    editFields,
+
+    handleEditInputChange,
+
+    // Actions
+    addNewPosition,
+    editPosition,
+
+    // Loading
+    isLoadingDetails,
+
+    // Error
+    detailsError,
+
+    // Retry
+    refetchPositions,
+  } = useMagazineDetails(enqueueSnackbar, magazziniId);
+
+  if (isLoadingDetails) {
+    return <MagazineDetailsShimmering />;
+  }
+
+  if (detailsError) {
+    return (
+      <TryAgain
+        retryFn={() => {
+          refetchPositions();
+        }}
+      />
+    );
+  }
+
+  return (
+    <div>
+      <QuickActions
+        actions={
+          tabs &&
+          Array.isArray(tabs) &&
+          // @ts-expect-error-err
+          tabs?.find((item) => item.tabName === Tabs.MAGAZINES)?.canEdit
+            ? actions
+            : [actions?.[0]]
+        }
+      />
+      {/* Title */}
+      <h1 className="w-fit text-2xl my-8">Magazzino {magazziniId}</h1>
+
+      {/* Separate in screen in 2 parts */}
+      <div className="flex flex-row gap-4 justify-between">
+        {/* Left Side */}
+        <div>
+          <h2 className="w-fit text-xl my-8">Posizioni</h2>
+          {/* Table */}
+          <div className="mt-10 w-full">
+            <table>
+              <thead>
+                <tr>
+                  {columns?.map((item) => {
+                    return <th className="mx-8">{item.label}</th>;
+                  })}
+                </tr>
+              </thead>
+              <tbody>
+                {Array.isArray(positions) &&
+                  positions?.map((row, index) => {
+                    return (
+                      <>
+                        <tr
+                          key={index}
+                          className={`mx-8  w-full ${
+                            selectedRow === index && "bg-gray-200"
+                          }`}
+                          onClick={() => {
+                            setShowInputs(false);
+                            setSelectedRow(index);
+                            // setShowEdit(false);
+                          }}
+                        >
+                          {columns.map((it, ind) => {
+                            return (
+                              <td key={`row_${ind}_cell`}>
+                                {it.key === "image" ? (
+                                  <img
+                                    src={row[it.key]}
+                                    alt=""
+                                    className="w-6 h-6 border"
+                                  />
+                                ) : (
+                                  row[it.key]
+                                )}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      </>
+                    );
+                  })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Right Side */}
+        {(selectedRow?.toString() || showInputs) && (
+          <div>
+            <h2 className="w-fit text-xl my-8">
+              {formFields?.code
+                ? positions[selectedRow]?.code
+                : "Nuove Posizione"}
+            </h2>
+
+            <div>
+              {/* add here to input to add images */}
+
+              {showInputs ? <FilesInput /> : <FilesViewer />}
+
+              {/* <img
+                src={positions[selectedRow]?.image}
+                alt="Image for magazine"
+                className="max-w-[123px]"
+              /> */}
+            </div>
+
+            {showInputs ? (
+              <div>
+                {/* Input types */}
+                {Object.keys(editFields).map((key, ind) => {
+                  return (
+                    <Input
+                      key={`${key}_formFields_1`}
+                      inputName={key}
+                      type="text"
+                      label={key.toUpperCase()}
+                      value={formFields[key]}
+                      onChange={handleEditInputChange}
+                      pattern={
+                        ind == 3
+                          ? ""
+                          : ind == 0
+                          ? "^[A-Za-z0-9]{0,2}$"
+                          : "^[A-Za-z0-9]{0,3}$"
+                      }
+                    />
+                  );
+                })}
+                {/* Buttons */}
+                <SaveCancelButtons
+                  onCancel={() => {
+                    setShowInputs(false);
+                  }}
+                  onSave={() => {
+                    if (selectedRow?.toString()) {
+                      editPosition(positions[selectedRow!]?.id);
+                      return;
+                    }
+
+                    addNewPosition();
+                  }}
+                />
+              </div>
+            ) : (
+              <div>
+                <div className="flex flex-row justify-between">
+                  Corsia: {positions[selectedRow]?.code.split("-")[0]}
+                </div>
+                <div className="flex flex-row justify-between">
+                  Campata: {positions[selectedRow]?.code.split("-")[1]}
+                </div>
+                <div className="flex flex-row justify-between">
+                  Posto: {positions[selectedRow]?.code.split("-")[2]}
+                </div>
+                <div className="flex flex-row justify-between">
+                  Nota: {positions[selectedRow]?.note}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default MagazineDetails;

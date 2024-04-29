@@ -1,0 +1,57 @@
+import { NextFunction, Request, Response, Router } from 'express'
+import { ExtendedRequest } from '@/types'
+import permissionMiddleware from '@middlewares/permissionMiddleware'
+import { createPallet, deletePallet, findAllPallets, modifyPallet } from '@services/pallet/pallet.service'
+import { findAllStorageObjectTypes } from '@services/storageObjectType/storageObjectType.service'
+
+const palletRouter = Router()
+
+palletRouter.get('/pallets', async (req: ExtendedRequest, res: Response, next: NextFunction) => {
+  try {
+    const page = parseInt(req.query.page as string, 10) || 1
+    const pageSize = parseInt(req.query.pageSize as string, 10) || 10
+    res.status(200).json(await findAllPallets(req.userFromToken!, { page, pageSize }, req.query.warehouseId as string))
+  } catch (error) {
+    next(error)
+  }
+})
+
+palletRouter.get('/pallets/:id', async (req: ExtendedRequest, res: Response, next: NextFunction) => {
+  try {
+    const page = parseInt(req.query.page as string, 10) || 1
+    const pageSize = parseInt(req.query.pageSize as string, 10) || 10
+    const pallet = await findAllStorageObjectTypes(req.userFromToken!, { page, pageSize }, req.params.id)
+    res.status(200).json(pallet)
+  } catch (error) {
+    next(error)
+  }
+})
+
+palletRouter.delete('/pallets/:id', permissionMiddleware, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    await deletePallet(req.params.id)
+    res.status(200).send()
+  } catch (error) {
+    next(error)
+  }
+})
+
+palletRouter.patch('/pallets/:id', permissionMiddleware, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { dimension, locationId, note } = req.body
+    res.status(200).json(await modifyPallet(req.params.id, { dimension, locationId, note }))
+  } catch (error) {
+    next(error)
+  }
+})
+
+palletRouter.post('/pallets/add', permissionMiddleware, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { locationId, dimension, isOccupiedBySingleObject, code, createdAt, note } = req.body
+    res.status(200).json(await createPallet({ locationId, dimension, isOccupiedBySingleObject, code, createdAt, note }))
+  } catch (error) {
+    next(error)
+  }
+})
+
+export default palletRouter

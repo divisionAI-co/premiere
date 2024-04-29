@@ -1,0 +1,213 @@
+import prismaClient from '../../../prisma/client'
+import { Role, User } from '@prisma/client'
+import { HARDCODED_PERMANENT_ADMIN_USERNAME } from '@/utils'
+import isEmail from 'validator/lib/isEmail'
+import isStrongPassword from 'validator/lib/isStrongPassword'
+
+export async function validateUserDataOnCreation(userData: {
+  username: string
+  email: string
+  password: string
+  role: string
+  departmentIds?: string[]
+  clientCompanyIds?: string[]
+}) {
+  if (!userData.email) {
+    throw new Error('Email is required')
+  }
+  if (!userData.password) {
+    throw new Error('Password is required')
+  }
+  validateEmail(userData.email)
+  validatePassword(userData.password)
+  const usernameCount = await prismaClient.user.count({ where: { username: userData.username } })
+  if (usernameCount) {
+    throw new Error('Username already exists!')
+  }
+  if (!Role[userData.role as Role]) {
+    throw new Error('Not a valid role!')
+  }
+  if (userData.role !== Role.COWORKER && userData.clientCompanyIds) {
+    throw new Error('Only coworker are related to client companies.')
+  }
+  if (userData.role !== Role.CLIENT && userData.departmentIds) {
+    throw new Error('Only clients are related to departments.')
+  }
+  if (userData.role === Role.CLIENT && !userData.departmentIds) {
+    throw new Error('Clients need to be related to at least one department.')
+  }
+  if (userData.role === Role.COWORKER && !userData.clientCompanyIds) {
+    throw new Error('Coworkers need to be related to at least one client company.')
+  }
+  if (userData.role === Role.CLIENT && userData.departmentIds) {
+    const clientCompaniesOfDepartments = await prismaClient.department.findMany({
+      where: { id: { in: userData.departmentIds } },
+      select: { clientCompanyId: true }
+    })
+    if (new Set(clientCompaniesOfDepartments).size > 1) {
+      throw new Error(
+        'Client can not be part of departments of different companies! Please include departments of the same client company.'
+      )
+    }
+    await validateDepartmentIds(userData.departmentIds)
+  }
+  if (userData.role === Role.COWORKER && userData.clientCompanyIds) {
+    await validateClientCompaniesIds(userData.clientCompanyIds)
+  }
+}
+
+export async function validateUserDataOnEditing(
+  id: string,
+  userData: {
+    username?: string
+    email?: string
+    role?: string
+    departmentIds?: string[]
+    clientCompanyIds?: string[]
+  }
+) {
+  const user = await prismaClient.user.findUnique({ where: { id } })
+  if (!user) {
+    throw new Error('User with this id does not exist!')
+  }
+  if (user.username === HARDCODED_PERMANENT_ADMIN_USERNAME) {
+    throw new Error('You can not edit this user!')
+  }
+  if (userData.email) {
+    validateEmail(userData.email)
+  }
+  if (userData.username) {
+    const usernameCount = await prismaClient.user.count({
+      where: {
+        username: userData.username,
+        id: { not: { equals: user.id } }
+      }
+    })
+    if (usernameCount) {
+      throw new Error('Username already exists!')
+    }
+  }
+  if (userData.role) {
+    if (!Role[userData.role as Role]) {
+      throw new Error('Not a valid role!')
+    }
+    if (!isRoleTransitionAllowed(user.role, Role[userData.role as Role])) {
+      throw new Error(
+        'Can not modify role of this user. Please, make sure only coworker and admins change roles to one another.'
+      )
+    }
+  }
+  if (
+    userData.clientCompanyIds &&
+    user.role !== Role.COWORKER &&
+    userData.role &&
+    Role[userData.role as Role] !== Role.COWORKER
+  ) {
+    throw new Error('Only coworker are related to client companies.')
+  }
+  if (userData.departmentIds && user.role !== Role.CLIENT) {
+    throw new Error('Only clients are related to departments.')
+  }
+  if (userData.departmentIds && user.role === Role.CLIENT) {
+    const clientCompaniesOfDepartments = await prismaClient.department.findMany({
+      where: { id: { in: userData.departmentIds } },
+      select: { clientCompanyId: true }
+    })
+    if (new Set(clientCompaniesOfDepartments).size > 1) {
+      throw new Error(
+        'Client can not be part of departments of different companies! Please include departments of the same client company.'
+      )
+    }
+    await validateDepartmentIds(userData.departmentIds)
+  }
+  if (userData.clientCompanyIds && user.role == Role.COWORKER) {
+    await validateClientCompaniesIds(userData.clientCompanyIds)
+  }
+}
+
+async function validateDepartmentIds(departmentIds: string[]) {
+  const foundDepartmentIds = (await prismaClient.department.findMany({ where: { id: { in: departmentIds } } })).map(
+    (d) => d.id
+  )
+  const notFoundIds = departmentIds.filter((d) => !foundDepartmentIds.includes(d))
+  if (notFoundIds.length) {
+    throw new Error(`Department ids: ${notFoundIds.join(', ')} are not found. Please, make sure to include valid ids!`)
+  }
+}
+
+async function validateClientCompaniesIds(clientCompanyIds: string[]) {
+  const foundClientCompanyIds = (
+    await prismaClient.clientCompany.findMany({ where: { id: { in: clientCompanyIds } } })
+  ).map((c) => c.id)
+  const notFoundIds = clientCompanyIds.filter((c) => !foundClientCompanyIds.includes(c))
+  if (notFoundIds.length) {
+    throw new Error(
+      `Client Company ids: ${notFoundIds.join(', ')} are not found. Please, make sure to include valid ids!`
+    )
+  }
+}
+
+function isRoleTransitionAllowed(currentRole: Role, newRole: Role) {
+  const allowedTransitions: { [key: string]: Role[] } = {
+    ADMIN_TO_COWORKER: [Role.ADMIN, Role.COWORKER],
+    COWORKER_TO_ADMIN: [Role.COWORKER, Role.ADMIN],
+    ADMIN_TO_ADMIN: [Role.ADMIN, Role.ADMIN],
+    COWORKER_TO_COWORKER: [Role.COWORKER, Role.COWORKER],
+    CLIENT_TO_CLIENT: [Role.CLIENT, Role.CLIENT]
+  }
+  const allowedTransition = allowedTransitions[currentRole.toString() + '_TO_' + newRole.toString()]
+  if (!allowedTransition) {
+    return false
+  }
+  return allowedTransition.includes(currentRole)
+}
+
+function validateEmail(email: string) {
+  if (!isEmail(email)) {
+    throw new Error('Invalid email address')
+  }
+}
+
+function validatePassword(password: string) {
+  if (!isStrongPassword(password)) {
+    throw new Error(
+      'Invalid password. Please make sure your password is at least 8 characters long, includes at least a lower case character, an upper case one, a symbol and a number!'
+    )
+  }
+}
+
+export function exclude(user: User, keys: string[]) {
+  return Object.fromEntries(Object.entries(user).filter(([key]) => !keys.includes(key)))
+}
+
+export async function findAllCoworkerDepartmentIds(clientCompanyId: string, coworkerId: string) {
+  return (
+    await prismaClient.department.findMany({
+      where: {
+        clientCompanyId,
+        clientCompany: {
+          coworker: {
+            some: {
+              id: coworkerId
+            }
+          }
+        }
+      },
+      select: { id: true }
+    })
+  ).map((d) => d.id)
+}
+
+export async function findAllClientDepartmentIds(clientCompanyId: string, clientId: string) {
+  return (
+    await prismaClient.department.findMany({
+      where: {
+        clientCompanyId,
+        clients: {
+          some: { id: clientId }
+        }
+      },
+      select: { id: true }
+    })
+  ).map((d) => d.id)
+}

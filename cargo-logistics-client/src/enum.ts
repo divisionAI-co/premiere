@@ -1,0 +1,175 @@
+export interface ClientType {
+  code: string;
+  id: string;
+  label: string;
+}
+
+export enum INPUT_TYPES {
+  INPUT = "INPUT",
+  CHECK_BOX = "CHECKBOX",
+}
+
+export enum ACTION_TYPES {
+  ADD = "ADD",
+  DELETE = "DELETE",
+  EDIT = "EDIT",
+}
+
+export enum UserTypes {
+  ADMINISTRATOR = "ADMIN",
+  COWORKER = "COWORKER",
+  CLIENT = "CLIENT",
+}
+
+export interface OptionType {
+  label: string;
+  value: string;
+  shouldSelectAll?: boolean;
+}
+
+export enum Tabs {
+  CLIENTS = "CLIENTS",
+  OBJECTS = "OBJECTS",
+  MAGAZINES = "MAGAZINES",
+  PALLETS = "PALLETS",
+  USERS = "USERS",
+}
+
+export const CAN_EDIT = "CAN_EDIT";
+
+export const rolePermissionsMap = {
+  [UserTypes.ADMINISTRATOR]: {
+    [Tabs.CLIENTS]: {
+      show: true,
+      canEdit: true,
+      label: "Clienti",
+      to: "clients",
+    },
+    [Tabs.OBJECTS]: {
+      show: true,
+      canEdit: true,
+      label: "Oggeti",
+      to: "objects",
+    },
+    [Tabs.MAGAZINES]: {
+      show: true,
+      canEdit: true,
+      label: "Magazzini",
+      to: "magazzini",
+    },
+    [Tabs.PALLETS]: {
+      show: true,
+      canEdit: true,
+      label: "Bancali",
+      to: "bancali",
+    },
+    [Tabs.USERS]: {
+      show: true,
+      canEdit: true,
+      label: "Utenti",
+      to: "users",
+    },
+  },
+  [UserTypes.COWORKER]: {
+    [Tabs.CLIENTS]: {
+      show: true,
+      canEdit: false,
+      label: "Clienti",
+      to: "clients",
+    },
+    [Tabs.OBJECTS]: {
+      show: true,
+      canEdit: true,
+      label: "Oggeti",
+      to: "objects",
+    },
+    [Tabs.MAGAZINES]: {
+      show: true,
+      canEdit: false,
+      label: "Magazzini",
+      to: "magazzini",
+    },
+    [Tabs.PALLETS]: {
+      show: true,
+      canEdit: true,
+      label: "Bancali",
+      to: "bancali",
+    },
+    // [Tabs.USERS]: {
+    //   show: false,
+    //   canEdit: false,
+    //   label: "Utenti",
+    //   to: "users",
+    // },
+  },
+  [UserTypes.CLIENT]: {
+    [Tabs.CLIENTS]: {
+      show: true,
+      canEdit: false,
+      label: "Clienti",
+      to: "clients",
+    },
+    [Tabs.OBJECTS]: {
+      show: true,
+      canEdit: false,
+      label: "Oggeti",
+      to: "objects",
+    },
+    [Tabs.MAGAZINES]: {
+      show: true,
+      canEdit: false,
+      label: "Magazzini",
+      to: "magazzini",
+    },
+    [Tabs.PALLETS]: {
+      show: true,
+      canEdit: false,
+      label: "Bancali",
+      to: "bancali",
+    },
+    // [Tabs.USERS]: {
+    //   show: false,
+    //   canEdit: false,
+    //   label: "Utenti",
+    //   to: "users",
+    // },
+  },
+};
+
+export enum QuantityType {
+  SINGLE = 'SINGLE',
+  MULTIPLE = 'MULTIPLE'
+}
+
+export enum ObjectStates {
+  NUOVO = 'NUOVO',
+  BUONO = 'BUONO',
+  PESSIMO = 'PESSIMO'
+}
+
+export type StorageObject = {
+  "id": string,
+  "name": string,
+  "note": string,
+  "description": string,
+  "company": string,
+  "quantity": number,
+  "state": ObjectStates,
+  "entryDate": string,
+  "origin": string,
+  "updatedAt": string,
+  "storageObjectTypeId": string,
+  "palletId": string,
+  "departmentId": string,
+}
+
+export type SearchResults = {
+  "id": string,
+  "name": string,
+  "eanCode": string,
+  "dimensions": string,
+  "description": string,
+  "quantityType": QuantityType
+  "storageObject": StorageObject[]
+
+}

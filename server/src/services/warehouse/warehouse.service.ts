@@ -1,0 +1,170 @@
+import { Role, User } from '@prisma/client'
+import prismaClient from '../../../prisma/client'
+import { removeUndefined, SPECIAL_LOCATION_COORDINATES } from '@/utils'
+import { createPallet } from '@services/pallet/pallet.service'
+
+async function findAllWarehouses(
+  userFromToken: User,
+  pagination: {
+    page: number
+    pageSize: number
+  },
+  clientCompanyId?: string,
+  orderBy?: string
+) {
+  const getClientCompanyOwnWarehouses = clientCompanyId ? { clientCompanyId } : { clientCompanyId: { equals: null } }
+  let whereFilter
+  if (userFromToken.role === Role.ADMIN) {
+    whereFilter = { ...getClientCompanyOwnWarehouses }
+  }
+  if (userFromToken.role === Role.COWORKER) {
+    whereFilter = {
+      ...getClientCompanyOwnWarehouses,
+      location: {
+        some: {
+          pallet: {
+            some: {
+              storageObject: {
+                some: { department: { clientCompany: { coworker: { some: { id: userFromToken.id } } } } }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  if (userFromToken.role === Role.CLIENT) {
+    whereFilter = {
+      ...getClientCompanyOwnWarehouses,
+      location: {
+        some: {
+          pallet: {
+            some: {
+              storageObject: {
+                some: { department: { clients: { some: { id: userFromToken.id } } } }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  pagination.page = pagination.page < 0 ? 1 : pagination.page
+  const skip = (pagination.page - 1) * pagination.pageSize
+  const take = pagination.pageSize > 50 ? 10 : pagination.pageSize
+  const order = orderBy === 'desc' ? 'desc' : 'asc'
+  const warehouses = await prismaClient.warehouse.findMany({
+    skip,
+    take,
+    where: whereFilter,
+    orderBy: { order }
+  })
+  const totalCount = await prismaClient.warehouse.count({ where: whereFilter })
+  const totalPages = Math.ceil(totalCount / pagination.pageSize)
+  return { data: warehouses, currentPage: pagination.page, totalPages }
+}
+
+async function findWarehouseById(id: string, userFromToken: User) {
+  const warehouse = await prismaClient.warehouse.findUnique({ where: { id } })
+  if (!warehouse) {
+    throw new Error('Warehouse with this id does not exist')
+  }
+  if (userFromToken.role === Role.ADMIN) {
+    return warehouse
+  }
+  if (userFromToken.role === Role.COWORKER) {
+    const clientCompanyDepartmentsForCoworker = await prismaClient.department.findMany({
+      where: { clientCompany: { coworker: { some: { id: userFromToken.id } } } }
+    })
+    const numberOfObjectsForDepartment = await prismaClient.storageObject.count({
+      where: {
+        departmentId: { in: clientCompanyDepartmentsForCoworker.map((d) => d.id) }
+      }
+    })
+    if (numberOfObjectsForDepartment) {
+      return warehouse
+    }
+  }
+  if (userFromToken.role === Role.CLIENT) {
+    const clientsDepartments = await prismaClient.department.findMany({
+      where: {
+        clientCompany: { department: { some: { clients: { some: { id: userFromToken.id } } } } }
+      }
+    })
+    const objectsInWarehouse = await prismaClient.storageObject.count({
+      where: {
+        departmentId: {
+          in: clientsDepartments.map((c) => c.id)
+        }
+      }
+    })
+    if (objectsInWarehouse) {
+      return warehouse
+    }
+  }
+}
+
+async function modifyWarehouse(id: string, newName: string) {
+  if (await prismaClient.warehouse.count({ where: { name: newName, id: { not: id } } })) {
+    throw new Error('Warehouse with this name already exists. Please, try a new name!')
+  }
+  return prismaClient.warehouse.update({
+    where: { id },
+    data: {
+      name: newName
+    }
+  })
+}
+
+async function deleteWarehouse(warehouseId: string) {
+  const numberOfStorageObjectsInWarehouse = await prismaClient.storageObject.count({
+    where: {
+      pallet: {
+        location: {
+          warehouseId: warehouseId
+        }
+      }
+    }
+  })
+
+  if (numberOfStorageObjectsInWarehouse) {
+    throw new Error(
+      'Warehouse still has objects left. Please, make sure you delete all of them before deleting the warehouse!'
+    )
+  }
+  await prismaClient.warehouse.delete({ where: { id: warehouseId } })
+}
+
+async function createWarehouse(warehouseDetails: { name: string; clientCompanyId?: string }) {
+  const warehouseNumber = await prismaClient.warehouse.count({ where: { name: warehouseDetails.name } })
+  if (warehouseNumber) {
+    throw new Error('Warehouse with this name already exists!')
+  }
+  if (warehouseDetails.clientCompanyId) {
+    const clientCompany = await prismaClient.clientCompany.findUnique({
+      where: { id: warehouseDetails.clientCompanyId }
+    })
+    if (!clientCompany) {
+      throw new Error('Client company with this id does not exist!')
+    }
+  }
+  removeUndefined(warehouseDetails)
+  try {
+    return await prismaClient.$transaction(async () => {
+      const warehouse = await prismaClient.warehouse.create({ data: { ...warehouseDetails } })
+      const location = await prismaClient.location.create({
+        data: {
+          coordinates: SPECIAL_LOCATION_COORDINATES,
+          warehouseId: warehouse.id
+        }
+      })
+      await createPallet({ locationId: location.id, dimension: '9999x9999x9999', code: SPECIAL_LOCATION_COORDINATES })
+      return warehouse
+    })
+  } catch (error) {
+    console.error(error)
+    throw new Error('Could not create warehouse')
+  }
+}
+
+export { createWarehouse, findAllWarehouses, findWarehouseById, deleteWarehouse, modifyWarehouse }

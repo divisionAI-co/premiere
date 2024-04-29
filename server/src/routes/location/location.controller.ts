@@ -1,0 +1,75 @@
+import { NextFunction, Request, Response, Router } from 'express'
+import { ExtendedRequest } from '@/types'
+import permissionMiddleware from '@middlewares/permissionMiddleware'
+import {
+  createLocation,
+  deleteLocation,
+  findAllLocations,
+  findLocationById,
+  modifyLocation
+} from '@services/location/location.service'
+
+const locationRouter = Router()
+
+locationRouter.get('/locations', async (req: ExtendedRequest, res: Response, next: NextFunction) => {
+  try {
+    const page = parseInt(req.query.page as string, 10) || 1
+    const pageSize = parseInt(req.query.pageSize as string, 10) || 10
+    const locationDetails = {
+      warehouseId: req.query.warehouseId as string,
+      available: (req.query.available as string) === 'true'
+    }
+    console.log(locationDetails)
+    res.status(200).json(await findAllLocations(req.userFromToken!, { page, pageSize }, locationDetails))
+  } catch (error) {
+    next(error)
+  }
+})
+
+locationRouter.get('/locations/:id', async (req: ExtendedRequest, res: Response, next: NextFunction) => {
+  try {
+    const location = await findLocationById(req.params.id, req.userFromToken!)
+    if (!location) {
+      return res.status(404).json()
+    }
+    return res.status(200).json(location)
+  } catch (error) {
+    next(error)
+  }
+})
+
+locationRouter.delete(
+  '/locations/:id',
+  permissionMiddleware,
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      await deleteLocation(req.params.id)
+      res.status(200).send()
+    } catch (error) {
+      next(error)
+    }
+  }
+)
+locationRouter.patch(
+  '/locations/:id',
+  permissionMiddleware,
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { coordinates, note } = req.body
+      res.status(200).json(await modifyLocation(req.params.id, { coordinates, note }))
+    } catch (error) {
+      next(error)
+    }
+  }
+)
+
+locationRouter.post('/locations/add', permissionMiddleware, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { coordinates, warehouseId, note } = req.body
+    res.status(200).json(await createLocation({ coordinates, warehouseId, note }))
+  } catch (error) {
+    next(error)
+  }
+})
+
+export default locationRouter

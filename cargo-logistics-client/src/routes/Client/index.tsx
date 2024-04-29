@@ -1,0 +1,283 @@
+import QuickActions from "../../components/QuickActions";
+import Input from "../../components/core/Input";
+import SaveCancelButtons from "../../components/SaveCancelButtons";
+import EditIcon from "../../assets/Edit.svg";
+import MinusIcon from "../../assets/Minus.svg";
+import HandleIcon from "../../assets/Handle.svg";
+import { Link } from "react-router-dom";
+import useClients from "./useClients";
+import { useContext } from "react";
+import { Context } from "../../context";
+import { ClientType } from "../../enum";
+import Skeleton from "react-loading-skeleton";
+import "react-loading-skeleton/dist/skeleton.css";
+import { enqueueSnackbar } from "notistack";
+import { Tabs } from "../../enum";
+import useDrag from "../../components/core/DraggableList/useDrag";
+import useModifyOrder, { OrderEntities } from "../../hooks/useModifyOrder";
+
+const Clients = () => {
+  const { setShowConfirmationModal, tabs } = useContext(Context);
+
+  const {
+    // QuickActions
+    actions,
+
+    // New Client
+    showNewClientInputs,
+    setShowNewClientInputs,
+    newClientInfo,
+    setNewClientInfo,
+    saveClient,
+
+    // Editing tools
+    showEditingTools,
+    setShowEditingTools,
+
+    // Edit existing client
+    showEditClient,
+    setShowEditClient,
+    editClientInfo,
+    setEditClientInfo,
+    editClient,
+
+    //Others
+    clients,
+    isLoading,
+    isFetching,
+    isPending,
+    clientsError,
+
+    // Fn
+    refetchClients,
+    deleteClient,
+  } = useClients(enqueueSnackbar);
+
+  const { changeOrder, isOrderLoading } = useModifyOrder(enqueueSnackbar);
+
+  const { list, handleDragStart, handleDragOver, handleDrop } = useDrag({
+    items: clients,
+    // @ts-expect-error-err
+    onListChange: (elements) => {
+      changeOrder({
+        entity: OrderEntities.COMPANIES,
+        elements,
+      });
+    },
+  });
+
+  if (isLoading || isFetching || isPending || isOrderLoading) {
+    return (
+      <div className="w-full flex flex-col items-start justify-start my-8">
+        <Skeleton
+          count={2}
+          inline
+          baseColor={"#e6edf0"}
+          width={120}
+          height={30}
+          className="mr-10 my-5"
+        />
+
+        <Skeleton
+          count={1}
+          inline
+          baseColor={"#e6edf0"}
+          width={100}
+          height={35}
+          className="mr-10 my-5"
+        />
+
+        <div>
+          <Skeleton
+            count={5}
+            baseColor={"#e6edf0"}
+            width={150}
+            height={30}
+            className="my-1"
+          />
+        </div>
+      </div>
+    );
+  }
+
+  if (clientsError) {
+    // @ts-expect-error-error
+    if (clientsError?.response?.status == 500) {
+      return (
+        <div className="w-full flex flex-col items-start justify-start my-8">
+          Something went wrong!
+          <button onClick={() => refetchClients()}>Retry</button>
+        </div>
+      );
+    } else {
+      enqueueSnackbar(clientsError?.message || "Something went wrong!", {
+        variant: "error",
+      });
+    }
+  }
+
+  return (
+    <div className="w-fit ml-4">
+      {/* Actions */}
+      <QuickActions
+        actions={
+          tabs &&
+          Array.isArray(tabs) &&
+          // @ts-expect-error-err
+          tabs?.find((item) => item.tabName === Tabs.CLIENTS)?.canEdit
+            ? actions
+            : undefined
+        }
+      />
+
+      {/* Title */}
+      <h1 className="w-fit text-2xl my-8">Cliente</h1>
+
+      {/* New Client */}
+      {showNewClientInputs && (
+        <div className="my-8">
+          <Input
+            label={"Nome Cliente"}
+            inputName={"Nome Cliente"}
+            type="text"
+            value={newClientInfo.label}
+            onChange={(e) => {
+              setNewClientInfo((prev) => ({
+                ...prev,
+                label: e.target.value,
+              }));
+            }}
+          />
+          <Input
+            label={"Codice Cliente"}
+            inputName={"Edit Cliente"}
+            value={newClientInfo.code}
+            type="text"
+            onChange={(e) => {
+              setNewClientInfo((prev) => ({ ...prev, code: e.target.value }));
+            }}
+          />
+          {/* Buttons */}
+          <SaveCancelButtons
+            onCancel={() => {
+              setShowNewClientInputs(false);
+              setNewClientInfo({ label: "", code: "" });
+            }}
+            onSave={saveClient}
+          />
+        </div>
+      )}
+
+      {/* List of clients */}
+      <ul className="flex flex-col list-disc">
+        {Array.isArray(list) &&
+          list?.map((client: ClientType, ind: number) => (
+            <li
+              key={`unique_clients_${ind}`}
+              className="w-fit"
+              draggable
+              onDragStart={(e) => handleDragStart(e, ind)}
+            >
+              <div>
+                <div className="flex flex-row">
+                  {showEditingTools && (
+                    <div className="flex flex-row gap-2 mr-2">
+                      <img
+                        draggable={false}
+                        onDragOver={handleDragOver}
+                        onDrop={handleDrop}
+                        data-index={ind}
+                        src={HandleIcon}
+                        alt="Handle Icon"
+                        className="w-[21px] cursor-pointer"
+                      />
+
+                      <img
+                        src={EditIcon}
+                        alt="Edit Icon"
+                        className="w-[21px] cursor-pointer"
+                        onClick={() => {
+                          setEditClientInfo((prev) => ({
+                            ...prev,
+                            label: client.label,
+                            code: client.code,
+                          }));
+                          setShowEditClient({ status: true, row: ind });
+                        }}
+                      />
+                      <img
+                        src={MinusIcon}
+                        alt="Minus Icon"
+                        className="w-[21px] cursor-pointer"
+                        onClick={() => {
+                          setShowConfirmationModal?.({
+                            status: true,
+                            type: "error",
+                            text: `Non puoi cancellare ${client.label}?`,
+                            onContinue: () => {
+                              deleteClient(client.id.toString());
+                            },
+                            onCancel: () => {
+                              setShowEditClient((prev) => ({
+                                ...prev,
+                                status: false,
+                              }));
+                            },
+                          });
+                        }}
+                      />
+                    </div>
+                  )}
+
+                  <Link to={`/clients/${client.id}`} className="text-blue">
+                    {`[${client.code}] ${client.label}`}
+                  </Link>
+                </div>
+
+                {showEditClient?.status && showEditClient?.row === ind && (
+                  <div className="my-8">
+                    <Input
+                      label={"Nome Cliente"}
+                      inputName={"Edit Cliente"}
+                      value={editClientInfo.label}
+                      type="text"
+                      onChange={(e) => {
+                        setEditClientInfo((prev) => ({
+                          ...prev,
+                          label: e.target.value,
+                        }));
+                      }}
+                    />
+                    <Input
+                      label={"Codice Cliente"}
+                      inputName={"Edit Cliente"}
+                      value={editClientInfo.code}
+                      type="text"
+                      onChange={(e) => {
+                        setEditClientInfo((prev) => ({
+                          ...prev,
+                          code: e.target.value,
+                        }));
+                      }}
+                    />
+                    {/* Buttons */}
+                    <SaveCancelButtons
+                      onCancel={() => {
+                        setShowEditClient({ status: false, row: 0 });
+                        setShowEditingTools(false);
+                      }}
+                      onSave={() => {
+                        editClient(client.id);
+                      }}
+                    />
+                  </div>
+                )}
+              </div>
+            </li>
+          ))}
+      </ul>
+    </div>
+  );
+};
+
+export default Clients;

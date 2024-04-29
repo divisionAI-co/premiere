@@ -1,0 +1,109 @@
+import Input from "../Input";
+import CheckboxOptions, { OptionType } from "../CheckBoxOptions";
+import Select from "../Select";
+
+export enum FieldTypes {
+  INPUT = "INPUT",
+  CHECKBOX = "CHECKBOX",
+  DIMENSION = "DIMENSION",
+  SELECTION = "SELECTION",
+}
+
+const renderInput = ({
+  fieldName: key,
+  value,
+  label,
+  fieldType,
+  handleInputChange,
+  options,
+  isInputRadio,
+  pattern,
+}: {
+  fieldName: string;
+  value: string | OptionType[];
+  label: string;
+  fieldType: FieldTypes;
+  handleInputChange: (
+    e: {
+      target: { name: string; value: string | OptionType };
+    },
+    key?: number
+  ) => void;
+  options: OptionType[];
+  isInputRadio: boolean;
+  pattern: string;
+}) => {
+  switch (fieldType) {
+    case FieldTypes.INPUT: {
+      return (
+        <Input
+          key={`${key}_formValues_1`}
+          inputName={key}
+          type="text"
+          label={label}
+          value={value as string}
+          onChange={handleInputChange}
+          pattern={pattern}
+        />
+      );
+    }
+    case FieldTypes.CHECKBOX: {
+      return (
+        <CheckboxOptions
+          key={`${key}_formValues_2`}
+          label={label}
+          options={options}
+          selectedValues={value as OptionType[]}
+          type={isInputRadio ? "RADIO" : "CHECKBOX"}
+          onBoxCheck={(val: OptionType) => {
+            handleInputChange({
+              target: {
+                name: key,
+                value: val,
+              },
+            });
+          }}
+        />
+      );
+    }
+    case FieldTypes.DIMENSION: {
+      return (
+        <div className="flex flex-row gap-3">
+          {[0, 1, 2].map((it) => {
+            return (
+              <div className="flex flex-row gap-3 items-end">
+                <Input
+                  key={`${key}_formValues_3`}
+                  inputName={key}
+                  type="text"
+                  label={label}
+                  value={value?.[it] as string}
+                  onChange={(e) => handleInputChange(e, it)}
+                />
+                {it < 2 && "X"}
+              </div>
+            );
+          })}
+        </div>
+      );
+    }
+
+    case FieldTypes.SELECTION: {
+      return (
+        <Select
+          key={`${key}_formValues_3`}
+          name={key}
+          label={label}
+          options={options}
+          selectedOption={value}
+          onOptionSelect={(val: OptionType) => {
+            console.log(val, "value,");
+            handleInputChange(val);
+          }}
+        />
+      );
+    }
+  }
+};
+
+export default renderInput;

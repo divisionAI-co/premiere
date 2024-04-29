@@ -1,0 +1,63 @@
+import { useState } from "react";
+import Bin from "../../../assets/Bin.svg";
+
+const FilesInput = ({ limit = 2, preFilledFiles = [] }) => {
+  const [files, setFiles] = useState(preFilledFiles);
+
+  const handleChange = (event) => {
+    const selectedFiles = Array.from(event.target.files);
+
+    // Filter out invalid file types
+    const validFiles = selectedFiles.filter(
+      (file) =>
+        file.type.startsWith("image/") || file.type === "application/pdf"
+    );
+
+    // Update files state with valid files
+    setFiles([...files, ...validFiles.slice(0, limit - files.length)]);
+  };
+
+  const handleRemove = (index) => {
+    const updatedFiles = [...files];
+    updatedFiles.splice(index, 1);
+    setFiles(updatedFiles);
+  };
+  return (
+    <div className="flex flex-row gap-4">
+      {files.map((file, index) => (
+        <div key={index} style={{ position: "relative", marginBottom: "10px" }}>
+          {file.type.startsWith("image/") ? (
+            <img
+              src={URL.createObjectURL(file)}
+              alt={file.name}
+              className="w-[122px]"
+            />
+          ) : (
+            <iframe
+              src={URL.createObjectURL(file)}
+              title={file.name}
+              className="w-[122px]"
+            />
+          )}
+          <span>{file.name}</span>
+          <button
+            onClick={() => handleRemove(index)}
+            className="cursor-pointer"
+          >
+            <img src={Bin} alt="bin-icon" className="w-6" />
+          </button>
+        </div>
+      ))}
+      {files.length < limit && (
+        <input
+          type="file"
+          accept="image/*,.pdf"
+          onChange={handleChange}
+          multiple
+        />
+      )}
+    </div>
+  );
+};
+
+export default FilesInput;
