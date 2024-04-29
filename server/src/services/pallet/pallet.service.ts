@@ -5,7 +5,15 @@ import { generateEanCode } from '@services/storageObjectType/storageObjectType.u
 import { categoriseByTypes } from '@services/pallet/pallet.utils'
 
 const includes = {
-  location: { select: { warehouse: { select: { name: true, id: true } } } },
+  location: {
+    select: {
+      warehouse: { select: { name: true, id: true } },
+      coordinates: true,
+      note: true,
+    },
+
+  },
+  // note: true,
   storageObject: { include: { storageObjectType: true } }
 }
 
@@ -125,8 +133,9 @@ async function findAllPallets(
     currentPage: pagination.page,
     data: pallets?.map(({ location, storageObject, ...others }) => ({
       ...others,
+      ...location,
       warehouse: location.warehouse.name,
-      warehouseId: location.warehouse.id,
+      warehouseDetails: location.warehouse,
       storageObjectType: categoriseByTypes(storageObject)
     }))
   }
@@ -150,7 +159,7 @@ async function createPallet(palletDetails: {
   if (location && location.pallet.length && location.coordinates !== SPECIAL_LOCATION_COORDINATES) {
     throw new Error('Location coordinates are already used in this warehouse')
   }
-  if(isNaN(Number(palletDetails.dimension))) throw new Error('Invalid dimension')
+  if (isNaN(Number(palletDetails.dimension))) throw new Error('Invalid dimension')
   // validateDimensions(palletDetails.dimension)
   if (!palletDetails.code) {
     palletDetails.code = generateEanCode()
