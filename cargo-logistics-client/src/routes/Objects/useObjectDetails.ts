@@ -182,6 +182,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
   const typeActions = [
     {
       label: "Modifica",
+      id: "modify",
       onClick: () => {
         setTypeInputValues(typeDetails)
         setShowTypeInputs(true);
@@ -190,6 +191,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
     },
     {
       label: "Nuovo",
+      id: "nuovo",
       onClick: () => {
         setTypeInputValues({})
         setShowTypeInputs(true);
@@ -198,6 +200,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
     },
     {
       label: "Cancella",
+      id: "cancella",
       onClick: () => { },
     },
   ];
@@ -464,7 +467,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
   const addNewType = () => {
     const data = {
       name: typeInputValues.label || typeInputValues.name,
-      eanCode: typeInputValues.id,
+      eanCode: typeInputValues.id ?? typeInputValues.eanCode,
       description: typeInputValues.description,
       dimensions: typeInputValues.dimensions.join("x"),
       quantityType: typeInputValues.quantityType[0].value || "SINGLE",
