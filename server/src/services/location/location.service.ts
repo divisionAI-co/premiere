@@ -119,7 +119,7 @@ async function findAllLocations(
 }
 
 async function createLocation(locationDetails: { coordinates: string; warehouseId: string; note: string }) {
-  await validateLocationDetails(locationDetails)
+  await validateLocationDetails(locationDetails, 'create')
   return prismaClient.location.create({ data: locationDetails })
 }
 
@@ -154,7 +154,7 @@ async function modifyLocation(id: string, locationDetails: { coordinates: string
   if (!location) {
     throw new Error('Location not found.')
   }
-  await validateLocationDetails({ coordinates: locationDetails.coordinates, warehouseId: location.warehouseId })
+  await validateLocationDetails({ coordinates: locationDetails.coordinates, warehouseId: location.warehouseId }, 'update')
   return prismaClient.location.update({ where: { id }, data: locationDetails })
 }
 
