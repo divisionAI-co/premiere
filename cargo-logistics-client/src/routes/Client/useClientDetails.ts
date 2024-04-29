@@ -539,7 +539,7 @@ const useClientDetails = (
     },
     {
       name: "country",
-      label: "ITALY",
+      label: "NAZIONE",
       type: INPUT_TYPES.INPUT,
     },
   ];

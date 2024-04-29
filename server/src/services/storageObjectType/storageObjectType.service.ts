@@ -23,7 +23,9 @@ const includes = {
               coordinates: true,
               warehouse: true
             }
-          }
+          },
+          code: true,
+          id: true
         }
       },
       department: {

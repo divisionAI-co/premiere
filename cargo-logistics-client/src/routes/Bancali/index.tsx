@@ -273,9 +273,7 @@ const Bancali = () => {
     mutationKey: ["pallets"],
     mutationFn: async () => {
       try {
-        if (!selectedRow) {
-          return;
-        }
+        if (selectedRow === undefined) return;
         const res = await axios.delete(
           `${process.env.REACT_URI}/api/pallets/${pallets[selectedRow].id}`
         );
