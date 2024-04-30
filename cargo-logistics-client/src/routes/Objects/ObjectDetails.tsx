@@ -373,18 +373,20 @@ const ObjectDetails = () => {
                     preFilledFiles={selectedObject?.images}
                   />
                   {objectFields?.map((field) => {
-                    return renderInput({
-                      fieldName: field.fieldName,
-                      value: objectInputValues[field.fieldName],
-                      label: field.label,
-                      fieldType: field.fieldType,
-                      options: field.options,
-                      handleInputChange: (e, key) => {
-                        handleInputChange(e, key, true);
-                      },
-                      isInputRadio: field.isInputRadio,
-                      pattern: field.pattern,
-                    });
+                    if(typeDetails.quantityType.find(item => item.value === "MULTIPLE") && field.fieldName === "quantity" || field.fieldName !== "quantity") {
+                      return renderInput({
+                        fieldName: field.fieldName,
+                        value: objectInputValues[field.fieldName],
+                        label: field.label,
+                        fieldType: field.fieldType,
+                        options: field.options,
+                        handleInputChange: (e, key) => {
+                          handleInputChange(e, key, true);
+                        },
+                        isInputRadio: field.isInputRadio,
+                        pattern: field.pattern,
+                      });
+                  }
                   })}
                   <SaveCancelButtons
                     onCancel={() => {

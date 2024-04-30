@@ -559,7 +559,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
       note: objectInputValues[objectFieldNames.note],
       description: "description",
       company: objectInputValues[objectFieldNames.company].value,
-      quantity: parseInt(objectInputValues[objectFieldNames.quantity]),
+      quantity: typeDetails.quantityType.find(item => item.value === 'MULTIPLE') ? parseInt(objectInputValues[objectFieldNames.quantity]) : 1,
       state: objectInputValues[objectFieldNames.state].value,
       origin: objectInputValues[objectFieldNames.origin],
       storageObjectTypeId: id,
