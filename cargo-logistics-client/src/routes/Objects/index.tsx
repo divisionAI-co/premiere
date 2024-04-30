@@ -13,6 +13,7 @@ import { Tabs } from "../../enum";
 import renderInput from "../../components/core/RenderInput";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
 import FilesInput from "../../components/core/FilesInput";
+import moment from "moment";
 
 const Objects = () => {
   const {
@@ -152,6 +153,10 @@ const Objects = () => {
                                   <tbody>
                                     {Array.isArray(item.storageObjects) &&
                                       item?.storageObjects?.map((row, index) => {
+                                        row.entryDate = row.entryDate.includes('.') ? moment(row.entryDate).format('DD/MM/YYYY') : row.entryDate;
+                                        row.updatedAt = row.updatedAt.includes('.') ? moment(row.updatedAt).format('DD/MM/YYYY') : row.updatedAt;
+                                        row["magazine"] = row.pallet.location.warehouse.name
+                                        row["position"] = row.pallet.location.coordinates;
                                         return (
                                           <>
                                             <tr key={index} className={`mx-8`}>
