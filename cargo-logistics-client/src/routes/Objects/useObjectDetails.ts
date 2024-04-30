@@ -276,6 +276,22 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
     },
   });
 
+  const handleDimensionChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    key?: number,
+    isCreatingNewObject?: boolean
+  ) => {
+    const oldSplitted = typeInputValues[e.target.name]?.split('x')
+    const newValueArray = Array.from({ length: 3 }, (_, index) => oldSplitted?.[index] ?? '0');
+
+    //Add new dimension value to specific location
+    newValueArray[key] = e.target.value;
+    console.log("Dimension changed", newValueArray.join('x'))
+
+    const setterCallback = (prev) => ({ ...prev, [e.target.name]: newValueArray.join('x') })
+    isCreatingNewObject ? setObjectInputValues(setterCallback) : setTypeInputValues(setterCallback);
+  }
+
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement>,
     key?: number,
@@ -371,7 +387,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
       name: typeInputValues.label || typeInputValues.name,
       eanCode: typeInputValues.id ?? typeInputValues.eanCode,
       description: typeInputValues.description,
-      dimensions: typeInputValues.dimensions.join("x"),
+      dimensions: Array.isArray(typeInputValues.dimensions) ? typeInputValues.dimensions.join("x") : typeInputValues.dimensions,
       quantityType: typeInputValues.quantityType[0].value || "SINGLE",
     };
 
@@ -620,6 +636,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
     objectActions,
     objectFields,
     handleInputChange,
+    handleDimensionChange,
     showBarCode,
     setShowBarCode,
     showTypeInputs,

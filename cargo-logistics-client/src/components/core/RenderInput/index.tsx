@@ -15,6 +15,7 @@ const renderInput = ({
   label,
   fieldType,
   handleInputChange,
+  handleDimensionChange,
   options,
   isInputRadio,
   pattern,
@@ -24,6 +25,12 @@ const renderInput = ({
   label: string;
   fieldType: FieldTypes;
   handleInputChange: (
+    e: {
+      target: { name: string; value: string | OptionType };
+    },
+    key?: number
+  ) => void;
+  handleDimensionChange?: (
     e: {
       target: { name: string; value: string | OptionType };
     },
@@ -75,10 +82,12 @@ const renderInput = ({
                 <Input
                   key={`${key}_formValues_3`}
                   inputName={key}
-                  type="text"
+                  type="number"
                   label={label}
-                  value={value?.[it] as string}
-                  onChange={(e) => handleInputChange(e, it)}
+                  value={value?.split("x")?.[it] as string}
+                  onChange={(e) => {
+                    handleDimensionChange?.(e, it)
+                  }}
                 />
                 {it < 2 && "X"}
               </div>

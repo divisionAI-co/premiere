@@ -15,6 +15,7 @@ import TryAgain from "../../components/core/TryAgain";
 import ObjectDetailsShimmering from "./ObjectDetailsShimmering";
 import FilesInput from "../../components/core/FilesInput";
 
+
 const ObjectDetails = () => {
   const { typeId } = useParams();
 
@@ -33,6 +34,7 @@ const ObjectDetails = () => {
     objectActions,
     objectFields,
     handleInputChange,
+    handleDimensionChange,
     showBarCode,
     setShowBarCode,
     showTypeInputs,
@@ -60,7 +62,6 @@ const ObjectDetails = () => {
 
     isModifyingObject,
     setIsModifyingObject,
-
     handleTypeFilesChange,
     handleObjectTypeFilesChange,
   } = useObjectDetails(typeId ?? "", enqueueSnackbar, navigate);
@@ -175,7 +176,7 @@ const ObjectDetails = () => {
             </div>
             {showTypeInputs ? (
               <div className="flex flex-col justify-center">
-                <FilesInput limit={4} onFilesChange={handleTypeFilesChange} />
+                 <FilesInput limit={4} onFilesChange={handleTypeFilesChange} />
 
                 {typeFields?.map((field) => {
                   return renderInput({
@@ -185,6 +186,7 @@ const ObjectDetails = () => {
                     fieldType: field.fieldType,
                     options: field.options,
                     handleInputChange,
+                    handleDimensionChange,
                     isInputRadio: field.isInputRadio,
                     pattern: field?.pattern,
                   });
