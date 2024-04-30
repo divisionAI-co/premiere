@@ -6,7 +6,7 @@ import QuickActions from "../../components/QuickActions";
 import renderInput from "../../components/core/RenderInput";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
 import useObjectDetails from "./useObjectDetails";
-import { useContext } from "react";
+import { useContext, useEffect } from "react";
 import { Context } from "../../context";
 import { Tabs } from "../../enum";
 import ImagePlaceholder from "../../assets/ImagePlaceholder.png";
@@ -33,7 +33,9 @@ const ObjectDetails = () => {
     typeFields,
     objectActions,
     objectFields,
+    separateFields,
     handleInputChange,
+    handleDimensionChange,
     showBarCode,
     setShowBarCode,
     showTypeInputs,
@@ -56,6 +58,10 @@ const ObjectDetails = () => {
     selectedObject,
     setSelectedObject,
 
+    showSeparate,
+    setShowSeparate,
+
+
     isModifyingType,
     setIsModifyingType,
 
@@ -64,6 +70,7 @@ const ObjectDetails = () => {
 
     handleTypeFilesChange,
     handleObjectTypeFilesChange,
+    separateObject,
   } = useObjectDetails(typeId ?? "", enqueueSnackbar, navigate);
 
   if (isLoadingTypeDetails) {
@@ -78,31 +85,31 @@ const ObjectDetails = () => {
     <div className="my-18">
       <div className="flex flex-row border-b-2 border-blue py-2">
         <div className="flex flex-row items-center gap-4 ml-xl">
-            <div>Tipo:</div>
-            <QuickActions
-              hasBorderBottom={false}
-              actions={
-                tabs &&
+          <div>Tipo:</div>
+          <QuickActions
+            hasBorderBottom={false}
+            actions={
+              tabs &&
                 Array.isArray(tabs) &&
                 // @ts-expect-error-err
                 tabs?.find((item) => item.tabName === Tabs.OBJECTS)?.canEdit
-                  ? typeActions
-                  : undefined
-              }
-            />
-            <div className="h-2 w-2 rounded-full bg-black"></div>
-            <div>Istanza:{" "}</div>
-            <QuickActions
-              hasBorderBottom={false}
-              actions={
-                tabs &&
+                ? typeActions
+                : undefined
+            }
+          />
+          <div className="h-2 w-2 rounded-full bg-black"></div>
+          <div>Istanza:{" "}</div>
+          <QuickActions
+            hasBorderBottom={false}
+            actions={
+              tabs &&
                 Array.isArray(tabs) &&
                 // @ts-expect-error-err
                 tabs?.find((item) => item.tabName === Tabs.OBJECTS)?.canEdit
-                  ? objectActions
-                  : undefined
-              }
-            />
+                ? objectActions
+                : undefined
+            }
+          />
         </div>
       </div>
 
@@ -251,9 +258,8 @@ const ObjectDetails = () => {
                     return (
                       <tr
                         key={index}
-                        className={`mx-8 ${
-                          row.id == selectedObject.id ? "bg-gray-200" : ""
-                        }`}
+                        className={`mx-8 ${row.id == selectedObject.id ? "bg-gray-200" : ""
+                          }`}
                         onClick={() => {
                           setSelectedObject({ ...row, index: index });
                         }}
@@ -314,6 +320,40 @@ const ObjectDetails = () => {
                     )} */}
             </div>
             <div>
+
+              {
+                showSeparate && selectedObject.quantity > 1 && (
+                  <>
+                    {separateFields?.map((field) => {
+                      return renderInput({
+                        fieldName: field.fieldName,
+                        value: objectInputValues[field.fieldName],
+                        label: field.label,
+                        fieldType: field.fieldType,
+                        options: field.options,
+                        handleInputChange: (e, key) => {
+                          handleInputChange(e, key, true);
+                        },
+                        isInputRadio: field.isInputRadio,
+                        pattern: field.pattern,
+                      });
+                    })}
+                    <SaveCancelButtons
+                      onCancel={() => {
+                        setShowTypeInputs(false);
+                        setTypeInputValues({});
+                        setIsModifyingType(false);
+                        setShowSeparate(false)
+                      }}
+                      onSave={separateObject}
+                    />
+                  </>
+                )
+              }
+
+
+
+
               {!showObjectInputs && (
                 <FilesViewer files={selectedObject?.images} />
               )}

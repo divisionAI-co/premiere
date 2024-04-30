@@ -7,6 +7,7 @@ export enum FieldTypes {
   CHECKBOX = "CHECKBOX",
   DIMENSION = "DIMENSION",
   SELECTION = "SELECTION",
+  NUMBER = "NUMBER",
 }
 
 const renderInput = ({
@@ -15,6 +16,7 @@ const renderInput = ({
   label,
   fieldType,
   handleInputChange,
+  handleDimensionChange,
   options,
   isInputRadio,
   pattern,
@@ -24,6 +26,12 @@ const renderInput = ({
   label: string;
   fieldType: FieldTypes;
   handleInputChange: (
+    e: {
+      target: { name: string; value: string | OptionType };
+    },
+    key?: number
+  ) => void;
+  handleDimensionChange?: (
     e: {
       target: { name: string; value: string | OptionType };
     },
@@ -40,6 +48,19 @@ const renderInput = ({
           key={`${key}_formValues_1`}
           inputName={key}
           type="text"
+          label={label}
+          value={value as string}
+          onChange={handleInputChange}
+          pattern={pattern}
+        />
+      );
+    }
+    case FieldTypes.NUMBER: {
+      return (
+        <Input
+          key={`${key}_formValues_1`}
+          inputName={key}
+          type="number"
           label={label}
           value={value as string}
           onChange={handleInputChange}
@@ -75,10 +96,12 @@ const renderInput = ({
                 <Input
                   key={`${key}_formValues_3`}
                   inputName={key}
-                  type="text"
+                  type="number"
                   label={label}
-                  value={value?.[it] as string}
-                  onChange={(e) => handleInputChange(e, it)}
+                  value={value?.split("x")?.[it] as string}
+                  onChange={(e) => {
+                    handleDimensionChange?.(e, it)
+                  }}
                 />
                 {it < 2 && "X"}
               </div>
@@ -97,7 +120,6 @@ const renderInput = ({
           options={options}
           selectedOption={value}
           onOptionSelect={(val: OptionType) => {
-            console.log(val, "value,");
             handleInputChange(val);
           }}
         />

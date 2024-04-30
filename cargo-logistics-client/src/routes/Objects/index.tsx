@@ -38,6 +38,7 @@ const Objects = () => {
     showTypeInputs,
     typeFields,
     handleInputChange,
+    handleDimensionChange,
     typeInputValues,
     setShowTypeInputs,
     setTypeInputValues,
@@ -80,7 +81,8 @@ const Objects = () => {
                       fieldType: field.fieldType,
                       options: field.options,
                       handleInputChange,
-                      isInputRadio: field.isInputRadio,
+                      handleDimensionChange,
+              isInputRadio: field.isInputRadio,
                       pattern: field?.pattern,
                     });
                   })}

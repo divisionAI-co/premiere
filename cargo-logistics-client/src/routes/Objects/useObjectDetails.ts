@@ -12,6 +12,8 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
 
   const [selectedObject, setSelectedObject] = useState({})
   const [isModifyingType, setIsModifyingType] = useState(false)
+  const [showSeparate, setShowSeparate] = useState(false)
+
   const [isModifyingObject, setIsModifyingObject] = useState(false)
   const [typeFiles, setTypeFiles] = useState<Blob[]>([])
   const [objectFiles, setObjectFiles] = useState<Blob[]>([])
@@ -187,7 +189,12 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
     },
     {
       label: "Separa",
-      onClick: () => { },
+      onClick: () => {
+        setShowObjectInputs(false);
+        setIsModifyingObject(false);
+        setIsModifyingType(false);
+        setShowSeparate(true)
+       },
     },
   ];
 
@@ -329,6 +336,22 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
     },
   });
 
+  const handleDimensionChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    key?: number,
+    isCreatingNewObject?: boolean
+  ) => {
+    const oldSplitted = typeInputValues[e.target.name]?.split('x')
+    const newValueArray = Array.from({ length: 3 }, (_, index) => oldSplitted?.[index] ?? '0');
+
+    //Add new dimension value to specific location
+    newValueArray[key] = e.target.value;
+    console.log("Dimension changed", newValueArray.join('x'))
+
+    const setterCallback = (prev) => ({ ...prev, [e.target.name]: newValueArray.join('x') })
+    isCreatingNewObject ? setObjectInputValues(setterCallback) : setTypeInputValues(setterCallback);
+  }
+
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement>,
     key?: number,
@@ -435,7 +458,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
       name: typeInputValues.label || typeInputValues.name,
       eanCode: typeInputValues.id ?? typeInputValues.eanCode,
       description: typeInputValues.description,
-      dimensions: typeInputValues.dimensions.join("x"),
+      dimensions: Array.isArray(typeInputValues.dimensions) ? typeInputValues.dimensions.join("x") : typeInputValues.dimensions,
       quantityType: typeInputValues.quantityType[0].value || "SINGLE",
     };
 
@@ -564,6 +587,46 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
     objectMutate({ action: ACTION_TYPES.EDIT, data, id: selectedObject.id });
   };
 
+  const separateObject = () => {
+    let newQuantity = parseInt(objectInputValues[objectFieldNames.quantity])
+    let oldQuantity = parseInt(selectedObject[objectFieldNames.quantity])
+
+    if(newQuantity <= 0) {
+      return enqueueSnackbar(
+        "La quantità da separare deve essere maggiore di 0",
+        {variant: "error" }
+      );
+    }
+    if(newQuantity >= oldQuantity) {
+      return enqueueSnackbar(
+        "La quantità da separare deve essere minore della quantità totale dell'oggetto",
+        {variant: "error" }
+      );
+    }
+
+    const data = {
+      quantity: oldQuantity - newQuantity,
+      state: selectedObject[objectFieldNames.state],
+    };    
+    objectMutate({ action: ACTION_TYPES.EDIT, data, id: selectedObject.id });
+
+    const newData = {
+      name: objectInputValues[objectFieldNames.id] || "",
+      note: selectedObject[objectFieldNames.note],
+      description: "description",
+      company: selectedObject[objectFieldNames.company],
+      quantity: newQuantity,
+      state: selectedObject[objectFieldNames.state],
+      origin: selectedObject[objectFieldNames.origin],
+      storageObjectTypeId: id,
+      palletId: selectedObject[objectFieldNames.pallet].id,
+      departmentId: selectedObject[objectFieldNames.department].id,
+    };
+
+    objectMutate({ action: ACTION_TYPES.ADD, data: newData });
+
+    setShowSeparate(false);
+  }
 
   const typeFieldNames = {
     name: "label",
@@ -586,6 +649,11 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
     state: "state",
     note: "note",
   };
+
+  const objectSeperateFieldNames = {
+    id: "id",
+    quantity: 'quantity',
+  }
 
   const typeFields = [
     {
@@ -618,6 +686,20 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
         { label: "Singolo", value: "SINGLE" },
       ],
       isInputRadio: true,
+    },
+  ];
+
+  const separateFields = [
+    {
+      fieldName: objectSeperateFieldNames.id,
+      label: "NEW ID",
+      fieldType: FieldTypes.NUMBER,
+      // pattern: '^[A-Z0-9]{0,5}$'
+    },
+    {
+      fieldName: objectSeperateFieldNames.quantity,
+      label: "PEZZI DA PRENDERE",
+      fieldType: FieldTypes.NUMBER,
     },
   ];
 
@@ -695,10 +777,13 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
     objectActions,
     objectFields,
     handleInputChange,
+    handleDimensionChange,
     showBarCode,
     setShowBarCode,
     showTypeInputs,
+    showSeparate,
     setShowTypeInputs,
+    setShowSeparate,
     showObjectInputs,
     setShowObjectInputs,
     columns,
@@ -727,7 +812,9 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
     setIsModifyingObject,
 
     handleTypeFilesChange,
-    handleObjectTypeFilesChange
+    handleObjectTypeFilesChange,
+    separateFields,
+    separateObject,
   };
 };
 
