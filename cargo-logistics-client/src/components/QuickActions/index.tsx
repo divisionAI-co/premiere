@@ -17,11 +17,11 @@ const QuickActions: React.FC<QuickActionsProps> = ({ actions, hasBorderBottom = 
 
   return (
     <div className={`flex flex-row gap-2 justify-start ${hasBorderBottom? 'border-b-2 border-blue my-18': ''}`}>
-      <div className="flex flex-row gap-2 ml-xl">
+      <div className={`flex flex-row gap-2 ${hasBorderBottom? 'ml-xl': '' }`}>
           {actions?.map((action, ind) => {
             return (
               <div key={`quick_actions_${ind}`}
-                className={`flex flex-row justify-between gap-2 ${hasBorderBottom ? 'mb-2' : ''}`}>
+                className={`flex flex-row justify-between gap-2 ${hasBorderBottom ? 'my-2' : ''}`}>
                 <div
                   key={`actions_${ind}`}
                   onClick={() => {
