@@ -42,7 +42,7 @@ const ObjectDetails = () => {
     setShowTypeInputs,
     showObjectInputs,
     setShowObjectInputs,
-    columns,
+    objectColumns,
     setTypeInputValues,
     typeInputValues,
 
@@ -130,7 +130,7 @@ const ObjectDetails = () => {
                   }));
                 }}
               />
-            {/* {showBarCode.typeBarcode && (
+            {showBarCode.typeBarcode && (
               <Barcode
                 className="flex w-full justify-center"
                 value={typeDetails?.eanCode}
@@ -138,7 +138,7 @@ const ObjectDetails = () => {
                 // @ts-expect-error-err
                 renderer="svg"
               />
-            )} */}
+            )}
             </div>
             <div className="flex">
               <div className="basis-auto">
@@ -239,58 +239,58 @@ const ObjectDetails = () => {
               </div>
             </div>
             <div className="basis mt-10">
-              <table>
-                <thead>
-                  <tr>
-                    {columns?.map((item) => {
-                      return (
-                        <th
-                          key={`bancali_table_column_name${item.label}`}
-                          className="mx-8"
-                        >
-                          {item.label}
-                        </th>
-                      );
-                    })}
-                  </tr>
-                </thead>
-                <tbody>
-                  {typeDetails?.storageObjects?.map((row, index) => {
-                    return (
-                      <tr
-                        key={index}
-                        className={`mx-8 ${row.id == selectedObject.id ? "bg-gray-200" : ""
-                          }`}
-                        onClick={() => {
-                          setSelectedObject({ ...row, index: index });
-                        }}
-                      >
-                        {columns.map((it, ind) => {
-                          return (
-                            <td key={`row_${ind}_cell`}>
-                              {it.key === "isFlagged" ? (
-                                <img
-                                  src={FlagSmall}
-                                  alt=""
-                                  className="w-6 h-6 border"
-                                />
-                              ) : it.key === "image" ? (
-                                <img
-                                  src={row[it.key] ?? ImagePlaceholder}
-                                  alt=""
-                                  className="w-6 h-6 border"
-                                />
-                              ) : (
-                                row[it.key]
-                              )}
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+              {
+                Array.isArray(typeDetails?.storageObjects) &&
+                <table className="min-w-full leading-normal">
+                  <thead className="border-b-2 border-gray">
+                    <tr>
+                      {objectColumns?.map((item) => {
+                        return (
+                          <th
+                            key={`bancali_table_column_name${item.label}`}
+                            className="pr-3 py-2 text-left text-xs font-bold tracking-wider"
+                          >
+                            {item.label}
+                          </th>
+                        );
+                      })}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {typeDetails?.storageObjects?.map((row, index) => {
+                        return (
+                          <>
+                            <tr key={index} className={`mx-8`}>
+                              {objectColumns.map((it, ind) => {
+                                return (
+                                  <td className="py-2 text-left text-xs" key={`row_${ind}_cell`}>
+                                    {it.key === "isFlagged" ? (
+                                      <img
+                                        src={FlagSmall}
+                                        alt=""
+                                        className="width-6 h-6"
+                                      />
+                                    ) : it.key === "image" ? (
+                                      <img
+                                        src={row[it.key]}
+                                        alt=""
+                                        className="width-6 h-6 border"
+                                      />
+                                      ) : (
+                                          <>
+                                              {it?.key2? (it?.key3? row[it.key][it.key2][it.key3] : row[it.key][it.key2]) : row[it.key]}
+                                          </>
+                                    )}
+                                  </td>
+                                );
+                              })}
+                            </tr>
+                          </>
+                        );
+                      })}
+                  </tbody>
+                </table>
+              }
             </div>
           </div>
           <div className="basis-1/3">
@@ -307,7 +307,7 @@ const ObjectDetails = () => {
                       }));
                     }}
                   />
-                  {/* {showBarCode.objectBarcode &&
+                  {showBarCode.objectBarcode &&
                     typeDetails?.storageObjects?.[selectedObject.index]?.eanCode && (
                       <Barcode
                         className="flex w-full justify-center"
@@ -318,7 +318,7 @@ const ObjectDetails = () => {
                         // @ts-expect-error-err
                         renderer="svg"
                       />
-                    )} */}
+                    )}
             </div>
             <div>
 

@@ -119,7 +119,7 @@ const MagazineDetails = () => {
                                       <img
                                         src={row[it.key]}
                                         alt=""
-                                        className="w-6 h-6 border"
+                                        className="width-6 h-6 border"
                                       />
                                     ) : (
                                       row[it.key]
