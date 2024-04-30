@@ -15,6 +15,7 @@ import TryAgain from "../../components/core/TryAgain";
 import BancaliShimmering from "./BancaliShimmering";
 import { enqueueSnackbar } from "notistack";
 import EditBancale from "./EditBancale";
+import { bancaliColumns } from "../Objects/constants";
 import noteImg from "../../assets/noteIcon.png";
 import FilesViewer from "../../components/core/FilesViewer";
 
@@ -59,37 +60,6 @@ const Bancali = () => {
     {
       label: "Sposta Flaggati",
       onClick: () => {},
-    },
-  ];
-
-  const columns = [
-    {
-      label: "F",
-      key: "isFlagged",
-    },
-    {
-      label: "Im",
-      key: "image",
-    },
-    {
-      label: "N",
-      key: "note",
-    },
-    {
-      label: "Codice",
-      key: "code",
-    },
-    {
-      label: "Data",
-      key: "date",
-    },
-    {
-      label: "Magazzino",
-      key: "magazine",
-    },
-    {
-      label: "Posizione",
-      key: "position",
     },
   ];
 
@@ -250,192 +220,231 @@ const Bancali = () => {
       />
 
       {/* Title */}
-      <h1 className="w-fit text-2xl my-8 ml-4">Bancali</h1>
+      <h1 className="flex page-title text-2xl my-8 ml-4">Bancali</h1>
 
-      {/* Separate screen */}
-      <div className="flex flex-row justify-between">
-        {/* Left side */}
-        <div>
-          {/* MAGAZZINI PREMIERE */}
-          <div className="w-full justify-start">
-            <h3 className="w-fit my-4">MAGAZZINI PREMIERE</h3>
-            {magazines &&
-              Array.isArray(magazines) &&
-              addTuttiOption(magazines)?.map((magazine, index) => {
-                return (
-                  <div
-                    key={magazine?.id ?? index}
-                    className="flex flex-row gap-2"
-                  >
-                    <input
-                      type="radio"
-                      checked={selectedRadioInput?.id == magazine?.id}
-                      onChange={(e) => {
-                        setSelectedRadioInput({
-                          id: magazine.id,
-                          label: e.target.value,
-                        });
-                      }}
-                    />
-                    {magazine?.label}
-                  </div>
-                );
-              })}
-          </div>
+      <div className="ml-xl">
+        {/* Separate screen */}
+        <div className="flex flex-row gap-3 justify-between">
+          {/* Left side */}
+          <div className="basis-2/3">
+            {/* MAGAZZINI PREMIERE */}
+            <div className="w-full justify-start">
+              <h3 className="w-fit my-4">MAGAZZINI PREMIERE</h3>
+              {magazines &&
+                Array.isArray(magazines) &&
+                addTuttiOption(magazines)?.map((magazine, index) => {
+                  return (
+                    <div
+                      key={magazine?.id ?? index}
+                      className="flex flex-row gap-2"
+                    >
+                      <input
+                        type="radio"
+                        checked={selectedRadioInput?.id == magazine?.id}
+                        onChange={(e) => {
+                          setSelectedRadioInput({
+                            id: magazine.id,
+                            label: e.target.value,
+                          });
+                        }}
+                      />
+                      {magazine?.label}
+                    </div>
+                  );
+                })}
+            </div>
 
-          {/* Table */}
-          <div className="mt-10">
-            <table>
-              <thead>
-                <tr>
-                  {columns?.map((item) => {
-                    return (
-                      <th
-                        key={`bancali_table_column_name${item.label}`}
-                        className="mx-8"
-                      >
-                        {item?.label}
-                      </th>
-                    );
-                  })}
-                </tr>
-              </thead>
-              <tbody>
-                {pallets &&
-                  Array.isArray(pallets) &&
-                  pallets?.map((row, index) => {
-                    return (
-                      <>
-                        <tr
-                          key={index}
-                          className={`mx-8 ${
-                            selectedRow === index && "bg-gray-200"
-                          }`}
-                          onClick={() => {
-                            setSelectedRow(index);
-                            setShowBarCode(false);
-                            setShowEdit(false);
-                          }}
+            {/* Table */}
+            <div className="mt-10">
+              <table className="min-w-full leading-normal">
+                <thead className="border-b-2 border-gray">
+                  <tr>
+                    {bancaliColumns?.map((item) => {
+                      return (
+                        <th
+                          key={`bancali_table_column_name${item.label}`}
+                          className="pr-3 py-2 text-left text-xs font-bold tracking-wider"
                         >
-                          {columns?.map((it, ind) => {
-                            return (
-                              <td key={`row_${ind}_cell`}>
-                                {it.key === "isFlagged" ? (
-                                  <img
-                                    src={row.flag ? FlagSelected : FlagSmall}
-                                    alt=""
-                                    className="w-6 h-6 border"
-                                    onClick={(event) => {
-                                      event.stopPropagation();
-                                      storePalletFlag(row.id, !row.flag);
-                                    }}
-                                  />
-                                ) : it.key === "image" ? (
-                                  <img
-                                    src={row[it.key]}
-                                    alt=""
-                                    className="w-6 h-6 border"
-                                  />
-                                ) : it.key === "note" ? (
-                                  <img
-                                    src={noteImg}
-                                    alt=""
-                                    width={15}
-                                    height={15}
-                                    className="w-6 h-6 border"
-                                    data-tip={row[it.key]}
-                                    title={row[it.key]}
-                                  />
-                                ) : (
-                                  row[it.key]
-                                )}
-                              </td>
-                            );
-                          })}
-                        </tr>
-                      </>
-                    );
-                  })}
-              </tbody>
-            </table>
+                          {item?.label}
+                        </th>
+                      );
+                    })}
+                  </tr>
+                </thead>
+                <tbody>
+                  {pallets &&
+                    Array.isArray(pallets) &&
+                    pallets?.map((row, index) => {
+                      return (
+                        <>
+                          <tr
+                            key={index}
+                            className={`mx-8 ${
+                              selectedRow === index && "bg-gray-200"
+                            }`}
+                            onClick={() => {
+                              setSelectedRow(index);
+                              setShowBarCode(false);
+                              setShowEdit(false);
+                            }}
+                          >
+                            {bancaliColumns.map((it, ind) => {
+                              return (
+                                <td
+                                  className="pr-2 text-left text-xs"
+                                  key={`row_${ind}_cell`}
+                                >
+                                  {it.key === "isFlagged" ? (
+                                    <img
+                                      src={FlagSmall}
+                                      alt=""
+                                      className="width-6 h-6"
+                                    />
+                                  ) : it.key === "image" ? (
+                                    <img
+                                      src={row[it.key]}
+                                      alt=""
+                                      className="width-6 h-6 border"
+                                    />
+                                  ) : it.key === "note" ? (
+                                    <img
+                                      src={noteImg}
+                                      alt=""
+                                      width={15}
+                                      height={15}
+                                      className="w-6 h-6 border"
+                                      data-tip={row[it.key]}
+                                      title={row[it.key]}
+                                    />
+                                  ) : it.key === "entryDate" ? (
+                                    <>{row[it.key]}</>
+                                  ) : (
+                                    <>
+                                      {it?.key2
+                                        ? it?.key3
+                                          ? row?.[it.key]?.[it.key2]?.[it.key3]
+                                          : row?.[it.key]?.[it.key2]
+                                        : row?.[it.key]}
+                                    </>
+                                  )}
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        </>
+                      );
+                    })}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
 
-        {/* Right Side */}
-        <div>
-          {showAddNew && !showEdit && (
-            <NewBancale
-              magazines={magazines}
-              onSave={() => {
-                refetchPallets();
-                setShowEdit(false);
-                setShowAddNew(false);
-              }}
-              onCancel={() => {
-                setShowEdit(false);
-                setShowAddNew(false);
-              }}
-            />
-          )}
-          {!showAddNew &&
-            !showEdit &&
-            selectedRow?.toString() &&
-            pallets[selectedRow] && (
-              <div className="w-full flex flex-col justify-end">
-                {Array.isArray(pallets[selectedRow]?.images) && (
-                  <FilesViewer files={pallets[selectedRow]?.images} />
-                )}
-                {showBarCode ? (
-                  <Barcode
-                    className="flex w-full justify-center"
-                    value={pallets[selectedRow].code}
-                    options={{ format: "code128" }}
-                    // @ts-expect-error-err
-                    renderer="svg"
-                  />
-                ) : (
-                  <div className="flex flex-row gap-2">
-                    {pallets[selectedRow]?.code}
-                    <img
-                      src={BarcodeImage}
-                      alt="barcode-icon"
-                      className="h-[33px] cursor-pointer"
-                      onClick={() => {
-                        setShowBarCode((prev) => !prev);
-                      }}
-                    />
-                  </div>
-                )}
-
-                <div>Data: {pallets[selectedRow]?.date}</div>
-                <div>Maggazzino: {pallets[selectedRow]?.warehouseName}</div>
-                <div>Corsia: {pallets[selectedRow]?.aisle}</div>
-                <div>Campata: {pallets[selectedRow]?.position}</div>
-                <div>Posto: {pallets[selectedRow]?.post}</div>
-                <div>
-                  Dimensione:{" "}
-                  {pallets[selectedRow]?.dimension == 2
-                    ? "Standard"
-                    : "Fuori Misura"}
-                </div>
-                <div>Mq: {pallets[selectedRow]?.dimension}</div>
-              </div>
+          {/* Right Side */}
+          <div className="basis-1/3">
+            {showAddNew && !showEdit && (
+              <NewBancale
+                magazines={magazines}
+                onSave={() => {
+                  refetchPallets();
+                  setShowEdit(false);
+                  setShowAddNew(false);
+                }}
+                onCancel={() => {
+                  setShowEdit(false);
+                  setShowAddNew(false);
+                }}
+              />
             )}
-          {showEdit && selectedRow?.toString() && (
-            <EditBancale
-              magazines={magazines}
-              pallet={pallets[selectedRow]}
-              onSave={() => {
-                refetchPallets();
-                setShowEdit(false);
-                setShowAddNew(false);
-              }}
-              onCancel={() => {
-                setShowEdit(false);
-                setShowAddNew(false);
-              }}
-            />
-          )}
+            {!showAddNew &&
+              !showEdit &&
+              selectedRow?.toString() &&
+              pallets[selectedRow] && (
+                <div className="flex flex-col justify-end">
+                  {showBarCode ? (
+                    <Barcode
+                      className="flex w-full justify-center"
+                      value={pallets[selectedRow].code}
+                      options={{ format: "code128" }}
+                      // @ts-expect-error-err
+                      renderer="svg"
+                    />
+                  ) : (
+                    <div className="flex flex-row gap-2">
+                      {pallets[selectedRow]?.code}
+                      <img
+                        src={BarcodeImage}
+                        alt="barcode-icon"
+                        className="h-[33px] cursor-pointer"
+                        onClick={() => {
+                          setShowBarCode((prev) => !prev);
+                        }}
+                      />
+                    </div>
+                  )}
+                  <FilesViewer files={pallets[selectedRow]?.images} />
+                  <div className="flex flex-row text-start">
+                    <div className="basis-1/2 text-bold">Data:</div>
+                    <div className="basis-1/2">
+                      {pallets[selectedRow]?.date}
+                    </div>
+                  </div>
+                  <div className="flex flex-row text-start">
+                    <div className="basis-1/2 text-bold">Maggazzino:</div>
+                    <div className="basis-1/2">
+                      {pallets[selectedRow]?.warehouseName}
+                    </div>
+                  </div>
+                  <div className="flex flex-row text-start">
+                    <div className="basis-1/2 text-bold">Corsia:</div>
+                    <div className="basis-1/2">
+                      {pallets[selectedRow]?.aisle}
+                    </div>
+                  </div>
+                  <div className="flex flex-row text-start">
+                    <div className="basis-1/2 text-bold">Campata:</div>
+                    <div className="basis-1/2">
+                      {pallets[selectedRow]?.position}
+                    </div>
+                  </div>
+                  <div className="flex flex-row text-start">
+                    <div className="basis-1/2 text-bold">Posto:</div>
+                    <div className="basis-1/2">
+                      {pallets[selectedRow]?.post}
+                    </div>
+                  </div>
+                  <div className="flex flex-row text-start">
+                    <div className="basis-1/2 text-bold">Dimensione:</div>
+                    <div className="basis-1/2">
+                      {pallets[selectedRow]?.dimension == 2
+                        ? "Standard"
+                        : "Fuori Misura"}
+                    </div>
+                  </div>
+                  <div className="flex flex-row text-start">
+                    <div className="basis-1/2 text-bold">Mq:</div>
+                    <div className="basis-1/2">
+                      {pallets[selectedRow]?.dimension}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+            {showEdit && selectedRow?.toString() && (
+              <EditBancale
+                magazines={magazines}
+                pallet={pallets[selectedRow]}
+                onSave={() => {
+                  refetchPallets();
+                  setShowEdit(false);
+                  setShowAddNew(false);
+                }}
+                onCancel={() => {
+                  setShowEdit(false);
+                  setShowAddNew(false);
+                }}
+              />
+            )}
+          </div>
         </div>
       </div>
     </div>

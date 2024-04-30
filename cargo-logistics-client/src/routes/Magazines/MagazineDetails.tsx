@@ -11,6 +11,7 @@ import MagazineDetailsShimmering from "./MagazineDetailsShimmering";
 import TryAgain from "../../components/core/TryAgain";
 import FilesInput from "../../components/core/FilesInput";
 import FilesViewer from "../../components/core/FilesViewer";
+import FlagSmall from "../../assets/FlagSmall.png";
 
 const MagazineDetails = () => {
   const { magazziniId } = useParams();
@@ -90,11 +91,15 @@ const MagazineDetails = () => {
             <h2 className="w-fit text-xl my-8">Posizioni</h2>
             {/* Table */}
             <div className="mt-10 w-full">
-              <table>
-                <thead>
+              <table className="min-w-full leading-normal">
+                <thead className="border-b-2 border-gray">
                   <tr>
                     {columns?.map((item) => {
-                      return <th className="mx-8">{item.label}</th>;
+                      return (
+                        <th className="pr-3 py-2 text-left text-xs font-bold tracking-wider">
+                          {item.label}
+                        </th>
+                      );
                     })}
                   </tr>
                 </thead>
@@ -116,15 +121,32 @@ const MagazineDetails = () => {
                           >
                             {columns.map((it, ind) => {
                               return (
-                                <td key={`row_${ind}_cell`}>
-                                  {it.key === "image" ? (
+                                <td
+                                  className="p-2 text-left text-xs"
+                                  key={`row_${ind}_cell`}
+                                >
+                                  {it.key === "isFlagged" ? (
+                                    <img
+                                      src={FlagSmall}
+                                      alt=""
+                                      className="width-6 h-6"
+                                    />
+                                  ) : it.key === "image" ? (
                                     <img
                                       src={row[it.key]}
                                       alt=""
-                                      className="w-6 h-6 border"
+                                      className="width-6 h-6 border"
                                     />
+                                  ) : it.key === "entryDate" ? (
+                                    <>{row[it.key]}</>
                                   ) : (
-                                    row[it.key]
+                                    <>
+                                      {it?.key2
+                                        ? it?.key3
+                                          ? row?.[it.key]?.[it.key2]?.[it.key3]
+                                          : row?.[it.key]?.[it.key2]
+                                        : row?.[it.key]}
+                                    </>
                                   )}
                                 </td>
                               );

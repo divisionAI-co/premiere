@@ -15,14 +15,13 @@ import { Tabs } from "../../enum";
 import renderInput from "../../components/core/RenderInput";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
 import FilesInput from "../../components/core/FilesInput";
+import { objectTypeColumns } from "./constants";
 import moment from "moment";
 
 const Objects = () => {
   const {
     // Objects data
     typesWithObjects,
-
-    columns,
 
     // Pagination
     totalPages,
@@ -71,7 +70,7 @@ const Objects = () => {
       />
       <div className="ml-xl">
         <h1 className="flex page-title text-2xl my-4">Oggetti</h1>
-        <div className="w-fit">
+        <div className="flex flex-col">
             {
               showTypeInputs && (
               <div className="flex flex-col justify-center">
@@ -130,81 +129,82 @@ const Objects = () => {
                               alt="object_type_image"
                               className="h-[122px] w-auto border border-black"
                             />
-                            <div>
-                              <h3>
+                            <div className="flex flex-col justify-start">
+                              <h3 className="flex font-bold">
                                 {item.label}
                                 {` [${item.eanCode}]`}
                               </h3>
                               {/* Table */}
-                              <div className="mt-10">
-                                <table>
-                                  <thead>
-                                    <tr>
-                                      {columns?.map((item) => {
-                                        return (
-                                          <th
-                                            key={`bancali_table_column_name${item.label}`}
-                                            className="mx-8"
-                                          >
-                                            {item.label}
-                                          </th>
-                                        );
-                                      })}
-                                    </tr>
-                                  </thead>
-                                  <tbody>
-                                    {Array.isArray(item.storageObjects) &&
-                                      item?.storageObjects?.map((row, index) => {
-                                        row.entryDate = row.entryDate.includes('.') ? moment(row.entryDate).format('DD/MM/YYYY') : row.entryDate;
-                                        row.updatedAt = row.updatedAt.includes('.') ? moment(row.updatedAt).format('DD/MM/YYYY') : row.updatedAt;
-                                        row["magazine"] = row.pallet.location.warehouse.name
-                                        row["position"] = row.pallet.location.coordinates;
-                                        return (
-                                          <>
-                                            <tr key={index} className={`mx-8`}>
-                                              {columns.map((it, ind) => {
-                                                return (
-                                                  <td key={`row_${ind}_cell`}>
-                                                    {it.key === "isFlagged" ? (
-                                                      <img
-                                                        src={row.flag ? FlagSelected : FlagSmall}
-                                                        alt=""
-                                                        className="w-6 h-6 border"
-                                                        onClick={(event) => {                                                   
-                                                          event.stopPropagation()
-                                                          storeObjectFlag(row.id, !row.flag)
-                                                        }}
-                                                      />
-                                                    ) : it.key === "image" ? (
-                                                      <img
-                                                        src={row[it.key]}
-                                                        alt=""
-                                                        className="w-6 h-6 border"
-                                                      />
-                                                    )  : it.key === "note" ? (
-                                                      <img
-                                                        src={noteImg}
-                                                        alt=""
-                                                        width={15}
-                                                        height={15}
-                                                        className="w-6 h-6 border"
-                                                        data-tip={row[it.key]}
-                                                        title={row[it.key]}
-                                                      />
-                                                    ) : (
-                                                      // @ts-expect-error-err
-                                                      row[it.key]
-                                                    )}
-                                                  </td>
-                                                );
-                                              })}
-                                            </tr>
-                                          </>
-                                        );
-                                      })}
-                                  </tbody>
-                                </table>
-                              </div>
+                              {
+                                Array.isArray(item.storageObjects) &&
+                                <div className="mt-10">
+                                  <table className="min-w-full leading-normal">
+                                    <thead className="border-b-2 border-gray">
+                                      <tr>
+                                        {objectTypeColumns?.map((item) => {
+                                          return (
+                                            <th
+                                              key={`bancali_table_column_name${item.label}`}
+                                              className="pr-3 py-2 text-left text-xs font-bold tracking-wider"
+                                            >
+                                              {item.label}
+                                            </th>
+                                          );
+                                        })}
+                                      </tr>
+                                    </thead>
+                                    <tbody>
+                                      {
+                                        item?.storageObjects?.map((row, index) => {
+                                          row.entryDate = row.entryDate.includes('.') ? moment(row.entryDate).format('DD/MM/YYYY') : row.entryDate;
+                                          row.updatedAt = row.updatedAt.includes('.') ? moment(row.updatedAt).format('DD/MM/YYYY') : row.updatedAt;
+                                          row["magazine"] = row.pallet.location.warehouse.name
+                                          row["position"] = row.pallet.location.coordinates;
+
+                                          return (
+                                            <>
+                                              <tr key={index} className={`mx-8`}>
+                                                {objectTypeColumns.map((it, ind) => {
+                                                  return (
+                                                    <td className="pr-2 text-left text-xs" key={`row_${ind}_cell`}>
+                                                      {it.key === "isFlagged" ? (
+                                                        <img
+                                                          src={FlagSmall}
+                                                          alt=""
+                                                          className="width-6 h-6"
+                                                        />
+                                                      ) : it.key === "image" ? (
+                                                        <img
+                                                          src={row[it.key]}
+                                                          alt=""
+                                                          className="width-6 h-6 border"
+                                                        />
+                                                        ) : it.key === "note" ? (
+                                                          <img
+                                                            src={noteImg}
+                                                            alt=""
+                                                            width={15}
+                                                            height={15}
+                                                            className="w-6 h-6 border"
+                                                            data-tip={row[it.key]}
+                                                            title={row[it.key]}
+                                                          />
+                                                        ) : (
+                                                            <>
+                                                              {it?.key2? (it?.key3? row?.[it.key]?.[it.key2]?.[it.key3] : row?.[it.key]?.[it.key2]) : row?.[it.key]}
+                                                            </>
+                                                        )}
+                                                    </td>
+                                                  );
+                                                })}
+                                              </tr>
+                                            </>
+                                          );
+                                        })}
+                                    </tbody>
+                                  </table>
+                                </div>
+                              }
                             </div>
                           </div>
                         );

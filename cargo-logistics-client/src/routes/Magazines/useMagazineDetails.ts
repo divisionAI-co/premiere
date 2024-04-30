@@ -119,7 +119,7 @@ const useMagazineDetails = (
           },
         });
 
-        return res?.data?.data.map((item: { id: string; coordinates: string }) => {
+        return res?.data?.data.map((item: { id: string; coordinates: string, note?: string }) => {
           // Change image link below and add note field, from BE
           return {
             id: item.id,
@@ -130,7 +130,8 @@ const useMagazineDetails = (
                 content: `data:image/png;base64,${it.content}`
               }
             }) || [],
-            image: item?.images?.[0] || ""
+            image: item?.images?.[0] || "",
+            note: item.note ?? ''
           };
         });
       } catch (error) {

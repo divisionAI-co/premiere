@@ -59,7 +59,7 @@ const FilesInput = ({ limit = 2, preFilledFiles = [], onFilesChange }) => {
             onClick={() => handleRemove(index)}
             className="cursor-pointer"
           >
-            <img src={Bin} alt="bin-icon" className="w-6" />
+            <img src={Bin} alt="bin-icon" className="width-6" />
           </button>
         </div>
       ))}
