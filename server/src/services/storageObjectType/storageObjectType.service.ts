@@ -22,6 +22,7 @@ const includes = {
       entryDate: true,
       origin: true,
       updatedAt: true,
+      flag: true,
       pallet: {
         select: {
           location: {
@@ -201,6 +202,7 @@ async function modifyStorageObjectType(
         }
       }
       removeUndefined(modifiedStorageObjectType)
+      delete modifiedStorageObjectType.fileIds
       return await prismaClient.storageObjectType.update({
         where: { id },
         data: { ...modifiedStorageObjectType, ...fileQuery },
