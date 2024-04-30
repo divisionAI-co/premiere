@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 
 type InputProps = {
   inputName: string;
-  type: "text" | "password";
+  type: "text" | "password" | 'number';
   label: string;
   value: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;

@@ -6,7 +6,7 @@ import QuickActions from "../../components/QuickActions";
 import renderInput from "../../components/core/RenderInput";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
 import useObjectDetails from "./useObjectDetails";
-import { useContext } from "react";
+import { useContext, useEffect } from "react";
 import { Context } from "../../context";
 import { Tabs } from "../../enum";
 import ImagePlaceholder from "../../assets/ImagePlaceholder.png";
@@ -33,7 +33,9 @@ const ObjectDetails = () => {
     typeFields,
     objectActions,
     objectFields,
+    separateFields,
     handleInputChange,
+    handleDimensionChange,
     showBarCode,
     setShowBarCode,
     showTypeInputs,
@@ -56,6 +58,10 @@ const ObjectDetails = () => {
     selectedObject,
     setSelectedObject,
 
+    showSeparate,
+    setShowSeparate,
+
+
     isModifyingType,
     setIsModifyingType,
 
@@ -65,6 +71,10 @@ const ObjectDetails = () => {
     handleTypeFilesChange,
     handleObjectTypeFilesChange,
   } = useObjectDetails(typeId ?? "", enqueueSnackbar, navigate);
+
+  // useEffect(() => {
+  //   console.log("separateFields", separateFields);
+  // }, [separateFields]);
 
   if (isLoadingTypeDetails) {
     return <ObjectDetailsShimmering />;
@@ -191,6 +201,7 @@ const ObjectDetails = () => {
                       fieldType: field.fieldType,
                       options: field.options,
                       handleInputChange,
+                      handleDimensionChange,
                       isInputRadio: field.isInputRadio,
                       pattern: field?.pattern,
                     });
@@ -321,6 +332,27 @@ const ObjectDetails = () => {
               )} */}
             </div>
             <div>
+
+              {
+                showSeparate && selectedObject.quantity > 1 && 
+                  separateFields?.map((field) => {
+                    return renderInput({
+                      fieldName: field.fieldName,
+                      value: "", //objectInputValues[field.fieldName],
+                      label: field.label,
+                      fieldType: field.fieldType,
+                      options: field.options,
+                      handleInputChange: (e, key) => {
+                        handleInputChange(e, key, true);
+                      },
+                      isInputRadio: field.isInputRadio,
+                      pattern: field.pattern,
+                    });
+                  })}
+                
+              
+
+              
               {!showObjectInputs && (
                 <FilesViewer files={selectedObject?.images} />
               )}
@@ -354,11 +386,10 @@ const ObjectDetails = () => {
                     onSave={isModifyingObject ? editObject : addNewObject}
                   />
                 </>
-              ) : (
+              )  : (
                 Object.keys(
                   typeDetails?.storageObjects?.[selectedObject.index] || {}
                 ).map((item) => {
-                  console.log(item, "itmooo");
                   if (item == "images" || item == "file") return;
                   if (item == "pallet") {
                     return (
