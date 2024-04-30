@@ -16,14 +16,14 @@ const SearchCriteriaSideBar = () => {
       {searchCriteria.input.length > 0 && (
         <div className="flex flex-col">
           <h4 className="flex">TESTO</h4>
-          <em>{searchCriteria.input}</em>
+          <em className="ml-4">{searchCriteria.input}</em>
         </div>
       )}
       {/* Flag */}
       {searchCriteria.flag.length > 0 && (
         <div className="flex flex-col mt-2">
           <h4 className="flex">FLAG</h4>
-          <div>
+          <div className="ml-4">
             {Array.isArray(searchCriteria.flag) &&
               removeTuttiOption(searchCriteria?.flag).map(
                 (el: { label: string }) => {
@@ -40,7 +40,7 @@ const SearchCriteriaSideBar = () => {
       {searchCriteria.clients.length > 0 && (
         <div className="flex flex-col mt-2">
           <h4 className="flex">CLIENTE</h4>
-          <div>
+          <div className="ml-4">
             {Array.isArray(searchCriteria.clients) &&
               removeTuttiOption(searchCriteria?.clients).map(
                 (el: { label: string }) => {
@@ -57,7 +57,7 @@ const SearchCriteriaSideBar = () => {
       {searchCriteria.departments.length > 0 && (
         <div className="flex flex-col mt-2">
           <h4 className="flex">DIPARTIMENTO</h4>
-          <div>
+          <div className="ml-4">
             {Array.isArray(searchCriteria.departments) &&
               removeTuttiOption(searchCriteria?.departments).map(
                 (el: { label: string }) => {
@@ -74,7 +74,7 @@ const SearchCriteriaSideBar = () => {
       {searchCriteria.premiere_magazines.length > 0 && (
         <div className="flex flex-col mt-2">
           <h4 className="flex">MAGAZZINI PREMIERE</h4>
-          <div>
+          <div className="ml-4">
             {Array.isArray(searchCriteria.premiere_magazines) &&
               removeTuttiOption(searchCriteria?.premiere_magazines).map(
                 (el: { label: string }) => {
@@ -91,7 +91,7 @@ const SearchCriteriaSideBar = () => {
       {searchCriteria.clients_magazines.length > 0 && (
         <div className="flex flex-col mt-2">
           <h4 className="flex">MAGAZZINI CLIENTE</h4>
-          <div>
+          <div className="ml-4">
             {Array.isArray(searchCriteria.clients_magazines) &&
               removeTuttiOption(searchCriteria?.clients_magazines).map(
                 (el: { label: string }) => {

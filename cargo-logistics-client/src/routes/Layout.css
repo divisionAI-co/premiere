@@ -2,6 +2,7 @@
     border-color: #004188;
     border-width: 0 2px 0 0;
     border-style: solid;
+    font-size: 20px;
 }
 
 .navigation-container {
@@ -19,7 +20,7 @@
 }
 
 .sidebar-navigation {
-    padding-top: 140px;
+    padding-top: 147px;
     height: 100vh;
     border-left: 2px solid #004188;
     width: 20%;
