@@ -4,6 +4,7 @@ import ImagePlaceholder from "../../assets/ImagePlaceholder.png";
 import noteImg from "../../assets/noteIcon.png";
 import { useNavigate } from "react-router-dom";
 import { SearchResults as SearchResultsEnum, StorageObject } from "../../enum";
+import { objectTypeColumns } from "../Objects/constants";
 
 const SearchResults = ({
   searchResults,
@@ -21,37 +22,6 @@ const SearchResults = ({
   setArticlesPerPage: React.Dispatch<React.SetStateAction<number>>;
 }) => {
   const navigate = useNavigate();
-
-  const columns = [
-    {
-      label: "F",
-      key: "isFlagged",
-    },
-    {
-      label: "Im",
-      key: "image",
-    },
-    {
-      label: "N",
-      key: "note",
-    },
-    {
-      label: "Codice",
-      key: "code",
-    },
-    {
-      label: "Data",
-      key: "date",
-    },
-    {
-      label: "Magazzino",
-      key: "magazine",
-    },
-    {
-      label: "Campata",
-      key: "position",
-    },
-  ];
 
   return (
     <div className="ml-xl">
@@ -91,14 +61,14 @@ const SearchResults = ({
                   </h3>
                   {/* Table */}
                   <div className="mt-10">
-                    <table>
-                      <thead>
+                    <table className="min-w-full leading-normal">
+                      <thead className="border-b-2 border-gray">
                         <tr>
-                          {columns?.map((item) => {
+                          {objectTypeColumns?.map((item) => {
                             return (
                               <th
                                 key={`bancali_table_column_name${item.label}`}
-                                className="mx-8"
+                                className="pr-3 py-2 text-left text-xs font-bold tracking-wider"
                               >
                                 {item.label}
                               </th>
@@ -113,23 +83,22 @@ const SearchResults = ({
                               return (
                                 <>
                                   <tr key={index} className={`mx-8`}>
-                                    {columns.map((it, ind) => {
+                                    {objectTypeColumns.map((it, ind) => {
                                       return (
-                                        <td key={`row_${ind}_cell`}>
+                                        <td className="pr-2 text-left text-xs" key={`row_${ind}_cell`}>
                                           {it.key === "isFlagged" ? (
                                             <img
                                               src={FlagSmall}
                                               alt=""
-                                              className="width-6 h-6 border"
+                                              className="width-6 h-6"
                                             />
                                           ) : it.key === "image" ? (
                                             <img
-                                              // @ts-expect-error-error
                                               src={row[it.key]}
                                               alt=""
                                               className="width-6 h-6 border"
                                             />
-                                          ) : it.key === "note" ? (
+                                            ) : it.key === "note" ? (
                                             <img
                                               src={noteImg}
                                               alt=""
@@ -139,10 +108,15 @@ const SearchResults = ({
                                               data-tip={row[it.key]}
                                               title={row[it.key]}
                                             />
-                                          ) : (
-                                            // @ts-expect-error-error
-                                            row[it.key]
-                                          )}
+                                            ) : it.key === "entryDate" ? (
+                                                <>
+                                                  {row[it.key]}
+                                                </>
+                                            ) : (
+                                                <>
+                                                  {it?.key2? (it?.key3? row?.[it.key]?.[it.key2]?.[it.key3] : row?.[it.key]?.[it.key2]) : row?.[it.key]}
+                                                </>
+                                            )}
                                         </td>
                                       );
                                     })}

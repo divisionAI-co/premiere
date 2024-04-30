@@ -196,8 +196,6 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
     },
   ];
 
-  const { columns, objectColumns } = useObjects(enqueueSnackbar);
-
   const [showBarCode, setShowBarCode] = useState({
     typeBarcode: false,
     objectBarcode: false
@@ -826,8 +824,6 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
     setShowSeparate,
     showObjectInputs,
     setShowObjectInputs,
-    columns,
-    objectColumns,
     setTypeInputValues,
     typeInputValues,
 

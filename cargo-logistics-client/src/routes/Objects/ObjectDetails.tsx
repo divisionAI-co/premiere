@@ -1,13 +1,12 @@
 import { useNavigate, useParams } from "react-router-dom";
 import BarcodeImage from "../../assets/Barcode ON.svg";
 import FlagSmall from "../../assets/FlagSmall.png";
-import FlagSelected from "../../assets/FlagIconSelected.png";
 import Barcode from "react-jsbarcode";
 import QuickActions from "../../components/QuickActions";
 import renderInput from "../../components/core/RenderInput";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
 import useObjectDetails from "./useObjectDetails";
-import { useContext, useEffect } from "react";
+import { useContext } from "react";
 import { Context } from "../../context";
 import { Tabs } from "../../enum";
 import ImagePlaceholder from "../../assets/ImagePlaceholder.png";
@@ -17,6 +16,7 @@ import TryAgain from "../../components/core/TryAgain";
 import ObjectDetailsShimmering from "./ObjectDetailsShimmering";
 import FilesInput from "../../components/core/FilesInput";
 import FilesViewer from "../../components/core/FilesViewer";
+import { objectTypeColumns } from "./constants";
 import moment from "moment";
 
 const ObjectDetails = () => {
@@ -45,7 +45,6 @@ const ObjectDetails = () => {
     setShowTypeInputs,
     showObjectInputs,
     setShowObjectInputs,
-    objectColumns,
     setTypeInputValues,
     typeInputValues,
 
@@ -184,7 +183,7 @@ const ObjectDetails = () => {
                     </div>
                   </>
                 ) : (
-                  <>
+                  <div className="ml-4">
                     <div className="flex items-start">
                       <div className="basis-1/4 flex justify-start font-bold">
                         ID:
@@ -217,7 +216,7 @@ const ObjectDetails = () => {
                         {typeDetails?.quantityType?.[0]?.label}
                       </div>
                     </div>
-                  </>
+                  </div>
                 )}
               </div>
             </div>
@@ -227,7 +226,7 @@ const ObjectDetails = () => {
                 <table className="min-w-full leading-normal">
                   <thead className="border-b-2 border-gray">
                     <tr>
-                      {objectColumns?.map((item) => {
+                      {objectTypeColumns?.map((item) => {
                         return (
                           <th
                             key={`bancali_table_column_name${item.label}`}
@@ -240,18 +239,25 @@ const ObjectDetails = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {typeDetails?.storageObjects?.map((row, index) => {
+                      {typeDetails?.storageObjects?.map((row, index) => {
+                        row["magazine"] = row.pallet.location.warehouse.name;
+                        row["position"] = row.pallet.location.coordinates;
+                        row.entryDate = row.entryDate.includes('.') ? moment(row.entryDate).format('DD/MM/YYYY') : row.entryDate;
+                        row.updatedAt = row.updatedAt.includes('.') ? moment(row.updatedAt).format('DD/MM/YYYY') : row.updatedAt;
+
                         return (
                           <>
-                            <tr key={index} className={`mx-8 ${
-                              row.id == selectedObject.id ? "bg-gray-200" : ""
-                            }`}>
-                              {objectColumns.map((it, ind) => {
+                            <tr key={index} className={`mx-8`}>
+                              {objectTypeColumns.map((it, ind) => {
                                 return (
-                                  <td className="py-2 text-left text-xs" key={`row_${ind}_cell`}
-                                  onClick={() => {
-                                    setSelectedObject({ ...row, index: index });
-                                  }}>
+                                  <td
+                                    className={`pr-2 text-left text-xs ${
+                                      selectedObject?.index === index && "bg-gray-200"
+                                    }`}
+                                    key={`row_${ind}_cell`}
+                                    onClick={() => {
+                                      setSelectedObject({ ...row, index: index });
+                                    }}>
                                     {it.key === "isFlagged" ? (
                                       <img
                                         src={FlagSmall}
@@ -264,9 +270,19 @@ const ObjectDetails = () => {
                                         alt=""
                                         className="width-6 h-6 border"
                                       />
-                                      ) : (
+                                      ) : it.key === "note" ? (
+                                      <img
+                                        src={noteImg}
+                                        alt=""
+                                        width={15}
+                                        height={15}
+                                        className="w-6 h-6 border"
+                                        data-tip={row[it.key]}
+                                        title={row[it.key]}
+                                      />
+                                    ) : (
                                           <>
-                                              {it?.key2? (it?.key3? row[it.key][it.key2][it.key3] : row[it.key][it.key2]) : row[it.key]}
+                                            {it?.key2? (it?.key3? row?.[it.key]?.[it.key2]?.[it.key3] : row?.[it.key]?.[it.key2]) : row?.[it.key]}
                                           </>
                                     )}
                                   </td>
@@ -309,36 +325,33 @@ const ObjectDetails = () => {
                     )}
             </div>
             <div>
-
-              {
-                showSeparate && selectedObject.quantity > 1 && (
-                  <div className="mb-8">
-                    {separateFields?.map((field) => {
-                      return renderInput({
-                        fieldName: field.fieldName,
-                        value: objectInputValues[field.fieldName],
-                        label: field.label,
-                        fieldType: field.fieldType,
-                        options: field.options,
-                        handleInputChange: (e, key) => {
-                          handleInputChange(e, key, true);
-                        },
-                        isInputRadio: field.isInputRadio,
-                        pattern: field.pattern,
-                      });
-                    })}
-                    <SaveCancelButtons
-                      onCancel={() => {
-                        setShowTypeInputs(false);
-                        setTypeInputValues({});
-                        setIsModifyingType(false);
-                        setShowSeparate(false)
-                      }}
-                      onSave={separateObject}
-                    />
-                  </div>
-                )
-              }
+              {showSeparate && selectedObject.quantity > 1 && (
+                <div className="mb-8">
+                  {separateFields?.map((field) => {
+                    return renderInput({
+                      fieldName: field.fieldName,
+                      value: objectInputValues[field.fieldName],
+                      label: field.label,
+                      fieldType: field.fieldType,
+                      options: field.options,
+                      handleInputChange: (e, key) => {
+                        handleInputChange(e, key, true);
+                      },
+                      isInputRadio: field.isInputRadio,
+                      pattern: field.pattern,
+                    });
+                  })}
+                  <SaveCancelButtons
+                    onCancel={() => {
+                      setShowTypeInputs(false);
+                      setTypeInputValues({});
+                      setIsModifyingType(false);
+                      setShowSeparate(false);
+                    }}
+                    onSave={separateObject}
+                  />
+                </div>
+              )}
 
               {!showObjectInputs && (
                 <FilesViewer files={selectedObject?.images} />
