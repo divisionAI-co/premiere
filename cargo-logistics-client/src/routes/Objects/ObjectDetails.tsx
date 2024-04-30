@@ -1,6 +1,7 @@
 import { useNavigate, useParams } from "react-router-dom";
 import BarcodeImage from "../../assets/Barcode ON.svg";
 import FlagSmall from "../../assets/FlagSmall.png";
+import FlagSelected from "../../assets/FlagIconSelected.png";
 import Barcode from "react-jsbarcode";
 import QuickActions from "../../components/QuickActions";
 import renderInput from "../../components/core/RenderInput";
@@ -10,11 +11,13 @@ import { useContext, useEffect } from "react";
 import { Context } from "../../context";
 import { Tabs } from "../../enum";
 import ImagePlaceholder from "../../assets/ImagePlaceholder.png";
+import noteImg from "../../assets/noteIcon.png";
 import { enqueueSnackbar } from "notistack";
 import TryAgain from "../../components/core/TryAgain";
 import ObjectDetailsShimmering from "./ObjectDetailsShimmering";
 import FilesInput from "../../components/core/FilesInput";
 import FilesViewer from "../../components/core/FilesViewer";
+import moment from "moment";
 
 const ObjectDetails = () => {
   const { typeId } = useParams();
@@ -61,7 +64,6 @@ const ObjectDetails = () => {
     showSeparate,
     setShowSeparate,
 
-
     isModifyingType,
     setIsModifyingType,
 
@@ -71,7 +73,9 @@ const ObjectDetails = () => {
     handleTypeFilesChange,
     handleObjectTypeFilesChange,
     separateObject,
+    storeObjectFlag
   } = useObjectDetails(typeId ?? "", enqueueSnackbar, navigate);
+
 
   if (isLoadingTypeDetails) {
     return <ObjectDetailsShimmering />;
@@ -90,22 +94,22 @@ const ObjectDetails = () => {
             hasBorderBottom={false}
             actions={
               tabs &&
-                Array.isArray(tabs) &&
-                // @ts-expect-error-err
-                tabs?.find((item) => item.tabName === Tabs.OBJECTS)?.canEdit
+              Array.isArray(tabs) &&
+              // @ts-expect-error-err
+              tabs?.find((item) => item.tabName === Tabs.OBJECTS)?.canEdit
                 ? typeActions
                 : undefined
             }
           />
           <div className="h-2 w-2 rounded-full bg-black"></div>
-          <div>Istanza:{" "}</div>
+          <div>Istanza: </div>
           <QuickActions
             hasBorderBottom={false}
             actions={
               tabs &&
-                Array.isArray(tabs) &&
-                // @ts-expect-error-err
-                tabs?.find((item) => item.tabName === Tabs.OBJECTS)?.canEdit
+              Array.isArray(tabs) &&
+              // @ts-expect-error-err
+              tabs?.find((item) => item.tabName === Tabs.OBJECTS)?.canEdit
                 ? objectActions
                 : undefined
             }
@@ -142,99 +146,78 @@ const ObjectDetails = () => {
             </div>
             <div className="flex">
               <div className="basis-auto">
-                {Array.isArray(typeDetails?.images) &&
-                  typeDetails.images.length > 0 ? (
-                    typeDetails?.images.map((el) => {
-                      return (
-                        <div className="pr-2">
-                          <img
-                            key={el}
-                            src={el.content ?? ImagePlaceholder}
-                            alt="type_image"
-                            className="w-[100px] h-[100px] border border-black object-cover"
-                          />
-                        </div>
-                      );
-                    })
-                  ) : (
-                    <div className="grid grid-cols-2 gap-2 pr-2">
-                      {
-                        [ImagePlaceholder, ImagePlaceholder, ImagePlaceholder, ImagePlaceholder].map((item) => {
-                          return (
-                            <div className="">
-                            <img
-                                src={item}
-                                alt="type_image"
-                                className="w-[100px] h-[100px] border border-black object-cover"
-                              />
-                            </div>
-                          )
-                        })
-                      }
-                  </div>
+                {!showTypeInputs && (
+                  <FilesViewer files={typeDetails?.images} limit={4} />
                 )}
               </div>
               <div className="basis-1/2">
                 {showTypeInputs ? (
-                  <div className="flex flex-col justify-center">
-                    <FilesInput limit={4} onFilesChange={handleTypeFilesChange} />
-                    {typeFields?.map((field) => {
-                      return renderInput({
-                        fieldName: field.fieldName,
-                        value: typeInputValues[field.fieldName],
-                        label: field.label,
-                        fieldType: field.fieldType,
-                        options: field.options,
-                        handleInputChange,
-                        handleDimensionChange,
-                        isInputRadio: field.isInputRadio,
-                        pattern: field?.pattern,
-                      });
-                    })}
-                    <SaveCancelButtons
-                      onCancel={() => {
-                        setShowTypeInputs(false);
-                        setTypeInputValues({});
-                        setIsModifyingType(false);
-                      }}
-                      onSave={isModifyingType ? editType : addNewType}
+                  <>
+                    <FilesInput
+                      preFilledFiles={typeDetails?.images}
+                      limit={4}
+                      onFilesChange={handleTypeFilesChange}
                     />
-                  </div>
+
+                    <div className="flex flex-col justify-center">
+                      {typeFields?.map((field) => {
+                        return renderInput({
+                          fieldName: field.fieldName,
+                          value: typeInputValues[field.fieldName],
+                          label: field.label,
+                          fieldType: field.fieldType,
+                          options: field.options,
+                          handleInputChange,
+                          handleDimensionChange,
+                          isInputRadio: field.isInputRadio,
+                          pattern: field?.pattern,
+                        });
+                      })}
+                      <SaveCancelButtons
+                        onCancel={() => {
+                          setShowTypeInputs(false);
+                          setTypeInputValues({});
+                          setIsModifyingType(false);
+                        }}
+                        onSave={isModifyingType ? editType : addNewType}
+                      />
+                    </div>
+                  </>
                 ) : (
-                    <>
-                      <div className="flex items-start">
-                        <div className="basis-1/4 flex justify-start font-bold">
-                          ID: 
-                        </div>
-                        <div className="basis-3/4 flex justify-start">
-                          {typeDetails?.eanCode}
-                        </div>
+                  <>
+                    <div className="flex items-start">
+                      <div className="basis-1/4 flex justify-start font-bold">
+                        ID:
                       </div>
-                      <div className="flex items-start">
-                        <div className="basis-1/4 flex justify-start font-bold">
-                            Dimensions: 
-                          </div>
-                          <div className="basis-3/4 flex justify-start">
-                            {typeDetails?.dimensions}
-                          </div>
+                      <div className="basis-3/4 flex justify-start">
+                        {typeDetails?.eanCode}
                       </div>
-                      <div className="flex items-start">
-                        <div className="basis-1/4 flex justify-start font-bold">
-                            Desrizione: 
-                          </div>
-                          <div className="basis-3/4 flex justify-start">
-                            {typeDetails?.description}
-                          </div>
+                    </div>
+                    <div className="flex items-start">
+                      <div className="basis-1/4 flex justify-start font-bold">
+                        Dimensions:
                       </div>
-                      <div className="flex items-start">
-                        <div className="basis-1/4 flex justify-start font-bold">
-                            Tipo: 
-                          </div>
-                          <div className="basis-3/4 flex justify-start">
-                            {typeDetails?.quantityType?.[0]?.label}
-                          </div>
+                      <div className="basis-3/4 flex justify-start">
+                        {typeDetails?.dimensions}
                       </div>
-                    </>
+                    </div>
+                    <div className="flex items-start">
+                      <div className="basis-1/4 flex justify-start font-bold">
+                        Desrizione:
+                      </div>
+                      <div className="basis-3/4 flex justify-start">
+                        {typeDetails?.description}
+                      </div>
+                    </div>
+                    <div className="flex items-start">
+                      <div className="basis-1/4 flex justify-start font-bold">
+                        Tipo:
+                      </div>
+                      <div className="basis-3/4 flex justify-start">
+                        {typeDetails?.quantityType?.[0]?.label}
+                      </div>
+                    </div>
+                  </>
                 )}
               </div>
             </div>
@@ -357,9 +340,6 @@ const ObjectDetails = () => {
                 )
               }
 
-
-
-
               {!showObjectInputs && (
                 <FilesViewer files={selectedObject?.images} />
               )}
@@ -371,7 +351,13 @@ const ObjectDetails = () => {
                     preFilledFiles={selectedObject?.images}
                   />
                   {objectFields?.map((field) => {
-                    if(typeDetails.quantityType.find(item => item.value === "MULTIPLE") && field.fieldName === "quantity" || field.fieldName !== "quantity") {
+                    if (
+                      (typeDetails.quantityType.find(
+                        (item) => item.value === "MULTIPLE"
+                      ) &&
+                        field.fieldName === "quantity") ||
+                      field.fieldName !== "quantity"
+                    ) {
                       return renderInput({
                         fieldName: field.fieldName,
                         value: objectInputValues[field.fieldName],
@@ -384,7 +370,7 @@ const ObjectDetails = () => {
                         isInputRadio: field.isInputRadio,
                         pattern: field.pattern,
                       });
-                  }
+                    }
                   })}
                   <SaveCancelButtons
                     onCancel={() => {
@@ -395,37 +381,44 @@ const ObjectDetails = () => {
                     onSave={isModifyingObject ? editObject : addNewObject}
                   />
                 </>
-                ) : (
-                  Object.keys(
-                    typeDetails?.storageObjects?.[selectedObject.index] || {}
-                  ).map((item) => {
-                    if (item == "images" || item == "file") return;
-                    if (item == "pallet") {
-                      return (
-                        <div className="flex items-start">
-                          <div className="basis-1/2 flex justify-start font-bold">
-                            {'Code'.toUpperCase()} :
-                          </div>
-                          <div className="basis-1/2 flex justify-start">
-                            {typeDetails?.storageObjects[selectedObject.index][item]
-                              .code}
-                          </div>
-                        </div>
-                      );
-                    }
-                    if (item == "department") return;
+              ) : (
+                Object.keys(
+                  typeDetails?.storageObjects?.[selectedObject.index] || {}
+                ).map((item) => {
+                  if (item == "images" || item == "file") return;
+                  if (item == "pallet") {
                     return (
                       <div className="flex items-start">
                         <div className="basis-1/2 flex justify-start font-bold">
-                          {item.toUpperCase()} :
+                          {"Code".toUpperCase()} :
                         </div>
                         <div className="basis-1/2 flex justify-start">
-                          {typeDetails?.storageObjects[selectedObject.index][item]}
+                          {
+                            typeDetails?.storageObjects[selectedObject.index][
+                              item
+                            ].code
+                          }
                         </div>
                       </div>
                     );
-                  })
-                )}
+                  }
+                  if (item == "department") return;
+                  return (
+                    <div className="flex items-start">
+                      <div className="basis-1/2 flex justify-start font-bold">
+                        {item.toUpperCase()} :
+                      </div>
+                      <div className="basis-1/2 flex justify-start">
+                        {
+                          typeDetails?.storageObjects[selectedObject.index][
+                            item
+                          ]
+                        }
+                      </div>
+                    </div>
+                  );
+                })
+              )}
             </div>
           </div>
         </div>

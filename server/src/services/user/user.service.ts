@@ -3,7 +3,7 @@ import { Role, User } from '@prisma/client'
 import {
   exclude,
   findAllClientDepartmentIds,
-  findAllCoworkerDepartmentIds,
+  findAllCoworkerDepartmentIds, sendEmailToCreatedUser,
   validateUserDataOnCreation,
   validateUserDataOnEditing
 } from './user.utils'
@@ -55,6 +55,7 @@ async function createUser(userData: {
   const user = await prismaClient.user.create({
     data: userCreateData
   })
+  await sendEmailToCreatedUser(user)
   return exclude(user, ['password'])
 }
 

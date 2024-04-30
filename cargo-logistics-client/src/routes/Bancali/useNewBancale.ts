@@ -7,19 +7,20 @@ import { EnqueueSnackbar } from "notistack";
 export enum Types {
   TEXT = "text",
   SELECTION = "selection",
+  DATE = "date",
 }
 
 const initialFormSate = {
-  name: "",
-  code: "",
-  date: "",
-  magazine: "",
-  aisle: "",
-  position: "",
-  post: "",
-  dimension: "",
-  mq: "",
-  note: "",
+    name: "",
+    code: "",
+    date: "",
+    magazine: "",
+    aisle: "",
+    position: "",
+    post: "",
+    dimension: "",
+    mq: "",
+    note: "",
 }
 
 const useNewBancale = ({
@@ -130,7 +131,7 @@ const useNewBancale = ({
       label: "DATA CREAZIONE",
       name: fieldNames.date,
       value: formValues[fieldNames.date],
-      type: Types.TEXT,
+      type: Types.DATE,
       pattern: '^[0-9]{0,2}\/?[0-9]{0,2}\/?[0-9]{0,4}$'
     },
     {
@@ -240,11 +241,10 @@ const useNewBancale = ({
                   headers: { "Content-Type": "multipart/form-data" },
                 },
               })
-
             }
+
             onSave();
             refetchLocations();
-
             return true;
           } catch (error) {
             enqueueSnackbar(

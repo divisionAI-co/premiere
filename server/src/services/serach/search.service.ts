@@ -57,16 +57,25 @@ export async function search(
   let permissionConstraint = {}
   if (userFromToken.role === Role.COWORKER) {
     permissionConstraint = {
-      storageObject: { some: { department: { clientCompany: { coworker: { some: { id: userFromToken.id } } } } } }
+      storageObject: {
+        some: {
+          department: {
+            clientCompany: {
+              coworker: { some: { id: { equals: userFromToken.id } } }
+            }
+          }
+        }
+      }
     }
   } else if (userFromToken.role === Role.CLIENT) {
-    const departments = await prismaClient.clientCompany
-      .findFirst({
-        where: { department: { some: { clients: { some: { id: userFromToken.id } } } } }
-      })
-      .department()
     permissionConstraint = {
-      storageObject: { some: { department: { in: departments } } }
+      storageObject: {
+        some: {
+          department: {
+            clients: { some: { id: { equals: userFromToken.id } } }
+          }
+        }
+      }
     }
   }
   const whereFilter = {

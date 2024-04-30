@@ -1,10 +1,12 @@
 import Pagination from "../../components/core/Pagination";
 import FlagSmall from "../../assets/FlagSmall.png";
+import FlagSelected from "../../assets/FlagIconSelected.png";
 import useObjects from "./useObjects";
 import { useNavigate } from "react-router-dom";
 import ObjectShimmering from "./ObjectShimmering";
 import { enqueueSnackbar } from "notistack";
 import ImagePlaceholder from "../../assets/ImagePlaceholder.png";
+import noteImg from "../../assets/noteIcon.png";
 import QuickActions from "../../components/QuickActions";
 import { Context } from "../../context";
 import { useContext } from "react";
@@ -13,6 +15,7 @@ import { Tabs } from "../../enum";
 import renderInput from "../../components/core/RenderInput";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
 import FilesInput from "../../components/core/FilesInput";
+import moment from "moment";
 
 const Objects = () => {
   const {
@@ -27,7 +30,7 @@ const Objects = () => {
     articlesPerPage,
     setPageNumber,
     setArticlesPerPage,
-
+    storeObjectFlag,
     // Loading
     isLoadingObjects,
   } = useObjects(enqueueSnackbar);

@@ -1,6 +1,7 @@
 import Input from "../Input";
 import CheckboxOptions, { OptionType } from "../CheckBoxOptions";
 import Select from "../Select";
+import DatePickerComponent from "../Datepicker";
 
 export enum FieldTypes {
   INPUT = "INPUT",
@@ -8,6 +9,7 @@ export enum FieldTypes {
   DIMENSION = "DIMENSION",
   SELECTION = "SELECTION",
   NUMBER = "NUMBER",
+  DATE = "DATE",
 }
 
 const renderInput = ({
@@ -121,6 +123,19 @@ const renderInput = ({
           selectedOption={value}
           onOptionSelect={(val: OptionType) => {
             handleInputChange(val);
+          }}
+        />
+      );
+    }
+    case FieldTypes.DATE: {
+      return (
+        <DatePickerComponent
+          key={`${key}_formValues_4`}
+          label={label}
+          onDateChange={(date) => {
+            handleInputChange({
+              target: { name: key, value: date },
+            });
           }}
         />
       );

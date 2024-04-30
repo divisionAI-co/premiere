@@ -69,6 +69,7 @@ model Pallet {
   storageObject            StorageObject[]
   createdAt                DateTime        @default(now())
   file                     File[]
+  flag                     Boolean           @default(false)
 }
 
 model Location {

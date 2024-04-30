@@ -9,6 +9,7 @@ import {
 } from '@/utils'
 import { generateEanCode } from '@services/storageObjectType/storageObjectType.utils'
 import { categoriseByTypes } from '@services/pallet/pallet.utils'
+import fs from 'fs/promises'
 
 const includes = {
   location: {
@@ -228,9 +229,7 @@ async function modifyPallet(
     fileIds?: string[]
   }
 ) {
-  if (modifiedPallet.dimension) {
-    validateDimensions(modifiedPallet.dimension)
-  }
+
   if (modifiedPallet.locationId) {
     const location = await prismaClient.location.findUnique({
       where: { id: modifiedPallet.locationId as string },
@@ -244,9 +243,15 @@ async function modifyPallet(
   if (!modifiedPallet.code) {
     modifiedPallet.code = generateEanCode()
   }
-  if (modifiedPallet.createdAt && isNaN(new Date(modifiedPallet.createdAt).getTime())) {
-    throw new Error('Invalid date format')
+  if (modifiedPallet.createdAt) {
+    const [year, month, day] = modifiedPallet.createdAt.split("-");
+    const date = new Date(`${year}-${month}-${day}`);
+    if (isNaN(date.getTime())) {
+      throw new Error('Invalid date format');
+    }
+    modifiedPallet.createdAt = date.toISOString();
   }
+  
   removeUndefined(modifiedPallet)
   return prismaClient.$transaction(async () => {
     let fileQuery = {}
@@ -260,6 +265,7 @@ async function modifyPallet(
       const palletFiles = await prismaClient.file.findMany({ where: { palletId: id } })
       const filesToDelete = palletFiles.filter((file) => !modifiedPallet.fileIds?.includes(file.id))
       if (filesToDelete.length > 0) {
+        await Promise.all(filesToDelete.map((file) => fs.unlink(file.path)))
         await prismaClient.file.deleteMany({ where: { id: { in: filesToDelete.map((f) => f.id) } } })
       }
     }
