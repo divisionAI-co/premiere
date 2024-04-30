@@ -50,7 +50,7 @@ userRouter.delete(
   async (req: ExtendedRequest, res: Response, next: NextFunction) => {
     try {
       await deleteUserById(req.params.id)
-      res.status(200).json('User deleted!')
+      res.status(200).json('Coworker deleted!')
     } catch (error) {
       next(error)
     }
