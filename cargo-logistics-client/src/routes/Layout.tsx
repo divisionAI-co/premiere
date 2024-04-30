@@ -86,61 +86,58 @@ const Layout = () => {
       </div>
     </div>
   ) : (
-    <>
-      <div className="w-full flex justify-center align-middle">
-        <img src={Logo} alt="" style={{ width: 307 }} />
-      </div>
-      <div className="flex flex-row gap-10 w-full">
+    <div className="container-holder">
+      <div className="flex flex-row gap-2 w-full">
         {/* Main page */}
-        <div className="w-full mb-20">
+          <div className="w-full mb-20">
+            <div className="w-full flex justify-center align-middle">
+              <img src={Logo} alt="" style={{ width: 307 }} />
+            </div>
           {/* Link Bar */}
-          <div className="flex flex-row justify-between align-middle items-end w-full">
-            <div className="flex flex-row w-full items-end px-4">
+          <div className="navigation-container flex flex-row justify-between align-middle items-end w-full items-center">
+            <div className="flex flex-row w-full items-end">
               {links?.map((link, index) => {
                 return (
                   <NavLink
                     to={link.to}
                     key={link.label}
                     className={({ isActive }) => {
-                      return `header-navigation px-4 py-2 h-fit text-blue font-bold ${
-                        isActive && "pt-4 selected-tab"
-                      } ${index === 0 || index === links?.length - 1 ? 'selected-tab': ''}`;
+                      return `header-navigation px-4 py-2 h-fit text-blue font-bold`;
                     }}
                   >
                     {link.label}
                   </NavLink>
                 );
               })}
-            </div>
-
-            <div className="w-fit">Benvenuto {user?.name}</div>
-
-            <button
-              className="px-8 h-fit border border-blue text-blue rounded-full"
-              onClick={() => {
-                localStorage.removeItem("access_token");
-                navigate("/login");
-              }}
-            >
-              LOGOUT
-            </button>
+              </div>
+              <div className="flex flex-row w-full items-end px-4 justify-end">
+                <div className="w-fit mr-2">Benvenuto {user?.name}</div>
+                <button
+                  className="px-8 h-fit border border-blue text-blue rounded-full"
+                  onClick={() => {
+                    localStorage.removeItem("access_token");
+                    navigate("/login");
+                  }}
+                >
+                  LOGOUT
+                </button>
+              </div>
           </div>
-
-          <Outlet />
+            <Outlet />
         </div>
 
         {/* ---------------------------------------------------------------------------------------------- */}
         {/* Side bar */}
-        <div className="min-w-[290px]">
+        <div className="sidebar-navigation min-w-[290px] pl-4">
           {/* icons */}
-          <div className="flex flex-row gap-4">
+          <div className="icons-container flex flex-row gap-2 border-b-2 border-blue">
             <div
               className="cursor-pointer"
               onClick={() => {
                 navigate("/search");
               }}
             >
-              <img src={SearchIcon} alt="" className="w-[49px]" />
+              <img src={SearchIcon} alt="" className="w-40" />
             </div>
             <div
               className="cursor-pointer"
@@ -156,10 +153,10 @@ const Layout = () => {
                 });
               }}
             >
-              <img src={CancelIcon} alt="" className="w-[49px]" />
+              <img src={CancelIcon} alt="" className="w-40" />
             </div>
             <div className="cursor-pointer" onClick={() => {}}>
-              <img src={FlagIcon} alt="" className="w-[49px]" />
+              <img src={FlagIcon} alt="" className="w-40" />
             </div>
           </div>
 
@@ -167,7 +164,7 @@ const Layout = () => {
           <SearchCriteriaSideBar />
         </div>
       </div>
-    </>
+    </div>
   );
 };
 

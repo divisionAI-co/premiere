@@ -90,10 +90,10 @@ const Login = ({
 
   return (
     <div className="flex flex-col gap-8 w-full justify-center items-center align-middle">
-      <div className="w-full flex justify-center align-middle">
+      <div className="w-full flex justify-center align-middle border-b-2 border-blue">
         <img src={Logo} alt="" style={{ width: 307 }} />
       </div>
-      <div className="w-fit">
+      <div className="login-container w-fit">
         <Input
           label={inputNames.name}
           inputName={inputNames.name}

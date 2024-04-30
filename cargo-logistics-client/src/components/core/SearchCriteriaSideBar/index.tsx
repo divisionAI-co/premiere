@@ -1,6 +1,7 @@
 import { useContext } from "react";
 import { Context } from "../../../context";
 import { removeTuttiOption } from "../../../helpers";
+import BulletListItem from "../BulletListItem";
 
 const SearchCriteriaSideBar = () => {
   const { searchCriteria } = useContext(Context);
@@ -10,82 +11,97 @@ const SearchCriteriaSideBar = () => {
   }
 
   return (
-    <div className="my-8 w-full flex flex-col justify-start items-start">
+    <div className="my-8 w-full flex flex-col justify-start items-start ml-4">
       {/* Testo */}
       {searchCriteria.input.length > 0 && (
-        <div>
-          <h4>TESTO</h4>
-          {searchCriteria.input}
+        <div className="flex flex-col">
+          <h4 className="flex">TESTO</h4>
+          <em>{searchCriteria.input}</em>
         </div>
       )}
       {/* Flag */}
       {searchCriteria.flag.length > 0 && (
-        <div>
-          <h4>FLAG</h4>
-          <ul>
+        <div className="flex flex-col mt-2">
+          <h4 className="flex">FLAG</h4>
+          <div>
             {Array.isArray(searchCriteria.flag) &&
               removeTuttiOption(searchCriteria?.flag).map(
                 (el: { label: string }) => {
-                  return <li>{el.label}</li>;
-                }
+                  return (
+                  <BulletListItem>
+                    <em className="search-item">{el.label}</em>
+                  </BulletListItem>
+                )}
               )}
-          </ul>
+          </div>
         </div>
       )}
       {/* Cliente */}
       {searchCriteria.clients.length > 0 && (
-        <div>
-          <h4>CLIENTE</h4>
-          <ul>
+        <div className="flex flex-col mt-2">
+          <h4 className="flex">CLIENTE</h4>
+          <div>
             {Array.isArray(searchCriteria.clients) &&
               removeTuttiOption(searchCriteria?.clients).map(
                 (el: { label: string }) => {
-                  return <li>{el.label}</li>;
-                }
+                  return (
+                    <BulletListItem>
+                      <em className="search-item">{el.label}</em>
+                    </BulletListItem>
+                )}
               )}
-          </ul>
+          </div>
         </div>
       )}
       {/* Dipartimento */}
       {searchCriteria.departments.length > 0 && (
-        <div>
-          <h4>DIPARTIMENTO</h4>
-          <ul>
+        <div className="flex flex-col mt-2">
+          <h4 className="flex">DIPARTIMENTO</h4>
+          <div>
             {Array.isArray(searchCriteria.departments) &&
               removeTuttiOption(searchCriteria?.departments).map(
                 (el: { label: string }) => {
-                  return <li>{el.label}</li>;
-                }
+                  return (
+                    <BulletListItem>
+                      <em className="search-item">{el.label}</em>
+                    </BulletListItem>
+                )}
               )}
-          </ul>
+          </div>
         </div>
       )}
       {/* MAGAZINE PREMIERE */}
       {searchCriteria.premiere_magazines.length > 0 && (
-        <div>
-          <h4>MAGAZZINI PREMIERE</h4>
-          <ul>
+        <div className="flex flex-col mt-2">
+          <h4 className="flex">MAGAZZINI PREMIERE</h4>
+          <div>
             {Array.isArray(searchCriteria.premiere_magazines) &&
               removeTuttiOption(searchCriteria?.premiere_magazines).map(
                 (el: { label: string }) => {
-                  return <li>{el.label}</li>;
-                }
+                 return (
+                    <BulletListItem>
+                      <em className="search-item">{el.label}</em>
+                    </BulletListItem>
+                )}
               )}
-          </ul>
+          </div>
         </div>
       )}
       {/* Clients Magazine */}
       {searchCriteria.clients_magazines.length > 0 && (
-        <div>
-          <h4>MAGAZZINI CLIENTE</h4>
-          <ul>
+        <div className="flex flex-col mt-2">
+          <h4 className="flex">MAGAZZINI CLIENTE</h4>
+          <div>
             {Array.isArray(searchCriteria.clients_magazines) &&
               removeTuttiOption(searchCriteria?.clients_magazines).map(
                 (el: { label: string }) => {
-                  return <li>{el.label}</li>;
-                }
+                 return (
+                    <BulletListItem>
+                      <em className="search-item">{el.label}</em>
+                    </BulletListItem>
+                )}
               )}
-          </ul>
+          </div>
         </div>
       )}
     </div>

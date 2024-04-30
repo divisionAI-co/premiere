@@ -14,6 +14,7 @@ import MagazineShimmering from "./MagazineShimmering";
 import TryAgain from "../../components/core/TryAgain";
 import useDrag from "../../components/core/DraggableList/useDrag";
 import useModifyOrder, { OrderEntities } from "../../hooks/useModifyOrder";
+import BulletListItem from "../../components/core/BulletListItem";
 
 export type MagazineType = {
   id: string;
@@ -81,7 +82,7 @@ const Magazines = () => {
   }
 
   return (
-    <div className="w-fit ml-4">
+    <div>
       {/* Actions */}
       <QuickActions
         actions={
@@ -94,128 +95,132 @@ const Magazines = () => {
         }
       />
 
-      {/* Title */}
-      <h1 className="w-fit text-2xl my-8">Magazzini Premiere</h1>
+      <div className="w-fit ml-xl">
+        {/* Title */}
+        <h1 className="w-fit text-2xl my-4">Magazzini Premiere</h1>
 
-      {/* New Magazine */}
-      {showNewMagazineForm && (
-        <div className="my-8">
-          <Input
-            label={"Nome Magazzino"}
-            inputName={"Nome Magazzino"}
-            type="text"
-            value={newMagazineInfo}
-            onChange={(e) => {
-              setNewMagazineInfo(e.target.value);
-            }}
-          />
-          {/* Buttons */}
-          <SaveCancelButtons
-            onCancel={() => {
-              setShowNewMagazineForm(false);
-            }}
-            onSave={addNewMagazine}
-          />
-        </div>
-      )}
+        {/* New Magazine */}
+        {showNewMagazineForm && (
+          <div className="my-8">
+            <Input
+              label={"Nome Magazzino"}
+              inputName={"Nome Magazzino"}
+              type="text"
+              value={newMagazineInfo}
+              onChange={(e) => {
+                setNewMagazineInfo(e.target.value);
+              }}
+            />
+            {/* Buttons */}
+            <SaveCancelButtons
+              onCancel={() => {
+                setShowNewMagazineForm(false);
+              }}
+              onSave={addNewMagazine}
+            />
+          </div>
+        )}
 
-      {/* List of magazines */}
-      <ul className="flex flex-col list-disc">
-        {Array.isArray(magazines) &&
-          list?.map((magazine: MagazineType, ind: number) => {
-            return (
-              <li
-                key={`unique_magazines_${ind}`}
-                className="w-fit"
-                draggable
-                onDragStart={(e) => handleDragStart(e, ind)}
-              >
-                <div>
-                  <div className="flex flex-row">
-                    {showEditingTools && (
-                      <div className="flex flex-row gap-2 mr-2">
-                        <img
-                          draggable={false}
-                          onDragOver={handleDragOver}
-                          onDrop={handleDrop}
-                          data-index={ind}
-                          src={HandleIcon}
-                          alt="Handle Icon"
-                          className="w-[21px] cursor-pointer"
-                        />
-                        <img
-                          src={EditIcon}
-                          alt="Edit Icon"
-                          className="w-[21px] cursor-pointer"
-                          onClick={() => {
-                            setEditMagazineInfo(magazine.label);
-                            setShowEditMagazine({ status: true, row: ind });
+        {/* List of magazines */}
+        <div className="flex flex-col">
+          {Array.isArray(magazines) &&
+            list?.map((magazine: MagazineType, ind: number) => {
+              return (
+                <div
+                  key={`unique_magazines_${ind}`}
+                  className="w-fit"
+                  draggable
+                  onDragStart={(e) => handleDragStart(e, ind)}
+                >
+                  <div>
+                    <BulletListItem>
+                        <div className="flex flex-row">
+                          {showEditingTools && (
+                            <div className="flex flex-row gap-2 mr-2">
+                              <img
+                                draggable={false}
+                                onDragOver={handleDragOver}
+                                onDrop={handleDrop}
+                                data-index={ind}
+                                src={HandleIcon}
+                                alt="Handle Icon"
+                                className="w-[21px] cursor-pointer"
+                              />
+                              <img
+                                src={EditIcon}
+                                alt="Edit Icon"
+                                className="w-[21px] cursor-pointer"
+                                onClick={() => {
+                                  setEditMagazineInfo(magazine.label);
+                                  setShowEditMagazine({ status: true, row: ind });
+                                }}
+                              />
+                              <img
+                                src={MinusIcon}
+                                alt="Minus Icon"
+                                className="w-[21px] cursor-pointer"
+                                onClick={() => {
+                                  setShowConfirmationModal?.({
+                                    status: true,
+                                    type: "error",
+                                    text: `Non puoi cancellare ${magazine.label}?`,
+                                    onContinue: () => {
+                                      deleteMagazine(magazine.id.toString());
+                                    },
+                                    onCancel: () => {
+                                      setShowEditMagazine((prev) => ({
+                                        ...prev,
+                                        status: false,
+                                      }));
+                                    },
+                                  });
+                                }}
+                              />
+                            </div>
+                          )}
+
+                          <Link
+                            to={`/magazzini/${magazine.id}`}
+                            className="text-blue"
+                          >
+                            {magazine.label}
+                          </Link>
+                        </div>
+                    </BulletListItem>
+
+                    {showEditMagazine.status && showEditMagazine.row === ind && (
+                      <div className="my-8">
+                        <Input
+                          label={"Nome Magazzino"}
+                          inputName={"Edit Magazino"}
+                          value={editMagazineInfo}
+                          type="text"
+                          onChange={(e) => {
+                            setEditMagazineInfo(e.target.value);
                           }}
                         />
-                        <img
-                          src={MinusIcon}
-                          alt="Minus Icon"
-                          className="w-[21px] cursor-pointer"
-                          onClick={() => {
-                            setShowConfirmationModal?.({
-                              status: true,
-                              type: "error",
-                              text: `Non puoi cancellare ${magazine.label}?`,
-                              onContinue: () => {
-                                deleteMagazine(magazine.id.toString());
-                              },
-                              onCancel: () => {
-                                setShowEditMagazine((prev) => ({
-                                  ...prev,
-                                  status: false,
-                                }));
-                              },
-                            });
+                        {/* Buttons */}
+                        <SaveCancelButtons
+                          onCancel={() => {
+                            setShowEditMagazine({ status: false, row: 0 });
+                            setEditMagazineInfo("");
+                          }}
+                          onSave={() => {
+                            editMagazine(magazine.id);
+                            setShowEditMagazine((prev) => ({
+                              ...prev,
+                              status: false,
+                            }));
                           }}
                         />
                       </div>
                     )}
-
-                    <Link
-                      to={`/magazzini/${magazine.id}`}
-                      className="text-blue"
-                    >
-                      {magazine.label}
-                    </Link>
                   </div>
-
-                  {showEditMagazine.status && showEditMagazine.row === ind && (
-                    <div className="my-8">
-                      <Input
-                        label={"Nome Magazzino"}
-                        inputName={"Edit Magazino"}
-                        value={editMagazineInfo}
-                        type="text"
-                        onChange={(e) => {
-                          setEditMagazineInfo(e.target.value);
-                        }}
-                      />
-                      {/* Buttons */}
-                      <SaveCancelButtons
-                        onCancel={() => {
-                          setShowEditMagazine({ status: false, row: 0 });
-                          setEditMagazineInfo("");
-                        }}
-                        onSave={() => {
-                          editMagazine(magazine.id);
-                          setShowEditMagazine((prev) => ({
-                            ...prev,
-                            status: false,
-                          }));
-                        }}
-                      />
-                    </div>
-                  )}
                 </div>
-              </li>
-            );
-          })}
-      </ul>
+              );
+            })}
+        </div>
+      </div>
     </div>
   );
 };

@@ -36,7 +36,7 @@ const Input = ({
   }, [value]);
 
   return (
-    <div className="w-full flex flex-col justify-center items-center">
+    <div className="w-full flex flex-col justify-center items-center mt-4">
       <div className="flex flex-col items-start w-full">
         <label className="text-base" htmlFor={inputName}>
           {label ?? inputName}
@@ -47,7 +47,7 @@ const Input = ({
           type={type}
           value={value || ""}
           onChange={onChange}
-          className="border-2 border-blue px-2 py-1 w-full"
+          className="border border-blue px-2 py-1 w-full"
           pattern={pattern}
           title="Please enter exactly 2 alphanumeric characters"
           {...rest}
