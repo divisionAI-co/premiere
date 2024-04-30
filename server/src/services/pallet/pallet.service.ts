@@ -9,6 +9,7 @@ import {
 } from '@/utils'
 import { generateEanCode } from '@services/storageObjectType/storageObjectType.utils'
 import { categoriseByTypes } from '@services/pallet/pallet.utils'
+import { findAllStorageObjectTypes } from '@services/storageObjectType/storageObjectType.service'
 import fs from 'fs/promises'
 
 const includes = {
@@ -23,64 +24,26 @@ const includes = {
   storageObject: { include: { storageObjectType: true } }
 }
 
-async function findPalletById(id: string, userFromToken: User) {
-  let pallet
-  if (Role.ADMIN === userFromToken.role) {
-    pallet = await prismaClient.pallet.findUnique({ where: { id }, include: includes })
-  }
-  if (Role.COWORKER === userFromToken.role) {
-    pallet = await prismaClient.pallet.findUnique({
-      where: {
-        id,
-        storageObject: {
-          some: {
-            department: {
-              clientCompany: {
-                coworker: {
-                  some: {
-                    id: {
-                      equals: userFromToken.id
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      include: includes
-    })
-  }
-  if (Role.CLIENT === userFromToken.role) {
-    pallet = await prismaClient.pallet.findUnique({
-      where: {
-        id,
-        storageObject: {
-          some: {
-            department: {
-              clients: {
-                some: {
-                  id: {
-                    equals: userFromToken.id
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      include: includes
-    })
-  }
+async function findPalletById(
+  id: string,
+  pagination: {
+    page: number
+    pageSize: number
+  },
+  userFromToken: User,
+  flag?: string
+) {
+  const pallet = await findAllStorageObjectTypes(userFromToken!, pagination, flag, id)
   if (!pallet) {
     return null
   }
-  const { location, storageObject, ...others } = pallet
+  const { data, ...rest } = pallet
   return {
-    ...others,
-    file: await getBase64FilesInStorageForEntity('pallet', id),
-    warehouse: location.warehouse.name,
-    storageObjectType: categoriseByTypes(storageObject)
+    ...rest,
+    data: {
+      ...data[0],
+      file: await getBase64FilesInStorageForEntity('pallet', id)
+    }
   }
 }
 
@@ -135,31 +98,19 @@ async function findAllPallets(
   const pallets = await prismaClient.pallet.findMany({ skip, take, where: whereFilter, include: includes })
   const totalCount = await prismaClient.pallet.count({ where: whereFilter })
   const totalPages = Math.ceil(totalCount / pagination.pageSize)
-
-  const palletsWithImages = await Promise.all(
-    pallets.map(async (so) => {
-      try {
-        const file = await getBase64FilesInStorageForEntity('pallet', so.id)
-        return { ...so, file }
-      } catch (error) {
-        // Handle the error here
-        console.error(`Error fetching file for pallet ${so.id}:`, error)
-        // You can choose to return a default value or null for the file
-        return { ...so, file: [] }
-      }
-    })
-  )
-
   return {
     totalPages,
     currentPage: pagination.page,
-    data: palletsWithImages?.map(({ location, storageObject, ...others }) => ({
-      ...others,
-      ...location,
-      warehouse: location.warehouse.name,
-      warehouseDetails: location.warehouse,
-      storageObjectType: categoriseByTypes(storageObject)
-    }))
+    data: await Promise.all(
+      pallets?.map(async ({ location, storageObject, ...others }) => ({
+        ...others,
+        ...location,
+        file: await getBase64FilesInStorageForEntity('pallet', others.id),
+        warehouse: location.warehouse.name,
+        warehouseDetails: location.warehouse,
+        storageObjectType: categoriseByTypes(storageObject)
+      }))
+    )
   }
 }
 
@@ -243,6 +194,9 @@ async function modifyPallet(
     fileIds?: string[]
   }
 ) {
+  if (modifiedPallet.dimension) {
+    validateDimensions(modifiedPallet.dimension)
+  }
   if (modifiedPallet.locationId) {
     const location = await prismaClient.location.findUnique({
       where: { id: modifiedPallet.locationId as string },

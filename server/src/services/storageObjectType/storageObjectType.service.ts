@@ -44,12 +44,9 @@ const includes = {
 
 async function findAllStorageObjectTypes(
   userFromToken: User,
-  pagination: {
-    page: number
-    pageSize: number
-  },
-  palletId?: string,
-  flag?: string
+  pagination: { page: number; pageSize: number },
+  flag?: string,
+  palletId?: string
 ) {
   if (palletId) {
     const pallet = await prismaClient.pallet.findUnique({ where: { id: palletId } })
