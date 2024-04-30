@@ -22,6 +22,10 @@ if (!process.env.JWT_SECRET) {
   console.error('JWT_SECRET is required')
   process.exit(1)
 }
+if (!process.env.EMAIL || !process.env.EMAIL_PASSWORD) {
+  console.error('Please, configure an email and password to send emails to created users.')
+  process.exit(1)
+}
 app.listen(PORT, async () => {
   await createPermanentAdmin()
   await createDirectoriesForFiles()

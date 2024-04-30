@@ -9,6 +9,7 @@ import {
 } from '@/utils'
 import { generateEanCode } from '@services/storageObjectType/storageObjectType.utils'
 import { categoriseByTypes } from '@services/pallet/pallet.utils'
+import fs from 'fs/promises'
 
 const includes = {
   location: {
@@ -260,6 +261,7 @@ async function modifyPallet(
       const palletFiles = await prismaClient.file.findMany({ where: { palletId: id } })
       const filesToDelete = palletFiles.filter((file) => !modifiedPallet.fileIds?.includes(file.id))
       if (filesToDelete.length > 0) {
+        await Promise.all(filesToDelete.map((file) => fs.unlink(file.path)))
         await prismaClient.file.deleteMany({ where: { id: { in: filesToDelete.map((f) => f.id) } } })
       }
     }

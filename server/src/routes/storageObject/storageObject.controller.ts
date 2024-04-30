@@ -65,7 +65,7 @@ storageObjectRouter.patch(
         flag,
         fileIds
       } = req.body
-      if (!State[state as State]) {
+      if (state && !State[state as State]) {
         return next(new Error('Invalid state'))
       }
       res.status(200).json(
@@ -96,7 +96,7 @@ storageObjectRouter.post(
     try {
       const { name, note, description, company, quantity, state, origin, storageObjectTypeId, palletId, departmentId } =
         req.body
-      if (!State[state as State]) {
+      if (state && !State[state as State]) {
         return next(new Error('Invalid state'))
       }
       res.status(201).json(

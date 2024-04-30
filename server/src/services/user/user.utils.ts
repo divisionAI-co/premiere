@@ -3,6 +3,23 @@ import { Role, User } from '@prisma/client'
 import { HARDCODED_PERMANENT_ADMIN_USERNAME } from '@/utils'
 import isEmail from 'validator/lib/isEmail'
 import isStrongPassword from 'validator/lib/isStrongPassword'
+import nodemailer from 'nodemailer'
+
+const transporter = nodemailer.createTransport({
+  service: 'gmail',
+  secure: true,
+  // To provide auth details, an app password can be created: https://security.google.com/settings/security/apppasswords
+  auth: {
+    user: process.env.EMAIL,
+    pass: process.env.EMAIL_PASSWORD
+  }
+})
+
+const defaultMailOptions = {
+  from: process.env.EMAIL,
+  subject: 'Your premiere account has been created',
+  text: 'Your account to log in on premiers site has been created. Contact one of premiers administrators for more details.'
+}
 
 export async function validateUserDataOnCreation(userData: {
   username: string
@@ -210,4 +227,12 @@ export async function findAllClientDepartmentIds(clientCompanyId: string, client
       select: { id: true }
     })
   ).map((d) => d.id)
+}
+
+export async function sendEmailToCreatedUser(user: User) {
+  try {
+    await transporter.sendMail({ ...defaultMailOptions, to: user.email! })
+  } catch (error) {
+    console.error('Error sending email to user with email:', user.email)
+  }
 }
