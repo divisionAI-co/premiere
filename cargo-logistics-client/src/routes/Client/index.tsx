@@ -135,6 +135,7 @@ const Clients = () => {
           {/* Title */}
           <h1 className="w-fit text-2xl my-4">Cliente</h1>
 
+        <div className="w-fit">
           {/* New Client */}
           {showNewClientInputs && (
             <div className="my-8">
@@ -171,8 +172,6 @@ const Clients = () => {
           )}
 
           {/* List of clients */}
-
-
           <div className="flex flex-col">
             {Array.isArray(list) &&
               list?.map((client: ClientType, ind: number) => (
@@ -281,6 +280,7 @@ const Clients = () => {
                   </div>
               ))}
           </div>
+        </div>
       </div>
     </div>
   );
