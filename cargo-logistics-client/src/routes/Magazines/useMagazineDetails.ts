@@ -120,11 +120,12 @@ const useMagazineDetails = (
           },
         });
 
-        return res?.data?.data.map((item: { id: string; coordinates: string }) => {
+        return res?.data?.data.map((item: { id: string; coordinates: string, note: string }) => {
           // Change image link below and add note field, from BE
           return {
             id: item.id,
             code: item.coordinates,
+            note: item.note,
             image:
               "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
           };
