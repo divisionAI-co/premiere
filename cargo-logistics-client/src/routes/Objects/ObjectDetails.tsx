@@ -15,6 +15,7 @@ import TryAgain from "../../components/core/TryAgain";
 import ObjectDetailsShimmering from "./ObjectDetailsShimmering";
 import FilesInput from "../../components/core/FilesInput";
 import FilesViewer from "../../components/core/FilesViewer";
+import moment from "moment";
 
 const ObjectDetails = () => {
   const { typeId } = useParams();
@@ -256,6 +257,11 @@ const ObjectDetails = () => {
                 </thead>
                 <tbody>
                   {typeDetails?.storageObjects?.map((row, index) => {
+                      row["magazine"] = row.pallet.location.warehouse.name;
+                      row["position"] = row.pallet.location.coordinates;
+                      row.entryDate = row.entryDate.includes('.') ? moment(row.entryDate).format('DD/MM/YYYY') : row.entryDate;
+                      row.updatedAt = row.updatedAt.includes('.') ? moment(row.updatedAt).format('DD/MM/YYYY') : row.updatedAt;
+                      
                     return (
                       <tr
                         key={index}

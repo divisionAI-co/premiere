@@ -139,6 +139,7 @@ const Bancali = () => {
             dimension: item?.dimension,
             code: item?.code,
             id: item?.id,
+            magazine: item?.warehouseDetails?.name,
             warehouseName: item.warehouseDetails?.name,
             warehouseId: item.warehouseDetails?.id,
             note: item?.note,

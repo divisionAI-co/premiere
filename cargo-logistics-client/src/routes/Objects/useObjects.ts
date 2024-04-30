@@ -189,11 +189,11 @@ const useObjects = (enqueueSnackbar: EnqueueSnackbar) => {
     },
     {
       label: "Codice",
-      key: "eanCode",
+      key: "name",
     },
     {
       label: "Data",
-      key: "date",
+      key: "entryDate",
     },
     {
       label: "Magazzino",
