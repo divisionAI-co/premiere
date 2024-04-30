@@ -12,6 +12,7 @@ import useObjectDetails from "./useObjectDetails";
 import { Tabs } from "../../enum";
 import renderInput from "../../components/core/RenderInput";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
+import FilesInput from "../../components/core/FilesInput";
 
 const Objects = () => {
   const {
@@ -68,7 +69,8 @@ const Objects = () => {
           <h1 className="w-fit text-2xl my-4">Oggetti</h1>
           {
             showTypeInputs && (
-              <div className="flex flex-col justify-center">
+            <div className="flex flex-col justify-center">
+              <FilesInput limit={4} onFilesChange={handleTypeFilesChange} />
                 {typeFields?.map((field) => {
                   return renderInput({
                     fieldName: field.fieldName,
