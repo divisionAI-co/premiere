@@ -1,5 +1,6 @@
 import Pagination from "../../components/core/Pagination";
 import FlagSmall from "../../assets/FlagSmall.png";
+import FlagSelected from "../../assets/FlagIconSelected.png";
 import useObjects from "./useObjects";
 import { useNavigate } from "react-router-dom";
 import ObjectShimmering from "./ObjectShimmering";
@@ -27,7 +28,7 @@ const Objects = () => {
     articlesPerPage,
     setPageNumber,
     setArticlesPerPage,
-
+    storeObjectFlag,
     // Loading
     isLoadingObjects,
   } = useObjects(enqueueSnackbar);

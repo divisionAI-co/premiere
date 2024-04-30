@@ -25,7 +25,6 @@ const useObjects = (enqueueSnackbar: EnqueueSnackbar) => {
         );
 
         setTotalPages(res?.data?.totalPages)
-
         const mappedResponse = res?.data?.data.map(el => {
           return {
             label: el?.name,
@@ -34,7 +33,7 @@ const useObjects = (enqueueSnackbar: EnqueueSnackbar) => {
             dimensions: el?.dimensions,
             description: el?.description,
             quantityType: el?.quantityType,
-            storageObjects: el?.storageObject
+            storageObjects: el?.storageObject?.sort((a: { name: string; }, b: { name: string; }) => a?.name > b?.name ? -1 : 1 )
           }
         })
 
@@ -52,6 +51,25 @@ const useObjects = (enqueueSnackbar: EnqueueSnackbar) => {
       }
     },
   });
+
+  const storeObjectFlag = async (id: string, flag: boolean) => {
+    try {
+      await axios.patch(
+        `${process.env.REACT_URI}/api/storageObjects/${id}`, {flag}
+      );
+      refetchObjects()
+    } catch (error) {
+      enqueueSnackbar(
+        // @ts-expect-error-error
+        (error?.response?.data || error?.message || "Something went wrong") +
+        ` | Trying to flag object`,
+        {
+          variant: "error",
+        }
+      );
+    }
+  };
+
 
   useEffect(() => {
     refetchObjects()
@@ -164,6 +182,7 @@ const useObjects = (enqueueSnackbar: EnqueueSnackbar) => {
 
     // Loading
     isLoadingObjects,
+    storeObjectFlag
   };
 };
 

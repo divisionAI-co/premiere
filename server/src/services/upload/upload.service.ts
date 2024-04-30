@@ -61,9 +61,9 @@ async function saveFiles(id: string, entity: string, files: Express.Multer.File[
   if (files.length > maxFilesAllowed) {
     throw new Error(`No more than ${maxFilesAllowed} files are allowed for ${entity}!`)
   }
-  await prismaClient.$transaction(async () => {
+  return prismaClient.$transaction(async () => {
     const targetPaths = await saveFilesInStorage(files, entity, id)
-    await prismaClient.file.createMany({
+    return prismaClient.file.createMany({
       data: targetPaths.map((targetPath) => ({
         path: targetPath,
         [`${entity}Id`]: id
