@@ -183,7 +183,7 @@ const ObjectDetails = () => {
                     </div>
                   </>
                 ) : (
-                  <>
+                  <div className="ml-4">
                     <div className="flex items-start">
                       <div className="basis-1/4 flex justify-start font-bold">
                         ID:
@@ -216,7 +216,7 @@ const ObjectDetails = () => {
                         {typeDetails?.quantityType?.[0]?.label}
                       </div>
                     </div>
-                  </>
+                  </div>
                 )}
               </div>
             </div>
@@ -326,7 +326,7 @@ const ObjectDetails = () => {
             </div>
             <div>
               {showSeparate && selectedObject.quantity > 1 && (
-                <>
+                <div className="mb-8">
                   {separateFields?.map((field) => {
                     return renderInput({
                       fieldName: field.fieldName,
@@ -350,7 +350,7 @@ const ObjectDetails = () => {
                     }}
                     onSave={separateObject}
                   />
-                </>
+                </div>
               )}
 
               {!showObjectInputs && (
