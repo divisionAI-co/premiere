@@ -7,6 +7,7 @@ import {
   validateDimensions
 } from '@/utils'
 import { generateEanCode } from '@services/storageObjectType/storageObjectType.utils'
+import fs from 'fs/promises'
 
 const includes = {
   storageObject: {
@@ -195,6 +196,7 @@ async function modifyStorageObjectType(
           (file) => !modifiedStorageObjectType.fileIds?.includes(file.id)
         )
         if (filesToDelete.length > 0) {
+          await Promise.all(filesToDelete.map((file) => fs.unlink(file.path)))
           await prismaClient.file.deleteMany({ where: { id: { in: filesToDelete.map((f) => f.id) } } })
         }
       }

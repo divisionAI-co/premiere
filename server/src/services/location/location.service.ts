@@ -2,6 +2,7 @@ import { validateLocationDetails } from './location.utils'
 import prismaClient from '../../../prisma/client'
 import { Role, User } from '@prisma/client'
 import { deleteFilesInStorageForEntity, getBase64FilesInStorageForEntity, SPECIAL_LOCATION_COORDINATES } from '@/utils'
+import fs from 'fs/promises'
 
 //TODO: Add files, max 2 files, img or pdf. no other types
 // type has 4, object has 2
@@ -127,7 +128,7 @@ async function findAllLocations(
 }
 
 async function createLocation(locationDetails: { coordinates: string; warehouseId: string; note: string }) {
-  await validateLocationDetails(locationDetails, 'create')
+  await validateLocationDetails(locationDetails)
   return prismaClient.location.create({ data: locationDetails })
 }
 
@@ -166,10 +167,7 @@ async function modifyLocation(id: string, locationDetails: { coordinates: string
     throw new Error('Location not found.')
   }
 
-  await validateLocationDetails(
-    { coordinates: locationDetails.coordinates, warehouseId: location.warehouseId },
-    'update'
-  )
+  await validateLocationDetails({ coordinates: locationDetails.coordinates, warehouseId: location.warehouseId })
   return prismaClient.$transaction(async () => {
     let fileQuery = {}
     if (locationDetails.fileIds) {
@@ -182,6 +180,7 @@ async function modifyLocation(id: string, locationDetails: { coordinates: string
       const locationFiles = await prismaClient.file.findMany({ where: { locationId: id } })
       const filesToDelete = locationFiles.filter((file) => !locationDetails.fileIds.includes(file.id))
       if (filesToDelete.length > 0) {
+        await Promise.all(filesToDelete.map((file) => fs.unlink(file.path)))
         await prismaClient.file.deleteMany({ where: { id: { in: filesToDelete.map((f) => f.id) } } })
       }
     }

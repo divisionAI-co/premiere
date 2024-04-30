@@ -1,6 +1,7 @@
 import { Role, State, User } from '@prisma/client'
 import prismaClient from '../../../prisma/client'
-import { deleteFilesInStorageForEntity, removeUndefined } from '@/utils'
+import { deleteFilesInStorageForEntity, getBase64FilesInStorageForEntity, removeUndefined } from '@/utils'
+import fs from 'fs/promises'
 
 async function findAllStorageObjects(
   userFromToken: User,
@@ -38,11 +39,12 @@ async function findAllStorageObjects(
 }
 
 async function findStorageObjectById(id: string, userFromToken: User) {
+  let storageObject
   if (Role.ADMIN == userFromToken.role) {
-    return prismaClient.storageObject.findUnique({ where: { id } })
+    storageObject = await prismaClient.storageObject.findUnique({ where: { id } })
   }
   if (Role.COWORKER == userFromToken.role) {
-    return prismaClient.storageObject.findUnique({
+    storageObject = await prismaClient.storageObject.findUnique({
       where: {
         id: id,
         department: {
@@ -52,7 +54,7 @@ async function findStorageObjectById(id: string, userFromToken: User) {
     })
   }
   if (Role.CLIENT == userFromToken.role) {
-    return prismaClient.storageObject.findUnique({
+    storageObject = await prismaClient.storageObject.findUnique({
       where: {
         id,
         department: {
@@ -61,6 +63,10 @@ async function findStorageObjectById(id: string, userFromToken: User) {
       }
     })
   }
+  if (!storageObject) {
+    return null
+  }
+  return { ...storageObject, file: await getBase64FilesInStorageForEntity('storageObject', storageObject.id) }
 }
 
 async function deleteStorageObjectById(id: string) {
@@ -96,19 +102,24 @@ async function modifyStorageObject(
     try {
       let fileQuery = {}
       if (modifiedStorageObject.fileIds) {
-        fileQuery = {
-          file: {
-            set: [],
-            connect: modifiedStorageObject.fileIds.map((fileId) => ({ id: fileId }))
-          }
-        }
         const storageObjectFiles = await prismaClient.file.findMany({ where: { storageObjectId: id } })
         const filesToDelete = storageObjectFiles.filter((file) => !modifiedStorageObject.fileIds?.includes(file.id))
         if (filesToDelete.length > 0) {
+          fileQuery = {
+            files: {
+              set: [],
+              connect: modifiedStorageObject.fileIds?.map((fileId) => ({ id: fileId }))
+            }
+          }
+          await Promise.all(filesToDelete.map((file) => fs.unlink(file.path)))
           await prismaClient.file.deleteMany({ where: { id: { in: filesToDelete.map((f) => f.id) } } })
         }
       }
-      return await prismaClient.storageObject.update({ where: { id }, data: { ...modifiedStorageObject, ...fileQuery } })
+      delete modifiedStorageObject.fileIds
+      return await prismaClient.storageObject.update({
+        where: { id },
+        data: { ...modifiedStorageObject, ...fileQuery }
+      })
     } catch (error) {
       console.error(error)
       throw new Error('Could not modify Storage Object')
