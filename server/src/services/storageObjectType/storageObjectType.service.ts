@@ -1,6 +1,11 @@
 import { QuantityType, Role, User } from '@prisma/client'
 import prismaClient from '../../../prisma/client'
-import { removeUndefined, validateDimensions } from '@/utils'
+import {
+  deleteFilesInStorageForEntity,
+  getBase64FilesInStorageForEntity,
+  removeUndefined,
+  validateDimensions
+} from '@/utils'
 import { generateEanCode } from '@services/storageObjectType/storageObjectType.utils'
 
 const includes = {
@@ -94,11 +99,12 @@ async function findAllStorageObjectTypes(
 }
 
 async function findStorageObjectTypeById(id: string, userFromToken: User) {
+  let storageObjectType
   if (Role.ADMIN === userFromToken.role) {
-    return prismaClient.storageObjectType.findUnique({ where: { id }, include: includes })
+    storageObjectType = await prismaClient.storageObjectType.findUnique({ where: { id }, include: includes })
   }
   if (Role.COWORKER === userFromToken.role) {
-    return prismaClient.storageObjectType.findUnique({
+    storageObjectType = await prismaClient.storageObjectType.findUnique({
       where: {
         id,
         storageObject: {
@@ -113,7 +119,7 @@ async function findStorageObjectTypeById(id: string, userFromToken: User) {
     })
   }
   if (Role.CLIENT === userFromToken.role) {
-    return prismaClient.storageObjectType.findUnique({
+    storageObjectType = await prismaClient.storageObjectType.findUnique({
       where: {
         id,
         storageObject: {
@@ -127,6 +133,21 @@ async function findStorageObjectTypeById(id: string, userFromToken: User) {
       include: includes
     })
   }
+  if (!storageObjectType) {
+    return null
+  }
+  const { storageObject, ...rest } = storageObjectType
+  const newStorageObject = await Promise.all(
+    storageObject.map(async (so) => ({
+      ...so,
+      file: await getBase64FilesInStorageForEntity('storageObject', so.id)
+    }))
+  )
+  return {
+    ...rest,
+    storageObject: newStorageObject,
+    file: await getBase64FilesInStorageForEntity('storageObjectType', id)
+  }
 }
 
 async function deleteStorageObjectTypeById(id: string) {
@@ -134,12 +155,15 @@ async function deleteStorageObjectTypeById(id: string) {
   if (objectsWithType) {
     throw new Error('Can not delete Storage Object Type as there are Storage Objects assigned to this type!')
   }
-  try {
-    return await prismaClient.storageObjectType.delete({ where: { id } })
-  } catch (error) {
-    console.error(error)
-    throw new Error('Could not delete Storage Object Type')
-  }
+  return prismaClient.$transaction(async () => {
+    await deleteFilesInStorageForEntity('storageObjectType', id)
+    try {
+      return await prismaClient.storageObjectType.delete({ where: { id } })
+    } catch (error) {
+      console.error(error)
+      throw new Error('Could not delete Storage Object Type')
+    }
+  })
 }
 
 async function modifyStorageObjectType(
@@ -150,22 +174,41 @@ async function modifyStorageObjectType(
     description?: string
     dimensions?: string
     quantityType?: QuantityType
+    fileIds?: string[]
   }
 ) {
   if (modifiedStorageObjectType.dimensions) {
     validateDimensions(modifiedStorageObjectType.dimensions)
   }
-  try {
-    removeUndefined(modifiedStorageObjectType)
-    return await prismaClient.storageObjectType.update({
-      where: { id },
-      data: { ...modifiedStorageObjectType },
-      include: { storageObject: true }
-    })
-  } catch (error) {
-    console.error(error)
-    throw new Error('Could not modify Storage Object Type')
-  }
+  return prismaClient.$transaction(async () => {
+    try {
+      let fileQuery = {}
+      if (modifiedStorageObjectType.fileIds) {
+        fileQuery = {
+          file: {
+            set: [],
+            connect: modifiedStorageObjectType.fileIds.map((fileId) => ({ id: fileId }))
+          }
+        }
+        const storageObjectTypeFiles = await prismaClient.file.findMany({ where: { storageObjectTypeId: id } })
+        const filesToDelete = storageObjectTypeFiles.filter(
+          (file) => !modifiedStorageObjectType.fileIds?.includes(file.id)
+        )
+        if (filesToDelete.length > 0) {
+          await prismaClient.file.deleteMany({ where: { id: { in: filesToDelete.map((f) => f.id) } } })
+        }
+      }
+      removeUndefined(modifiedStorageObjectType)
+      return await prismaClient.storageObjectType.update({
+        where: { id },
+        data: { ...modifiedStorageObjectType, ...fileQuery },
+        include: { storageObject: true }
+      })
+    } catch (error) {
+      console.error(error)
+      throw new Error('Could not modify Storage Object Type')
+    }
+  })
 }
 
 async function createStorageObjectType(storageObjectType: {

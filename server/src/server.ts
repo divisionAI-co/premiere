@@ -5,6 +5,7 @@ import helmet from 'helmet'
 import routes from '../src/routes'
 import errorHandler from '../src/middlewares/errorHandler.middleware'
 import { createPermanentAdmin } from '@/utils'
+import { createDirectoriesForFiles } from '@services/upload/upload.service'
 
 dotenv.config()
 const app = express()
@@ -23,6 +24,7 @@ if (!process.env.JWT_SECRET) {
 }
 app.listen(PORT, async () => {
   await createPermanentAdmin()
+  await createDirectoriesForFiles()
   console.log(`listening on port ${PORT}`)
   console.log(`http://localhost:${PORT}`)
 })

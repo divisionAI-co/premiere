@@ -89,6 +89,13 @@ const useMagazineDetails = (
     note?: string;
   }>({});
 
+  const [files, setFiles] = useState([])
+
+
+  const handleFileChanges = (files) => {
+    setFiles(files)
+  }
+
   const handleEditInputChange = (e: {
     target: { name: string; value: string };
   }) => {
@@ -151,10 +158,25 @@ const useMagazineDetails = (
       switch (type) {
         case ACTION_TYPES.ADD: {
           try {
-            await axios.post(
+
+            const formData = new FormData();
+
+            files.forEach(file => {
+              formData.append('files', file);
+            });
+
+            const res = await axios.post(
               `${process.env.REACT_URI}/api/locations/add`,
               data
             );
+
+            if (res.status.toString().startsWith('2')) {
+              await axios.post(`${process.env.REACT_URI}/api/upload?entity=location&id=${res.data?.id}`, formData, {
+                params: {
+                  headers: { "Content-Type": "multipart/form-data" },
+                },
+              })
+            }
 
             return true;
           } catch (error) {
@@ -291,66 +313,9 @@ const useMagazineDetails = (
 
     // Retry
     refetchPositions,
+
+    handleFileChanges
   };
 };
 
 export default useMagazineDetails;
-
-//   const magazines = [
-//     {
-//       id: "1",
-//       image:
-//         "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-//       code: "XX-XXX-XX0",
-//       note: "Sopra alla scansia verde",
-//     },
-//     {
-//       id: "2",
-//       image:
-//         "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-//       code: "XX-XXX-XX1",
-//       note: "Sopra alla scansia verde",
-//     },
-//     {
-//       id: "3",
-//       image:
-//         "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-//       code: "XX-XXX-XX2",
-//       note: "Sopra alla scansia verde",
-//     },
-//     {
-//       id: "4",
-//       image:
-//         "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-//       code: "XX-XXX-XX3",
-//       note: "Sopra alla scansia verde",
-//     },
-//     {
-//       id: "5",
-//       image:
-//         "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-//       code: "XX-XXX-XX4",
-//       note: "Sopra alla scansia verde",
-//     },
-//     {
-//       id: "6",
-//       image:
-//         "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-//       code: "XX-XXX-XX5",
-//       note: "Sopra alla scansia verde",
-//     },
-//     {
-//       id: "7",
-//       image:
-//         "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-//       code: "XX-XXX-XX6",
-//       note: "Sopra alla scansia verde",
-//     },
-//     {
-//       id: "8",
-//       image:
-//         "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-//       code: "XX-XXX-XX7",
-//       note: "Sopra alla scansia verde",
-//     },
-//   ];

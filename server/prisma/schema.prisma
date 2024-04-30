@@ -68,6 +68,7 @@ model Pallet {
   locationId               String
   storageObject            StorageObject[]
   createdAt                DateTime        @default(now())
+  file                     File[]
 }
 
 model Location {
@@ -77,6 +78,7 @@ model Location {
   warehouse   Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
   warehouseId String
   pallet      Pallet[]
+  file        File[]
 }
 
 enum QuantityType {
@@ -92,13 +94,20 @@ model StorageObjectType {
   description   String?
   quantityType  QuantityType
   storageObject StorageObject[]
+  file          File[]
 }
 
 model File {
-  id              String         @id @default(uuid())
-  path            String
-  storageObject   StorageObject? @relation(fields: [storageObjectId], references: [id])
-  storageObjectId String?
+  id                  String             @id @default(uuid())
+  path                String
+  storageObject       StorageObject?     @relation(fields: [storageObjectId], references: [id], onDelete: Cascade)
+  storageObjectId     String?
+  storageObjectType   StorageObjectType? @relation(fields: [storageObjectTypeId], references: [id], onDelete: Cascade)
+  storageObjectTypeId String?
+  pallet              Pallet?            @relation(fields: [palletId], references: [id], onDelete: Cascade)
+  palletId            String?
+  location            Location?          @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  locationId          String?
 }
 
 enum State {

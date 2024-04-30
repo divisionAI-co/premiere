@@ -10,16 +10,16 @@ export enum Types {
 }
 
 const initialFormSate = {
-    name: "",
-    code: "",
-    date: "",
-    magazine: "",
-    aisle: "",
-    position: "",
-    post: "",
-    dimension: "",
-    mq: "",
-    note: "",
+  name: "",
+  code: "",
+  date: "",
+  magazine: "",
+  aisle: "",
+  position: "",
+  post: "",
+  dimension: "",
+  mq: "",
+  note: "",
 }
 
 const useNewBancale = ({
@@ -32,6 +32,7 @@ const useNewBancale = ({
   enqueueSnackbar: EnqueueSnackbar
 }) => {
   const [formValues, setFormValues] = useState(initialFormSate);
+  const [files, setFiles] = useState<Blob[]>([]);
 
   const fieldNames = {
     code: "code",
@@ -44,6 +45,11 @@ const useNewBancale = ({
     mq: "mq",
     note: "note",
   };
+
+
+  const handleFilesChanges = (e: Blob[]) => {
+    setFiles(e)
+  }
 
   const { data: locations, refetch: refetchLocations } = useQuery({
     queryKey: ["locations"],
@@ -218,13 +224,37 @@ const useNewBancale = ({
       switch (type) {
         case ACTION_TYPES.ADD: {
           try {
-            await axios.post(`${process.env.REACT_URI}/api/pallets/add`, {
+            const formData = new FormData();
+
+            files.forEach(file => {
+              formData.append('files', file);
+            });
+
+            const res = await axios.post(`${process.env.REACT_URI}/api/pallets/add`, {
               ...data,
             });
+
+            if (res.status.toString().startsWith('2')) {
+              await axios.post(`${process.env.REACT_URI}/api/upload?entity=pallet&id=${res.data?.id}`, formData, {
+                params: {
+                  headers: { "Content-Type": "multipart/form-data" },
+                },
+              })
+
+            }
             onSave();
             refetchLocations();
+
             return true;
           } catch (error) {
+            enqueueSnackbar(
+              // @ts-expect-error-error
+              (error?.response?.data || error?.message || "Something went wrong") +
+              " | Trying to add pallet",
+              {
+                variant: "error",
+              }
+            );
             return error;
           }
         }
@@ -257,6 +287,7 @@ const useNewBancale = ({
     fieldNames,
     addPallet,
     handleInputChange,
+    handleFilesChanges
   };
 };
 

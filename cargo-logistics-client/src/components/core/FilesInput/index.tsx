@@ -1,8 +1,17 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Bin from "../../../assets/Bin.svg";
 
-const FilesInput = ({ limit = 2, preFilledFiles = [] }) => {
-  const [files, setFiles] = useState(preFilledFiles);
+const FilesInput = ({ limit = 2, preFilledFiles = [], onFilesChange }) => {
+  const prefilledMemoized = useMemo(() => {
+    return preFilledFiles.map((el) => ({
+      type: el.content?.split("/")[0].split("data:")[1],
+      name: el.name,
+      content: el.content,
+      isPrefilled: true,
+    }));
+  }, [preFilledFiles]);
+
+  const [files, setFiles] = useState(prefilledMemoized);
 
   const handleChange = (event) => {
     const selectedFiles = Array.from(event.target.files);
@@ -22,13 +31,18 @@ const FilesInput = ({ limit = 2, preFilledFiles = [] }) => {
     updatedFiles.splice(index, 1);
     setFiles(updatedFiles);
   };
+
+  useEffect(() => {
+    onFilesChange(files);
+  }, [files]);
+
   return (
     <div className="flex flex-row gap-4">
       {files.map((file, index) => (
         <div key={index} style={{ position: "relative", marginBottom: "10px" }}>
-          {file.type.startsWith("image/") ? (
+          {file.type.startsWith("image") ? (
             <img
-              src={URL.createObjectURL(file)}
+              src={file.isPrefilled ? file.content : URL.createObjectURL(file)}
               alt={file.name}
               className="w-[122px]"
             />
@@ -39,7 +53,7 @@ const FilesInput = ({ limit = 2, preFilledFiles = [] }) => {
               className="w-[122px]"
             />
           )}
-          <span>{file.name}</span>
+          {/* <span>{file.name}</span> */}
           <button
             onClick={() => handleRemove(index)}
             className="cursor-pointer"

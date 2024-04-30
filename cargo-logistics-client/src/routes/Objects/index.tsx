@@ -32,10 +32,20 @@ const Objects = () => {
   } = useObjects(enqueueSnackbar);
   const navigate = useNavigate();
 
-  const { typeActions, showTypeInputs, typeFields, handleInputChange, typeInputValues, setShowTypeInputs, setTypeInputValues, setIsModifyingType, addNewType } = useObjectDetails("", enqueueSnackbar, navigate);
+  const {
+    typeActions,
+    showTypeInputs,
+    typeFields,
+    handleInputChange,
+    typeInputValues,
+    setShowTypeInputs,
+    setTypeInputValues,
+    setIsModifyingType,
+    addNewType,
+    handleTypeFilesChange,
+  } = useObjectDetails("", enqueueSnackbar, navigate);
 
   const { tabs } = useContext(Context);
-
 
   if (isLoadingObjects) {
     return <ObjectShimmering />;
@@ -47,9 +57,9 @@ const Objects = () => {
       <QuickActions
         actions={
           tabs &&
-            Array.isArray(tabs) &&
-            // @ts-expect-error-err
-            tabs?.find((item) => item.tabName === Tabs.OBJECTS)?.canEdit
+          Array.isArray(tabs) &&
+          // @ts-expect-error-err
+          tabs?.find((item) => item.tabName === Tabs.OBJECTS)?.canEdit
             ? typeActions.filter((item) => item.id === "nuovo")
             : undefined
         }
