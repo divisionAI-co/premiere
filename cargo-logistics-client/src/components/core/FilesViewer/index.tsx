@@ -1,3 +1,5 @@
+import ImagePlaceholder from "../../../assets/ImagePlaceholder.png";
+
 const FilesViewer = ({ files, limit = 2 }) => {
   return (
     <div className="grid grid-cols-2">
@@ -25,7 +27,11 @@ const FilesViewer = ({ files, limit = 2 }) => {
                 />
               )
             ) : (
-              <div>Placeholder</div>
+              <img
+                src={ImagePlaceholder}
+                alt="type_image"
+                className="w-[100px] h-[100px] border border-black object-cover"
+              />
             )}
           </div>
         ))}

@@ -137,7 +137,7 @@ const Layout = () => {
                 navigate("/search");
               }}
             >
-              <img src={SearchIcon} alt="" className="w-40" />
+              <img src={SearchIcon} alt="" className="width-40" />
             </div>
             <div
               className="cursor-pointer"
@@ -153,10 +153,10 @@ const Layout = () => {
                 });
               }}
             >
-              <img src={CancelIcon} alt="" className="w-40" />
+              <img src={CancelIcon} alt="" className="width-40" />
             </div>
             <div className="cursor-pointer" onClick={() => {}}>
-              <img src={FlagIcon} alt="" className="w-40" />
+              <img src={FlagIcon} alt="" className="width-40" />
             </div>
           </div>
 
