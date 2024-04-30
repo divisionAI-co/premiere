@@ -124,11 +124,25 @@ async function findAllLocations(
   const locations = await prismaClient.location.findMany({ skip, take, where: whereFilter })
   const totalCount = await prismaClient.location.count({ where: whereFilter })
   const totalPages = Math.ceil(totalCount / pagination.pageSize)
-  return { totalPages, currentPage: pagination.page, data: locations }
+
+  const locationsWithImages = await Promise.all(
+    locations.map(async (so) => {
+      try {
+        const file = await getBase64FilesInStorageForEntity('location', so.id)
+        return { ...so, file }
+      } catch (error) {
+        // Handle the error here
+        console.error(`Error fetching file for pallet ${so.id}:`, error)
+        // You can choose to return a default value or null for the file
+        return { ...so, file: [] }
+      }
+    })
+  )
+  return { totalPages, currentPage: pagination.page, data: locationsWithImages }
 }
 
 async function createLocation(locationDetails: { coordinates: string; warehouseId: string; note: string }) {
-  await validateLocationDetails(locationDetails)
+  await validateLocationDetails(locationDetails, 'create')
   return prismaClient.location.create({ data: locationDetails })
 }
 
@@ -167,7 +181,10 @@ async function modifyLocation(id: string, locationDetails: { coordinates: string
     throw new Error('Location not found.')
   }
 
-  await validateLocationDetails({ coordinates: locationDetails.coordinates, warehouseId: location.warehouseId })
+  await validateLocationDetails(
+    { coordinates: locationDetails.coordinates, warehouseId: location.warehouseId },
+    'update'
+  )
   return prismaClient.$transaction(async () => {
     let fileQuery = {}
     if (locationDetails.fileIds) {
@@ -178,11 +195,20 @@ async function modifyLocation(id: string, locationDetails: { coordinates: string
         }
       }
       const locationFiles = await prismaClient.file.findMany({ where: { locationId: id } })
-      const filesToDelete = locationFiles.filter((file) => !locationDetails.fileIds.includes(file.id))
+      const filesToDelete = locationFiles.filter((file) => !locationDetails.fileIds?.includes(file.id))
       if (filesToDelete.length > 0) {
-        await Promise.all(filesToDelete.map((file) => fs.unlink(file.path)))
-        await prismaClient.file.deleteMany({ where: { id: { in: filesToDelete.map((f) => f.id) } } })
+        try {
+          await Promise.all(filesToDelete.map((file) => fs.unlink(file.path)))
+          await prismaClient.file.deleteMany({ where: { id: { in: filesToDelete.map((f) => f.id) } } })
+        } catch (error) {
+          return
+        }
       }
+    }
+
+    if (locationDetails.fileIds) {
+      // @ts-expect-error-err
+      delete locationDetails.fileIds
     }
 
     return prismaClient.location.update({

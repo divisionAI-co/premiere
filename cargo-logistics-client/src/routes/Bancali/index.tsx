@@ -17,6 +17,7 @@ import { enqueueSnackbar } from "notistack";
 import EditBancale from "./EditBancale";
 import { bancaliColumns } from "../Objects/constants";
 import noteImg from "../../assets/noteIcon.png";
+import FilesViewer from "../../components/core/FilesViewer";
 
 const Bancali = () => {
   const navigate = useNavigate();
@@ -118,6 +119,13 @@ const Bancali = () => {
             isOccupiedBySingleObject: item?.isOccupiedBySingleObject,
             storageObjectType: item?.storageObjectType,
             flag: item?.flag,
+            images:
+              item.file?.map((it) => {
+                return {
+                  ...it,
+                  content: `data:image/png;base64,${it.content}`,
+                };
+              }) || [],
           };
         });
         return mappedResponse;
@@ -137,22 +145,19 @@ const Bancali = () => {
 
   const storePalletFlag = async (id: string, flag: boolean) => {
     try {
-      await axios.patch(
-        `${process.env.REACT_URI}/api/pallets/${id}`, {flag}
-      );
-      refetchPallets()
+      await axios.patch(`${process.env.REACT_URI}/api/pallets/${id}`, { flag });
+      refetchPallets();
     } catch (error) {
       enqueueSnackbar(
         // @ts-expect-error-error
         (error?.response?.data || error?.message || "Something went wrong") +
-        ` | Trying to flag object`,
+          ` | Trying to flag object`,
         {
           variant: "error",
         }
       );
     }
   };
-  
 
   const { mutate: deletePallet } = useMutation({
     mutationKey: ["pallets"],
@@ -216,7 +221,7 @@ const Bancali = () => {
 
       {/* Title */}
       <h1 className="flex page-title text-2xl my-8 ml-4">Bancali</h1>
-      
+
       <div className="ml-xl">
         {/* Separate screen */}
         <div className="flex flex-row gap-3 justify-between">
@@ -285,7 +290,10 @@ const Bancali = () => {
                           >
                             {bancaliColumns.map((it, ind) => {
                               return (
-                                <td className="pr-2 text-left text-xs" key={`row_${ind}_cell`}>
+                                <td
+                                  className="pr-2 text-left text-xs"
+                                  key={`row_${ind}_cell`}
+                                >
                                   {it.key === "isFlagged" ? (
                                     <img
                                       src={FlagSmall}
@@ -298,25 +306,27 @@ const Bancali = () => {
                                       alt=""
                                       className="width-6 h-6 border"
                                     />
-                                    ) : it.key === "note" ? (
-                                        <img
-                                          src={noteImg}
-                                          alt=""
-                                          width={15}
-                                          height={15}
-                                          className="w-6 h-6 border"
-                                          data-tip={row[it.key]}
-                                          title={row[it.key]}
-                                        />
-                                      ) : it.key === "entryDate" ? (
-                                        <>
-                                          {row[it.key]}
-                                        </>
-                                    ) : (
-                                        <>
-                                          {it?.key2? (it?.key3? row?.[it.key]?.[it.key2]?.[it.key3] : row?.[it.key]?.[it.key2]) : row?.[it.key]}
-                                        </>
-                                    )}
+                                  ) : it.key === "note" ? (
+                                    <img
+                                      src={noteImg}
+                                      alt=""
+                                      width={15}
+                                      height={15}
+                                      className="w-6 h-6 border"
+                                      data-tip={row[it.key]}
+                                      title={row[it.key]}
+                                    />
+                                  ) : it.key === "entryDate" ? (
+                                    <>{row[it.key]}</>
+                                  ) : (
+                                    <>
+                                      {it?.key2
+                                        ? it?.key3
+                                          ? row?.[it.key]?.[it.key2]?.[it.key3]
+                                          : row?.[it.key]?.[it.key2]
+                                        : row?.[it.key]}
+                                    </>
+                                  )}
                                 </td>
                               );
                             })}
@@ -331,73 +341,107 @@ const Bancali = () => {
 
           {/* Right Side */}
           <div className="basis-1/3">
-            {showAddNew && !showEdit &&(
-              <NewBancale 
-                magazines={magazines}  
-                onSave={()=>{refetchPallets(); setShowEdit(false); setShowAddNew(false);}}
-                onCancel={() =>{ setShowEdit(false); setShowAddNew(false);}}
+            {showAddNew && !showEdit && (
+              <NewBancale
+                magazines={magazines}
+                onSave={() => {
+                  refetchPallets();
+                  setShowEdit(false);
+                  setShowAddNew(false);
+                }}
+                onCancel={() => {
+                  setShowEdit(false);
+                  setShowAddNew(false);
+                }}
               />
             )}
-            {!showAddNew && !showEdit && selectedRow?.toString() && pallets[selectedRow] && (
-              <div className="flex flex-col justify-end">
-                {showBarCode ? (
-                  <Barcode
-                    className="flex w-full justify-center"
-                    value={pallets[selectedRow].code}
-                    options={{ format: "code128" }}
-                    // @ts-expect-error-err
-                    renderer="svg"
-                  />
-                ) : (
-                  <div className="flex flex-row gap-2">
-                    {pallets[selectedRow]?.code}
-                    <img
-                      src={BarcodeImage}
-                      alt="barcode-icon"
-                      className="h-[33px] cursor-pointer"
-                      onClick={() => {
-                        setShowBarCode((prev) => !prev);
-                      }}
+            {!showAddNew &&
+              !showEdit &&
+              selectedRow?.toString() &&
+              pallets[selectedRow] && (
+                <div className="flex flex-col justify-end">
+                  {showBarCode ? (
+                    <Barcode
+                      className="flex w-full justify-center"
+                      value={pallets[selectedRow].code}
+                      options={{ format: "code128" }}
+                      // @ts-expect-error-err
+                      renderer="svg"
                     />
+                  ) : (
+                    <div className="flex flex-row gap-2">
+                      {pallets[selectedRow]?.code}
+                      <img
+                        src={BarcodeImage}
+                        alt="barcode-icon"
+                        className="h-[33px] cursor-pointer"
+                        onClick={() => {
+                          setShowBarCode((prev) => !prev);
+                        }}
+                      />
+                    </div>
+                  )}
+                  <FilesViewer files={pallets[selectedRow]?.images} />
+                  <div className="flex flex-row text-start">
+                    <div className="basis-1/2 text-bold">Data:</div>
+                    <div className="basis-1/2">
+                      {pallets[selectedRow]?.date}
+                    </div>
                   </div>
-                )}
-                <div className="flex flex-row text-start">
-                  <div className="basis-1/2 text-bold">Data:</div>
-                  <div className="basis-1/2">{pallets[selectedRow]?.date}</div>
+                  <div className="flex flex-row text-start">
+                    <div className="basis-1/2 text-bold">Maggazzino:</div>
+                    <div className="basis-1/2">
+                      {pallets[selectedRow]?.warehouseName}
+                    </div>
+                  </div>
+                  <div className="flex flex-row text-start">
+                    <div className="basis-1/2 text-bold">Corsia:</div>
+                    <div className="basis-1/2">
+                      {pallets[selectedRow]?.aisle}
+                    </div>
+                  </div>
+                  <div className="flex flex-row text-start">
+                    <div className="basis-1/2 text-bold">Campata:</div>
+                    <div className="basis-1/2">
+                      {pallets[selectedRow]?.position}
+                    </div>
+                  </div>
+                  <div className="flex flex-row text-start">
+                    <div className="basis-1/2 text-bold">Posto:</div>
+                    <div className="basis-1/2">
+                      {pallets[selectedRow]?.post}
+                    </div>
+                  </div>
+                  <div className="flex flex-row text-start">
+                    <div className="basis-1/2 text-bold">Dimensione:</div>
+                    <div className="basis-1/2">
+                      {pallets[selectedRow]?.dimension == 2
+                        ? "Standard"
+                        : "Fuori Misura"}
+                    </div>
+                  </div>
+                  <div className="flex flex-row text-start">
+                    <div className="basis-1/2 text-bold">Mq:</div>
+                    <div className="basis-1/2">
+                      {pallets[selectedRow]?.dimension}
+                    </div>
+                  </div>
                 </div>
-                <div className="flex flex-row text-start">
-                  <div className="basis-1/2 text-bold">Maggazzino:</div>
-                  <div className="basis-1/2">{pallets[selectedRow]?.warehouseName}</div>
-                </div>
-                <div className="flex flex-row text-start">
-                  <div className="basis-1/2 text-bold">Corsia:</div>
-                  <div className="basis-1/2">{pallets[selectedRow]?.aisle}</div>
-                </div>
-                <div className="flex flex-row text-start">
-                  <div className="basis-1/2 text-bold">Campata:</div>
-                  <div className="basis-1/2">{pallets[selectedRow]?.position}</div>
-                </div>
-                <div className="flex flex-row text-start">
-                  <div className="basis-1/2 text-bold">Posto:</div>
-                  <div className="basis-1/2">{pallets[selectedRow]?.post}</div>
-                </div>
-                <div className="flex flex-row text-start">
-                  <div className="basis-1/2 text-bold">Dimensione:</div>
-                  <div className="basis-1/2">{pallets[selectedRow]?.dimension == 2 ? "Standard" : "Fuori Misura"}</div>
-                </div>
-                 <div className="flex flex-row text-start">
-                  <div className="basis-1/2 text-bold">Mq:</div>
-                  <div className="basis-1/2">{pallets[selectedRow]?.dimension}</div>
-                </div>
-              </div>
-            )}
-            
+              )}
+
             {showEdit && selectedRow?.toString() && (
               <EditBancale
                 magazines={magazines}
                 pallet={pallets[selectedRow]}
-                onSave={()=>{refetchPallets(); setShowEdit(false); setShowAddNew(false);}}
-                onCancel={() =>{ setShowEdit(false); setShowAddNew(false);}}
+                onSave={() => {
+                  refetchPallets();
+                  setShowEdit(false);
+                  setShowAddNew(false);
+                }}
+                onCancel={() => {
+                  setShowEdit(false);
+                  setShowAddNew(false);
+                }}
               />
             )}
           </div>
@@ -406,6 +450,5 @@ const Bancali = () => {
     </div>
   );
 };
-
 
 export default Bancali;

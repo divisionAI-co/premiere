@@ -22,13 +22,19 @@ function isValidCoordinate(coordinate: string) {
   return !(second.includes('*') && !third.includes('*'))
 }
 
-export async function validateLocationDetails(locationDetails: { coordinates: string; warehouseId: string }) {
+export async function validateLocationDetails(
+  locationDetails: { coordinates: string; warehouseId: string },
+  state: 'create' | 'update'
+) {
   if (!isValidCoordinate(locationDetails.coordinates)) {
     throw new Error('Invalid coordinates!')
   }
   const warehouse = await prismaClient.warehouse.findUnique({ where: { id: locationDetails.warehouseId } })
   if (!warehouse) {
     throw new Error('Warehouse not found.')
+  }
+  if (state === 'update') {
+    return
   }
   const numberOfLocations = await prismaClient.location.count({ where: locationDetails })
   if (numberOfLocations) {
