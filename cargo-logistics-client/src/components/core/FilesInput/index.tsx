@@ -7,6 +7,7 @@ const FilesInput = ({ limit = 2, preFilledFiles = [], onFilesChange }) => {
       type: el.content?.split("/")[0].split("data:")[1],
       name: el.name,
       content: el.content,
+      id: el.id,
       isPrefilled: true,
     }));
   }, [preFilledFiles]);

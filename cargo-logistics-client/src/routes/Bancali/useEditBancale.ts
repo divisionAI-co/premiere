@@ -1,0 +1,377 @@
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { ACTION_TYPES } from "../Magazines/useMagazines";
+import axios from "axios";
+import { useEffect, useState } from "react";
+import { MagazineType } from "../Magazines";
+import { EnqueueSnackbar } from "notistack";
+
+export enum Types {
+  TEXT = "text",
+  SELECTION = "selection",
+  DATE = "date",
+}
+
+const useEditBancale = ({
+  magazines,
+  pallet,
+  onSave,
+  enqueueSnackbar
+}: {
+  magazines: MagazineType[];
+  pallet: any;
+  onSave: () => void;
+  enqueueSnackbar: EnqueueSnackbar
+}) => {
+  const [formValues, setFormValues] = useState({
+    id: pallet?.id || "",
+    code: pallet?.code || "",
+    date: pallet?.date || "",
+    magazine: {
+      label: pallet?.warehouseName || "",
+      value: pallet?.warehouseId || "",
+    },
+    aisle: {
+      label: pallet?.aisle || "",
+      value: pallet?.aisle || "",
+    },
+    position: {
+      label: pallet?.position || "",
+      value: pallet?.position || "",
+    },
+    post: {
+      label: pallet?.post || "",
+      value: pallet?.post || "",
+    },
+    dimension: (pallet?.dimension =="2") ? {
+      label: "Standard",
+      value: "STANDARD",
+    } : {
+      label: "Fuori Misura",
+      value: "FUORI_MISURA",
+    },
+    mq: pallet?.dimension || "",
+    note: pallet?.note || "",
+  });
+  const [files, setFiles] = useState<Blob[]>([]);
+
+  const fieldNames = {
+    code: "code",
+    date: "date",
+    magazine: "magazine",
+    aisle: "aisle",
+    position: "position",
+    post: "post",
+    dimension: "dimension",
+    mq: "mq",
+    note: "note",
+  };
+
+
+  const handleFilesChanges = (e: Blob[]) => {
+    setFiles(e)
+  }
+
+  const { data: locations, refetch: refetchLocations } = useQuery({
+    queryKey: ["locations"],
+    queryFn: async () => {
+      try {
+        if (!formValues.magazine.value) {
+          return;
+        }
+        const res = await axios.get(`${process.env.REACT_URI}/api/locations`, {
+          params: {
+            warehouseId: formValues.magazine.value,
+            available: true,
+          },
+        });
+        return res?.data?.data;
+      } catch (error) {
+        enqueueSnackbar(
+          // @ts-expect-error-error
+          (error?.response?.data || error?.message || "Something went wrong") +
+          " | Trying to get available positions",
+          {
+            variant: "error",
+          }
+        );
+        return error;
+      }
+    },
+  });
+
+  useEffect(() => {
+    refetchLocations();
+  }, [formValues.magazine]);
+  
+  const createTreeFromLocations = (coordinates: string[]) => {
+    const availableCoordinates: any = {};
+    Array.isArray(coordinates) &&
+      coordinates?.forEach((element) => {
+        const [first, second, third] = element.split("-");
+
+        if (!availableCoordinates[first]) {
+          availableCoordinates[first] = {};
+        }
+
+        if (!availableCoordinates[first][second]) {
+          availableCoordinates[first][second] = [];
+        }
+
+        if (!availableCoordinates[first][second].includes(third)) {
+          availableCoordinates[first][second].push(third);
+        }
+      });
+    return availableCoordinates;
+  };
+
+  const [coordinates, setCoordinates] = useState({});
+
+  useEffect(() => {
+    const arrayOfCoordinates: any = [];
+
+    Array.isArray(locations) &&
+      locations?.forEach((el: { coordinates: string }) => {
+        arrayOfCoordinates.push(el.coordinates);
+      });
+    arrayOfCoordinates.push(formValues.aisle.value+"-"+formValues.position.value+"-"+formValues.post.value);
+    setCoordinates(createTreeFromLocations(arrayOfCoordinates))
+  }, [locations]);
+
+
+  const fields = [
+    {
+      label: "CODICE",
+      name: fieldNames.code,
+      value: formValues[fieldNames.code],
+      type: Types.TEXT,
+    },
+    {
+      label: "DATA CREAZIONE",
+      name: fieldNames.date,
+      value: formValues[fieldNames.date],
+      type: Types.DATE,
+    },
+    {
+      label: "MAGAZZINO",
+      name: fieldNames.magazine,
+      value: formValues[fieldNames.magazine],
+      type: Types.SELECTION,
+      options:
+        Array.isArray(magazines) &&
+        magazines?.map((el: { label: string; name: string; id: string }) => {
+          return {
+            label: el.name,
+            value: el.id,
+          };
+        }),
+    },
+    {
+      label: "CORSIA",
+      name: fieldNames.aisle,
+      value:formValues[fieldNames.aisle],
+      type: Types.SELECTION,
+      options:
+       Object.keys(coordinates)?.map((it) => ({ label: it, value: it })) ?? [],
+    },
+    {
+      label: "CAMPATA",
+      name: fieldNames.position,
+      value: formValues[fieldNames.position],
+      type: Types.SELECTION,
+      options: Object.keys(coordinates[formValues.aisle.value] || {})?.map(
+        (it) => ({
+          label: it,
+          value: it,
+        })
+      ),
+    },
+    {
+      label: "POSTO",
+      name: fieldNames.post,
+      value: formValues[fieldNames.post],
+      type: Types.SELECTION,
+      options:
+        coordinates[formValues.aisle.value]?.[formValues.position.value]?.map(
+          (it) => ({ label: it, value: it })
+        ) ?? [],
+    },
+    {
+      label: "DIMENSIONE",
+      name: fieldNames.dimension,
+      value: formValues[fieldNames.dimension],
+      type: Types.SELECTION,
+      options: [
+        {
+          label: "Standard",
+          value: "STANDARD",
+        },
+        {
+          label: "Fuori Misura",
+          value: "FUORI_MISURA",
+        },
+      ],
+    },
+    {
+      label: "MQ",
+      name: fieldNames.mq,
+      value: formValues[fieldNames.dimension],
+      type: Types.TEXT,
+    },
+    {
+      label: "NOTE",
+      name: fieldNames.note,
+      value: formValues[fieldNames.note],
+      type: Types.TEXT,
+    },
+  ];
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFormValues((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const { mutate } = useMutation({
+    mutationFn: async ({
+      type,
+      id,
+      data,
+    }: {
+      type: ACTION_TYPES;
+      id?: string;
+      data?: any;
+    }) => {
+      switch (type) {
+        case ACTION_TYPES.ADD: {
+          try {
+            const formData = new FormData();
+
+            files.forEach(file => {
+              formData.append('files', file);
+            });
+
+            const res = await axios.post(`${process.env.REACT_URI}/api/pallets/add`, {
+              ...data,
+            });
+
+            if (res.status.toString().startsWith('2')) {
+              await axios.post(`${process.env.REACT_URI}/api/upload?entity=pallet&id=${res.data?.id}`, formData, {
+                params: {
+                  headers: { "Content-Type": "multipart/form-data" },
+                },
+              })
+            }
+
+            onSave();
+            refetchLocations();
+            return true;
+          } catch (error) {
+            enqueueSnackbar(
+              // @ts-expect-error-error
+              (error?.response?.data || error?.message || "Something went wrong") +
+              " | Trying to add pallet",
+              {
+                variant: "error",
+              }
+            );
+            return error;
+          }
+        }
+        case ACTION_TYPES.EDIT: {
+          try {
+           
+
+            const formData = new FormData();
+
+            files.forEach(file => {
+              formData.append('files', file);
+            });
+            await axios.patch(`${process.env.REACT_URI}/api/pallets/${data.id}`, {
+              ...data.modifiedPallet,
+            });
+
+            onSave();
+            refetchLocations();
+            return true;
+          } catch (error) {
+            enqueueSnackbar(
+              // @ts-expect-error-error
+              (error?.response?.data || error?.message || "Something went wrong") +
+              " | Trying to edit pallet",
+              {
+                variant: "error",
+              }
+            );
+            return error;
+          }
+        }
+      }
+    },
+  });
+
+  const editPallet = () => {
+    const locationId = locations?.filter(
+      (el) =>
+        el.coordinates ==
+        `${formValues.aisle.label}-${formValues.position.label}-${formValues.post.label}`
+    );
+
+    const data = {
+      id: formValues.id,
+      modifiedPallet: {
+        locationId: locationId[0]?.id,
+        dimension: formValues.dimension.value == "STANDARD" ? "2" : formValues.mq,
+        isOccupiedBySingleObject: formValues.dimension.value == "STANDARD" ? true : false,
+        code: formValues.code? formValues.code : "",
+        createdAt: formValues.date ? formValues.date : "",
+        note: formValues.note ? formValues.note : "",
+      }
+    }
+    mutate({
+      type: ACTION_TYPES.EDIT,
+      data,
+    });
+  };
+  const onCancel = () => {
+    setFormValues({
+      id: pallet?.id || "",
+      code: pallet?.code || "",
+      date: pallet?.date || "",
+      magazine: {
+        label: pallet?.warehouseName || "",
+        value: pallet?.warehouseId || "",
+      },
+      aisle: {
+        label: pallet?.aisle || "",
+        value: pallet?.aisle || "",
+      },
+      position: {
+        label: pallet?.position || "",
+        value: pallet?.position || "",
+      },
+      post: {
+        label: pallet?.post || "",
+        value: pallet?.post || "",
+      },
+      dimension: (pallet?.dimension =="2") ? {
+        label: "Standard",
+        value: "STANDARD",
+      } : {
+        label: "Fuori Misura",
+        value: "FUORI_MISURA",
+      },
+      mq: pallet?.dimension || "",
+      note: pallet?.note || "",
+    });
+    refetchLocations();
+  }
+  return {
+    fields,
+    formValues,
+    fieldNames,
+    editPallet,
+    onCancel,
+    handleInputChange,
+    handleFilesChanges
+  };
+};
+
+export default useEditBancale;
