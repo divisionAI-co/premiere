@@ -174,7 +174,7 @@ const ObjectDetails = () => {
                   </div>
                 )}
               </div>
-              <div className="basis-full">
+              <div className="basis-1/2">
                 {showTypeInputs ? (
                   <div className="flex flex-col justify-center">
                     <FilesInput limit={4} onFilesChange={handleTypeFilesChange} />
@@ -186,6 +186,7 @@ const ObjectDetails = () => {
                         fieldType: field.fieldType,
                         options: field.options,
                         handleInputChange,
+                        handleDimensionChange,
                         isInputRadio: field.isInputRadio,
                         pattern: field?.pattern,
                       });
