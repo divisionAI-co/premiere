@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import ObjectShimmering from "./ObjectShimmering";
 import { enqueueSnackbar } from "notistack";
 import ImagePlaceholder from "../../assets/ImagePlaceholder.png";
+import noteImg from "../../assets/noteIcon.png";
 import QuickActions from "../../components/QuickActions";
 import { Context } from "../../context";
 import { useContext } from "react";
@@ -174,6 +175,16 @@ const Objects = () => {
                                                         src={row[it.key]}
                                                         alt=""
                                                         className="w-6 h-6 border"
+                                                      />
+                                                    )  : it.key === "note" ? (
+                                                      <img
+                                                        src={noteImg}
+                                                        alt=""
+                                                        width={15}
+                                                        height={15}
+                                                        className="w-6 h-6 border"
+                                                        data-tip={row[it.key]}
+                                                        title={row[it.key]}
                                                       />
                                                     ) : (
                                                       // @ts-expect-error-err

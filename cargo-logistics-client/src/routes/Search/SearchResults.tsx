@@ -1,6 +1,7 @@
 import Pagination from "../../components/core/Pagination";
 import FlagSmall from "../../assets/FlagSmall.png";
 import ImagePlaceholder from "../../assets/ImagePlaceholder.png";
+import noteImg from "../../assets/noteIcon.png";
 import { useNavigate } from "react-router-dom";
 import { SearchResults as SearchResultsEnum, StorageObject } from "../../enum";
 
@@ -127,6 +128,16 @@ const SearchResults = ({
                                               src={row[it.key]}
                                               alt=""
                                               className="w-6 h-6 border"
+                                            />
+                                          ) : it.key === "note" ? (
+                                            <img
+                                              src={noteImg}
+                                              alt=""
+                                              width={15}
+                                              height={15}
+                                              className="w-6 h-6 border"
+                                              data-tip={row[it.key]}
+                                              title={row[it.key]}
                                             />
                                           ) : (
                                             // @ts-expect-error-error

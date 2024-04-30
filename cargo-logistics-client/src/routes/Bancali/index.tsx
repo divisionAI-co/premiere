@@ -14,6 +14,7 @@ import TryAgain from "../../components/core/TryAgain";
 import BancaliShimmering from "./BancaliShimmering";
 import { enqueueSnackbar } from "notistack";
 import EditBancale from "./EditBancale";
+import noteImg from "../../assets/noteIcon.png";
 
 const Bancali = () => {
   const navigate = useNavigate();
@@ -304,6 +305,16 @@ const Bancali = () => {
                                     src={row[it.key]}
                                     alt=""
                                     className="w-6 h-6 border"
+                                  />
+                                ) : it.key === "note" ? (
+                                  <img
+                                    src={noteImg}
+                                    alt=""
+                                    width={15}
+                                    height={15}
+                                    className="w-6 h-6 border"
+                                    data-tip={row[it.key]}
+                                    title={row[it.key]}
                                   />
                                 ) : (
                                   row[it.key]
