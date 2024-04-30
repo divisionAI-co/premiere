@@ -650,6 +650,10 @@ video {
   margin-left: 2rem;
 }
 
+.mx-xl {
+  margin: 0 2rem;  
+}
+
 .mt-8 {
   margin-top: 2rem;
 }
@@ -971,6 +975,12 @@ video {
   line-height:1.7rem;
   font-weight: bold;
   color: #484848;
+}
+
+.page-title {
+  padding: 8px 16px;
+  border-width: 0 0 2px 2px;
+  border-color: gray;
 }
 
 .text-base {

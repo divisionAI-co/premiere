@@ -133,7 +133,7 @@ const Clients = () => {
 
       <div className="ml-xl">
           {/* Title */}
-          <h1 className="w-fit text-2xl my-4">Cliente</h1>
+          <h1 className="flex page-title text-2xl my-4">Cliente</h1>
 
         <div className="w-fit">
           {/* New Client */}

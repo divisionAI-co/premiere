@@ -46,11 +46,9 @@ const Search = () => {
   }
 
   return (
-    <div className="ml-xl">
-      {/* Title */}
-      <h1 className="w-fit text-2xl my-4">Ricerca</h1>
-
-      <div className="mt-28 flex flex-row gap-4">
+    <div className="ml-xl mt-8">
+      <h1 className="flex page-title text-2xl my-4">Ricerca</h1>
+      <div className="flex flex-row gap-4 mx-xl">
         <input
           type="text"
           className="w-full px-4 border-2 border-blue rounded-full"
@@ -67,13 +65,13 @@ const Search = () => {
           }}
         />
       </div>
-      <div>
+      <div className="mx-xl px-2">
         {searchInputs?.map((criteria) => {
           return (
-            <div>
-              <h2>{criteria.tile}</h2>
+            <div className="mt-2">
+              <h2 className="flex border-b-2">{criteria.tile}</h2>
               <CheckboxOptions
-                label={criteria.tile}
+                label={''}
                 options={criteria.options}
                 onBoxCheck={(value) => {
                   setSearchCriteria((prev) => ({

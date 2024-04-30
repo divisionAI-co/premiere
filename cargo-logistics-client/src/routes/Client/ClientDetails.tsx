@@ -107,7 +107,7 @@ const ClientDetails = () => {
 
       <div className="ml-xl">
         {/* Title */}
-        <h1 className="w-fit text-2xl my-4">{`[${client?.code}] ${client?.name}`}</h1>
+        <h1 className="flex page-title text-2xl my-4">{`[${client?.code}] ${client?.name}`}</h1>
 
         {/* 3 column grid */}
 

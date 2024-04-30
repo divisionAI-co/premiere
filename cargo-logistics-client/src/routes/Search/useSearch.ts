@@ -117,11 +117,6 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
         })),
     })
 
-    console.log(results, 'resultos')
-
-
-
-
     const searchInputs = [
         {
             tile: "FLAG",

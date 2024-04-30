@@ -87,7 +87,7 @@ const CheckboxOptions: React.FC<CheckBoxOptionsProps> = ({
             }
             onChange={() => handleCheckboxChange(option)}
           />
-          <label htmlFor={option.value}>{option.label}</label>
+          <label className="ml-4" htmlFor={option.value}>{option.label}</label>
         </div>
       ))}
     </div>

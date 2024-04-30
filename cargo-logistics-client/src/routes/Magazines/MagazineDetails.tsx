@@ -79,7 +79,7 @@ const MagazineDetails = () => {
       />
       <div className="ml-xl">
           {/* Title */}
-          <h1 className="w-fit text-2xl my-4">Magazzino {magazziniId}</h1>
+          <h1 className="flex page-title text-2xl my-4">Magazzino {magazziniId}</h1>
 
           {/* Separate in screen in 2 parts */}
           <div className="flex flex-row gap-4 justify-between">

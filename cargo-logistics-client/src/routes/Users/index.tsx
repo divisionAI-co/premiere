@@ -61,7 +61,7 @@ const Users = () => {
 
       <div className="ml-xl">
         {/* Title */}
-        <h1 className="w-fit text-2xl my-4">Utenti</h1>
+        <h1 className="flex page-title text-2xl my-4">Utenti</h1>
 
         <div className="grid grid-cols-3 gap-4">
           <div className="flex flex-col justify-start items-start">
