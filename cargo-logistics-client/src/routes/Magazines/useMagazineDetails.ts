@@ -49,7 +49,6 @@ const useMagazineDetails = (
               deletePosition();
             },
             onCancel: () => {
-              alert("cancel callback called");
             },
           });
       },
