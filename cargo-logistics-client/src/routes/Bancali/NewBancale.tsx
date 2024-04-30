@@ -10,42 +10,47 @@ import FilesInput from "../../components/core/FilesInput";
 const NewBancale = ({
   magazines,
   onSave,
-  onCancel
+  onCancel,
 }: {
   magazines: MagazineType[];
   onSave: () => void;
   onCancel: () => void;
 }) => {
-  const { fields, formValues, handleInputChange, addPallet } = useNewBancale({
+  const {
+    fields,
+    formValues,
+    handleInputChange,
+    addPallet,
+    handleFilesChanges,
+  } = useNewBancale({
     magazines,
     onSave,
     enqueueSnackbar,
   });
 
-  const hideMqField = () => { 
-
+  const hideMqField = () => {
     const labelElement = document.querySelector(`label[for="mq"]`);
     const inputElement = document.querySelector('input[name="mq"]');
 
     if (inputElement && labelElement) {
-      inputElement.style.display = 'none';
+      inputElement.style.display = "none";
       inputElement.value = 2;
-      labelElement.style.display = 'none';
+      labelElement.style.display = "none";
     }
-  }
+  };
   const showMqField = () => {
     const labelElement = document.querySelector(`label[for="mq"]`);
     const inputElement = document.querySelector('input[name="mq"]');
 
     if (inputElement && labelElement) {
-      inputElement.style.display = 'block';
-      labelElement.style.display = 'block';
+      inputElement.style.display = "block";
+      labelElement.style.display = "block";
     }
-  }
+  };
   return (
     <div className="mb-20">
       <h2 className="text-lg font-bold">Nuovo Bancale</h2>
-      <img src="" alt="" />
+      <FilesInput onFilesChange={handleFilesChanges} />
 
       <div className="flex flex-col gap-4 min-w-[300px]">
         {fields.map((field) => {
@@ -59,7 +64,6 @@ const NewBancale = ({
                 value={formValues[field.name]}
                 onChange={(e) => {
                   handleInputChange(e);
-                 
                 }}
                 pattern={field.pattern}
               />
@@ -72,37 +76,39 @@ const NewBancale = ({
                 label={field.label}
                 selectedOption={formValues[field.name]}
                 options={field?.options}
-                onOptionSelect={
-                  (e) => {
+                onOptionSelect={(e) => {
                   handleInputChange(e);
-                  if(field.name === 'dimension') {
-                    if(e.target.value.value === "STANDARD"){
+                  if (field.name === "dimension") {
+                    if (e.target.value.value === "STANDARD") {
                       hideMqField();
-                    }
-                    else {
+                    } else {
                       showMqField();
                     }
                   }
                 }}
               />
             );
-          }
-          else if (field.type === Types.DATE) {
+          } else if (field.type === Types.DATE) {
             return (
               <DatePickerComponent
                 key={field.name}
                 label={field.label}
-                onDateChange={(date)=>{
+                onDateChange={(date) => {
                   handleInputChange({
                     target: { name: field.name, value: date },
-                  } as React.ChangeEvent<HTMLInputElement>)
+                  } as React.ChangeEvent<HTMLInputElement>);
                 }}
               />
             );
-          
           }
         })}
-        <SaveCancelButtons onCancel={onCancel} onSave={()=>{addPallet(); onSave();}} />
+        <SaveCancelButtons
+          onCancel={onCancel}
+          onSave={() => {
+            addPallet();
+            onSave();
+          }}
+        />
       </div>
     </div>
   );

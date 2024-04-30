@@ -16,9 +16,8 @@ const includes = {
     select: {
       warehouse: { select: { name: true, id: true } },
       coordinates: true,
-      note: true,
-    },
-
+      note: true
+    }
   },
   // note: true,
   storageObject: { include: { storageObjectType: true } }
@@ -136,10 +135,25 @@ async function findAllPallets(
   const pallets = await prismaClient.pallet.findMany({ skip, take, where: whereFilter, include: includes })
   const totalCount = await prismaClient.pallet.count({ where: whereFilter })
   const totalPages = Math.ceil(totalCount / pagination.pageSize)
+
+  const palletsWithImages = await Promise.all(
+    pallets.map(async (so) => {
+      try {
+        const file = await getBase64FilesInStorageForEntity('pallet', so.id)
+        return { ...so, file }
+      } catch (error) {
+        // Handle the error here
+        console.error(`Error fetching file for pallet ${so.id}:`, error)
+        // You can choose to return a default value or null for the file
+        return { ...so, file: [] }
+      }
+    })
+  )
+
   return {
     totalPages,
     currentPage: pagination.page,
-    data: pallets?.map(({ location, storageObject, ...others }) => ({
+    data: palletsWithImages?.map(({ location, storageObject, ...others }) => ({
       ...others,
       ...location,
       warehouse: location.warehouse.name,
@@ -229,7 +243,6 @@ async function modifyPallet(
     fileIds?: string[]
   }
 ) {
-
   if (modifiedPallet.locationId) {
     const location = await prismaClient.location.findUnique({
       where: { id: modifiedPallet.locationId as string },
@@ -244,15 +257,16 @@ async function modifyPallet(
     modifiedPallet.code = generateEanCode()
   }
   if (modifiedPallet.createdAt) {
-    const [year, month, day] = modifiedPallet.createdAt.split("-");
-    const date = new Date(`${year}-${month}-${day}`);
+    const [year, month, day] = modifiedPallet.createdAt.split('-')
+    const date = new Date(`${year}-${month}-${day}`)
     if (isNaN(date.getTime())) {
-      throw new Error('Invalid date format');
+      throw new Error('Invalid date format')
     }
-    modifiedPallet.createdAt = date.toISOString();
+    modifiedPallet.createdAt = date.toISOString()
   }
-  
+
   removeUndefined(modifiedPallet)
+  delete modifiedPallet.fileIds
   return prismaClient.$transaction(async () => {
     let fileQuery = {}
     if (modifiedPallet.fileIds) {

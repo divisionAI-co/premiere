@@ -11,16 +11,16 @@ export enum Types {
 }
 
 const initialFormSate = {
-    name: "",
-    code: "",
-    date: "",
-    magazine: "",
-    aisle: "",
-    position: "",
-    post: "",
-    dimension: "",
-    mq: "",
-    note: "",
+  name: "",
+  code: "",
+  date: "",
+  magazine: "",
+  aisle: "",
+  position: "",
+  post: "",
+  dimension: "",
+  mq: "",
+  note: "",
 }
 
 const useNewBancale = ({
@@ -209,7 +209,7 @@ const useNewBancale = ({
   ];
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormValues((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    setFormValues((prev) => ({ ...prev, [e.target?.name]: e.target.value }));
   };
 
   const { mutate } = useMutation({

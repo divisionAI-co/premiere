@@ -16,6 +16,7 @@ import BancaliShimmering from "./BancaliShimmering";
 import { enqueueSnackbar } from "notistack";
 import EditBancale from "./EditBancale";
 import noteImg from "../../assets/noteIcon.png";
+import FilesViewer from "../../components/core/FilesViewer";
 
 const Bancali = () => {
   const navigate = useNavigate();
@@ -148,6 +149,13 @@ const Bancali = () => {
             isOccupiedBySingleObject: item?.isOccupiedBySingleObject,
             storageObjectType: item?.storageObjectType,
             flag: item?.flag,
+            images:
+              item.file?.map((it) => {
+                return {
+                  ...it,
+                  content: `data:image/png;base64,${it.content}`,
+                };
+              }) || [],
           };
         });
         return mappedResponse;
@@ -167,22 +175,19 @@ const Bancali = () => {
 
   const storePalletFlag = async (id: string, flag: boolean) => {
     try {
-      await axios.patch(
-        `${process.env.REACT_URI}/api/pallets/${id}`, {flag}
-      );
-      refetchPallets()
+      await axios.patch(`${process.env.REACT_URI}/api/pallets/${id}`, { flag });
+      refetchPallets();
     } catch (error) {
       enqueueSnackbar(
         // @ts-expect-error-error
         (error?.response?.data || error?.message || "Something went wrong") +
-        ` | Trying to flag object`,
+          ` | Trying to flag object`,
         {
           variant: "error",
         }
       );
     }
   };
-  
 
   const { mutate: deletePallet } = useMutation({
     mutationKey: ["pallets"],
@@ -320,9 +325,9 @@ const Bancali = () => {
                                     src={row.flag ? FlagSelected : FlagSmall}
                                     alt=""
                                     className="w-6 h-6 border"
-                                    onClick={(event) => {                                                   
-                                      event.stopPropagation()
-                                      storePalletFlag(row.id, !row.flag)
+                                    onClick={(event) => {
+                                      event.stopPropagation();
+                                      storePalletFlag(row.id, !row.flag);
                                     }}
                                   />
                                 ) : it.key === "image" ? (
@@ -358,52 +363,77 @@ const Bancali = () => {
 
         {/* Right Side */}
         <div>
-          {showAddNew && !showEdit &&(
-            <NewBancale 
-              magazines={magazines}  
-              onSave={()=>{refetchPallets(); setShowEdit(false); setShowAddNew(false);}}
-              onCancel={() =>{ setShowEdit(false); setShowAddNew(false);}}
+          {showAddNew && !showEdit && (
+            <NewBancale
+              magazines={magazines}
+              onSave={() => {
+                refetchPallets();
+                setShowEdit(false);
+                setShowAddNew(false);
+              }}
+              onCancel={() => {
+                setShowEdit(false);
+                setShowAddNew(false);
+              }}
             />
           )}
-          {!showAddNew && !showEdit && selectedRow?.toString() && pallets[selectedRow] && (
-            <div className="w-full flex flex-col justify-end">
-              {showBarCode ? (
-                <Barcode
-                  className="flex w-full justify-center"
-                  value={pallets[selectedRow].code}
-                  options={{ format: "code128" }}
-                  // @ts-expect-error-err
-                  renderer="svg"
-                />
-              ) : (
-                <div className="flex flex-row gap-2">
-                  {pallets[selectedRow]?.code}
-                  <img
-                    src={BarcodeImage}
-                    alt="barcode-icon"
-                    className="h-[33px] cursor-pointer"
-                    onClick={() => {
-                      setShowBarCode((prev) => !prev);
-                    }}
+          {!showAddNew &&
+            !showEdit &&
+            selectedRow?.toString() &&
+            pallets[selectedRow] && (
+              <div className="w-full flex flex-col justify-end">
+                {Array.isArray(pallets[selectedRow]?.images) && (
+                  <FilesViewer files={pallets[selectedRow]?.images} />
+                )}
+                {showBarCode ? (
+                  <Barcode
+                    className="flex w-full justify-center"
+                    value={pallets[selectedRow].code}
+                    options={{ format: "code128" }}
+                    // @ts-expect-error-err
+                    renderer="svg"
                   />
-                </div>
-              )}
+                ) : (
+                  <div className="flex flex-row gap-2">
+                    {pallets[selectedRow]?.code}
+                    <img
+                      src={BarcodeImage}
+                      alt="barcode-icon"
+                      className="h-[33px] cursor-pointer"
+                      onClick={() => {
+                        setShowBarCode((prev) => !prev);
+                      }}
+                    />
+                  </div>
+                )}
 
-              <div>Data: {pallets[selectedRow]?.date}</div>
-              <div>Maggazzino: {pallets[selectedRow]?.warehouseName}</div>
-              <div>Corsia: {pallets[selectedRow]?.aisle}</div>
-              <div>Campata: {pallets[selectedRow]?.position}</div>
-              <div>Posto: {pallets[selectedRow]?.post}</div>
-              <div>Dimensione: {pallets[selectedRow]?.dimension == 2 ? "Standard" : "Fuori Misura"}</div>
-              <div>Mq: {pallets[selectedRow]?.dimension}</div>
-            </div>
-          )}
+                <div>Data: {pallets[selectedRow]?.date}</div>
+                <div>Maggazzino: {pallets[selectedRow]?.warehouseName}</div>
+                <div>Corsia: {pallets[selectedRow]?.aisle}</div>
+                <div>Campata: {pallets[selectedRow]?.position}</div>
+                <div>Posto: {pallets[selectedRow]?.post}</div>
+                <div>
+                  Dimensione:{" "}
+                  {pallets[selectedRow]?.dimension == 2
+                    ? "Standard"
+                    : "Fuori Misura"}
+                </div>
+                <div>Mq: {pallets[selectedRow]?.dimension}</div>
+              </div>
+            )}
           {showEdit && selectedRow?.toString() && (
             <EditBancale
               magazines={magazines}
               pallet={pallets[selectedRow]}
-              onSave={()=>{refetchPallets(); setShowEdit(false); setShowAddNew(false);}}
-              onCancel={() =>{ setShowEdit(false); setShowAddNew(false);}}
+              onSave={() => {
+                refetchPallets();
+                setShowEdit(false);
+                setShowAddNew(false);
+              }}
+              onCancel={() => {
+                setShowEdit(false);
+                setShowAddNew(false);
+              }}
             />
           )}
         </div>
@@ -411,6 +441,5 @@ const Bancali = () => {
     </div>
   );
 };
-
 
 export default Bancali;
