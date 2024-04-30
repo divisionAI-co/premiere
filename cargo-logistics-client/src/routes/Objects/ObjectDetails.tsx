@@ -70,11 +70,8 @@ const ObjectDetails = () => {
 
     handleTypeFilesChange,
     handleObjectTypeFilesChange,
+    separateObject,
   } = useObjectDetails(typeId ?? "", enqueueSnackbar, navigate);
-
-  // useEffect(() => {
-  //   console.log("separateFields", separateFields);
-  // }, [separateFields]);
 
   if (isLoadingTypeDetails) {
     return <ObjectDetailsShimmering />;
@@ -89,34 +86,34 @@ const ObjectDetails = () => {
       {/* Quick Actions */}
       <div className="flex flex-row border-b-2 border-blue py-2">
         <div className="flex flex-row items-center gap-4 ml-xl">
-            <div>Tipo:</div>
-            <QuickActions
-              hasBorderBottom={false}
-              actions={
-                tabs &&
+          <div>Tipo:</div>
+          <QuickActions
+            hasBorderBottom={false}
+            actions={
+              tabs &&
                 Array.isArray(tabs) &&
                 // @ts-expect-error-err
                 tabs?.find((item) => item.tabName === Tabs.OBJECTS)?.canEdit
-                  ? typeActions
-                  : undefined
-              }
-            />
-            <div className="h-2 w-2 rounded-full bg-black"></div>
-            <div>Istanza:{" "}</div>
-            <QuickActions
-              hasBorderBottom={false}
-              actions={
-                tabs &&
+                ? typeActions
+                : undefined
+            }
+          />
+          <div className="h-2 w-2 rounded-full bg-black"></div>
+          <div>Istanza:{" "}</div>
+          <QuickActions
+            hasBorderBottom={false}
+            actions={
+              tabs &&
                 Array.isArray(tabs) &&
                 // @ts-expect-error-err
                 tabs?.find((item) => item.tabName === Tabs.OBJECTS)?.canEdit
-                  ? objectActions
-                  : undefined
-              }
-            />
+                ? objectActions
+                : undefined
+            }
+          />
         </div>
       </div>
-      
+
       <div className="ml-xl">
         <h1>{typeDetails?.label}</h1>
         <div className="flex flex-row gap-11">
@@ -153,7 +150,7 @@ const ObjectDetails = () => {
               {/* Images */}
               <div className="grid grid-cols-2 gap-2 w-full">
                 {Array.isArray(typeDetails?.images) &&
-                typeDetails.images.length > 0 ? (
+                  typeDetails.images.length > 0 ? (
                   typeDetails?.images.map((el) => {
                     return (
                       <img
@@ -248,9 +245,8 @@ const ObjectDetails = () => {
                     return (
                       <tr
                         key={index}
-                        className={`mx-8 ${
-                          row.id == selectedObject.id ? "bg-gray-200" : ""
-                        }`}
+                        className={`mx-8 ${row.id == selectedObject.id ? "bg-gray-200" : ""
+                          }`}
                         onClick={() => {
                           setSelectedObject({ ...row, index: index });
                         }}
@@ -334,25 +330,38 @@ const ObjectDetails = () => {
             <div>
 
               {
-                showSeparate && selectedObject.quantity > 1 && 
-                  separateFields?.map((field) => {
-                    return renderInput({
-                      fieldName: field.fieldName,
-                      value: "", //objectInputValues[field.fieldName],
-                      label: field.label,
-                      fieldType: field.fieldType,
-                      options: field.options,
-                      handleInputChange: (e, key) => {
-                        handleInputChange(e, key, true);
-                      },
-                      isInputRadio: field.isInputRadio,
-                      pattern: field.pattern,
-                    });
-                  })}
-                
-              
+                showSeparate && selectedObject.quantity > 1 && (
+                  <>
+                    {separateFields?.map((field) => {
+                      return renderInput({
+                        fieldName: field.fieldName,
+                        value: objectInputValues[field.fieldName],
+                        label: field.label,
+                        fieldType: field.fieldType,
+                        options: field.options,
+                        handleInputChange: (e, key) => {
+                          handleInputChange(e, key, true);
+                        },
+                        isInputRadio: field.isInputRadio,
+                        pattern: field.pattern,
+                      });
+                    })}
+                    <SaveCancelButtons
+                      onCancel={() => {
+                        setShowTypeInputs(false);
+                        setTypeInputValues({});
+                        setIsModifyingType(false);
+                        setShowSeparate(false)
+                      }}
+                      onSave={separateObject}
+                    />
+                  </>
+                )
+              }
 
-              
+
+
+
               {!showObjectInputs && (
                 <FilesViewer files={selectedObject?.images} />
               )}
@@ -386,7 +395,7 @@ const ObjectDetails = () => {
                     onSave={isModifyingObject ? editObject : addNewObject}
                   />
                 </>
-              )  : (
+              ) : (
                 Object.keys(
                   typeDetails?.storageObjects?.[selectedObject.index] || {}
                 ).map((item) => {
