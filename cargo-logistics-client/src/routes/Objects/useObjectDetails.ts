@@ -474,7 +474,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
 
   const addNewObject = () => {
     const data = {
-      name: objectInputValues[objectFieldNames.id] || "",
+      name: objectInputValues[objectFieldNames.name] || "",
       note: objectInputValues[objectFieldNames.note],
       description: "description",
       company: objectInputValues[objectFieldNames.company].value,
@@ -491,7 +491,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
 
   const editObject = () => {
     const data = {
-      name: objectInputValues[objectFieldNames.id] || "",
+      name: objectInputValues[objectFieldNames.name] || "",
       note: objectInputValues[objectFieldNames.note],
       description: "description",
       company: objectInputValues[objectFieldNames.company].value,
@@ -517,6 +517,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
 
   const objectFieldNames = {
     id: "id",
+    name: 'name',
     quantity: "quantity",
     company: "company",
     department: "department",
@@ -564,7 +565,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
 
   const objectFields = [
     {
-      fieldName: objectFieldNames.id,
+      fieldName: objectFieldNames.name,
       label: "ID",
       fieldType: FieldTypes.INPUT,
       pattern: '^[A-Z0-9]{0,5}$'
