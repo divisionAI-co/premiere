@@ -1,5 +1,6 @@
 import { useContext, useState } from "react";
 import FlagSmall from "../../assets/FlagSmall.png";
+import FlagSelected from "../../assets/FlagIconSelected.png";
 import NewBancale from "./NewBancale";
 import { useNavigate } from "react-router-dom";
 import QuickActions from "../../components/QuickActions";
@@ -144,6 +145,7 @@ const Bancali = () => {
             note: item?.note,
             isOccupiedBySingleObject: item?.isOccupiedBySingleObject,
             storageObjectType: item?.storageObjectType,
+            flag: item?.flag,
           };
         });
         return mappedResponse;
@@ -160,6 +162,25 @@ const Bancali = () => {
       }
     },
   });
+
+  const storePalletFlag = async (id: string, flag: boolean) => {
+    try {
+      await axios.patch(
+        `${process.env.REACT_URI}/api/pallets/${id}`, {flag}
+      );
+      refetchPallets()
+    } catch (error) {
+      enqueueSnackbar(
+        // @ts-expect-error-error
+        (error?.response?.data || error?.message || "Something went wrong") +
+        ` | Trying to flag object`,
+        {
+          variant: "error",
+        }
+      );
+    }
+  };
+  
 
   const { mutate: deletePallet } = useMutation({
     mutationKey: ["pallets"],
@@ -294,9 +315,13 @@ const Bancali = () => {
                               <td key={`row_${ind}_cell`}>
                                 {it.key === "isFlagged" ? (
                                   <img
-                                    src={FlagSmall}
+                                    src={row.flag ? FlagSelected : FlagSmall}
                                     alt=""
                                     className="w-6 h-6 border"
+                                    onClick={(event) => {                                                   
+                                      event.stopPropagation()
+                                      storePalletFlag(row.id, !row.flag)
+                                    }}
                                   />
                                 ) : it.key === "image" ? (
                                   <img
