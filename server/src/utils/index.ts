@@ -1,10 +1,13 @@
 import * as jwt from 'jsonwebtoken'
-import { TokenInfo } from '../types'
+import { TokenInfo } from '@/types'
 import * as bcrypt from 'bcrypt'
 import prismaClient from '../../prisma/client'
 import * as process from 'node:process'
 import { Role } from '@prisma/client'
 import * as console from 'node:console'
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import { filenameSplitter } from '@services/upload/upload.service'
 
 const ONE_HOUR_IN_SECONDS = 3600
 
@@ -67,5 +70,44 @@ export async function createPermanentAdmin() {
         role: Role.ADMIN
       }
     })
+  }
+}
+
+export async function deleteFilesInStorageForEntity(
+  entityType: 'storageObject' | 'storageObjectType' | 'pallet' | 'location',
+  id: string
+) {
+  const files = await prismaClient.file.findMany({ where: { [`${entityType}Id`]: id } })
+  const deleteFiles = files.map((file) => fs.unlink(file.path))
+  try {
+    await Promise.all(deleteFiles)
+    // TODO: This should not be needed, as for the model it's set onDelete: Cascade, but it's not working.
+    //  Can be improved later on
+    await prismaClient.file.deleteMany({ where: { [`${entityType}Id`]: id } })
+  } catch (error) {
+    console.error('Could not find files to delete', error)
+  }
+}
+
+export async function getBase64FilesInStorageForEntity(
+  entityType: 'storageObject' | 'storageObjectType' | 'pallet' | 'location',
+  id: string
+) {
+  const files = await prismaClient.file.findMany({ where: { [`${entityType}Id`]: id } })
+  try {
+    return await Promise.all(
+      files.map(async (file) => {
+        const fileContent = await fs.readFile(file.path, 'base64')
+        const fileName = path.basename(file.path).split(filenameSplitter).pop()
+        return {
+          id: file.id,
+          name: fileName,
+          content: fileContent
+        }
+      })
+    )
+  } catch (error) {
+    console.error('Could not get files', error)
+    throw new Error(`Could not get files for ${entityType} with id ${id}`)
   }
 }

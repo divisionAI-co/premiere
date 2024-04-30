@@ -240,10 +240,11 @@ const useNewBancale = ({
                   headers: { "Content-Type": "multipart/form-data" },
                 },
               })
-            }
 
+            }
             onSave();
             refetchLocations();
+
             return true;
           } catch (error) {
             enqueueSnackbar(

@@ -1,6 +1,6 @@
 import { Role, State, User } from '@prisma/client'
 import prismaClient from '../../../prisma/client'
-import { removeUndefined } from '@/utils'
+import { deleteFilesInStorageForEntity, removeUndefined } from '@/utils'
 
 async function findAllStorageObjects(
   userFromToken: User,
@@ -64,7 +64,15 @@ async function findStorageObjectById(id: string, userFromToken: User) {
 }
 
 async function deleteStorageObjectById(id: string) {
-  return prismaClient.storageObject.delete({ where: { id } })
+  return prismaClient.$transaction(async () => {
+    await deleteFilesInStorageForEntity('storageObject', id)
+    try {
+      return prismaClient.storageObject.delete({ where: { id } })
+    } catch (error) {
+      console.error(error)
+      throw new Error('Could not delete storage object')
+    }
+  })
 }
 
 async function modifyStorageObject(
@@ -80,15 +88,32 @@ async function modifyStorageObject(
     palletId?: string
     storageObjectTypeId?: string
     flag?: boolean
+    fileIds?: string[]
   }
 ) {
-  try {
-    removeUndefined(modifiedStorageObject)
-    return await prismaClient.storageObject.update({ where: { id }, data: { ...modifiedStorageObject } })
-  } catch (error) {
-    console.error(error)
-    throw new Error('Could not modify Storage Object')
-  }
+  removeUndefined(modifiedStorageObject)
+  return prismaClient.$transaction(async () => {
+    try {
+      let fileQuery = {}
+      if (modifiedStorageObject.fileIds) {
+        fileQuery = {
+          file: {
+            set: [],
+            connect: modifiedStorageObject.fileIds.map((fileId) => ({ id: fileId }))
+          }
+        }
+        const storageObjectFiles = await prismaClient.file.findMany({ where: { storageObjectId: id } })
+        const filesToDelete = storageObjectFiles.filter((file) => !modifiedStorageObject.fileIds?.includes(file.id))
+        if (filesToDelete.length > 0) {
+          await prismaClient.file.deleteMany({ where: { id: { in: filesToDelete.map((f) => f.id) } } })
+        }
+      }
+      return await prismaClient.storageObject.update({ where: { id }, data: { ...modifiedStorageObject, ...fileQuery } })
+    } catch (error) {
+      console.error(error)
+      throw new Error('Could not modify Storage Object')
+    }
+  })
 }
 
 async function createStorageObject(storageObject: {

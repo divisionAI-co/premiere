@@ -52,8 +52,19 @@ storageObjectRouter.patch(
   permissionMiddleware,
   async (req: ExtendedRequest, res: Response, next: NextFunction) => {
     try {
-      const { name, note, description, company, quantity, state, origin, storageObjectTypeId, palletId, flag } =
-        req.body
+      const {
+        name,
+        note,
+        description,
+        company,
+        quantity,
+        state,
+        origin,
+        storageObjectTypeId,
+        palletId,
+        flag,
+        fileIds
+      } = req.body
       if (!State[state as State]) {
         return next(new Error('Invalid state'))
       }
@@ -68,7 +79,8 @@ storageObjectRouter.patch(
           origin,
           storageObjectTypeId,
           palletId,
-          flag
+          flag,
+          fileIds
         })
       )
     } catch (error) {
