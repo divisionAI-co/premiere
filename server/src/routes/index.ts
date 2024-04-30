@@ -11,6 +11,7 @@ import storageObjectRouter from '@routes/storageObject/storageObject.controller'
 import storageObjectTypeRouter from '@routes/storageObjectType/storageObjectType.controller'
 import clientCompanyRouter from '@routes/clientCompany/clientCompany.controller'
 import orderRouter from '@routes/order/order.controller'
+import uploadRouter from '@routes/upload/upload.controller'
 
 const apiRouter = Router()
   .use(authenticateRouter)
@@ -25,5 +26,6 @@ const apiRouter = Router()
   .use(palletRouter)
   .use(searchRouter)
   .use(orderRouter)
+  .use(uploadRouter)
 
 export default Router().use('/api', apiRouter)

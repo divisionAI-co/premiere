@@ -75,7 +75,7 @@ const BancaliDetails = () => {
       </div>
 
       {/* Title */}
-      <h1 className="w-fit text-2xl my-8">Bancali {bancaliId}</h1>
+      <h1 className="w-fit text-2xl my-8 ml-4">Bancali {bancaliId}</h1>
 
       {/* Pagination */}
       <Pagination

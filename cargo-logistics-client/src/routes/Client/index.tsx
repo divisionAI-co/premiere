@@ -117,7 +117,7 @@ const Clients = () => {
   }
 
   return (
-    <div className="w-fit">
+    <div className="w-fit ml-4">
       {/* Actions */}
       <QuickActions
         actions={

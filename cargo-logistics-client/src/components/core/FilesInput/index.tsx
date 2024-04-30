@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Bin from "../../../assets/Bin.svg";
 
-const FilesInput = ({ limit = 2, preFilledFiles = [] }) => {
+const FilesInput = ({ limit = 2, preFilledFiles = [], onFilesChange }) => {
   const [files, setFiles] = useState(preFilledFiles);
 
   const handleChange = (event) => {
@@ -22,6 +22,11 @@ const FilesInput = ({ limit = 2, preFilledFiles = [] }) => {
     updatedFiles.splice(index, 1);
     setFiles(updatedFiles);
   };
+
+  useEffect(() => {
+    onFilesChange(files);
+  }, [files]);
+
   return (
     <div className="flex flex-row gap-4">
       {files.map((file, index) => (
@@ -39,7 +44,7 @@ const FilesInput = ({ limit = 2, preFilledFiles = [] }) => {
               className="w-[122px]"
             />
           )}
-          <span>{file.name}</span>
+          {/* <span>{file.name}</span> */}
           <button
             onClick={() => handleRemove(index)}
             className="cursor-pointer"

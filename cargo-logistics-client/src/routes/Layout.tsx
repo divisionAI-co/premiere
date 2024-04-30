@@ -94,8 +94,8 @@ const Layout = () => {
         {/* Main page */}
         <div className="w-full mb-20">
           {/* Link Bar */}
-          <div className="flex flex-row justify-between align-middle items-end w-full items-center">
-            <div className="flex flex-row w-full items-end">
+          <div className="flex flex-row justify-between align-middle items-end w-full">
+            <div className="flex flex-row w-full items-end px-4">
               {links?.map((link, index) => {
                 return (
                   <NavLink
@@ -111,23 +111,22 @@ const Layout = () => {
                   </NavLink>
                 );
               })}
-              </div>
-              <div className="flex flex-row w-full items-end px-4 justify-center">
-                <div className="w-fit mr-2">Benvenuto {user?.name}</div>
-                <button
-                  className="px-8 h-fit border border-blue text-blue rounded-full"
-                  onClick={() => {
-                    localStorage.removeItem("access_token");
-                    navigate("/login");
-                  }}
-                >
-                  LOGOUT
-                </button>
-              </div>
+            </div>
+
+            <div className="w-fit">Benvenuto {user?.name}</div>
+
+            <button
+              className="px-8 h-fit border border-blue text-blue rounded-full"
+              onClick={() => {
+                localStorage.removeItem("access_token");
+                navigate("/login");
+              }}
+            >
+              LOGOUT
+            </button>
           </div>
-          <div className="ml-xl">
-            <Outlet />
-          </div>
+
+          <Outlet />
         </div>
 
         {/* ---------------------------------------------------------------------------------------------- */}

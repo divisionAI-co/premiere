@@ -102,107 +102,6 @@ const Bancali = () => {
     [key: string]: boolean | string; // Index signature
   };
 
-  // const bancali: Bancal[] = [
-  //   {
-  //     id: "1",
-  //     isFlagged: false,
-  //     image:
-  //       "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-  //     code: "XXXXXXXXX",
-  //     date: "20/20/2020",
-  //     magazine: "Via Verdi",
-  //     position: "XX-XXX-XXX",
-  //     aisle: "x",
-  //     mq: "x",
-  //     post: "x",
-  //     dimension: "Furi Misura",
-  //   },
-  //   {
-  //     id: "2",
-  //     isFlagged: false,
-  //     image:
-  //       "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-  //     code: "XXXXXXXXX",
-  //     date: "20/20/2020",
-  //     magazine: "Via Verdi",
-  //     position: "XX-XXX-XXX",
-  //     aisle: "x",
-  //     mq: "x",
-  //     post: "x",
-  //     dimension: "Furi Misura",
-  //   },
-  //   {
-  //     id: "3",
-  //     isFlagged: false,
-  //     image:
-  //       "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-  //     code: "XXXXXXXXX",
-  //     date: "20/20/2020",
-  //     magazine: "Via Verdi",
-  //     position: "XX-XXX-XXX",
-  //     aisle: "x",
-  //     mq: "x",
-  //     post: "x",
-  //     dimension: "Furi Misura",
-  //   },
-  //   {
-  //     id: "4",
-  //     isFlagged: false,
-  //     image:
-  //       "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-  //     code: "XXXXXXXXX",
-  //     date: "20/20/2020",
-  //     magazine: "Via Verdi",
-  //     position: "XX-XXX-XXX",
-  //     aisle: "x",
-  //     mq: "x",
-  //     post: "x",
-  //     dimension: "Furi Misura",
-  //   },
-  //   {
-  //     id: "5",
-  //     isFlagged: false,
-  //     image:
-  //       "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-  //     code: "XXXXXXXXX",
-  //     date: "20/20/2020",
-  //     magazine: "Via Verdi",
-  //     position: "XX-XXX-XXX",
-  //     aisle: "x",
-  //     mq: "x",
-  //     post: "x",
-  //     dimension: "Furi Misura",
-  //   },
-  //   {
-  //     id: "6",
-  //     isFlagged: false,
-  //     image:
-  //       "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-  //     code: "XXXXXXXXX",
-  //     date: "20/20/2020",
-  //     magazine: "Via Verdi",
-  //     position: "XX-XXX-XXX",
-  //     aisle: "x",
-  //     mq: "x",
-  //     post: "x",
-  //     dimension: "Furi Misura",
-  //   },
-  //   {
-  //     id: "7",
-  //     isFlagged: false,
-  //     image:
-  //       "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-  //     code: "XXXXXXXXX",
-  //     date: "20/20/2020",
-  //     magazine: "Via Verdi",
-  //     position: "XX-XXX-XXX",
-  //     aisle: "x",
-  //     mq: "x",
-  //     post: "x",
-  //     dimension: "Furi Misura",
-  //   },
-  // ];
-
   const {
     data: magazines,
     error: errorMagazines,
@@ -330,7 +229,7 @@ const Bancali = () => {
       />
 
       {/* Title */}
-      <h1 className="w-fit text-2xl my-8">Bancali</h1>
+      <h1 className="w-fit text-2xl my-8 ml-4">Bancali</h1>
 
       {/* Separate screen */}
       <div className="flex flex-row justify-between">
@@ -343,7 +242,10 @@ const Bancali = () => {
               Array.isArray(magazines) &&
               addTuttiOption(magazines)?.map((magazine, index) => {
                 return (
-                  <div key={magazine?.id ?? index} className="flex flex-row gap-2">
+                  <div
+                    key={magazine?.id ?? index}
+                    className="flex flex-row gap-2"
+                  >
                     <input
                       type="radio"
                       checked={selectedRadioInput?.id == magazine?.id}
@@ -444,7 +346,10 @@ const Bancali = () => {
         {/* Right Side */}
         <div>
           {showAddNew && (
-            <NewBancale magazines={magazines} onSave={refetchPallets} />
+            <NewBancale
+              magazines={magazines}
+              onSave={refetchPallets}
+            />
           )}
           {!showAddNew && selectedRow?.toString() && pallets[selectedRow] && (
             <div className="w-full flex flex-col justify-end">
@@ -539,7 +444,7 @@ const EditComponent = ({
           `${process.env.REACT_URI}/api/pallets/${palletId}`,
           {
             locationId: selectedPosition.value,
-            warehouseId: selectedMagazine.id
+            warehouseId: selectedMagazine.id,
           }
         );
 
@@ -585,9 +490,14 @@ const EditComponent = ({
             name="magazine"
             label="MAGAZZINO"
             options={magazines && Array.isArray(magazines) ? magazines : []}
-            selectedOption={{value: selectedMagazine?.name, label: selectedMagazine?.label}}
+            selectedOption={{
+              value: selectedMagazine?.name,
+              label: selectedMagazine?.label,
+            }}
             onOptionSelect={(e) => {
-              const newSelected = magazines?.filter((value) => value.name === e.target.value.value);
+              const newSelected = magazines?.filter(
+                (value) => value.name === e.target.value.value
+              );
               setSelectedMagazine(newSelected[0]);
             }}
           />
@@ -597,9 +507,14 @@ const EditComponent = ({
           name="position"
           label="CAMPATA"
           options={positions}
-          selectedOption={{value: selectedPosition?.value, label: selectedPosition?.label}}
+          selectedOption={{
+            value: selectedPosition?.value,
+            label: selectedPosition?.label,
+          }}
           onOptionSelect={(e) => {
-            const newSelected = positions?.filter((item) => item.value === e.target.value.value);
+            const newSelected = positions?.filter(
+              (item) => item.value === e.target.value.value
+            );
             setSelectedPosition(newSelected[0]);
           }}
         />

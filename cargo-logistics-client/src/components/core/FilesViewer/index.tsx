@@ -1,4 +1,4 @@
-const FilesViewer = ({ files }) => {
+const FilesViewer = ({ files, limit = 2 }) => {
   return (
     <div>
       {Array.isArray(files) &&

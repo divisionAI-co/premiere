@@ -13,6 +13,7 @@ import ImagePlaceholder from "../../assets/ImagePlaceholder.png";
 import { enqueueSnackbar } from "notistack";
 import TryAgain from "../../components/core/TryAgain";
 import ObjectDetailsShimmering from "./ObjectDetailsShimmering";
+import FilesInput from "../../components/core/FilesInput";
 
 const ObjectDetails = () => {
   const { typeId } = useParams();
@@ -59,6 +60,9 @@ const ObjectDetails = () => {
 
     isModifyingObject,
     setIsModifyingObject,
+
+    handleTypeFilesChange,
+    handleObjectTypeFilesChange,
   } = useObjectDetails(typeId ?? "", enqueueSnackbar, navigate);
 
   if (isLoadingTypeDetails) {
@@ -171,6 +175,8 @@ const ObjectDetails = () => {
             </div>
             {showTypeInputs ? (
               <div className="flex flex-col justify-center">
+                <FilesInput limit={4} onFilesChange={handleTypeFilesChange} />
+
                 {typeFields?.map((field) => {
                   return renderInput({
                     fieldName: field.fieldName,
@@ -322,6 +328,7 @@ const ObjectDetails = () => {
           <div>
             {showObjectInputs ? (
               <>
+                <FilesInput onFilesChange={handleObjectTypeFilesChange} />
                 {objectFields?.map((field) => {
                   return renderInput({
                     fieldName: field.fieldName,

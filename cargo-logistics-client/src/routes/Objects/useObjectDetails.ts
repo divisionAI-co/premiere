@@ -7,137 +7,20 @@ import { ACTION_TYPES } from "../../enum";
 import { EnqueueSnackbar } from "notistack";
 
 const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate: (val: string) => void) => {
-  // const typeDetails = {
-  //   label: "Poltrona Gialla con gambe rosse",
-  //   id: "0000000000000",
-  //   eanCode: "00234230000837000002300",
-  //   images: [
-  //     "https://www.bludot.com/media/catalog/product/f/d/fd1_lngchr_bh_frontlow-field-lounge-chair-tait-blush_2.jpg?optimize=medium&fit=bounds&height=1200&width=1500&canvas=1500:1200",
-  //     "https://www.hermanmiller.com/content/dam/hmicom/page_assets/products/aeron_chair/202106/it_prd_ovw_aeron_chair_03.gif.rendition.1600.1600.png",
-  //   ],
-  //   dimensions: "23x21x18",
-  //   description: "Poltrona gialla con gambe rosse in scatola legno.",
-  //   quantityType: "Singolo",
-  //   storageObjects: [
-  //     {
-  //       id: "1",
-  //       isFlagged: false,
-  //       images: [
-  //         "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-  //         "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-  //       ],
-  //       code: "XXXXXXXXX",
-  //       date: "20/20/2020",
-  //       magazine: "Via Verdi",
-  //       position: "XX-XXX-XXX",
-  //       aisle: "x",
-  //       mq: "x",
-  //       post: "x",
-  //       dimension: "Furi Misura",
-  //     },
-  //     {
-  //       id: "2",
-  //       isFlagged: false,
-  //       images: [
-  //         "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-  //         "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-  //       ],
-  //       code: "XXXXXXXXX",
-  //       date: "20/20/2020",
-  //       magazine: "Via Verdi",
-  //       position: "XX-XXX-XXX",
-  //       aisle: "x",
-  //       mq: "x",
-  //       post: "x",
-  //       dimension: "Furi Misura",
-  //     },
-  //     {
-  //       id: "3",
-  //       isFlagged: false,
-  //       images: [
-  //         "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-  //         "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-  //       ],
-  //       code: "XXXXXXXXX",
-  //       date: "20/20/2020",
-  //       magazine: "Via Verdi",
-  //       position: "XX-XXX-XXX",
-  //       aisle: "x",
-  //       mq: "x",
-  //       post: "x",
-  //       dimension: "Furi Misura",
-  //     },
-  //     {
-  //       id: "4",
-  //       isFlagged: false,
-  //       images: [
-  //         "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-  //         "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-  //       ],
-  //       code: "XXXXXXXXX",
-  //       date: "20/20/2020",
-  //       magazine: "Via Verdi",
-  //       position: "XX-XXX-XXX",
-  //       aisle: "x",
-  //       mq: "x",
-  //       post: "x",
-  //       dimension: "Furi Misura",
-  //     },
-  //     {
-  //       id: "5",
-  //       isFlagged: false,
-  //       images: [
-  //         "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-  //         "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-  //       ],
-  //       code: "XXXXXXXXX",
-  //       date: "20/20/2020",
-  //       magazine: "Via Verdi",
-  //       position: "XX-XXX-XXX",
-  //       aisle: "x",
-  //       mq: "x",
-  //       post: "x",
-  //       dimension: "Furi Misura",
-  //     },
-  //     {
-  //       id: "6",
-  //       isFlagged: false,
-  //       images: [
-  //         "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-  //         "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-  //       ],
-  //       code: "XXXXXXXXX",
-  //       date: "20/20/2020",
-  //       magazine: "Via Verdi",
-  //       position: "XX-XXX-XXX",
-  //       aisle: "x",
-  //       mq: "x",
-  //       post: "x",
-  //       dimension: "Furi Misura",
-  //     },
-  //     {
-  //       id: "7",
-  //       isFlagged: false,
-  //       images: [
-  //         "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-  //         "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-  //       ],
-  //       code: "XXXXXXXXX",
-  //       date: "20/20/2020",
-  //       magazine: "Via Verdi",
-  //       position: "XX-XXX-XXX",
-  //       aisle: "x",
-  //       mq: "x",
-  //       post: "x",
-  //       dimension: "Furi Misura",
-  //     },
-  //   ],
-  // };
-
 
   const [selectedObject, setSelectedObject] = useState({})
   const [isModifyingType, setIsModifyingType] = useState(false)
   const [isModifyingObject, setIsModifyingObject] = useState(false)
+  const [typeFiles, setTypeFiles] = useState<Blob[]>([])
+  const [objectFiles, setObjectFiles] = useState<Blob[]>([])
+
+  const handleTypeFilesChange = (e: Blob[]) => {
+    setTypeFiles(e)
+  }
+
+  const handleObjectTypeFilesChange = (e: Blob[]) => {
+    setObjectFiles(e)
+  }
 
 
   const { data: typeDetails, isFetching: isLoadingTypeDetails, error: typeDetailsError, refetch: refetchTypeObjects } = useQuery({
@@ -431,10 +314,25 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
         switch (action) {
 
           case ACTION_TYPES.ADD: {
+
+            const formData = new FormData();
+
+            typeFiles.forEach(file => {
+              formData.append('files', file);
+            });
+
             const res = await axios.post(
               `${process.env.REACT_URI}/api/storageObjectTypes/add`,
               data
             );
+
+            if (res.status.toString().startsWith('2')) {
+              await axios.post(`${process.env.REACT_URI}/api/upload?entity=storageObjectType&id=${res.data?.id}`, formData, {
+                params: {
+                  headers: { "Content-Type": "multipart/form-data" },
+                },
+              })
+            }
 
             navigate(`/objects/${res?.data?.id}`)
 
@@ -498,10 +396,25 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
       try {
         switch (action) {
           case ACTION_TYPES.ADD: {
+
+            const formData = new FormData();
+
+            objectFiles.forEach(file => {
+              formData.append('files', file);
+            });
+
             const res = await axios.post(
               `${process.env.REACT_URI}/api/storageObjects/add`,
               data
             );
+
+            if (res.status.toString().startsWith('2')) {
+              await axios.post(`${process.env.REACT_URI}/api/upload?entity=storageObject&id=${res.data?.id}`, formData, {
+                params: {
+                  headers: { "Content-Type": "multipart/form-data" },
+                },
+              })
+            }
 
             setObjectInputValues({});
             setShowObjectInputs(false);
@@ -736,7 +649,10 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
     setIsModifyingType,
 
     isModifyingObject,
-    setIsModifyingObject
+    setIsModifyingObject,
+
+    handleTypeFilesChange,
+    handleObjectTypeFilesChange
   };
 };
 

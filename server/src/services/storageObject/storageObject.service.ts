@@ -1,8 +1,6 @@
 import { Role, State, User } from '@prisma/client'
 import prismaClient from '../../../prisma/client'
 import { removeUndefined } from '@/utils'
-import { saveFiles } from '@services/storageObject/files.utils'
-import { v4 as uuidv4 } from 'uuid'
 
 async function findAllStorageObjects(
   userFromToken: User,
@@ -104,7 +102,6 @@ async function createStorageObject(storageObject: {
   palletId: string
   departmentId: string
   storageObjectTypeId: string
-  files?: { name: string; data: string }[]
 }) {
   if (
     !storageObject.name ||
@@ -115,9 +112,6 @@ async function createStorageObject(storageObject: {
     !storageObject.storageObjectTypeId
   ) {
     throw new Error('Missing required fields')
-  }
-  if (storageObject.files && storageObject.files.length > 2) {
-    throw new Error('Only two files can be uploaded!')
   }
   const department = await prismaClient.department.findUnique({ where: { id: storageObject.departmentId } })
   if (!department) {
@@ -138,18 +132,7 @@ async function createStorageObject(storageObject: {
   }
   try {
     removeUndefined(storageObject)
-    return await prismaClient.$transaction(async () => {
-      const id = uuidv4()
-      const savedFiles = await saveFiles(id, storageObject.files)
-      const connectFilesQuery = { files: { connect: savedFiles.map((f) => ({ id: f.id })) } }
-      return prismaClient.storageObject.create({
-        data: {
-          id,
-          ...storageObject,
-          ...connectFilesQuery
-        }
-      })
-    })
+    return await prismaClient.storageObject.create({ data: { ...storageObject } })
   } catch (error) {
     console.error(error)
     throw new Error('Could not create Storage Object')

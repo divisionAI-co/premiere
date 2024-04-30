@@ -47,6 +47,8 @@ const MagazineDetails = () => {
 
     // Retry
     refetchPositions,
+
+    handleFileChanges,
   } = useMagazineDetails(enqueueSnackbar, magazziniId);
 
   if (isLoadingDetails) {
@@ -144,14 +146,11 @@ const MagazineDetails = () => {
 
             <div>
               {/* add here to input to add images */}
-
-              {showInputs ? <FilesInput /> : <FilesViewer />}
-
-              {/* <img
-                src={positions[selectedRow]?.image}
-                alt="Image for magazine"
-                className="max-w-[123px]"
-              /> */}
+              {showInputs ? (
+                <FilesInput limit={2} onFilesChange={handleFileChanges} />
+              ) : (
+                <FilesViewer limit={2} />
+              )}
             </div>
 
             {showInputs ? (
