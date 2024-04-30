@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import ObjectShimmering from "./ObjectShimmering";
 import { enqueueSnackbar } from "notistack";
 import ImagePlaceholder from "../../assets/ImagePlaceholder.png";
+import noteImg from "../../assets/noteIcon.png";
 import QuickActions from "../../components/QuickActions";
 import { Context } from "../../context";
 import { useContext } from "react";
@@ -15,6 +16,7 @@ import renderInput from "../../components/core/RenderInput";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
 import FilesInput from "../../components/core/FilesInput";
 import { objectTypeColumns } from "./constants";
+import moment from "moment";
 
 const Objects = () => {
   const {
@@ -154,6 +156,11 @@ const Objects = () => {
                                     <tbody>
                                       {
                                         item?.storageObjects?.map((row, index) => {
+                                          row.entryDate = row.entryDate.includes('.') ? moment(row.entryDate).format('DD/MM/YYYY') : row.entryDate;
+                                          row.updatedAt = row.updatedAt.includes('.') ? moment(row.updatedAt).format('DD/MM/YYYY') : row.updatedAt;
+                                          row["magazine"] = row.pallet.location.warehouse.name
+                                          row["position"] = row.pallet.location.coordinates;
+
                                           return (
                                             <>
                                               <tr key={index} className={`mx-8`}>
@@ -172,10 +179,16 @@ const Objects = () => {
                                                           alt=""
                                                           className="width-6 h-6 border"
                                                         />
-                                                        ) : it.key === "entryDate" ? (
-                                                            <>
-                                                              {row[it.key]}
-                                                            </>
+                                                        ) : it.key === "note" ? (
+                                                          <img
+                                                            src={noteImg}
+                                                            alt=""
+                                                            width={15}
+                                                            height={15}
+                                                            className="w-6 h-6 border"
+                                                            data-tip={row[it.key]}
+                                                            title={row[it.key]}
+                                                          />
                                                         ) : (
                                                             <>
                                                               {it?.key2? (it?.key3? row?.[it.key]?.[it.key2]?.[it.key3] : row?.[it.key]?.[it.key2]) : row?.[it.key]}

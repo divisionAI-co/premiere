@@ -773,7 +773,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
     {
       fieldName: objectFieldNames.entryDate,
       label: "DATA",
-      fieldType: FieldTypes.INPUT,
+      fieldType: FieldTypes.DATE,
     },
     {
       fieldName: objectFieldNames.magazine,

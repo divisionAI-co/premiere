@@ -9,12 +9,15 @@ import useObjectDetails from "./useObjectDetails";
 import { useContext } from "react";
 import { Context } from "../../context";
 import { Tabs } from "../../enum";
+import ImagePlaceholder from "../../assets/ImagePlaceholder.png";
+import noteImg from "../../assets/noteIcon.png";
 import { enqueueSnackbar } from "notistack";
 import TryAgain from "../../components/core/TryAgain";
 import ObjectDetailsShimmering from "./ObjectDetailsShimmering";
 import FilesInput from "../../components/core/FilesInput";
 import FilesViewer from "../../components/core/FilesViewer";
 import { objectTypeColumns } from "./constants";
+import moment from "moment";
 
 const ObjectDetails = () => {
   const { typeId } = useParams();
@@ -236,7 +239,12 @@ const ObjectDetails = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {typeDetails?.storageObjects?.map((row, index) => {
+                      {typeDetails?.storageObjects?.map((row, index) => {
+                        row["magazine"] = row.pallet.location.warehouse.name;
+                        row["position"] = row.pallet.location.coordinates;
+                        row.entryDate = row.entryDate.includes('.') ? moment(row.entryDate).format('DD/MM/YYYY') : row.entryDate;
+                        row.updatedAt = row.updatedAt.includes('.') ? moment(row.updatedAt).format('DD/MM/YYYY') : row.updatedAt;
+
                         return (
                           <>
                             <tr key={index} className={`mx-8`}>
@@ -255,7 +263,17 @@ const ObjectDetails = () => {
                                         alt=""
                                         className="width-6 h-6 border"
                                       />
-                                      ) : (
+                                      ) : it.key === "note" ? (
+                                      <img
+                                        src={noteImg}
+                                        alt=""
+                                        width={15}
+                                        height={15}
+                                        className="w-6 h-6 border"
+                                        data-tip={row[it.key]}
+                                        title={row[it.key]}
+                                      />
+                                    ) : (
                                           <>
                                             {it?.key2? (it?.key3? row?.[it.key]?.[it.key2]?.[it.key3] : row?.[it.key]?.[it.key2]) : row?.[it.key]}
                                           </>

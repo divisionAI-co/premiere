@@ -1,5 +1,6 @@
 import { useContext, useState } from "react";
 import FlagSmall from "../../assets/FlagSmall.png";
+import FlagSelected from "../../assets/FlagIconSelected.png";
 import NewBancale from "./NewBancale";
 import { useNavigate } from "react-router-dom";
 import QuickActions from "../../components/QuickActions";
@@ -15,6 +16,7 @@ import BancaliShimmering from "./BancaliShimmering";
 import { enqueueSnackbar } from "notistack";
 import EditBancale from "./EditBancale";
 import { bancaliColumns } from "../Objects/constants";
+import noteImg from "../../assets/noteIcon.png";
 
 const Bancali = () => {
   const navigate = useNavigate();
@@ -109,11 +111,13 @@ const Bancali = () => {
             dimension: item?.dimension,
             code: item?.code,
             id: item?.id,
+            magazine: item?.warehouseDetails?.name,
             warehouseName: item.warehouseDetails?.name,
             warehouseId: item.warehouseDetails?.id,
             note: item?.note,
             isOccupiedBySingleObject: item?.isOccupiedBySingleObject,
             storageObjectType: item?.storageObjectType,
+            flag: item?.flag,
           };
         });
         return mappedResponse;
@@ -130,6 +134,25 @@ const Bancali = () => {
       }
     },
   });
+
+  const storePalletFlag = async (id: string, flag: boolean) => {
+    try {
+      await axios.patch(
+        `${process.env.REACT_URI}/api/pallets/${id}`, {flag}
+      );
+      refetchPallets()
+    } catch (error) {
+      enqueueSnackbar(
+        // @ts-expect-error-error
+        (error?.response?.data || error?.message || "Something went wrong") +
+        ` | Trying to flag object`,
+        {
+          variant: "error",
+        }
+      );
+    }
+  };
+  
 
   const { mutate: deletePallet } = useMutation({
     mutationKey: ["pallets"],
@@ -275,7 +298,17 @@ const Bancali = () => {
                                       alt=""
                                       className="width-6 h-6 border"
                                     />
-                                    ) : it.key === "entryDate" ? (
+                                    ) : it.key === "note" ? (
+                                        <img
+                                          src={noteImg}
+                                          alt=""
+                                          width={15}
+                                          height={15}
+                                          className="w-6 h-6 border"
+                                          data-tip={row[it.key]}
+                                          title={row[it.key]}
+                                        />
+                                      ) : it.key === "entryDate" ? (
                                         <>
                                           {row[it.key]}
                                         </>
@@ -358,6 +391,7 @@ const Bancali = () => {
                 </div>
               </div>
             )}
+            
             {showEdit && selectedRow?.toString() && (
               <EditBancale
                 magazines={magazines}

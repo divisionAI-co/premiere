@@ -6,6 +6,7 @@ import TryAgain from "../../components/core/TryAgain";
 import ImagePlaceholder from "../../assets/ImagePlaceholder.png";
 import FlagSmall from "../../assets/FlagSmall.png";
 import { objectTypeColumns } from "../Objects/constants";
+import noteImg from "../../assets/noteIcon.png";
 
 const BancaliDetails = () => {
   const navigate = useNavigate();
@@ -118,7 +119,17 @@ const BancaliDetails = () => {
                                             alt=""
                                             className="width-6 h-6 border"
                                           />
-                                          ) : it.key === "entryDate" ? (
+                                          ) : it.key === "note" ? (
+                                          <img
+                                            src={noteImg}
+                                            alt=""
+                                            width={15}
+                                            height={15}
+                                            className="w-6 h-6 border"
+                                            data-tip={row[it.key]}
+                                            title={row[it.key]}
+                                          />
+                                         ) : it.key === "entryDate" ? (
                                               <>
                                                 {row[it.key]}
                                               </>

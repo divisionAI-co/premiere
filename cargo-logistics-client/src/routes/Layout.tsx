@@ -102,7 +102,7 @@ const Layout = () => {
                     to={link.to}
                     key={link.label}
                     className={({ isActive }) => {
-                      return `header-navigation px-4 py-2 h-fit text-blue font-bold`;
+                      return `header-navigation px-4 py-2 h-fit text-blue font-bold ${isActive && "bg-gray-200"}`;
                     }}
                   >
                     {link.label}
