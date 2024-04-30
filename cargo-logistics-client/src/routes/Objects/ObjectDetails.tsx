@@ -14,7 +14,7 @@ import { enqueueSnackbar } from "notistack";
 import TryAgain from "../../components/core/TryAgain";
 import ObjectDetailsShimmering from "./ObjectDetailsShimmering";
 import FilesInput from "../../components/core/FilesInput";
-
+import FilesViewer from "../../components/core/FilesViewer";
 
 const ObjectDetails = () => {
   const { typeId } = useParams();
@@ -34,7 +34,6 @@ const ObjectDetails = () => {
     objectActions,
     objectFields,
     handleInputChange,
-    handleDimensionChange,
     showBarCode,
     setShowBarCode,
     showTypeInputs,
@@ -62,6 +61,7 @@ const ObjectDetails = () => {
 
     isModifyingObject,
     setIsModifyingObject,
+
     handleTypeFilesChange,
     handleObjectTypeFilesChange,
   } = useObjectDetails(typeId ?? "", enqueueSnackbar, navigate);
@@ -143,7 +143,7 @@ const ObjectDetails = () => {
                   return (
                     <img
                       key={el}
-                      src={el ?? ImagePlaceholder}
+                      src={el.content ?? ImagePlaceholder}
                       alt="type_image"
                       className="w-[122px] h-[122px] border border-black object-cover"
                     />
@@ -176,7 +176,7 @@ const ObjectDetails = () => {
             </div>
             {showTypeInputs ? (
               <div className="flex flex-col justify-center">
-                 <FilesInput limit={4} onFilesChange={handleTypeFilesChange} />
+                <FilesInput limit={4} onFilesChange={handleTypeFilesChange} />
 
                 {typeFields?.map((field) => {
                   return renderInput({
@@ -186,7 +186,6 @@ const ObjectDetails = () => {
                     fieldType: field.fieldType,
                     options: field.options,
                     handleInputChange,
-                    handleDimensionChange,
                     isInputRadio: field.isInputRadio,
                     pattern: field?.pattern,
                   });
@@ -298,7 +297,7 @@ const ObjectDetails = () => {
               )}
           </div>
           <div className="grid grid-cols-2 gap-3">
-            {Array.isArray(
+            {/* {Array.isArray(
               typeDetails?.storageObjects?.[selectedObject.index]?.images
             ) && typeDetails?.storageObjects?.[selectedObject.index]?.images ? (
               typeDetails?.storageObjects?.[selectedObject.index]?.images.map(
@@ -313,24 +312,20 @@ const ObjectDetails = () => {
                 }
               )
             ) : (
-              <div className="flex flex-row gap-3">
-                <img
-                  src={ImagePlaceholder}
-                  alt="istanza_image"
-                  className="h-[122px] border border-black"
-                />
-                <img
-                  src={ImagePlaceholder}
-                  alt="istanza_image"
-                  className="h-[122px] border border-black"
-                />
-              </div>
-            )}
+            
+            )} */}
           </div>
           <div>
+            {!showObjectInputs && (
+              <FilesViewer files={selectedObject?.images} />
+            )}
+
             {showObjectInputs ? (
               <>
-                <FilesInput onFilesChange={handleObjectTypeFilesChange} />
+                <FilesInput
+                  onFilesChange={handleObjectTypeFilesChange}
+                  preFilledFiles={selectedObject?.images}
+                />
                 {objectFields?.map((field) => {
                   return renderInput({
                     fieldName: field.fieldName,
@@ -358,7 +353,8 @@ const ObjectDetails = () => {
               Object.keys(
                 typeDetails?.storageObjects?.[selectedObject.index] || {}
               ).map((item) => {
-                if (item == "images") return;
+                console.log(item, "itmooo");
+                if (item == "images" || item == "file") return;
                 if (item == "pallet") {
                   return (
                     <div>

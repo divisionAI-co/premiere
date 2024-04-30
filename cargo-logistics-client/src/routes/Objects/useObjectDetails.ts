@@ -35,14 +35,29 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
           label: res?.data?.name,
           id: res?.data?.id,
           eanCode: res?.data?.eanCode,
-          images: [
-            // "https://www.bludot.com/media/catalog/product/f/d/fd1_lngchr_bh_frontlow-field-lounge-chair-tait-blush_2.jpg?optimize=medium&fit=bounds&height=1200&width=1500&canvas=1500:1200",
-            // "https://www.hermanmiller.com/content/dam/hmicom/page_assets/products/aeron_chair/202106/it_prd_ovw_aeron_chair_03.gif.rendition.1600.1600.png",
-          ],
+          images: res?.data?.file?.map(it => {
+            return {
+              name: it.name,
+              id: it.id,
+              content: `data:image/png;base64,${it.content}`
+            }
+          }) || [],
           dimensions: res?.data?.dimensions,
           description: res?.data?.description,
           quantityType: [{ label: res?.data?.quantityType == 'MULTIPLE' ? 'Multiplo' : 'Singolo', value: res?.data?.quantityType }],
-          storageObjects: res?.data?.storageObject
+          storageObjects: res?.data?.storageObject.map(el => (
+            {
+              ...el,
+              images:
+                el.file?.map(it => {
+                  return {
+                    ...it,
+                    content: `data:image/png;base64,${it.content}`
+                  }
+                }) || [],
+            }
+          )
+          ),
         }
 
 
@@ -276,22 +291,6 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
     },
   });
 
-  const handleDimensionChange = (
-    e: React.ChangeEvent<HTMLInputElement>,
-    key?: number,
-    isCreatingNewObject?: boolean
-  ) => {
-    const oldSplitted = typeInputValues[e.target.name]?.split('x')
-    const newValueArray = Array.from({ length: 3 }, (_, index) => oldSplitted?.[index] ?? '0');
-
-    //Add new dimension value to specific location
-    newValueArray[key] = e.target.value;
-    console.log("Dimension changed", newValueArray.join('x'))
-
-    const setterCallback = (prev) => ({ ...prev, [e.target.name]: newValueArray.join('x') })
-    isCreatingNewObject ? setObjectInputValues(setterCallback) : setTypeInputValues(setterCallback);
-  }
-
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement>,
     key?: number,
@@ -387,7 +386,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
       name: typeInputValues.label || typeInputValues.name,
       eanCode: typeInputValues.id ?? typeInputValues.eanCode,
       description: typeInputValues.description,
-      dimensions: Array.isArray(typeInputValues.dimensions) ? typeInputValues.dimensions.join("x") : typeInputValues.dimensions,
+      dimensions: typeInputValues.dimensions.join("x"),
       quantityType: typeInputValues.quantityType[0].value || "SINGLE",
     };
 
@@ -636,7 +635,6 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
     objectActions,
     objectFields,
     handleInputChange,
-    handleDimensionChange,
     showBarCode,
     setShowBarCode,
     showTypeInputs,
