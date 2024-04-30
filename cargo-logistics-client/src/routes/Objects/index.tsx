@@ -172,11 +172,15 @@ const Objects = () => {
                                                           alt=""
                                                           className="width-6 h-6 border"
                                                         />
+                                                        ) : it.key === "entryDate" ? (
+                                                            <>
+                                                              {row[it.key]}
+                                                            </>
                                                         ) : (
                                                             <>
                                                                 {it?.key2? (it?.key3? row[it.key][it.key2][it.key3] : row[it.key][it.key2]) : row[it.key]}
                                                             </>
-                                                      )}
+                                                        )}
                                                     </td>
                                                   );
                                                 })}
