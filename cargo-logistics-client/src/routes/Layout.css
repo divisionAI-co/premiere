@@ -19,8 +19,10 @@
 }
 
 .sidebar-navigation {
+    padding-top: 140px;
     height: 100vh;
     border-left: 2px solid #004188;
+    width: 20%;
 }
 
 .icons-container {
