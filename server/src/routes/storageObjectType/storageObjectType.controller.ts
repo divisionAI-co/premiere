@@ -63,14 +63,15 @@ storageObjectTypeRouter.patch(
   permissionMiddleware,
   async (req: ExtendedRequest, res: Response, next: NextFunction) => {
     try {
-      const { name, eanCode, description, dimensions, quantityType } = req.body
+      const { name, eanCode, description, dimensions, quantityType, fileIds } = req.body
       res.status(200).json(
         await modifyStorageObjectType(req.params.id, {
           name,
           eanCode,
           description,
           dimensions,
-          quantityType
+          quantityType,
+          fileIds
         })
       )
     } catch (error) {

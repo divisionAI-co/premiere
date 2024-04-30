@@ -38,8 +38,8 @@ palletRouter.delete('/pallets/:id', permissionMiddleware, async (req: Request, r
 
 palletRouter.patch('/pallets/:id', permissionMiddleware, async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { dimension, locationId, note } = req.body
-    res.status(200).json(await modifyPallet(req.params.id, { dimension, locationId, note }))
+    const { dimension, locationId, note, fileIds } = req.body
+    res.status(200).json(await modifyPallet(req.params.id, { dimension, locationId, note, fileIds }))
   } catch (error) {
     next(error)
   }

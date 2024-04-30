@@ -1,6 +1,12 @@
 import prismaClient from '../../../prisma/client'
 import { Role, User } from '@prisma/client'
-import { removeUndefined, SPECIAL_LOCATION_COORDINATES, validateDimensions } from '@/utils'
+import {
+  deleteFilesInStorageForEntity,
+  getBase64FilesInStorageForEntity,
+  removeUndefined,
+  SPECIAL_LOCATION_COORDINATES,
+  validateDimensions
+} from '@/utils'
 import { generateEanCode } from '@services/storageObjectType/storageObjectType.utils'
 import { categoriseByTypes } from '@services/pallet/pallet.utils'
 
@@ -72,6 +78,7 @@ async function findPalletById(id: string, userFromToken: User) {
   const { location, storageObject, ...others } = pallet
   return {
     ...others,
+    file: await getBase64FilesInStorageForEntity('pallet', id),
     warehouse: location.warehouse.name,
     storageObjectType: categoriseByTypes(storageObject)
   }
@@ -164,6 +171,7 @@ async function createPallet(palletDetails: {
   if (!palletDetails.code) {
     palletDetails.code = generateEanCode()
   }
+  //TODO: do not overwrite createdAt and code if they're sent
   if (palletDetails.createdAt) {
     if (isNaN(new Date(palletDetails.createdAt).getTime())) {
       throw new Error('Invalid date format')
@@ -175,12 +183,8 @@ async function createPallet(palletDetails: {
   return prismaClient.pallet.create({ data: { ...palletDetails } })
 }
 
-async function deletePallet(palletId: string) {
-  const pallet = await prismaClient.pallet.findFirst({
-    where: {
-      id: palletId
-    }
-  })
+async function deletePallet(id: string) {
+  const pallet = await prismaClient.pallet.findFirst({ where: { id } })
   if (!pallet) {
     throw new Error('Pallet not found.')
   }
@@ -197,16 +201,19 @@ async function deletePallet(palletId: string) {
   if (pallet.code === SPECIAL_LOCATION_COORDINATES) {
     throw new Error('Can not delete this pallet!')
   }
-  try {
-    await prismaClient.pallet.delete({
-      where: {
-        id: pallet.id
-      }
-    })
-  } catch (error) {
-    console.error(error)
-    throw new Error('Can not delete this pallet!')
-  }
+  return prismaClient.$transaction(async () => {
+    await deleteFilesInStorageForEntity('pallet', id)
+    try {
+      return await prismaClient.pallet.delete({
+        where: {
+          id: pallet.id
+        }
+      })
+    } catch (error) {
+      console.error(error)
+      throw new Error('Can not delete this pallet!')
+    }
+  })
 }
 
 async function modifyPallet(
@@ -218,6 +225,7 @@ async function modifyPallet(
     code?: string
     createdAt?: string
     note?: string
+    fileIds?: string[]
   }
 ) {
   if (modifiedPallet.dimension) {
@@ -240,15 +248,31 @@ async function modifyPallet(
     throw new Error('Invalid date format')
   }
   removeUndefined(modifiedPallet)
-  try {
-    return await prismaClient.pallet.update({
-      where: { id },
-      data: modifiedPallet
-    })
-  } catch (error) {
-    console.error(error)
-    throw new Error('Could not modify pallet')
-  }
+  return prismaClient.$transaction(async () => {
+    let fileQuery = {}
+    if (modifiedPallet.fileIds) {
+      fileQuery = {
+        file: {
+          set: [],
+          connect: modifiedPallet.fileIds.map((fileId) => ({ id: fileId }))
+        }
+      }
+      const palletFiles = await prismaClient.file.findMany({ where: { palletId: id } })
+      const filesToDelete = palletFiles.filter((file) => !modifiedPallet.fileIds?.includes(file.id))
+      if (filesToDelete.length > 0) {
+        await prismaClient.file.deleteMany({ where: { id: { in: filesToDelete.map((f) => f.id) } } })
+      }
+    }
+    try {
+      return await prismaClient.pallet.update({
+        where: { id },
+        data: { ...modifiedPallet, ...fileQuery }
+      })
+    } catch (error) {
+      console.error(error)
+      throw new Error('Could not modify pallet')
+    }
+  })
 }
 
 export { findPalletById, createPallet, deletePallet, findAllPallets, modifyPallet }

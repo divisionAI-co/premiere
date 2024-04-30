@@ -1,24 +1,31 @@
 const FilesViewer = ({ files, limit = 2 }) => {
   return (
-    <div>
+    <div className="grid grid-cols-2">
       {Array.isArray(files) &&
-        files.map((file, index) => (
+        new Array(limit).fill(undefined).map((_, index) => (
           <div
             key={index}
             style={{ position: "relative", marginBottom: "10px" }}
           >
-            {file.type.startsWith("image/") ? (
-              <img
-                src={URL.createObjectURL(file)}
-                alt={file.name}
-                className="w-[122px]"
-              />
+            {files[index] ? (
+              files[index].content.startsWith("image/") ||
+              files[index].content.startsWith("data:image") ? (
+                <div>
+                  <img
+                    src={files[index].content}
+                    alt={files[index].name}
+                    className="w-[122px]"
+                  />
+                </div>
+              ) : (
+                <iframe
+                  src={URL.createObjectURL(files[index])}
+                  title={files[index].name}
+                  className="w-[122px]"
+                />
+              )
             ) : (
-              <iframe
-                src={URL.createObjectURL(file)}
-                title={file.name}
-                className="w-[122px]"
-              />
+              <div>Placeholder</div>
             )}
           </div>
         ))}
