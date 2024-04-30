@@ -14,13 +14,12 @@ import { Tabs } from "../../enum";
 import renderInput from "../../components/core/RenderInput";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
 import FilesInput from "../../components/core/FilesInput";
+import { objectTypeColumns } from "./constants";
 
 const Objects = () => {
   const {
     // Objects data
     typesWithObjects,
-
-    columns,
 
     // Pagination
     totalPages,
@@ -140,7 +139,7 @@ const Objects = () => {
                                   <table className="min-w-full leading-normal">
                                     <thead className="border-b-2 border-gray">
                                       <tr>
-                                        {columns?.map((item) => {
+                                        {objectTypeColumns?.map((item) => {
                                           return (
                                             <th
                                               key={`bancali_table_column_name${item.label}`}
@@ -158,9 +157,9 @@ const Objects = () => {
                                           return (
                                             <>
                                               <tr key={index} className={`mx-8`}>
-                                                {columns.map((it, ind) => {
+                                                {objectTypeColumns.map((it, ind) => {
                                                   return (
-                                                    <td className="py-2 text-left text-xs" key={`row_${ind}_cell`}>
+                                                    <td className="pr-2 text-left text-xs" key={`row_${ind}_cell`}>
                                                       {it.key === "isFlagged" ? (
                                                         <img
                                                           src={FlagSmall}
@@ -179,7 +178,7 @@ const Objects = () => {
                                                             </>
                                                         ) : (
                                                             <>
-                                                                {it?.key2? (it?.key3? row[it.key][it.key2][it.key3] : row[it.key][it.key2]) : row[it.key]}
+                                                              {it?.key2? (it?.key3? row?.[it.key]?.[it.key2]?.[it.key3] : row?.[it.key]?.[it.key2]) : row?.[it.key]}
                                                             </>
                                                         )}
                                                     </td>

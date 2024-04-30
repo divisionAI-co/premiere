@@ -5,6 +5,7 @@ import useBancaliDetails from "./useBancaliDetails";
 import TryAgain from "../../components/core/TryAgain";
 import ImagePlaceholder from "../../assets/ImagePlaceholder.png";
 import FlagSmall from "../../assets/FlagSmall.png";
+import { objectTypeColumns } from "../Objects/constants";
 
 const BancaliDetails = () => {
   const navigate = useNavigate();
@@ -13,8 +14,6 @@ const BancaliDetails = () => {
   const {
     // Objects data
     typesWithObjects,
-
-    columns,
 
     // Pagination
     totalPages,
@@ -42,13 +41,13 @@ const BancaliDetails = () => {
   }
 
   return (
-    <div className="w-full items-start justify-start flex flex-col mt-8 ml-xl">
+    <div className="flex flex-col items-start justify-start flex flex-col mt-8 ml-xl">
       <div onClick={() => navigate("/bancali")} className="text-blue">
         Indietro
       </div>
 
       {/* Title */}
-      <h1 className="text-2xl my-4">Bancali {bancaliId}</h1>
+      <h1 className="flex page-title text-2xl my-4">Bancali {bancaliId}</h1>
 
       {/* Pagination */}
       <Pagination
@@ -77,20 +76,20 @@ const BancaliDetails = () => {
                   className="h-[122px] w-auto border border-black"
                 />
                 <div>
-                  <h3>
+                  <h3 className="flex font-bold">
                     {item.label}
                     {` [${item.eanCode}]`}
                   </h3>
                   {/* Table */}
                   <div className="mt-10">
-                    <table>
-                      <thead>
+                    <table className="min-w-full leading-normal">
+                      <thead className="border-b-2 border-gray">
                         <tr>
-                          {columns?.map((item) => {
+                          {objectTypeColumns?.map((item) => {
                             return (
                               <th
                                 key={`bancali_table_column_name${item.label}`}
-                                className="mx-8"
+                                className="pr-3 py-2 text-left text-xs font-bold tracking-wider"
                               >
                                 {item.label}
                               </th>
@@ -104,14 +103,14 @@ const BancaliDetails = () => {
                             return (
                               <>
                                 <tr key={index} className={`mx-8`}>
-                                  {columns.map((it, ind) => {
+                                  {objectTypeColumns.map((it, ind) => {
                                     return (
-                                      <td key={`row_${ind}_cell`}>
+                                      <td className="pr-2 text-left text-xs" key={`row_${ind}_cell`}>
                                         {it.key === "isFlagged" ? (
                                           <img
                                             src={FlagSmall}
                                             alt=""
-                                            className="width-6 h-6 border"
+                                            className="width-6 h-6"
                                           />
                                         ) : it.key === "image" ? (
                                           <img
@@ -119,9 +118,15 @@ const BancaliDetails = () => {
                                             alt=""
                                             className="width-6 h-6 border"
                                           />
-                                        ) : (
-                                          row[it.key]
-                                        )}
+                                          ) : it.key === "entryDate" ? (
+                                              <>
+                                                {row[it.key]}
+                                              </>
+                                          ) : (
+                                              <>
+                                                  {it?.key2? (it?.key3? row?.[it.key]?.[it.key2]?.[it.key3] : row?.[it.key]?.[it.key2]) : row?.[it.key]}
+                                              </>
+                                          )}
                                       </td>
                                     );
                                   })}

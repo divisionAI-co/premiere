@@ -1,21 +1,20 @@
 import { useNavigate, useParams } from "react-router-dom";
 import BarcodeImage from "../../assets/Barcode ON.svg";
 import FlagSmall from "../../assets/FlagSmall.png";
-import FlagSelected from "../../assets/FlagIconSelected.png";
 import Barcode from "react-jsbarcode";
 import QuickActions from "../../components/QuickActions";
 import renderInput from "../../components/core/RenderInput";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
 import useObjectDetails from "./useObjectDetails";
-import { useContext, useEffect } from "react";
+import { useContext } from "react";
 import { Context } from "../../context";
 import { Tabs } from "../../enum";
-import ImagePlaceholder from "../../assets/ImagePlaceholder.png";
 import { enqueueSnackbar } from "notistack";
 import TryAgain from "../../components/core/TryAgain";
 import ObjectDetailsShimmering from "./ObjectDetailsShimmering";
 import FilesInput from "../../components/core/FilesInput";
 import FilesViewer from "../../components/core/FilesViewer";
+import { objectTypeColumns } from "./constants";
 
 const ObjectDetails = () => {
   const { typeId } = useParams();
@@ -43,7 +42,6 @@ const ObjectDetails = () => {
     setShowTypeInputs,
     showObjectInputs,
     setShowObjectInputs,
-    objectColumns,
     setTypeInputValues,
     typeInputValues,
 
@@ -225,7 +223,7 @@ const ObjectDetails = () => {
                 <table className="min-w-full leading-normal">
                   <thead className="border-b-2 border-gray">
                     <tr>
-                      {objectColumns?.map((item) => {
+                      {objectTypeColumns?.map((item) => {
                         return (
                           <th
                             key={`bancali_table_column_name${item.label}`}
@@ -242,9 +240,9 @@ const ObjectDetails = () => {
                         return (
                           <>
                             <tr key={index} className={`mx-8`}>
-                              {objectColumns.map((it, ind) => {
+                              {objectTypeColumns.map((it, ind) => {
                                 return (
-                                  <td className="py-2 text-left text-xs" key={`row_${ind}_cell`}>
+                                  <td className="pr-2 text-left text-xs" key={`row_${ind}_cell`}>
                                     {it.key === "isFlagged" ? (
                                       <img
                                         src={FlagSmall}
@@ -259,7 +257,7 @@ const ObjectDetails = () => {
                                       />
                                       ) : (
                                           <>
-                                              {it?.key2? (it?.key3? row[it.key][it.key2][it.key3] : row[it.key][it.key2]) : row[it.key]}
+                                            {it?.key2? (it?.key3? row?.[it.key]?.[it.key2]?.[it.key3] : row?.[it.key]?.[it.key2]) : row?.[it.key]}
                                           </>
                                     )}
                                   </td>

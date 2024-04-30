@@ -54,43 +54,9 @@ const useBancaliDetails = (id, enqueueSnackbar: EnqueueSnackbar) => {
         },
     });
 
-
-    const columns = [
-        {
-            label: "F",
-            key: "isFlagged",
-        },
-        {
-            label: "Im",
-            key: "image",
-        },
-        {
-            label: "N",
-            key: "note",
-        },
-        {
-            label: "Codice",
-            key: "id",
-        },
-        {
-            label: "Data",
-            key: "entryDate",
-        },
-        {
-            label: "Magazzino",
-            key: "magazine",
-        },
-        {
-            label: "Campata",
-            key: "position",
-        },
-    ];
-
     return {
         // Objects data
         typesWithObjects,
-
-        columns,
 
         // Pagination
         totalPages,
