@@ -1,12 +1,14 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { FieldTypes } from "../../components/core/RenderInput";
 import useObjects from "./useObjects";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { ACTION_TYPES } from "../../enum";
 import { EnqueueSnackbar } from "notistack";
+import { Context } from "../../context";
 
 const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate: (val: string) => void) => {
+  const { setShowConfirmationModal } = useContext(Context);
 
   const [selectedObject, setSelectedObject] = useState({})
   const [isModifyingType, setIsModifyingType] = useState(false)
@@ -22,6 +24,21 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
     setObjectFiles(e)
   }
 
+  const deleteObject = () => {
+    objectMutate({
+      action: ACTION_TYPES.DELETE,
+      data: {},
+      id: id
+    });
+  };
+
+  const deleteType = () => {
+    mutate({
+      action: ACTION_TYPES.DELETE,
+      data: {},
+    });
+  };
+
 
   const { data: typeDetails, isFetching: isLoadingTypeDetails, error: typeDetailsError, refetch: refetchTypeObjects } = useQuery({
     queryKey: ['typeDetails', id],
@@ -30,7 +47,6 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
         const res = await axios.get(
           `${process.env.REACT_URI}/api/storageObjectTypes/${id}`
         )
-
         const mappedResponse = {
           label: res?.data?.name,
           id: res?.data?.id,
@@ -45,7 +61,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
           dimensions: res?.data?.dimensions,
           description: res?.data?.description,
           quantityType: [{ label: res?.data?.quantityType == 'MULTIPLE' ? 'Multiplo' : 'Singolo', value: res?.data?.quantityType }],
-          storageObjects: res?.data?.storageObject.map(el => (
+          storageObjects: res?.data?.storageObject?.map(el => (
             {
               ...el,
               images:
@@ -99,7 +115,18 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
     {
       label: "Cancella",
       id: "cancella",
-      onClick: () => { },
+      onClick: () => { 
+        id &&
+        setShowConfirmationModal?.({
+          status: true,
+          type: "warning",
+          text: `Sicuro di voler cancellare il tipo ${id}?`,
+          onContinue: deleteType,
+          onCancel: () => {
+            alert("cancel callback called");
+          },
+        });
+      },
     },
   ];
   const objectActions = [
@@ -145,7 +172,18 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
     },
     {
       label: "Cancella",
-      onClick: () => { },
+      onClick: () => { 
+        selectedObject?.id &&
+        setShowConfirmationModal?.({
+          status: true,
+          type: "warning",
+          text: `Sicuro di voler cancellare il oggeto ${selectedObject?.id}?`,
+          onContinue: deleteObject,
+          onCancel: () => {
+            alert("cancel callback called");
+          },
+        });
+      },
     },
     {
       label: "Separa",
@@ -362,6 +400,15 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
 
             return res?.data;
           }
+
+          case ACTION_TYPES.DELETE: { 
+            const res = await axios.delete(
+              `${process.env.REACT_URI}/api/storageObjectTypes/${id}`
+            );
+
+            navigate(`/objects`)
+            return res?.data;
+          }
         }
       }
       catch (error) {
@@ -375,8 +422,10 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
         );
         return error;
       } finally {
-        setShowTypeInputs(false)
-        refetchTypeObjects()
+        if(action !== ACTION_TYPES.DELETE) {
+          setShowTypeInputs(false)
+          refetchTypeObjects()
+        }
       }
     },
   });
@@ -448,6 +497,16 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
 
             setObjectInputValues({});
             setShowObjectInputs(false);
+
+            refetchTypeObjects()
+
+            return res?.data;
+          }
+
+          case ACTION_TYPES.DELETE: {
+            const res = await axios.delete(
+              `${process.env.REACT_URI}/api/storageObjects/${id}`
+            );
 
             refetchTypeObjects()
 
@@ -673,3 +732,4 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
 };
 
 export default useObjectDetails;
+
