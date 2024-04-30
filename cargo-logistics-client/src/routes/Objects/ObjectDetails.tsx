@@ -70,32 +70,36 @@ const ObjectDetails = () => {
   }
 
   return (
-    <div>
+    <div className="my-18">
       {/* Quick Actions */}
-      <div className="flex flex-row gap-4 items-center">
-        Tipo:
-        <QuickActions
-          actions={
-            tabs &&
-            Array.isArray(tabs) &&
-            // @ts-expect-error-err
-            tabs?.find((item) => item.tabName === Tabs.OBJECTS)?.canEdit
-              ? typeActions
-              : undefined
-          }
-        />
-        <div className="h-2 w-2 rounded-full bg-black"></div>
-        Istanza:{" "}
-        <QuickActions
-          actions={
-            tabs &&
-            Array.isArray(tabs) &&
-            // @ts-expect-error-err
-            tabs?.find((item) => item.tabName === Tabs.OBJECTS)?.canEdit
-              ? objectActions
-              : undefined
-          }
-        />
+      <div className="flex flex-row gap-4 items-center border-b-2 border-blue pb-2">
+        {/* <div className="flex flex-row"> */}
+            <div>Tipo:</div>
+            <QuickActions
+              hasBorderBottom={false}
+              actions={
+                tabs &&
+                Array.isArray(tabs) &&
+                // @ts-expect-error-err
+                tabs?.find((item) => item.tabName === Tabs.OBJECTS)?.canEdit
+                  ? typeActions
+                  : undefined
+              }
+            />
+            <div className="h-2 w-2 rounded-full bg-black"></div>
+            <div>Istanza:{" "}</div>
+            <QuickActions
+              hasBorderBottom={false}
+              actions={
+                tabs &&
+                Array.isArray(tabs) &&
+                // @ts-expect-error-err
+                tabs?.find((item) => item.tabName === Tabs.OBJECTS)?.canEdit
+                  ? objectActions
+                  : undefined
+              }
+            />
+        {/* </div> */}
       </div>
 
       <h1>{typeDetails?.label}</h1>

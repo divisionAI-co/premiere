@@ -33,33 +33,6 @@ const BancaliDetails = () => {
     refetchObjects,
   } = useBancaliDetails(bancaliId, enqueueSnackbar);
 
-  // const bancaliContents = [
-  //   {
-  //     image:
-  //       "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-  //     label: "2 x Poltrona gialla con gambe rosse",
-  //     code: "1234AA65",
-  //   },
-  //   {
-  //     image:
-  //       "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-  //     label: "2 x Poltrona gialla con gambe rosse",
-  //     code: "1234AA65",
-  //   },
-  //   {
-  //     image:
-  //       "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-  //     label: "2 x Poltrona gialla con gambe rosse",
-  //     code: "1234AA65",
-  //   },
-  //   {
-  //     image:
-  //       "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
-  //     label: "2 x Poltrona gialla con gambe rosse",
-  //     code: "1234AA65",
-  //   },
-  // ];
-
   if (isLoadingObjects) {
     return <div>Loading...</div>;
   }
@@ -69,13 +42,13 @@ const BancaliDetails = () => {
   }
 
   return (
-    <div className="w-full items-start justify-start flex flex-col mt-8">
+    <div className="w-full items-start justify-start flex flex-col mt-8 ml-xl">
       <div onClick={() => navigate("/bancali")} className="text-blue">
         Indietro
       </div>
 
       {/* Title */}
-      <h1 className="w-fit text-2xl my-8">Bancali {bancaliId}</h1>
+      <h1 className="w-fit text-2xl my-4">Bancali {bancaliId}</h1>
 
       {/* Pagination */}
       <Pagination

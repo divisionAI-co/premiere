@@ -1,6 +1,12 @@
 .header-navigation {
     border-color: #004188;
-    border-width: 2px 1px 2px 1px;
+    border-width: 0 2px 0 0;
+    border-style: solid;
+}
+
+.navigation-container {
+    border-color: #004188;
+    border-width: 2px 0 2px 0;
     border-style: solid;
 }
 
@@ -10,4 +16,13 @@
 
 .edge-tab {
     border-width: 0 0 10px;
+}
+
+.sidebar-navigation {
+    height: 100vh;
+    border-left: 2px solid #004188;
+}
+
+.icons-container {
+    padding-bottom: 7px;
 }

@@ -7,6 +7,7 @@ import renderInput from "../../components/core/RenderInput";
 import useModifyOrder, { OrderEntities } from "../../hooks/useModifyOrder";
 import { enqueueSnackbar } from "notistack";
 import useDrag from "../../components/core/DraggableList/useDrag";
+import BulletListItem from "../../components/core/BulletListItem";
 
 type EditComponentProps = {
   label: string;
@@ -79,59 +80,60 @@ const EditComponent = ({
   return (
     <div>
       <h2 className="w-fit text-xl my-8">{label}</h2>
-      <ul className="flex flex-col list-disc">
+      <div className="flex flex-col">
         {list.map((item, ind) => {
           return (
-            <li
+            <div
               key={`edit_component_${ind}`}
               className="w-fit"
               draggable
               onDragStart={(e) => handleDragStart(e, ind)}
             >
-              <div className="flex flex-row">
-                {showModify.status && !showModify.newInput && (
-                  <div className="flex flex-row gap-2 mr-2">
-                    <img
-                      draggable={false}
-                      onDragOver={handleDragOver}
-                      onDrop={handleDrop}
-                      data-index={ind}
-                      src={HandleIcon}
-                      alt="Handle Icon"
-                      className="w-[21px] cursor-pointer"
-                    />
-                    <img
-                      src={EditIcon}
-                      alt="Edit Icon"
-                      className="w-[21px] cursor-pointer"
-                      onClick={() => {
-                        inputs.forEach((element) => {
-                          setEditInfo((prev) => ({
-                            ...prev,
-                            [element.name]: item[element.name],
-                          }));
-                        });
+              <BulletListItem >
+                <div className="flex flex-row">
+                  {showModify.status && !showModify.newInput && (
+                    <div className="flex flex-row gap-2 mr-2">
+                      <img
+                        draggable={false}
+                        onDragOver={handleDragOver}
+                        onDrop={handleDrop}
+                        data-index={ind}
+                        src={HandleIcon}
+                        alt="Handle Icon"
+                        className="w-[21px] cursor-pointer"
+                      />
+                      <img
+                        src={EditIcon}
+                        alt="Edit Icon"
+                        className="w-[21px] cursor-pointer"
+                        onClick={() => {
+                          inputs.forEach((element) => {
+                            setEditInfo((prev) => ({
+                              ...prev,
+                              [element.name]: item[element.name],
+                            }));
+                          });
 
-                        setShowEditRow({ status: true, row: ind });
-                      }}
-                    />
-                    <img
-                      src={MinusIcon}
-                      alt="Minus Icon"
-                      className="w-[21px] cursor-pointer"
-                      onClick={() => {
-                        onDelete(item.id);
-                      }}
-                    />
+                          setShowEditRow({ status: true, row: ind });
+                        }}
+                      />
+                      <img
+                        src={MinusIcon}
+                        alt="Minus Icon"
+                        className="w-[21px] cursor-pointer"
+                        onClick={() => {
+                          onDelete(item.id);
+                        }}
+                      />
+                    </div>
+                  )}
+
+                  <div className="flex flex-col items-start text-blue">
+                    <p>{item[inputs[0]?.name]}</p>
+                    <p> {item?.departments && item.departments.join(",")}</p>
                   </div>
-                )}
-
-                <div className="flex flex-col items-start">
-                  <p>{item[inputs[0]?.name]}</p>
-                  <p> {item?.departments && item.departments.join(",")}</p>
                 </div>
-              </div>
-
+              </BulletListItem>
               {showEditRow.status && showEditRow.row === ind && (
                 <div className="my-8">
                   {inputs?.map((input) => {
@@ -161,10 +163,10 @@ const EditComponent = ({
                   />
                 </div>
               )}
-            </li>
+            </div>
           );
         })}
-      </ul>
+      </div>
       {showModify?.status && showModify?.newInput && (
         <div className="my-8">
           {inputs?.map((input) => {

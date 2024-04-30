@@ -46,9 +46,9 @@ const Search = () => {
   }
 
   return (
-    <div>
+    <div className="ml-xl">
       {/* Title */}
-      <h1 className="w-fit text-2xl my-8">Ricerca</h1>
+      <h1 className="w-fit text-2xl my-4">Ricerca</h1>
 
       <div className="mt-28 flex flex-row gap-4">
         <input

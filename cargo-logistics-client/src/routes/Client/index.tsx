@@ -15,6 +15,7 @@ import { enqueueSnackbar } from "notistack";
 import { Tabs } from "../../enum";
 import useDrag from "../../components/core/DraggableList/useDrag";
 import useModifyOrder, { OrderEntities } from "../../hooks/useModifyOrder";
+import BulletListItem from "../../components/core/BulletListItem";
 
 const Clients = () => {
   const { setShowConfirmationModal, tabs } = useContext(Context);
@@ -117,7 +118,7 @@ const Clients = () => {
   }
 
   return (
-    <div className="w-fit">
+    <div className="flex flex-col">
       {/* Actions */}
       <QuickActions
         actions={
@@ -130,152 +131,157 @@ const Clients = () => {
         }
       />
 
-      {/* Title */}
-      <h1 className="w-fit text-2xl my-8">Cliente</h1>
+      <div className="ml-xl">
+          {/* Title */}
+          <h1 className="w-fit text-2xl my-4">Cliente</h1>
 
-      {/* New Client */}
-      {showNewClientInputs && (
-        <div className="my-8">
-          <Input
-            label={"Nome Cliente"}
-            inputName={"Nome Cliente"}
-            type="text"
-            value={newClientInfo.label}
-            onChange={(e) => {
-              setNewClientInfo((prev) => ({
-                ...prev,
-                label: e.target.value,
-              }));
-            }}
-          />
-          <Input
-            label={"Codice Cliente"}
-            inputName={"Edit Cliente"}
-            value={newClientInfo.code}
-            type="text"
-            onChange={(e) => {
-              setNewClientInfo((prev) => ({ ...prev, code: e.target.value }));
-            }}
-          />
-          {/* Buttons */}
-          <SaveCancelButtons
-            onCancel={() => {
-              setShowNewClientInputs(false);
-              setNewClientInfo({ label: "", code: "" });
-            }}
-            onSave={saveClient}
-          />
-        </div>
-      )}
+          {/* New Client */}
+          {showNewClientInputs && (
+            <div className="my-8">
+              <Input
+                label={"Nome Cliente"}
+                inputName={"Nome Cliente"}
+                type="text"
+                value={newClientInfo.label}
+                onChange={(e) => {
+                  setNewClientInfo((prev) => ({
+                    ...prev,
+                    label: e.target.value,
+                  }));
+                }}
+              />
+              <Input
+                label={"Codice Cliente"}
+                inputName={"Edit Cliente"}
+                value={newClientInfo.code}
+                type="text"
+                onChange={(e) => {
+                  setNewClientInfo((prev) => ({ ...prev, code: e.target.value }));
+                }}
+              />
+              {/* Buttons */}
+              <SaveCancelButtons
+                onCancel={() => {
+                  setShowNewClientInputs(false);
+                  setNewClientInfo({ label: "", code: "" });
+                }}
+                onSave={saveClient}
+              />
+            </div>
+          )}
 
-      {/* List of clients */}
-      <ul className="flex flex-col list-disc">
-        {Array.isArray(list) &&
-          list?.map((client: ClientType, ind: number) => (
-            <li
-              key={`unique_clients_${ind}`}
-              className="w-fit"
-              draggable
-              onDragStart={(e) => handleDragStart(e, ind)}
-            >
-              <div>
-                <div className="flex flex-row">
-                  {showEditingTools && (
-                    <div className="flex flex-row gap-2 mr-2">
-                      <img
-                        draggable={false}
-                        onDragOver={handleDragOver}
-                        onDrop={handleDrop}
-                        data-index={ind}
-                        src={HandleIcon}
-                        alt="Handle Icon"
-                        className="w-[21px] cursor-pointer"
-                      />
+          {/* List of clients */}
 
-                      <img
-                        src={EditIcon}
-                        alt="Edit Icon"
-                        className="w-[21px] cursor-pointer"
-                        onClick={() => {
-                          setEditClientInfo((prev) => ({
-                            ...prev,
-                            label: client.label,
-                            code: client.code,
-                          }));
-                          setShowEditClient({ status: true, row: ind });
-                        }}
-                      />
-                      <img
-                        src={MinusIcon}
-                        alt="Minus Icon"
-                        className="w-[21px] cursor-pointer"
-                        onClick={() => {
-                          setShowConfirmationModal?.({
-                            status: true,
-                            type: "error",
-                            text: `Non puoi cancellare ${client.label}?`,
-                            onContinue: () => {
-                              deleteClient(client.id.toString());
-                            },
-                            onCancel: () => {
-                              setShowEditClient((prev) => ({
-                                ...prev,
-                                status: false,
-                              }));
-                            },
-                          });
-                        }}
-                      />
-                    </div>
-                  )}
 
-                  <Link to={`/clients/${client.id}`} className="text-blue">
-                    {`[${client.code}] ${client.label}`}
-                  </Link>
-                </div>
+          <div className="flex flex-col">
+            {Array.isArray(list) &&
+              list?.map((client: ClientType, ind: number) => (
+                <div
+                  key={`unique_clients_${ind}`}
+                  className="w-fit"
+                  draggable
+                  onDragStart={(e) => handleDragStart(e, ind)}
+                >
+                  <div>
+                    <BulletListItem>
+                      <div className="flex flex-row">
+                        {showEditingTools && (
+                          <div className="flex flex-row gap-2 mr-2">
+                            <img
+                              draggable={false}
+                              onDragOver={handleDragOver}
+                              onDrop={handleDrop}
+                              data-index={ind}
+                              src={HandleIcon}
+                              alt="Handle Icon"
+                              className="w-[21px] cursor-pointer"
+                            />
 
-                {showEditClient?.status && showEditClient?.row === ind && (
-                  <div className="my-8">
-                    <Input
-                      label={"Nome Cliente"}
-                      inputName={"Edit Cliente"}
-                      value={editClientInfo.label}
-                      type="text"
-                      onChange={(e) => {
-                        setEditClientInfo((prev) => ({
-                          ...prev,
-                          label: e.target.value,
-                        }));
-                      }}
-                    />
-                    <Input
-                      label={"Codice Cliente"}
-                      inputName={"Edit Cliente"}
-                      value={editClientInfo.code}
-                      type="text"
-                      onChange={(e) => {
-                        setEditClientInfo((prev) => ({
-                          ...prev,
-                          code: e.target.value,
-                        }));
-                      }}
-                    />
-                    {/* Buttons */}
-                    <SaveCancelButtons
-                      onCancel={() => {
-                        setShowEditClient({ status: false, row: 0 });
-                        setShowEditingTools(false);
-                      }}
-                      onSave={() => {
-                        editClient(client.id);
-                      }}
-                    />
+                            <img
+                              src={EditIcon}
+                              alt="Edit Icon"
+                              className="w-[21px] cursor-pointer"
+                              onClick={() => {
+                                setEditClientInfo((prev) => ({
+                                  ...prev,
+                                  label: client.label,
+                                  code: client.code,
+                                }));
+                                setShowEditClient({ status: true, row: ind });
+                              }}
+                            />
+                            <img
+                              src={MinusIcon}
+                              alt="Minus Icon"
+                              className="w-[21px] cursor-pointer"
+                              onClick={() => {
+                                setShowConfirmationModal?.({
+                                  status: true,
+                                  type: "error",
+                                  text: `Non puoi cancellare ${client.label}?`,
+                                  onContinue: () => {
+                                    deleteClient(client.id.toString());
+                                  },
+                                  onCancel: () => {
+                                    setShowEditClient((prev) => ({
+                                      ...prev,
+                                      status: false,
+                                    }));
+                                  },
+                                });
+                              }}
+                            />
+                          </div>
+                        )}
+
+                        <Link to={`/clients/${client.id}`} className="text-blue">
+                          {`[${client.code}] ${client.label}`}
+                        </Link>
+                      </div>
+                    </BulletListItem>
+                    {showEditClient?.status && showEditClient?.row === ind && (
+                      <div className="my-8">
+                        <Input
+                          label={"Nome Cliente"}
+                          inputName={"Edit Cliente"}
+                          value={editClientInfo.label}
+                          type="text"
+                          onChange={(e) => {
+                            setEditClientInfo((prev) => ({
+                              ...prev,
+                              label: e.target.value,
+                            }));
+                          }}
+                        />
+                        <Input
+                          label={"Codice Cliente"}
+                          inputName={"Edit Cliente"}
+                          value={editClientInfo.code}
+                          type="text"
+                          onChange={(e) => {
+                            setEditClientInfo((prev) => ({
+                              ...prev,
+                              code: e.target.value,
+                            }));
+                          }}
+                        />
+                        {/* Buttons */}
+                        <SaveCancelButtons
+                          onCancel={() => {
+                            setShowEditClient({ status: false, row: 0 });
+                            setShowEditingTools(false);
+                          }}
+                          onSave={() => {
+                            editClient(client.id);
+                          }}
+                        />
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-            </li>
-          ))}
-      </ul>
+                  </div>
+              ))}
+          </div>
+      </div>
     </div>
   );
 };
