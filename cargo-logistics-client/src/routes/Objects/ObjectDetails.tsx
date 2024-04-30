@@ -1,6 +1,7 @@
 import { useNavigate, useParams } from "react-router-dom";
 import BarcodeImage from "../../assets/Barcode ON.svg";
 import FlagSmall from "../../assets/FlagSmall.png";
+import FlagSelected from "../../assets/FlagIconSelected.png";
 import Barcode from "react-jsbarcode";
 import QuickActions from "../../components/QuickActions";
 import renderInput from "../../components/core/RenderInput";
@@ -71,7 +72,9 @@ const ObjectDetails = () => {
     handleTypeFilesChange,
     handleObjectTypeFilesChange,
     separateObject,
+    storeObjectFlag
   } = useObjectDetails(typeId ?? "", enqueueSnackbar, navigate);
+
 
   if (isLoadingTypeDetails) {
     return <ObjectDetailsShimmering />;
@@ -270,9 +273,13 @@ const ObjectDetails = () => {
                             <td key={`row_${ind}_cell`}>
                               {it.key === "isFlagged" ? (
                                 <img
-                                  src={FlagSmall}
+                                  src={row.flag ? FlagSelected : FlagSmall}
                                   alt=""
                                   className="w-6 h-6 border"
+                                  onClick={(event) => {                                                   
+                                    event.stopPropagation()
+                                    storeObjectFlag(row.id, !row.flag)
+                                  }}
                                 />
                               ) : it.key === "image" ? (
                                 <img

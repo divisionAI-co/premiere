@@ -75,7 +75,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
                 }) || [],
             }
           )
-          ),
+          ).sort((a: { name: string; }, b: { name: string; }) => a?.name > b?.name ? -1 : 1 ),
         }
 
 
@@ -453,6 +453,24 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
     },
   });
 
+  const storeObjectFlag = async (id: string, flag: boolean) => {
+    try {
+      await axios.patch(
+        `${process.env.REACT_URI}/api/storageObjects/${id}`, {flag}
+      );
+      refetchTypeObjects()
+    } catch (error) {
+      enqueueSnackbar(
+        // @ts-expect-error-error
+        (error?.response?.data || error?.message || "Something went wrong") +
+        ` | Trying to flag object`,
+        {
+          variant: "error",
+        }
+      );
+    }
+  };
+
   const addNewType = () => {
     const data = {
       name: typeInputValues.label || typeInputValues.name,
@@ -815,6 +833,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
     handleObjectTypeFilesChange,
     separateFields,
     separateObject,
+    storeObjectFlag
   };
 };
 

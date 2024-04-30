@@ -1,5 +1,6 @@
 import Pagination from "../../components/core/Pagination";
 import FlagSmall from "../../assets/FlagSmall.png";
+import FlagSelected from "../../assets/FlagIconSelected.png";
 import useObjects from "./useObjects";
 import { useNavigate } from "react-router-dom";
 import ObjectShimmering from "./ObjectShimmering";
@@ -27,7 +28,7 @@ const Objects = () => {
     articlesPerPage,
     setPageNumber,
     setArticlesPerPage,
-
+    storeObjectFlag,
     // Loading
     isLoadingObjects,
   } = useObjects(enqueueSnackbar);
@@ -82,7 +83,7 @@ const Objects = () => {
                       options: field.options,
                       handleInputChange,
                       handleDimensionChange,
-              isInputRadio: field.isInputRadio,
+                      isInputRadio: field.isInputRadio,
                       pattern: field?.pattern,
                     });
                   })}
@@ -160,9 +161,13 @@ const Objects = () => {
                                                   <td key={`row_${ind}_cell`}>
                                                     {it.key === "isFlagged" ? (
                                                       <img
-                                                        src={FlagSmall}
+                                                        src={row.flag ? FlagSelected : FlagSmall}
                                                         alt=""
                                                         className="w-6 h-6 border"
+                                                        onClick={(event) => {                                                   
+                                                          event.stopPropagation()
+                                                          storeObjectFlag(row.id, !row.flag)
+                                                        }}
                                                       />
                                                     ) : it.key === "image" ? (
                                                       <img
