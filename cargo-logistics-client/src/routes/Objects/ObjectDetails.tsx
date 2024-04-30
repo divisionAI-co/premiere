@@ -260,10 +260,15 @@ const ObjectDetails = () => {
                     {typeDetails?.storageObjects?.map((row, index) => {
                         return (
                           <>
-                            <tr key={index} className={`mx-8`}>
+                            <tr key={index} className={`mx-8 ${
+                              row.id == selectedObject.id ? "bg-gray-200" : ""
+                            }`}>
                               {objectColumns.map((it, ind) => {
                                 return (
-                                  <td className="py-2 text-left text-xs" key={`row_${ind}_cell`}>
+                                  <td className="py-2 text-left text-xs" key={`row_${ind}_cell`}
+                                  onClick={() => {
+                                    setSelectedObject({ ...row, index: index });
+                                  }}>
                                     {it.key === "isFlagged" ? (
                                       <img
                                         src={FlagSmall}
@@ -324,7 +329,7 @@ const ObjectDetails = () => {
 
               {
                 showSeparate && selectedObject.quantity > 1 && (
-                  <>
+                  <div className="mb-8">
                     {separateFields?.map((field) => {
                       return renderInput({
                         fieldName: field.fieldName,
@@ -348,7 +353,7 @@ const ObjectDetails = () => {
                       }}
                       onSave={separateObject}
                     />
-                  </>
+                  </div>
                 )
               }
 
