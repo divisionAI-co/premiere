@@ -250,7 +250,14 @@ const ObjectDetails = () => {
                             <tr key={index} className={`mx-8`}>
                               {objectTypeColumns.map((it, ind) => {
                                 return (
-                                  <td className="pr-2 text-left text-xs" key={`row_${ind}_cell`}>
+                                  <td
+                                    className={`pr-2 text-left text-xs ${
+                                      selectedObject?.index === index && "bg-gray-200"
+                                    }`}
+                                    key={`row_${ind}_cell`}
+                                    onClick={() => {
+                                      setSelectedObject({ ...row, index: index });
+                                    }}>
                                     {it.key === "isFlagged" ? (
                                       <img
                                         src={FlagSmall}
