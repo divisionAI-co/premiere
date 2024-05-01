@@ -18,8 +18,8 @@ const initialFormSate = {
   aisle: "",
   position: "",
   post: "",
-  dimension: "",
   mq: "",
+  dimension: "",
   note: "",
 }
 
@@ -271,9 +271,14 @@ const useNewBancale = ({
 
     const data = {
       locationId: locationId[0]?.id,
-      dimension: formValues.dimension.value == "STANDARD" ? "2" : formValues.mq,
+      dimension: formValues.mq,
+      note: formValues.note,
+      code: formValues.code,
+      createdAt: formValues.date,
       isOccupiedBySingleObject:
         formValues.dimension?.value === "dimension 2" ? true : false,
+      fileIds: files.filter(el => el.id).map(it => it.id)
+
     };
     mutate({
       type: ACTION_TYPES.ADD,
@@ -286,6 +291,7 @@ const useNewBancale = ({
     formValues,
     fieldNames,
     addPallet,
+    setFormValues,
     handleInputChange,
     handleFilesChanges
   };

@@ -31,25 +31,6 @@ const EditBancale = ({
     enqueueSnackbar,
   });
 
-  const hideMqField = () => {
-    const labelElement = document.querySelector(`label[for="mq"]`);
-    const inputElement = document.querySelector('input[name="mq"]');
-
-    if (inputElement && labelElement) {
-      inputElement.style.display = "none";
-      inputElement.value = 2;
-      labelElement.style.display = "none";
-    }
-  };
-  const showMqField = () => {
-    const labelElement = document.querySelector(`label[for="mq"]`);
-    const inputElement = document.querySelector('input[name="mq"]');
-
-    if (inputElement && labelElement) {
-      inputElement.style.display = "block";
-      labelElement.style.display = "block";
-    }
-  };
   return (
     <div className="mb-20">
       <h2 className="text-lg font-bold">
@@ -88,13 +69,6 @@ const EditBancale = ({
                 options={field?.options}
                 onOptionSelect={(e) => {
                   handleInputChange(e);
-                  if (field.name === "dimension") {
-                    if (e.target.value.value === "STANDARD") {
-                      hideMqField();
-                    } else {
-                      showMqField();
-                    }
-                  }
                 }}
               />
             );

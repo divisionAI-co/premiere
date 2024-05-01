@@ -194,9 +194,9 @@ async function modifyPallet(
     fileIds?: string[]
   }
 ) {
-  if (modifiedPallet.dimension) {
-    validateDimensions(modifiedPallet.dimension)
-  }
+  // if (modifiedPallet.dimension) {
+  //   validateDimensions(modifiedPallet.dimension)
+  // }
   if (modifiedPallet.code === SPECIAL_LOCATION_COORDINATES) {
     throw new Error('Can not modify this pallet!')
   }
