@@ -3,7 +3,7 @@ import { TokenInfo } from '@/types'
 import * as bcrypt from 'bcrypt'
 import prismaClient from '../../prisma/client'
 import * as process from 'node:process'
-import { Role } from '@prisma/client'
+import { Role, StorageObject, StorageObjectType } from '@prisma/client'
 import * as console from 'node:console'
 import fs from 'node:fs/promises'
 import path from 'node:path'
@@ -115,4 +115,19 @@ export async function getBase64FilesInStorageForEntity(
     // throw { statusCode: 400, message: `Could not get files for ${entityType} with id ${id}` }
     return []
   }
+}
+
+export function categoriseByTypes(storageObjects: (StorageObject & { storageObjectType: StorageObjectType })[]) {
+  const typesWithObjects: (StorageObjectType & { storageObject: StorageObject[] })[] = []
+  storageObjects.forEach((storageObject) => {
+    if (!typesWithObjects.find((t) => t.id === storageObject.storageObjectType.id)) {
+      typesWithObjects.push({ ...storageObject.storageObjectType, storageObject: [] })
+    }
+    const index = typesWithObjects.findIndex((t) => t.id === storageObject.storageObjectType.id)
+    const { storageObjectType, ...rest } = storageObject
+    if (index !== null) {
+      typesWithObjects[index].storageObject.push(rest)
+    }
+  })
+  return typesWithObjects
 }

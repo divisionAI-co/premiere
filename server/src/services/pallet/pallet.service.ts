@@ -1,14 +1,13 @@
 import prismaClient from '../../../prisma/client'
 import { Role, User } from '@prisma/client'
 import {
+  categoriseByTypes,
   deleteFilesInStorageForEntity,
   getBase64FilesInStorageForEntity,
   removeUndefined,
-  SPECIAL_LOCATION_COORDINATES,
-  validateDimensions
+  SPECIAL_LOCATION_COORDINATES
 } from '@/utils'
 import { generateEanCode } from '@services/storageObjectType/storageObjectType.utils'
-import { categoriseByTypes } from '@services/pallet/pallet.utils'
 import { findAllStorageObjectTypes } from '@services/storageObjectType/storageObjectType.service'
 import fs from 'fs/promises'
 
@@ -227,7 +226,6 @@ async function modifyPallet(
   }
 
   removeUndefined(modifiedPallet)
-  delete modifiedPallet.fileIds
   return prismaClient.$transaction(async () => {
     let fileQuery = {}
     if (modifiedPallet.fileIds) {
@@ -245,6 +243,7 @@ async function modifyPallet(
       }
     }
     try {
+      delete modifiedPallet.fileIds
       return await prismaClient.pallet.update({
         where: { id },
         data: { ...modifiedPallet, ...fileQuery }
