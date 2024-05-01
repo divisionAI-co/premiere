@@ -1,6 +1,7 @@
 import { useNavigate, useParams } from "react-router-dom";
 import BarcodeImage from "../../assets/Barcode ON.svg";
 import FlagSmall from "../../assets/FlagSmall.png";
+import FlagSelected from "../../assets/FlagIconSelected.png";
 import Barcode from "react-jsbarcode";
 import QuickActions from "../../components/QuickActions";
 import renderInput from "../../components/core/RenderInput";
@@ -72,9 +73,8 @@ const ObjectDetails = () => {
     handleTypeFilesChange,
     handleObjectTypeFilesChange,
     separateObject,
-    storeObjectFlag
+    storeObjectFlag,
   } = useObjectDetails(typeId ?? "", enqueueSnackbar, navigate);
-
 
   if (isLoadingTypeDetails) {
     return <ObjectDetailsShimmering />;
@@ -133,15 +133,15 @@ const ObjectDetails = () => {
                   }));
                 }}
               />
-            {showBarCode.typeBarcode && (
-              <Barcode
-                className="flex w-full justify-center"
-                value={typeDetails?.eanCode}
-                options={{ format: "code128" }}
-                // @ts-expect-error-err
-                renderer="svg"
-              />
-            )}
+              {showBarCode.typeBarcode && (
+                <Barcode
+                  className="flex w-full justify-center"
+                  value={typeDetails?.eanCode}
+                  options={{ format: "code128" }}
+                  // @ts-expect-error-err
+                  renderer="svg"
+                />
+              )}
             </div>
             <div className="flex">
               <div className="basis-auto">
@@ -221,8 +221,7 @@ const ObjectDetails = () => {
               </div>
             </div>
             <div className="basis mt-10">
-              {
-                Array.isArray(typeDetails?.storageObjects) &&
+              {Array.isArray(typeDetails?.storageObjects) && (
                 <table className="min-w-full leading-normal">
                   <thead className="border-b-2 border-gray">
                     <tr>
@@ -239,90 +238,106 @@ const ObjectDetails = () => {
                     </tr>
                   </thead>
                   <tbody>
-                      {typeDetails?.storageObjects?.map((row, index) => {
-                        row["magazine"] = row.pallet.location.warehouse.name;
-                        row["position"] = row.pallet.location.coordinates;
-                        row.entryDate = row.entryDate.includes('.') ? moment(row.entryDate).format('DD/MM/YYYY') : row.entryDate;
-                        row.updatedAt = row.updatedAt.includes('.') ? moment(row.updatedAt).format('DD/MM/YYYY') : row.updatedAt;
+                    {typeDetails?.storageObjects?.map((row, index) => {
+                      row["magazine"] = row.pallet.location.warehouse.name;
+                      row["position"] = row.pallet.location.coordinates;
+                      row.entryDate = row.entryDate.includes(".")
+                        ? moment(row.entryDate).format("DD/MM/YYYY")
+                        : row.entryDate;
+                      row.updatedAt = row.updatedAt.includes(".")
+                        ? moment(row.updatedAt).format("DD/MM/YYYY")
+                        : row.updatedAt;
 
-                        return (
-                          <>
-                            <tr key={index} className={`mx-8`}>
-                              {objectTypeColumns.map((it, ind) => {
-                                return (
-                                  <td
-                                    className={`pr-2 text-left text-xs ${
-                                      selectedObject?.index === index && "bg-gray-200"
-                                    }`}
-                                    key={`row_${ind}_cell`}
-                                    onClick={() => {
-                                      setSelectedObject({ ...row, index: index });
-                                    }}>
-                                    {it.key === "isFlagged" ? (
-                                      <img
-                                        src={FlagSmall}
-                                        alt=""
-                                        className="width-6 h-6"
-                                      />
-                                    ) : it.key === "image" ? (
-                                      <img
-                                        src={row[it.key]}
-                                        alt=""
-                                        className="width-6 h-6 border"
-                                      />
-                                      ) : it.key === "note" ? (
-                                      <img
-                                        src={noteImg}
-                                        alt=""
-                                        width={15}
-                                        height={15}
-                                        className="w-6 h-6 border"
-                                        data-tip={row[it.key]}
-                                        title={row[it.key]}
-                                      />
-                                    ) : (
-                                          <>
-                                            {it?.key2? (it?.key3? row?.[it.key]?.[it.key2]?.[it.key3] : row?.[it.key]?.[it.key2]) : row?.[it.key]}
-                                          </>
-                                    )}
-                                  </td>
-                                );
-                              })}
-                            </tr>
-                          </>
-                        );
-                      })}
+                      return (
+                        <>
+                          <tr key={index} className={`mx-8`}>
+                            {objectTypeColumns.map((it, ind) => {
+                              return (
+                                <td
+                                  className={`pr-2 text-left text-xs ${
+                                    selectedObject?.index === index &&
+                                    "bg-gray-200"
+                                  }`}
+                                  key={`row_${ind}_cell`}
+                                  onClick={() => {
+                                    setSelectedObject({ ...row, index: index });
+                                  }}
+                                >
+                                  {it.key === "isFlagged" ? (
+                                    <img
+                                      src={row.flag ? FlagSelected : FlagSmall}
+                                      alt=""
+                                      className="width-6 h-6 border"
+                                      onClick={(event) => {
+                                        event.stopPropagation();
+                                        storeObjectFlag(row.id, !row.flag);
+                                      }}
+                                    />
+                                  ) : it.key === "image" ? (
+                                    <img
+                                      src={row[it.key]}
+                                      alt=""
+                                      className="width-6 h-6 border"
+                                    />
+                                  ) : it.key === "note" ? (
+                                    <img
+                                      src={noteImg}
+                                      alt=""
+                                      width={15}
+                                      height={15}
+                                      className="w-6 h-6 border"
+                                      data-tip={row[it.key]}
+                                      title={row[it.key]}
+                                    />
+                                  ) : (
+                                    <>
+                                      {it?.key2
+                                        ? it?.key3
+                                          ? row?.[it.key]?.[it.key2]?.[it.key3]
+                                          : row?.[it.key]?.[it.key2]
+                                        : row?.[it.key]}
+                                    </>
+                                  )}
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        </>
+                      );
+                    })}
                   </tbody>
                 </table>
-              }
+              )}
             </div>
           </div>
           <div className="basis-1/3">
             <div className="border-b-2 border-gray mb-4 flex flex-row justify-center items-center">
-                <h2>ISTANZA</h2>
-                  <img
-                    src={BarcodeImage}
-                    alt="barcode-icon"
-                    className="h-[33px] cursor-pointer"
-                    onClick={() => {
-                      setShowBarCode((prev) => ({
-                        ...prev,
-                        objectBarcode: !prev.objectBarcode,
-                      }));
-                    }}
+              <h2>ISTANZA</h2>
+              <img
+                src={BarcodeImage}
+                alt="barcode-icon"
+                className="h-[33px] cursor-pointer"
+                onClick={() => {
+                  setShowBarCode((prev) => ({
+                    ...prev,
+                    objectBarcode: !prev.objectBarcode,
+                  }));
+                }}
+              />
+              {showBarCode.objectBarcode &&
+                typeDetails?.storageObjects?.[selectedObject.index]
+                  ?.eanCode && (
+                  <Barcode
+                    className="flex w-full justify-center"
+                    value={
+                      typeDetails?.storageObjects?.[selectedObject.index]
+                        ?.eanCode
+                    }
+                    options={{ format: "code128" }}
+                    // @ts-expect-error-err
+                    renderer="svg"
                   />
-                  {showBarCode.objectBarcode &&
-                    typeDetails?.storageObjects?.[selectedObject.index]?.eanCode && (
-                      <Barcode
-                        className="flex w-full justify-center"
-                        value={
-                          typeDetails?.storageObjects?.[selectedObject.index]?.eanCode
-                        }
-                        options={{ format: "code128" }}
-                        // @ts-expect-error-err
-                        renderer="svg"
-                      />
-                    )}
+                )}
             </div>
             <div>
               {showSeparate && selectedObject.quantity > 1 && (

@@ -58,7 +58,7 @@ export const addTuttiOption = (optionsArray: { label: string, value: string, id?
   a.unshift({
     label: 'Tutti',
     value: 'all',
-    shouldSelectAll: true
+    shouldSelectAll: true,
   })
 
   return a

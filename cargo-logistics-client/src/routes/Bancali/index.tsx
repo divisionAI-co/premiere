@@ -296,9 +296,13 @@ const Bancali = () => {
                                 >
                                   {it.key === "isFlagged" ? (
                                     <img
-                                      src={FlagSmall}
+                                      src={row.flag ? FlagSelected : FlagSmall}
                                       alt=""
                                       className="width-6 h-6"
+                                      onClick={(event) => {
+                                        event.stopPropagation();
+                                        storePalletFlag(row.id, !row.flag);
+                                      }}
                                     />
                                   ) : it.key === "image" ? (
                                     <img

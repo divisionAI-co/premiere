@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import { Context } from "../../context";
 import { addTuttiOption, removeTuttiOption } from "../../helpers";
 import { useQueries, useQuery } from "@tanstack/react-query";
@@ -15,8 +15,6 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
 
     const { searchCriteria, setSearchCriteria } = useContext(Context);
 
-
-
     const {
         data: searchResults,
         refetch: search,
@@ -26,11 +24,6 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
         queryKey: ["search", pageNumber, articlesPerPage],
         queryFn: async () => {
             try {
-                console.log(
-                    removeTuttiOption(searchCriteria?.clients).map((it) => it.value),
-                    "inside search"
-                );
-
                 const res = await axios.get(`${process.env.REACT_URI}/api/search`, {
                     params: {
                         // Page size
@@ -99,14 +92,11 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
         endpoint: '/warehouses',
         params: {}
     },
-    {
-        endpoint: '/departments',
-        params: {}
-    }]
+    ]
 
     const results = useQueries({
-        queries: queryEndpoints?.map(el => ({
-            queryKey: ['criteria'],
+        queries: queryEndpoints?.map((el, ind) => ({
+            queryKey: ['criteria', ind],
             queryFn: async () => {
                 const res = await axios.get(`${process.env.REACT_URI}/api${el.endpoint}`, {
                     params: el.params
@@ -116,6 +106,24 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
             },
         })),
     })
+
+    const { data: departments } = useQuery({
+        queryKey: ['departments', searchCriteria.clients.values],
+        queryFn: async () => {
+            const res = await axios.get(`${process.env.REACT_URI}/api/departments?companyClientId=${results[0].data?.data?.[0].id}}`, {
+
+                params: {
+
+                    companyClientId: results[0].data?.data?.[0].id
+                }
+            },
+            )
+
+            return res.data
+        }
+    })
+
+    console.log(departments, 'departmetns')
 
     const searchInputs = [
         {
@@ -150,21 +158,7 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
         {
             tile: "MAGAZZINI PREMIERE",
             fieldName: "premiere_magazines",
-            options: [
-                {
-                    label: "Tutti",
-                    value: "all",
-                    shouldSelectAll: true,
-                },
-                {
-                    label: "Nessuno",
-                    value: "magazzini_id",
-                },
-                {
-                    label: "Milano 2",
-                    value: "magazzini_id",
-                },
-            ],
+            options: addTuttiOption(results[1]?.data?.data)?.map(el => ({ label: el.label ?? el.name, value: el.value ?? el.id })) || []
         },
         {
             tile: "MAGAZZINI CLIENTE",

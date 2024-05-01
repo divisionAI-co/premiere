@@ -71,7 +71,7 @@ const Search = () => {
             <div className="mt-2">
               <h2 className="flex border-b-2">{criteria.tile}</h2>
               <CheckboxOptions
-                label={''}
+                label={""}
                 options={criteria.options}
                 onBoxCheck={(value) => {
                   setSearchCriteria((prev) => ({
@@ -79,6 +79,7 @@ const Search = () => {
                     [criteria.fieldName]: value,
                   }));
                 }}
+                type={criteria.isRadio ? "RADIO" : "CHECKBOX"}
                 // @ts-expect-error-err
                 selectedValues={searchCriteria[criteria.fieldName]}
               />
