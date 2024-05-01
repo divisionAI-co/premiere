@@ -732,7 +732,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
       fieldName: objectSeperateFieldNames.id,
       label: "NEW ID",
       fieldType: FieldTypes.NUMBER,
-      // pattern: '^[A-Z0-9]{0,5}$'
+      pattern: '^[A-Z0-9]{0,5}$'
     },
     {
       fieldName: objectSeperateFieldNames.quantity,

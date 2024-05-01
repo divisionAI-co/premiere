@@ -141,7 +141,8 @@ async function createStorageObject(storageObject: {
   storageObjectTypeId: string
 }) {
   if (!storageObject.name) {
-    storageObject.name = randomUUID()
+    let randomNumber = Math.floor(Math.random() * 100000);
+    storageObject.name = String("00000" + randomNumber).slice(-5);
   }  
   if (
     !storageObject.name ||
