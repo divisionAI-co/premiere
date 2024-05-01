@@ -25,7 +25,7 @@ const Bancali = () => {
   const { tabs } = useContext(Context);
 
   const [selectedRadioInput, setSelectedRadioInput] = useState({
-    id: "all",
+    value: "all",
     label: "Tutti",
   });
 
@@ -103,31 +103,33 @@ const Bancali = () => {
           },
         });
 
-        const mappedResponse = Array.isArray(res?.data?.data) && res?.data?.data?.map((item) => {
-          return {
-            date: formatDate(item?.createdAt),
-            aisle: item?.coordinates.split("-")[0],
-            position: item?.coordinates.split("-")[1],
-            post: item?.coordinates.split("-")[2],
-            dimension: item?.dimension,
-            code: item?.code,
-            id: item?.id,
-            magazine: item?.warehouseDetails?.name,
-            warehouseName: item.warehouseDetails?.name,
-            warehouseId: item.warehouseDetails?.id,
-            note: item?.note,
-            isOccupiedBySingleObject: item?.isOccupiedBySingleObject,
-            storageObjectType: item?.storageObjectType,
-            flag: item?.flag,
-            images:
-              item.file?.map((it) => {
-                return {
-                  ...it,
-                  content: `data:image/png;base64,${it.content}`,
-                };
-              }) || [],
-          };
-        });
+        const mappedResponse =
+          Array.isArray(res?.data?.data) &&
+          res?.data?.data?.map((item) => {
+            return {
+              date: formatDate(item?.createdAt),
+              aisle: item?.coordinates.split("-")[0],
+              position: item?.coordinates.split("-")[1],
+              post: item?.coordinates.split("-")[2],
+              dimension: item?.dimension,
+              code: item?.code,
+              id: item?.id,
+              magazine: item?.warehouseDetails?.name,
+              warehouseName: item.warehouseDetails?.name,
+              warehouseId: item.warehouseDetails?.id,
+              note: item?.note,
+              isOccupiedBySingleObject: item?.isOccupiedBySingleObject,
+              storageObjectType: item?.storageObjectType,
+              flag: item?.flag,
+              images:
+                item.file?.map((it) => {
+                  return {
+                    ...it,
+                    content: `data:image/png;base64,${it.content}`,
+                  };
+                }) || [],
+            };
+          });
         return mappedResponse;
       } catch (error) {
         enqueueSnackbar(
@@ -438,6 +440,14 @@ const Bancali = () => {
                       {pallets[selectedRow]?.dimension}
                     </div>
                   </div>
+                  {pallets[selectedRow]?.note && (
+                    <div className="flex flex-row text-start">
+                      <div className="basis-1/2 text-bold">Nota:</div>
+                      <div className="basis-1/2">
+                        {pallets[selectedRow]?.note}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
