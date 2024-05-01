@@ -139,13 +139,13 @@ async function findStorageObjectTypeById(id: string, userFromToken: User) {
   const newStorageObject = await Promise.all(
     storageObject.map(async (so) => ({
       ...so,
-      file: await getBase64FilesInStorageForEntity('storageObject', so.id)
+      file: (await getBase64FilesInStorageForEntity('storageObject', so.id)) || []
     }))
   )
   return {
     ...rest,
     storageObject: newStorageObject,
-    file: await getBase64FilesInStorageForEntity('storageObjectType', id)
+    file: (await getBase64FilesInStorageForEntity('storageObjectType', id)) || []
   }
 }
 

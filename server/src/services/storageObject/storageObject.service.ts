@@ -67,7 +67,7 @@ async function findStorageObjectById(id: string, userFromToken: User) {
   if (!storageObject) {
     return null
   }
-  return { ...storageObject, file: await getBase64FilesInStorageForEntity('storageObject', storageObject.id) }
+  return { ...storageObject, file: (await getBase64FilesInStorageForEntity('storageObject', storageObject.id)) || [] }
 }
 
 async function deleteStorageObjectById(id: string) {
@@ -141,9 +141,9 @@ async function createStorageObject(storageObject: {
   storageObjectTypeId: string
 }) {
   if (!storageObject.name) {
-    let randomNumber = Math.floor(Math.random() * 100000);
-    storageObject.name = String("00000" + randomNumber).slice(-5);
-  }  
+    let randomNumber = Math.floor(Math.random() * 100000)
+    storageObject.name = String('00000' + randomNumber).slice(-5)
+  }
   if (
     !storageObject.name ||
     !storageObject.quantity ||

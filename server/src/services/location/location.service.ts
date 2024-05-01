@@ -61,7 +61,7 @@ async function findLocationById(id: string, userFromToken: User) {
       }
     })
   }
-  return { ...location, file: await getBase64FilesInStorageForEntity('location', id) }
+  return { ...location, file: (await getBase64FilesInStorageForEntity('location', id)) || [] }
 }
 
 async function findAllLocations(
@@ -133,7 +133,7 @@ async function findAllLocations(
   const locationsWithImages = await Promise.all(
     locations.map(async (so) => {
       try {
-        const file = await getBase64FilesInStorageForEntity('location', so.id)
+        const file = (await getBase64FilesInStorageForEntity('location', so.id)) || []
         return { ...so, file }
       } catch (error) {
         console.error(`Error fetching file for pallet ${so.id}:`, error)

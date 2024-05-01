@@ -41,7 +41,7 @@ async function findPalletById(
 
   const promises = data.map(async (el) => {
     // @ts-expect-error-err
-    el['file'] = await getBase64FilesInStorageForEntity('storageObjectType', el.id)
+    el['file'] = (await getBase64FilesInStorageForEntity('storageObjectType', el.id)) || []
   })
 
   await Promise.all(promises)
@@ -107,7 +107,7 @@ async function findAllPallets(
       pallets?.map(async ({ location, storageObject, ...others }) => ({
         ...others,
         ...location,
-        file: await getBase64FilesInStorageForEntity('pallet', others.id),
+        file: (await getBase64FilesInStorageForEntity('pallet', others.id)) || [],
         warehouse: location.warehouse.name,
         warehouseDetails: location.warehouse,
         storageObjectType: categoriseByTypes(storageObject)
