@@ -15,10 +15,12 @@ const transporter = nodemailer.createTransport({
   }
 })
 
-const defaultMailOptions = {
-  from: process.env.EMAIL,
-  subject: 'Your premiere account has been created',
-  text: 'Your account to log in on premiers site has been created. Contact one of premiers administrators for more details.'
+const getdefaultMailOptions = (token: string) => {
+  return {
+    from: process.env.EMAIL,
+    subject: 'Your premiere account has been created',
+    text: `Your account to log in on premiers site has been created. You have 24 hours to activate your account at http://localhost:5147/activateAccount/${token}`
+  }
 }
 
 export async function validateUserDataOnCreation(userData: {
@@ -45,7 +47,7 @@ export async function validateUserDataOnCreation(userData: {
     throw new Error('Not a valid role!')
   }
   if (userData.role !== Role.COWORKER && userData.clientCompanyIds) {
-    userData.clientCompanyIds = [];
+    userData.clientCompanyIds = []
     // throw new Error('Only coworker are related to client companies.')
   }
   if (userData.role !== Role.CLIENT && userData.departmentIds) {
@@ -62,7 +64,7 @@ export async function validateUserDataOnCreation(userData: {
       where: { id: { in: userData.departmentIds } },
       select: { clientCompanyId: true }
     })
-    
+
     // if (new Set(clientCompaniesOfDepartments).size > 1) {
     //   throw new Error(
     //     'Client can not be part of departments of different companies! Please include departments of the same client company.'
@@ -123,7 +125,7 @@ export async function validateUserDataOnEditing(
     Role[userData.role as Role] !== Role.COWORKER
   ) {
     // throw new Error('Only coworker are related to client companies.')
-    userData.clientCompanyIds = [];
+    userData.clientCompanyIds = []
   }
   if (userData.departmentIds && user.role !== Role.CLIENT) {
     throw new Error('Only clients are related to departments.')
@@ -232,9 +234,15 @@ export async function findAllClientDepartmentIds(clientCompanyId: string, client
   ).map((d) => d.id)
 }
 
-export async function sendEmailToCreatedUser(user: User) {
+export const generate24hTime = () => {
+  const expiry = new Date(new Date().getTime() + 24 * 60 * 60 * 1000)
+
+  return expiry
+}
+
+export async function sendEmailToCreatedUser(user: User, token: string) {
   try {
-    await transporter.sendMail({ ...defaultMailOptions, to: user.email! })
+    await transporter.sendMail({ ...getdefaultMailOptions(token), to: user.email! })
   } catch (error) {
     console.error('Error sending email to user with email:', user.email)
   }

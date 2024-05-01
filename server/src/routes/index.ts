@@ -12,8 +12,10 @@ import storageObjectTypeRouter from '@routes/storageObjectType/storageObjectType
 import clientCompanyRouter from '@routes/clientCompany/clientCompany.controller'
 import orderRouter from '@routes/order/order.controller'
 import uploadRouter from '@routes/upload/upload.controller'
+import userConfirmationRouter from '@routes/activate/activate.controller'
 
 const apiRouter = Router()
+  .use(userConfirmationRouter)
   .use(authenticateRouter)
   .use(authMiddleware)
   .use(userRouter)

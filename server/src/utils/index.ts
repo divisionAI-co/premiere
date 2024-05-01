@@ -22,8 +22,11 @@ export async function hashPassword(rawPassword: string) {
   return await bcrypt.hash(rawPassword, bcrypt.genSaltSync())
 }
 
-export async function isValidPassword(rawPassword: string, hashedPassword: string) {
-  return await bcrypt.compare(rawPassword, hashedPassword)
+export async function isValidPassword(rawPassword?: string, hashedPassword?: string) {
+  if (!rawPassword || !hashedPassword) {
+    return false
+  }
+  return bcrypt.compare(rawPassword, hashedPassword)
 }
 
 export async function getCoworkerClientCompaniesIds(id: string) {
@@ -39,7 +42,7 @@ export async function getCoworkerClientCompaniesIds(id: string) {
 }
 
 export function validateDimensions(dimensions: string) {
-  const dimensionRegExp = /^\d+x\d+x\d+$/
+  const dimensionRegExp = /^/
   if (!dimensionRegExp.test(dimensions)) {
     throw new Error('Invalid dimensions')
   }
@@ -68,7 +71,8 @@ export async function createPermanentAdmin() {
         username: HARDCODED_PERMANENT_ADMIN_USERNAME,
         password: await hashPassword(HARDCODED_PERMANENT_ADMIN_PASSWORD),
         role: Role.ADMIN,
-        companyId: 'premiere'
+        companyId: 'premiere',
+        isUserActive: true
       }
     })
   }

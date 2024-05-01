@@ -34,6 +34,7 @@ CREATE TABLE "User" (
     "password" TEXT NOT NULL,
     "email" TEXT,
     "role" "Role" NOT NULL,
+    "companyId" TEXT NOT NULL,
     "order" SERIAL NOT NULL,
 
     CONSTRAINT "User_pkey" PRIMARY KEY ("id")
@@ -63,6 +64,7 @@ CREATE TABLE "Pallet" (
     "isOccupiedBySingleObject" BOOLEAN NOT NULL DEFAULT false,
     "locationId" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "flag" BOOLEAN NOT NULL DEFAULT false,
 
     CONSTRAINT "Pallet_pkey" PRIMARY KEY ("id")
 );

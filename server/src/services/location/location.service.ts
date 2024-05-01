@@ -73,7 +73,11 @@ async function findAllLocations(
   locationDetails: { warehouseId: string; available: boolean }
 ) {
   let whereFilter = {}
-  const onlyAvailableLocations = locationDetails.available ? { pallet: { none: {} } } : {}
+  const onlyAvailableLocations = locationDetails.available
+    ? {
+        OR: [{ coordinates: SPECIAL_LOCATION_COORDINATES }, { pallet: { none: {} } }]
+      }
+    : {}
   if (Role.ADMIN === userFromToken.role) {
     whereFilter = { warehouseId: locationDetails.warehouseId, ...onlyAvailableLocations }
   }
@@ -118,6 +122,7 @@ async function findAllLocations(
       ...onlyAvailableLocations
     }
   }
+
   pagination.page = pagination.page < 0 ? 1 : pagination.page
   const skip = (pagination.page - 1) * pagination.pageSize
   const take = pagination.pageSize > 50 ? 10 : pagination.pageSize
@@ -131,9 +136,7 @@ async function findAllLocations(
         const file = await getBase64FilesInStorageForEntity('location', so.id)
         return { ...so, file }
       } catch (error) {
-        // Handle the error here
         console.error(`Error fetching file for pallet ${so.id}:`, error)
-        // You can choose to return a default value or null for the file
         return { ...so, file: [] }
       }
     })
