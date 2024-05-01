@@ -10,7 +10,6 @@ import useObjectDetails from "./useObjectDetails";
 import { useContext } from "react";
 import { Context } from "../../context";
 import { Tabs } from "../../enum";
-import ImagePlaceholder from "../../assets/ImagePlaceholder.png";
 import noteImg from "../../assets/noteIcon.png";
 import { enqueueSnackbar } from "notistack";
 import TryAgain from "../../components/core/TryAgain";
@@ -397,6 +396,9 @@ const ObjectDetails = () => {
                         },
                         isInputRadio: field.isInputRadio,
                         pattern: field.pattern,
+                        disabled:
+                          field?.dependsOn &&
+                          !objectInputValues[field?.dependsOn]?.value,
                       });
                     }
                   })}
@@ -431,16 +433,16 @@ const ObjectDetails = () => {
                     );
                   }
                   if (item == "flag") {
-                    return (<div className="flex items-start">
-                      <div className="basis-1/2 flex justify-start font-bold">
-                        {item.toUpperCase()} :
+                    return (
+                      <div className="flex items-start">
+                        <div className="basis-1/2 flex justify-start font-bold">
+                          {item.toUpperCase()} :
+                        </div>
+                        <div className="basis-1/2 flex justify-start">
+                          {selectedObject.flag ? "true" : "false"}
+                        </div>
                       </div>
-                      <div className="basis-1/2 flex justify-start">
-                        {
-                           selectedObject.flag ? "true" : "false"
-                        }
-                      </div>
-                    </div>)
+                    );
                   }
                   if (item == "department") return;
                   return (

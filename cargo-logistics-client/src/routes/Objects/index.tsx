@@ -132,7 +132,8 @@ const Objects = () => {
                             {` [${item.eanCode}]`}
                           </h3>
                           {/* Table */}
-                          {Array.isArray(item.storageObjects) && (
+                          {Array.isArray(item.storageObjects) &&
+                          item.storageObjects.length > 0 ? (
                             <div className="mt-10">
                               <table className="min-w-full leading-normal">
                                 <thead className="border-b-2 border-gray">
@@ -231,6 +232,10 @@ const Objects = () => {
                                   })}
                                 </tbody>
                               </table>
+                            </div>
+                          ) : (
+                            <div>
+                              There are no instances associated with this type.
                             </div>
                           )}
                         </div>

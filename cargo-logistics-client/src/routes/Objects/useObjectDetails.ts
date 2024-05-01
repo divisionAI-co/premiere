@@ -7,30 +7,34 @@ import { ACTION_TYPES } from "../../enum";
 import { EnqueueSnackbar } from "notistack";
 import { Context } from "../../context";
 
-const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate: (val: string) => void) => {
+const useObjectDetails = (
+  id: string,
+  enqueueSnackbar: EnqueueSnackbar,
+  navigate: (val: string) => void
+) => {
   const { setShowConfirmationModal } = useContext(Context);
 
-  const [selectedObject, setSelectedObject] = useState({})
-  const [isModifyingType, setIsModifyingType] = useState(false)
-  const [showSeparate, setShowSeparate] = useState(false)
+  const [selectedObject, setSelectedObject] = useState({});
+  const [isModifyingType, setIsModifyingType] = useState(false);
+  const [showSeparate, setShowSeparate] = useState(false);
 
-  const [isModifyingObject, setIsModifyingObject] = useState(false)
-  const [typeFiles, setTypeFiles] = useState<Blob[]>([])
-  const [objectFiles, setObjectFiles] = useState<Blob[]>([])
+  const [isModifyingObject, setIsModifyingObject] = useState(false);
+  const [typeFiles, setTypeFiles] = useState<Blob[]>([]);
+  const [objectFiles, setObjectFiles] = useState<Blob[]>([]);
 
   const handleTypeFilesChange = (e: Blob[]) => {
-    setTypeFiles(e)
-  }
+    setTypeFiles(e);
+  };
 
   const handleObjectTypeFilesChange = (e: Blob[]) => {
-    setObjectFiles(e)
-  }
+    setObjectFiles(e);
+  };
 
   const deleteObject = () => {
     objectMutate({
       action: ACTION_TYPES.DELETE,
       data: {},
-      id: id
+      id: id,
     });
   };
 
@@ -41,76 +45,86 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
     });
   };
 
-
-  const { data: typeDetails, isFetching: isLoadingTypeDetails, error: typeDetailsError, refetch: refetchTypeObjects } = useQuery({
-    queryKey: ['typeDetails', id],
+  const {
+    data: typeDetails,
+    isFetching: isLoadingTypeDetails,
+    error: typeDetailsError,
+    refetch: refetchTypeObjects,
+  } = useQuery({
+    queryKey: ["typeDetails", id],
     queryFn: async () => {
       try {
         const res = await axios.get(
           `${process.env.REACT_URI}/api/storageObjectTypes/${id}`
-        )
+        );
         const mappedResponse = {
           label: res?.data?.name,
           id: res?.data?.id,
           eanCode: res?.data?.eanCode,
-          images: res?.data?.file?.map(it => {
-            return {
-              ...it,
-              content: `data:image/png;base64,${it.content}`
-            }
-          }) || [],
+          images:
+            res?.data?.file?.map((it) => {
+              return {
+                ...it,
+                content: `data:image/png;base64,${it.content}`,
+              };
+            }) || [],
           dimensions: res?.data?.dimensions,
           description: res?.data?.description,
-          quantityType: [{ label: res?.data?.quantityType == 'MULTIPLE' ? 'Multiplo' : 'Singolo', value: res?.data?.quantityType }],
-          storageObjects: res?.data?.storageObject?.map(el => (
+          quantityType: [
             {
+              label:
+                res?.data?.quantityType == "MULTIPLE" ? "Multiplo" : "Singolo",
+              value: res?.data?.quantityType,
+            },
+          ],
+          storageObjects: res?.data?.storageObject
+            ?.map((el) => ({
               ...el,
               images:
-                el.file?.map(it => {
+                el.file?.map((it) => {
                   return {
                     ...it,
-                    content: `data:image/png;base64,${it.content}`
-                  }
+                    content: `data:image/png;base64,${it.content}`,
+                  };
                 }) || [],
-            }
-          )
-          ).sort((a: { name: string; }, b: { name: string; }) => a?.name > b?.name ? -1 : 1 ),
-        }
+            }))
+            .sort((a: { name: string }, b: { name: string }) =>
+              a?.name > b?.name ? -1 : 1
+            ),
+        };
 
-
-        return mappedResponse
-
+        return mappedResponse;
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
           (error?.response?.data || error?.message || "Something went wrong") +
-          " | Trying to get objects",
+            " | Trying to get objects",
           {
             variant: "error",
           }
         );
-        return error
+        return error;
       }
-    }
-  })
+    },
+  });
 
   const typeActions = [
     {
       label: "Modifica",
       id: "modify",
       onClick: () => {
-        setTypeInputValues(typeDetails)
+        setTypeInputValues(typeDetails);
         setShowTypeInputs(true);
-        setIsModifyingType(true)
+        setIsModifyingType(true);
       },
     },
     {
       label: "Nuovo",
       id: "nuovo",
       onClick: () => {
-        setTypeInputValues({})
+        setTypeInputValues({});
         setShowTypeInputs(true);
-        setIsModifyingType(false)
+        setIsModifyingType(false);
       },
     },
     {
@@ -123,9 +137,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
             type: "warning",
             text: `Sicuro di voler cancellare il tipo ${id}?`,
             onContinue: deleteType,
-            onCancel: () => {
-
-            },
+            onCancel: () => {},
           });
       },
     },
@@ -139,36 +151,36 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
           entryDate: new Date(selectedObject?.entryDate).getDate(),
           magazine: {
             label: selectedObject?.pallet?.location?.warehouse?.name,
-            value: selectedObject?.pallet?.location?.warehouse?.id
+            value: selectedObject?.pallet?.location?.warehouse?.id,
           },
-          "note": selectedObject?.note,
+          note: selectedObject?.note,
           company: {
             label: selectedObject?.department?.clientCompany?.name,
-            value: selectedObject?.department?.clientCompany?.id
+            value: selectedObject?.department?.clientCompany?.id,
           },
           state: {
             label: selectedObject?.state,
-            value: selectedObject?.state
+            value: selectedObject?.state,
           },
           department: {
             label: selectedObject.department.name,
-            value: selectedObject.department.id
+            value: selectedObject.department.id,
           },
           pallet: {
             label: selectedObject.pallet.code,
-            value: selectedObject.pallet.id
-          }
-        })
+            value: selectedObject.pallet.id,
+          },
+        });
         setShowObjectInputs(true);
-        setIsModifyingObject(true)
+        setIsModifyingObject(true);
       },
     },
     {
       label: "Nuovo",
       onClick: () => {
-        setObjectInputValues({})
+        setObjectInputValues({});
         setShowObjectInputs(true);
-        setIsModifyingObject(false)
+        setIsModifyingObject(false);
       },
     },
     {
@@ -180,8 +192,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
             type: "warning",
             text: `Sicuro di voler cancellare il oggeto ${selectedObject?.id}?`,
             onContinue: deleteObject,
-            onCancel: () => {
-            },
+            onCancel: () => {},
           });
       },
     },
@@ -191,14 +202,14 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
         setShowObjectInputs(false);
         setIsModifyingObject(false);
         setIsModifyingType(false);
-        setShowSeparate(true)
+        setShowSeparate(true);
       },
     },
   ];
 
   const [showBarCode, setShowBarCode] = useState({
     typeBarcode: false,
-    objectBarcode: false
+    objectBarcode: false,
   });
 
   const [showTypeInputs, setShowTypeInputs] = useState(false);
@@ -210,9 +221,9 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
 
   const [showObjectInputs, setShowObjectInputs] = useState(false);
   const [objectInputValues, setObjectInputValues] = useState({
-    id: '',
+    id: "",
     images: [],
-    description: ''
+    description: "",
   });
 
   const { data: clients } = useQuery({
@@ -223,16 +234,19 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
           `${process.env.REACT_URI}/api/clientCompanies`
         );
 
-        return Array.isArray(res?.data?.data) && res?.data?.data?.map(
-          (item: { id: string; code: string; name: string }) => {
-            return { code: item.code, label: item.name, value: item.id };
-          }
+        return (
+          Array.isArray(res?.data?.data) &&
+          res?.data?.data?.map(
+            (item: { id: string; code: string; name: string }) => {
+              return { code: item.code, label: item.name, value: item.id };
+            }
+          )
         );
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
           (error?.response?.data || error?.message || "Something went wrong") +
-          " | Trying to get clients",
+            " | Trying to get clients",
           {
             variant: "error",
           }
@@ -259,15 +273,20 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
           }
         );
 
-        return Array.isArray(res?.data?.data) && res?.data?.data?.map((it) => ({
-          label: it.name,
-          value: it.id,
-        }));
+        return (
+          Array.isArray(res?.data?.data) &&
+          res?.data?.data?.map((it) => ({
+            label: it.name,
+            value: it.id,
+          }))
+        );
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
           (error?.response?.data || error?.message || "Something went wrong") +
-          ` | Trying to get departments for client ${objectInputValues?.[objectFieldNames.company].label}`,
+            ` | Trying to get departments for client ${
+              objectInputValues?.[objectFieldNames.company].label
+            }`,
           {
             variant: "error",
           }
@@ -283,15 +302,18 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
       try {
         const res = await axios.get(`${process.env.REACT_URI}/api/warehouses`);
 
-        return Array.isArray(res?.data?.data) && res?.data?.data?.map((it) => ({
-          label: it.name,
-          value: it.id,
-        }));
+        return (
+          Array.isArray(res?.data?.data) &&
+          res?.data?.data?.map((it) => ({
+            label: it.name,
+            value: it.id,
+          }))
+        );
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
           (error?.response?.data || error?.message || "Something went wrong") +
-          ` | Trying to get magazines`,
+            ` | Trying to get magazines`,
           {
             variant: "error",
           }
@@ -314,15 +336,20 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
           },
         });
 
-        return Array.isArray(res?.data?.data) && res?.data?.data?.map((it) => ({
-          label: it.code,
-          value: it.id,
-        }));
+        return (
+          Array.isArray(res?.data?.data) &&
+          res?.data?.data?.map((it) => ({
+            label: it.code,
+            value: it.id,
+          }))
+        );
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
           (error?.response?.data || error?.message || "Something went wrong") +
-          ` | Trying to get available pallets for magazine ${objectInputValues?.[objectFieldNames.magazine].label}`,
+            ` | Trying to get available pallets for magazine ${
+              objectInputValues?.[objectFieldNames.magazine].label
+            }`,
           {
             variant: "error",
           }
@@ -337,16 +364,24 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
     key?: number,
     isCreatingNewObject?: boolean
   ) => {
-    const oldSplitted = typeInputValues[e.target.name]?.split('x')
-    const newValueArray = Array.from({ length: 3 }, (_, index) => oldSplitted?.[index] ?? '0');
+    const oldSplitted = typeInputValues[e.target.name]?.split("x");
+    const newValueArray = Array.from(
+      { length: 3 },
+      (_, index) => oldSplitted?.[index] ?? "0"
+    );
 
     //Add new dimension value to specific location
     newValueArray[key] = e.target.value;
-    console.log("Dimension changed", newValueArray.join('x'))
+    console.log("Dimension changed", newValueArray.join("x"));
 
-    const setterCallback = (prev) => ({ ...prev, [e.target.name]: newValueArray.join('x') })
-    isCreatingNewObject ? setObjectInputValues(setterCallback) : setTypeInputValues(setterCallback);
-  }
+    const setterCallback = (prev) => ({
+      ...prev,
+      [e.target.name]: newValueArray.join("x"),
+    });
+    isCreatingNewObject
+      ? setObjectInputValues(setterCallback)
+      : setTypeInputValues(setterCallback);
+  };
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -380,17 +415,20 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
 
   const { mutate } = useMutation({
     mutationKey: ["type"],
-    mutationFn: async ({ action, data }: { action: ACTION_TYPES, data: object }) => {
+    mutationFn: async ({
+      action,
+      data,
+    }: {
+      action: ACTION_TYPES;
+      data: object;
+    }) => {
       try {
-
         switch (action) {
-
           case ACTION_TYPES.ADD: {
-
             const formData = new FormData();
 
-            typeFiles.forEach(file => {
-              formData.append('files', file);
+            typeFiles.forEach((file) => {
+              formData.append("files", file);
             });
 
             const res = await axios.post(
@@ -398,15 +436,19 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
               data
             );
 
-            if (res.status.toString().startsWith('2')) {
-              await axios.post(`${process.env.REACT_URI}/api/upload?entity=storageObjectType&id=${res.data?.id}`, formData, {
-                params: {
-                  headers: { "Content-Type": "multipart/form-data" },
-                },
-              })
+            if (res.status.toString().startsWith("2")) {
+              await axios.post(
+                `${process.env.REACT_URI}/api/upload?entity=storageObjectType&id=${res.data?.id}`,
+                formData,
+                {
+                  params: {
+                    headers: { "Content-Type": "multipart/form-data" },
+                  },
+                }
+              );
             }
 
-            navigate(`/objects/${res?.data?.id}`)
+            navigate(`/objects/${res?.data?.id}`);
 
             return res?.data;
           }
@@ -414,21 +456,27 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
           case ACTION_TYPES.EDIT: {
             const formData = new FormData();
 
-            typeFiles.filter(el => !el.isPrefilled).forEach(file => {
-              formData.append('files', file);
-            });
+            typeFiles
+              .filter((el) => !el.isPrefilled)
+              .forEach((file) => {
+                formData.append("files", file);
+              });
 
             const res = await axios.patch(
               `${process.env.REACT_URI}/api/storageObjectTypes/${id}`,
               data
             );
 
-            if (res.status.toString().startsWith('2')) {
-              await axios.post(`${process.env.REACT_URI}/api/upload?entity=storageObjectType&id=${res.data?.id}`, formData, {
-                params: {
-                  headers: { "Content-Type": "multipart/form-data" },
-                },
-              })
+            if (res.status.toString().startsWith("2")) {
+              await axios.post(
+                `${process.env.REACT_URI}/api/upload?entity=storageObjectType&id=${res.data?.id}`,
+                formData,
+                {
+                  params: {
+                    headers: { "Content-Type": "multipart/form-data" },
+                  },
+                }
+              );
             }
 
             return res?.data;
@@ -439,24 +487,23 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
               `${process.env.REACT_URI}/api/storageObjectTypes/${id}`
             );
 
-            navigate(`/objects`)
+            navigate(`/objects`);
             return res?.data;
           }
         }
-      }
-      catch (error) {
+      } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
           (error?.response?.data || error?.message || "Something went wrong") +
-          ` | Trying to make request for type`,
+            ` | Trying to make request for type`,
           {
             variant: "error",
           }
         );
       } finally {
         if (action !== ACTION_TYPES.DELETE) {
-          setShowTypeInputs(false)
-          refetchTypeObjects()
+          setShowTypeInputs(false);
+          refetchTypeObjects();
         }
       }
     },
@@ -464,15 +511,15 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
 
   const storeObjectFlag = async (id: string, flag: boolean) => {
     try {
-      await axios.patch(
-        `${process.env.REACT_URI}/api/storageObjects/${id}`, {flag}
-      );
-      refetchTypeObjects()
+      await axios.patch(`${process.env.REACT_URI}/api/storageObjects/${id}`, {
+        flag,
+      });
+      refetchTypeObjects();
     } catch (error) {
       enqueueSnackbar(
         // @ts-expect-error-error
         (error?.response?.data || error?.message || "Something went wrong") +
-        ` | Trying to flag object`,
+          ` | Trying to flag object`,
         {
           variant: "error",
         }
@@ -485,7 +532,9 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
       name: typeInputValues.label || typeInputValues.name,
       eanCode: typeInputValues.id ?? typeInputValues.eanCode,
       description: typeInputValues.description,
-      dimensions: Array.isArray(typeInputValues.dimensions) ? typeInputValues.dimensions.join("x") : typeInputValues.dimensions,
+      dimensions: Array.isArray(typeInputValues.dimensions)
+        ? typeInputValues.dimensions.join("x")
+        : typeInputValues.dimensions,
       quantityType: typeInputValues.quantityType[0].value || "SINGLE",
     };
 
@@ -499,7 +548,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
       description: typeInputValues.description,
       dimensions: typeInputValues.dimensions,
       quantityType: typeInputValues.quantityType[0].value || "SINGLE",
-      fileIds: typeFiles.filter(el => el.id).map(it => it.id)
+      fileIds: typeFiles.filter((el) => el.id).map((it) => it.id),
     };
 
     mutate({ action: ACTION_TYPES.EDIT, data });
@@ -507,15 +556,22 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
 
   const { mutate: objectMutate } = useMutation({
     mutationKey: ["object"],
-    mutationFn: async ({ action, data, id }: { action: ACTION_TYPES, data: object, id: string }) => {
+    mutationFn: async ({
+      action,
+      data,
+      id,
+    }: {
+      action: ACTION_TYPES;
+      data: object;
+      id: string;
+    }) => {
       try {
         switch (action) {
           case ACTION_TYPES.ADD: {
-
             const formData = new FormData();
 
-            objectFiles.forEach(file => {
-              formData.append('files', file);
+            objectFiles.forEach((file) => {
+              formData.append("files", file);
             });
 
             const res = await axios.post(
@@ -523,36 +579,44 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
               data
             );
 
-            if (res.status.toString().startsWith('2')) {
-              await axios.post(`${process.env.REACT_URI}/api/upload?entity=storageObject&id=${res.data?.id}`, formData, {
-                params: {
-                  headers: { "Content-Type": "multipart/form-data" },
-                },
-              })
+            if (res.status.toString().startsWith("2")) {
+              await axios.post(
+                `${process.env.REACT_URI}/api/upload?entity=storageObject&id=${res.data?.id}`,
+                formData,
+                {
+                  params: {
+                    headers: { "Content-Type": "multipart/form-data" },
+                  },
+                }
+              );
             }
 
             return res?.data;
           }
           case ACTION_TYPES.EDIT: {
-
             const formData = new FormData();
 
-            objectFiles.filter(el => !el.isPrefilled).forEach(file => {
-              formData.append('files', file);
-            });
-
+            objectFiles
+              .filter((el) => !el.isPrefilled)
+              .forEach((file) => {
+                formData.append("files", file);
+              });
 
             const res = await axios.patch(
               `${process.env.REACT_URI}/api/storageObjects/${id}`,
               data
             );
 
-            if (res.status.toString().startsWith('2')) {
-              await axios.post(`${process.env.REACT_URI}/api/upload?entity=storageObject&id=${res.data?.id}`, formData, {
-                params: {
-                  headers: { "Content-Type": "multipart/form-data" },
-                },
-              })
+            if (res.status.toString().startsWith("2")) {
+              await axios.post(
+                `${process.env.REACT_URI}/api/upload?entity=storageObject&id=${res.data?.id}`,
+                formData,
+                {
+                  params: {
+                    headers: { "Content-Type": "multipart/form-data" },
+                  },
+                }
+              );
             }
 
             return res?.data;
@@ -563,17 +627,16 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
               `${process.env.REACT_URI}/api/storageObjects/${id}`
             );
 
-            refetchTypeObjects()
+            refetchTypeObjects();
 
             return res?.data;
           }
         }
-
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
           (error?.response?.data || error?.message || "Something went wrong") +
-          ` | Trying to change objects`,
+            ` | Trying to change objects`,
           {
             variant: "error",
           }
@@ -583,9 +646,9 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
         setObjectInputValues({});
         setShowObjectInputs(false);
 
-        setSelectedObject({})
+        setSelectedObject({});
 
-        refetchTypeObjects()
+        refetchTypeObjects();
       }
     },
   });
@@ -596,7 +659,11 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
       note: objectInputValues[objectFieldNames.note],
       description: "description",
       company: objectInputValues[objectFieldNames.company].value,
-      quantity: typeDetails.quantityType.find(item => item.value === 'MULTIPLE') ? parseInt(objectInputValues[objectFieldNames.quantity]) : 1,
+      quantity: typeDetails.quantityType.find(
+        (item) => item.value === "MULTIPLE"
+      )
+        ? parseInt(objectInputValues[objectFieldNames.quantity])
+        : 1,
       state: objectInputValues[objectFieldNames.state].value,
       origin: objectInputValues[objectFieldNames.origin],
       storageObjectTypeId: id,
@@ -619,15 +686,15 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
       storageObjectTypeId: id,
       palletId: objectInputValues[objectFieldNames.pallet].value,
       departmentId: objectInputValues[objectFieldNames.department]?.value,
-      fileIds: objectFiles.filter(el => el.id).map(it => it.id)
+      fileIds: objectFiles.filter((el) => el.id).map((it) => it.id),
     };
 
     objectMutate({ action: ACTION_TYPES.EDIT, data, id: selectedObject.id });
   };
 
   const separateObject = () => {
-    let newQuantity = parseInt(objectInputValues[objectFieldNames.quantity])
-    let oldQuantity = parseInt(selectedObject[objectFieldNames.quantity])
+    let newQuantity = parseInt(objectInputValues[objectFieldNames.quantity]);
+    let oldQuantity = parseInt(selectedObject[objectFieldNames.quantity]);
 
     if (newQuantity <= 0) {
       return enqueueSnackbar(
@@ -664,7 +731,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
     objectMutate({ action: ACTION_TYPES.ADD, data: newData });
 
     setShowSeparate(false);
-  }
+  };
 
   const typeFieldNames = {
     name: "label",
@@ -676,7 +743,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
 
   const objectFieldNames = {
     id: "id",
-    name: 'name',
+    name: "name",
     quantity: "quantity",
     company: "company",
     department: "department",
@@ -690,8 +757,8 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
 
   const objectSeperateFieldNames = {
     id: "id",
-    quantity: 'quantity',
-  }
+    quantity: "quantity",
+  };
 
   const typeFields = [
     {
@@ -703,7 +770,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
       fieldName: typeFieldNames.id,
       label: "ID",
       fieldType: FieldTypes.INPUT,
-      pattern: '^[A-Z0-9]{0,13}$'
+      pattern: "^[A-Z0-9]{0,13}$",
     },
     {
       fieldName: typeFieldNames.dimensions,
@@ -732,7 +799,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
       fieldName: objectSeperateFieldNames.id,
       label: "NEW ID",
       fieldType: FieldTypes.NUMBER,
-      pattern: '^[A-Z0-9]{0,5}$'
+      pattern: "^[A-Z0-9]{0,5}$",
     },
     {
       fieldName: objectSeperateFieldNames.quantity,
@@ -746,7 +813,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
       fieldName: objectFieldNames.name,
       label: "ID",
       fieldType: FieldTypes.INPUT,
-      pattern: '^[A-Z0-9]{0,5}$'
+      pattern: "^[A-Z0-9]{0,5}$",
     },
     {
       fieldName: objectFieldNames.quantity,
@@ -764,6 +831,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
       label: "DIPARTIMENTO",
       fieldType: FieldTypes.SELECTION,
       options: departments || [],
+      dependsOn: objectFieldNames.company,
     },
     {
       fieldName: objectFieldNames.origin,
@@ -786,6 +854,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
       label: "BANCALI",
       fieldType: FieldTypes.SELECTION,
       options: pallets ?? [],
+      dependsOn: objectFieldNames.magazine,
     },
     {
       fieldName: objectFieldNames.state,
@@ -827,7 +896,6 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
     setTypeInputValues,
     typeInputValues,
 
-
     addNewType,
     editType,
 
@@ -837,7 +905,6 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
     objectInputValues,
     setObjectInputValues,
     clients,
-
 
     selectedObject,
     setSelectedObject,
@@ -852,9 +919,8 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
     handleObjectTypeFilesChange,
     separateFields,
     separateObject,
-    storeObjectFlag
+    storeObjectFlag,
   };
 };
 
 export default useObjectDetails;
-

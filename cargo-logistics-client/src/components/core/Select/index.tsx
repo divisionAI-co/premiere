@@ -9,6 +9,7 @@ interface SelectProps {
   onOptionSelect: (val: {
     target: { value: { label?: string; value: string }; name: string };
   }) => void;
+  disabled?: boolean;
 }
 
 const Select = ({
@@ -17,14 +18,17 @@ const Select = ({
   options,
   selectedOption,
   onOptionSelect,
+  disabled,
 }: SelectProps) => {
   const [internalOptions, setInternalOptions] = useState<OptionType[]>([]);
 
   useEffect(() => {
-    const modifiedOptions = [{
-      label: "Selezionare il valore",
-      value: "",
-    }]
+    const modifiedOptions = [
+      {
+        label: "Selezionare il valore",
+        value: "",
+      },
+    ];
     if (options) {
       modifiedOptions.push(...options);
     }
@@ -53,10 +57,14 @@ const Select = ({
             },
           });
         }}
+        disabled={disabled}
       >
         {Array.isArray(internalOptions) &&
           internalOptions?.map((option: OptionType, index) => (
-            <option key={`select_unique_${option.value}_${index}`} value={option.value}>
+            <option
+              key={`select_unique_${option.value}_${index}`}
+              value={option.value}
+            >
               {option.label}
             </option>
           ))}

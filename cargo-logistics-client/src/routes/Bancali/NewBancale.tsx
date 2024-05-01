@@ -57,7 +57,12 @@ const NewBancale = ({
                 label={field.label}
                 selectedOption={formValues[field.name]}
                 options={field?.options}
-                onOptionSelect={(e) => {handleInputChange(e);}}
+                onOptionSelect={(e) => {
+                  handleInputChange(e);
+                }}
+                disabled={
+                  field?.dependsOn && !formValues[field?.dependsOn]?.value
+                }
               />
             );
           } else if (field.type === Types.DATE) {
