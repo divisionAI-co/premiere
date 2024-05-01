@@ -76,7 +76,7 @@ const renderInput = ({
           key={`${key}_formValues_2`}
           label={label}
           options={options}
-          selectedValues={value as OptionType[]}
+          selectedValues={Array.isArray(value) ? value as OptionType[] : [value] as OptionType[]}
           type={isInputRadio ? "RADIO" : "CHECKBOX"}
           onBoxCheck={(val: OptionType) => {
             handleInputChange({

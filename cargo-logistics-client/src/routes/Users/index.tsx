@@ -74,7 +74,13 @@ const Users = () => {
                     <BulletListItem>
                       <div
                         key={el.id}
-                        onClick={() => setSelectedUserId(el.id)}
+                        onClick={() => {
+                          setSelectedUserId(el.id);
+                          setShowUtilsColumn({
+                            status: true,
+                            state: "VISUALIZE"
+                          });
+                        }}
                         className={`text-blue ${el.id == selectedUserId ? 'bg-gray-300' : ''}`}
                       >
                         {el.name}
@@ -94,7 +100,13 @@ const Users = () => {
                     <BulletListItem>
                       <div
                         key={el.id}
-                        onClick={() => setSelectedUserId(el.id)}
+                        onClick={() => {
+                          setSelectedUserId(el.id);
+                          setShowUtilsColumn({
+                            status: true,
+                            state: "VISUALIZE"
+                          });
+                        }}
                         className={`text-blue ${el.id == selectedUserId ? 'bg-gray-300' : ''}`}
                       >
                         {el.name}
