@@ -156,6 +156,7 @@ const Clients = () => {
                 inputName={"Edit Cliente"}
                 value={newClientInfo.code}
                 type="text"
+                pattern="^[a-zA-Z0-9]{0,5}$"
                 onChange={(e) => {
                   setNewClientInfo((prev) => ({ ...prev, code: e.target.value }));
                 }}

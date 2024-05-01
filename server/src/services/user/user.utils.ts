@@ -45,7 +45,8 @@ export async function validateUserDataOnCreation(userData: {
     throw new Error('Not a valid role!')
   }
   if (userData.role !== Role.COWORKER && userData.clientCompanyIds) {
-    throw new Error('Only coworker are related to client companies.')
+    userData.clientCompanyIds = [];
+    // throw new Error('Only coworker are related to client companies.')
   }
   if (userData.role !== Role.CLIENT && userData.departmentIds) {
     throw new Error('Only clients are related to departments.')
@@ -121,7 +122,8 @@ export async function validateUserDataOnEditing(
     userData.role &&
     Role[userData.role as Role] !== Role.COWORKER
   ) {
-    throw new Error('Only coworker are related to client companies.')
+    // throw new Error('Only coworker are related to client companies.')
+    userData.clientCompanyIds = [];
   }
   if (userData.departmentIds && user.role !== Role.CLIENT) {
     throw new Error('Only clients are related to departments.')

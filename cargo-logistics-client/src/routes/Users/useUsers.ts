@@ -302,19 +302,29 @@ const useUsers = (enqueueSnackbar: EnqueueSnackbar) => {
     {
       label: "Nuovo",
       onClick: () => {
-        setFormValues({});
+        setFormValues({
+          name: "",
+          email: "",
+          userType: [
+            {
+              label: "COWORKER",
+              value: "COWORKER",
+            },
+          ],
+          clients: [
+            {
+              label: "Tutti",
+              value: "all",
+            },
+            ...(clients.map((it: { name: string; id: string }) => ({
+              label: it.name,
+              value: it.id,
+            }))),
+          ],
+        });
         setShowUtilsColumn(() => ({
           status: true,
           state: "NEW",
-        }));
-      },
-    },
-    {
-      label: "Visualizza selezionato",
-      onClick: () => {
-        setShowUtilsColumn(() => ({
-          status: true,
-          state: "VISUALIZE",
         }));
       },
     },
