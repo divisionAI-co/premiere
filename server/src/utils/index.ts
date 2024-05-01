@@ -44,7 +44,7 @@ export async function getCoworkerClientCompaniesIds(id: string) {
 export function validateDimensions(dimensions: string) {
   const dimensionRegExp = /^/
   if (!dimensionRegExp.test(dimensions)) {
-    throw new Error('Invalid dimensions')
+    throw { statusCode: 400, message: 'Invalid dimensions' }
   }
 }
 
@@ -112,8 +112,7 @@ export async function getBase64FilesInStorageForEntity(
       })
     )
   } catch (error) {
-    console.error('Could not get files', error)
-    // throw new Error(`Could not get files for ${entityType} with id ${id}`)
+    // throw { statusCode: 400, message: `Could not get files for ${entityType} with id ${id}` }
     return []
   }
 }

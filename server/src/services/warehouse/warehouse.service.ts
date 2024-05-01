@@ -67,7 +67,7 @@ async function findAllWarehouses(
 async function findWarehouseById(id: string, userFromToken: User) {
   const warehouse = await prismaClient.warehouse.findUnique({ where: { id } })
   if (!warehouse) {
-    throw new Error('Warehouse with this id does not exist')
+    throw { statusCode: 400, message: 'Warehouse with this id does not exist' }
   }
   if (userFromToken.role === Role.ADMIN) {
     return warehouse
@@ -106,7 +106,7 @@ async function findWarehouseById(id: string, userFromToken: User) {
 
 async function modifyWarehouse(id: string, dataWarehouse: WarehouseType) {
   if (await prismaClient.warehouse.count({ where: { name: dataWarehouse.name, id: { not: id } } })) {
-    throw new Error('Warehouse with this name already exists. Please, try a new name!')
+    throw { statusCode: 400, message: 'Warehouse with this name already exists. Please, try a new name!' }
   }
   removeUndefined(dataWarehouse)
   return prismaClient.warehouse.update({
@@ -127,11 +127,18 @@ async function deleteWarehouse(warehouseId: string) {
   })
 
   if (numberOfStorageObjectsInWarehouse) {
-    throw new Error(
-      'Warehouse still has objects left. Please, make sure you delete all of them before deleting the warehouse!'
-    )
+    throw {
+      statusCode: 400,
+      message:
+        'Warehouse still has objects left. Please, make sure you delete all of them before deleting the warehouse!'
+    }
   }
-  await prismaClient.warehouse.delete({ where: { id: warehouseId } })
+  try {
+    await prismaClient.warehouse.delete({ where: { id: warehouseId } })
+  } catch (error) {
+    console.error(error)
+    throw { statusCode: 400, message: 'Could not delete warehouse' }
+  }
 }
 
 type WarehouseType = {
@@ -148,14 +155,14 @@ async function createWarehouse(warehouseDetails: WarehouseType) {
   const warehouseNumber = await prismaClient.warehouse.count({ where: { name: warehouseDetails.name } })
 
   if (warehouseNumber) {
-    throw new Error('Warehouse with this name already exists!')
+    throw { statusCode: 400, message: 'Warehouse with this name already exists!' }
   }
   if (warehouseDetails.clientCompanyId) {
     const clientCompany = await prismaClient.clientCompany.findUnique({
       where: { id: warehouseDetails.clientCompanyId }
     })
     if (!clientCompany) {
-      throw new Error('Client company with this id does not exist!')
+      throw { statusCode: 400, message: 'Client company with this id does not exist!' }
     }
   }
   removeUndefined(warehouseDetails)
@@ -173,7 +180,7 @@ async function createWarehouse(warehouseDetails: WarehouseType) {
     })
   } catch (error) {
     console.error(error)
-    throw new Error('Could not create warehouse')
+    throw { statusCode: 400, message: 'Could not create warehouse' }
   }
 }
 

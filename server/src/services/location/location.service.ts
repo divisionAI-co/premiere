@@ -1,4 +1,4 @@
-import { validateLocationDetails } from './location.utils'
+import { getSpecialValueCoordinates, validateLocationDetails } from './location.utils'
 import prismaClient from '../../../prisma/client'
 import { Role, User } from '@prisma/client'
 import { deleteFilesInStorageForEntity, getBase64FilesInStorageForEntity, SPECIAL_LOCATION_COORDINATES } from '@/utils'
@@ -60,6 +60,9 @@ async function findLocationById(id: string, userFromToken: User) {
         }
       }
     })
+  }
+  if (!location) {
+    return null
   }
   return { ...location, file: (await getBase64FilesInStorageForEntity('location', id)) || [] }
 }
@@ -146,22 +149,35 @@ async function findAllLocations(
 
 async function createLocation(locationDetails: { coordinates: string; warehouseId: string; note: string }) {
   await validateLocationDetails(locationDetails)
-  return prismaClient.location.create({ data: locationDetails })
+  const specialCoordinates = await getSpecialValueCoordinates(locationDetails.coordinates, locationDetails.warehouseId)
+  return prismaClient.$transaction(async () => {
+    if (specialCoordinates.length > 0) {
+      await prismaClient.location.createMany({
+        data: specialCoordinates.map((c) => ({
+          warehouseId: locationDetails.warehouseId,
+          coordinates: c
+        }))
+      })
+    }
+    return prismaClient.location.create({ data: locationDetails })
+  })
 }
 
 async function deleteLocation(id: string) {
   const location = await prismaClient.location.findUnique({ where: { id } })
   if (!location) {
-    throw new Error('Location not found.')
+    throw { statusCode: 404, message: 'Location not found.' }
   }
   const storageObjectsCount = await prismaClient.storageObject.count({ where: { pallet: { locationId: location.id } } })
   if (storageObjectsCount) {
-    throw new Error(
-      'Cannot delete the location. It is occupied by a pallet with objects. Please first delete the objects in the pallet then the location.'
-    )
+    throw {
+      statusCode: 400,
+      message:
+        'Cannot delete the location. It is occupied by a pallet with objects. Please first delete the objects in the pallet then the location.'
+    }
   }
   if (location.coordinates === SPECIAL_LOCATION_COORDINATES) {
-    throw new Error('Can not delete this location!')
+    throw { statusCode: 400, message: 'Can not delete this location!' }
   }
   await prismaClient.$transaction(async () => {
     await deleteFilesInStorageForEntity('location', id)
@@ -173,7 +189,7 @@ async function deleteLocation(id: string) {
       })
     } catch (error) {
       console.error(error)
-      throw new Error('Could not delete this location!')
+      throw { statusCode: 400, message: 'Could not delete this location!' }
     }
   })
 }
@@ -188,11 +204,11 @@ async function modifyLocation(
 ) {
   const location = await prismaClient.location.findUnique({ where: { id } })
   if (!location) {
-    throw new Error('Location not found.')
+    throw { statusCode: 400, message: 'Location not found.' }
   }
 
   if (location.coordinates === SPECIAL_LOCATION_COORDINATES) {
-    throw new Error('Can not modify this location!')
+    throw { statusCode: 400, message: 'Can not modify this location!' }
   }
 
   if (locationDetails.coordinates) {

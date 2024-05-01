@@ -2,7 +2,6 @@ import prismaClient from '../../../prisma/client'
 import { Role, User } from '@prisma/client'
 import {
   exclude,
-  findAllCoworkerDepartmentIds,
   generate24hTime,
   sendEmailToCreatedUser,
   validateUserDataOnCreation,
@@ -90,10 +89,10 @@ async function createUser(userData: {
 async function deleteUserById(id: string) {
   const user = await prismaClient.user.findUnique({ where: { id } })
   if (!user) {
-    throw new Error('User does not exist!')
+    throw { statusCode: 400, message: 'User does not exist!' }
   }
   if (user.username === HARDCODED_PERMANENT_ADMIN_USERNAME) {
-    throw new Error('You can not delete this user!')
+    throw { statusCode: 400, message: 'You can not delete this user!' }
   }
   await prismaClient.user.delete({ where: { id } })
 }
@@ -188,7 +187,7 @@ async function findAllUsersByPermission(
   }
   if (userFromToken.role === Role.COWORKER) {
     if (!clientCompanyId) {
-      throw new Error('Client companyId is required!')
+      throw { statusCode: 400, message: 'Client companyId is required!' }
     }
     // const coworkerDepartmentIds = await findAllCoworkerDepartmentIds(clientCompanyId, userFromToken.id)
     // whereFilter = {
@@ -198,7 +197,7 @@ async function findAllUsersByPermission(
   }
   if (userFromToken.role === Role.CLIENT) {
     if (!clientCompanyId) {
-      throw new Error('Client companyId is required!')
+      throw { statusCode: 400, message: 'Client companyId is required!' }
     }
     // const clientsDepartmentIds = await findAllClientDepartmentIds(clientCompanyId, userFromToken.id)
     // whereFilter = {id: { not: userFromToken.id }, companyId: clientCompanyId };

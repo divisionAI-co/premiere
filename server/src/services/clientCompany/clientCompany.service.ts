@@ -7,7 +7,7 @@ async function createClientCompany(clientCompanyDetails: { name: string; code: s
     return await prismaClient.clientCompany.create({ data: clientCompanyDetails })
   } catch (error) {
     console.error(error)
-    throw new Error('Name and code should be unique')
+    throw { statusCode: 400, message: 'Name and code should be unique' }
   }
 }
 
@@ -61,7 +61,10 @@ async function findClientCompanyById(id: string, userFromToken: User) {
 async function deleteClientCompany(id: string) {
   const departmentsCount = await prismaClient.department.count({ where: { clientCompanyId: id } })
   if (departmentsCount) {
-    throw new Error('Can not delete client company which has departments in it. Please, delete all departments first.')
+    throw {
+      statusCode: 400,
+      message: 'Can not delete client company which has departments in it. Please, delete all departments first.'
+    }
   }
   return prismaClient.clientCompany.delete({ where: { id } })
 }
@@ -72,7 +75,7 @@ async function modifyClientCompany(id: string, modifiedClientCompany: { name?: s
     return await prismaClient.clientCompany.update({ where: { id }, data: modifiedClientCompany })
   } catch (error) {
     console.error(error)
-    throw new Error('Could not modify Client Company.')
+    throw { statusCode: 400, message: 'Could not modify Client Company.' }
   }
 }
 

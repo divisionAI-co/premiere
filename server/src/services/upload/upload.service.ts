@@ -46,7 +46,7 @@ async function saveFilesInStorage(files: Express.Multer.File[], entity: string, 
     return targetPaths
   } catch (error) {
     console.error(error)
-    throw new Error('Error saving files!')
+    throw { statusCode: 400, message: 'Error saving files!' }
   }
 }
 
@@ -55,11 +55,11 @@ async function saveFiles(id: string, entity: string, files: Express.Multer.File[
     return
   }
   if (!allowedEntities.includes(entity)) {
-    throw new Error('Not a valid entity')
+    throw { statusCode: 400, message: 'Not a valid entity' }
   }
   const maxFilesAllowed = entity === 'storageObjectType' ? 4 : 2
   if (files.length > maxFilesAllowed) {
-    throw new Error(`No more than ${maxFilesAllowed} files are allowed for ${entity}!`)
+    throw { statusCode: 400, message: `No more than ${maxFilesAllowed} files are allowed for ${entity}!` }
   }
   return prismaClient.$transaction(async () => {
     const targetPaths = await saveFilesInStorage(files, entity, id)

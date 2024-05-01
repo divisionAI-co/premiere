@@ -129,12 +129,12 @@ async function createPallet(palletDetails: {
     include: { pallet: true }
   })
   if (!location) {
-    throw new Error('Location not found!')
+    throw { statusCode: 404, message: 'Location not found!' }
   }
   if (location && location.pallet.length && location.coordinates !== SPECIAL_LOCATION_COORDINATES) {
-    throw new Error('Location coordinates are already used in this warehouse')
+    throw { statusCode: 400, message: 'Location coordinates are already used in this warehouse' }
   }
-  if (isNaN(Number(palletDetails.dimension))) throw new Error('Invalid dimension')
+  if (isNaN(Number(palletDetails.dimension))) throw { statusCode: 400, message: 'Invalid dimension' }
   // validateDimensions(palletDetails.dimension)
   if (!palletDetails.code) {
     palletDetails.code = generateEanCode()
@@ -142,7 +142,7 @@ async function createPallet(palletDetails: {
   //TODO: do not overwrite createdAt and code if they're sent
   if (palletDetails.createdAt) {
     if (isNaN(new Date(palletDetails.createdAt).getTime())) {
-      throw new Error('Invalid date format')
+      throw { statusCode: 400, message: 'Invalid date format' }
     }
     //TODO: 2/2/2020 is saved as 01/02/2020 23:00:00. Fix it
     palletDetails.createdAt = new Date(palletDetails.createdAt).toISOString()
@@ -154,7 +154,7 @@ async function createPallet(palletDetails: {
 async function deletePallet(id: string) {
   const pallet = await prismaClient.pallet.findFirst({ where: { id } })
   if (!pallet) {
-    throw new Error('Pallet not found.')
+    throw { statusCode: 400, message: 'Pallet not found.' }
   }
   const objectCount = await prismaClient.storageObject.count({
     where: {
@@ -162,12 +162,14 @@ async function deletePallet(id: string) {
     }
   })
   if (objectCount) {
-    throw new Error(
-      'Cannot delete the pallet. It is occupied by storage objects. Please first delete the storage objects then the pallet.'
-    )
+    throw {
+      statusCode: 400,
+      message:
+        'Cannot delete the pallet. It is occupied by storage objects. Please first delete the storage objects then the pallet.'
+    }
   }
   if (pallet.code === SPECIAL_LOCATION_COORDINATES) {
-    throw new Error('Can not delete this pallet!')
+    throw { statusCode: 400, message: 'Can not delete this pallet!' }
   }
   return prismaClient.$transaction(async () => {
     await deleteFilesInStorageForEntity('pallet', id)
@@ -179,7 +181,7 @@ async function deletePallet(id: string) {
       })
     } catch (error) {
       console.error(error)
-      throw new Error('Can not delete this pallet!')
+      throw { statusCode: 400, message: 'Can not delete this pallet!' }
     }
   })
 }
@@ -200,7 +202,7 @@ async function modifyPallet(
   //   validateDimensions(modifiedPallet.dimension)
   // }
   if (modifiedPallet.code === SPECIAL_LOCATION_COORDINATES) {
-    throw new Error('Can not modify this pallet!')
+    throw { statusCode: 400, message: 'Can not modify this pallet!' }
   }
   if (modifiedPallet.locationId) {
     const location = await prismaClient.location.findUnique({
@@ -208,7 +210,7 @@ async function modifyPallet(
       include: { pallet: true }
     })
     if (location && location.pallet.length && location.coordinates !== SPECIAL_LOCATION_COORDINATES) {
-      throw new Error('Location coordinates are already used in this warehouse')
+      throw { statusCode: 400, message: 'Location coordinates are already used in this warehouse' }
     }
     modifiedPallet.locationId = { set: modifiedPallet.locationId } as { set: string }
   }
@@ -219,7 +221,7 @@ async function modifyPallet(
     const [year, month, day] = modifiedPallet.createdAt.split('-')
     const date = new Date(`${year}-${month}-${day}`)
     if (isNaN(date.getTime())) {
-      throw new Error('Invalid date format')
+      throw { statusCode: 400, message: 'Invalid date format' }
     }
     modifiedPallet.createdAt = date.toISOString()
   }
@@ -249,7 +251,7 @@ async function modifyPallet(
       })
     } catch (error) {
       console.error(error)
-      throw new Error('Could not modify pallet')
+      throw { statusCode: 400, message: 'Could not modify pallet' }
     }
   })
 }

@@ -2,7 +2,6 @@ import { Role, State, User } from '@prisma/client'
 import prismaClient from '../../../prisma/client'
 import { deleteFilesInStorageForEntity, getBase64FilesInStorageForEntity, removeUndefined } from '@/utils'
 import fs from 'fs/promises'
-import { randomUUID } from 'crypto'
 
 async function findAllStorageObjects(
   userFromToken: User,
@@ -77,7 +76,7 @@ async function deleteStorageObjectById(id: string) {
       return prismaClient.storageObject.delete({ where: { id } })
     } catch (error) {
       console.error(error)
-      throw new Error('Could not delete storage object')
+      throw { statusCode: 400, message: 'Could not delete storage object' }
     }
   })
 }
@@ -123,7 +122,7 @@ async function modifyStorageObject(
       })
     } catch (error) {
       console.error(error)
-      throw new Error('Could not modify Storage Object')
+      throw { statusCode: 400, message: 'Could not modify Storage Object' }
     }
   })
 }
@@ -152,31 +151,31 @@ async function createStorageObject(storageObject: {
     !storageObject.departmentId ||
     !storageObject.storageObjectTypeId
   ) {
-    throw new Error('Missing required fields')
+    throw { statusCode: 400, message: 'Missing required fields' }
   }
   const department = await prismaClient.department.findUnique({ where: { id: storageObject.departmentId } })
   if (!department) {
-    throw new Error('Department with this id does not exists!')
+    throw { statusCode: 404, message: 'Department with this id does not exists!' }
   }
   const storageObjectType = await prismaClient.storageObjectType.findUnique({
     where: { id: storageObject.storageObjectTypeId }
   })
   if (!storageObjectType) {
-    throw new Error('Storage ObjectType with this id does not exists!')
+    throw { statusCode: 404, message: 'Storage ObjectType with this id does not exists!' }
   }
   const pallet = await prismaClient.pallet.findUnique({ where: { id: storageObject.palletId } })
   if (!pallet) {
-    throw new Error('Pallet with this id does not exists!')
+    throw { statusCode: 404, message: 'Pallet with this id does not exists!' }
   }
   if (pallet.isOccupiedBySingleObject && (await prismaClient.storageObject.count({ where: { palletId: pallet.id } }))) {
-    throw new Error('This pallet can be used by only one storage object!')
+    throw { statusCode: 400, message: 'This pallet can be used by only one storage object!' }
   }
   try {
     removeUndefined(storageObject)
     return await prismaClient.storageObject.create({ data: { ...storageObject } })
   } catch (error) {
     console.error(error)
-    throw new Error('Could not create Storage Object')
+    throw { statusCode: 400, message: 'Could not create Storage Object' }
   }
 }
 
