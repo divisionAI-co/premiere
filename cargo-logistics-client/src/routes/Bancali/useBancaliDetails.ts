@@ -4,78 +4,80 @@ import { EnqueueSnackbar } from "notistack";
 import { useState } from "react";
 
 const useBancaliDetails = (id, enqueueSnackbar: EnqueueSnackbar) => {
+  const [totalPages, setTotalPages] = useState(1);
 
-    const [totalPages, setTotalPages] = useState(1);
+  const [pageNumber, setPageNumber] = useState(1);
+  const [articlesPerPage, setArticlesPerPage] = useState(10);
 
-    const [pageNumber, setPageNumber] = useState(1)
-    const [articlesPerPage, setArticlesPerPage] = useState(10)
+  const {
+    data: typesWithObjects,
+    refetch: refetchObjects,
+    isFetching: isLoadingObjects,
+    error: errorFetchingObjects,
+  } = useQuery({
+    queryKey: ["objects", articlesPerPage, pageNumber],
+    queryFn: async () => {
+      try {
+        const res = await axios.get(
+          `${process.env.REACT_URI}/api/pallets/${id}`,
+          {
+            params: {
+              page: pageNumber,
+              pageSize: articlesPerPage,
+            },
+          }
+        );
 
+        setTotalPages(res?.data?.totalPages);
 
-    const { data: typesWithObjects, refetch: refetchObjects, isFetching: isLoadingObjects, error: errorFetchingObjects } = useQuery({
-        queryKey: ["objects", articlesPerPage, pageNumber],
-        queryFn: async () => {
-            try {
-                const res = await axios.get(
-                    `${process.env.REACT_URI}/api/pallets/${id}`,
-                    {
-                        params: {
-                            page: pageNumber,
-                            pageSize: articlesPerPage,
-                        },
-                    }
-                );
+        return (
+          res?.data?.data?.map((el) => {
+            return {
+              label: el?.name,
+              id: el?.id,
+              eanCode: el?.eanCode,
+              dimensions: el?.dimensions,
+              description: el?.description,
+              quantityType: el?.quantityType,
+              storageObjects: el?.storageObject,
+              image: `data:image/png;base64,${el?.file?.[0]?.content}`,
+            };
+          }) || []
+        );
+      } catch (error) {
+        enqueueSnackbar(
+          // @ts-expect-error-error
+          (error?.response?.data || error?.message || "Something went wrong") +
+            ` | Trying to get objects`,
+          {
+            variant: "error",
+          }
+        );
+        return error;
+      }
+    },
+  });
 
-                setTotalPages(res?.data?.totalPages)
+  return {
+    // Objects data
+    typesWithObjects,
 
-                const mappedResponse = Array.isArray(res?.data?.data) && res?.data?.data?.map(el => {
-                    return {
-                        label: el?.name,
-                        id: el?.id,
-                        eanCode: el?.eanCode,
-                        dimensions: el?.dimensions,
-                        description: el?.description,
-                        quantityType: el?.quantityType,
-                        storageObjects: el?.storageObject
-                    }
-                })
+    // Pagination
+    totalPages,
+    pageNumber,
+    articlesPerPage,
+    setPageNumber,
+    setArticlesPerPage,
 
-                return mappedResponse
-            } catch (error) {
-                enqueueSnackbar(
-                    // @ts-expect-error-error
-                    (error?.response?.data || error?.message || "Something went wrong") +
-                    ` | Trying to get objects`,
-                    {
-                        variant: "error",
-                    }
-                );
-                return error
-            }
-        },
-    });
+    // Loading
+    isLoadingObjects,
 
-    return {
-        // Objects data
-        typesWithObjects,
+    // Error
+    errorFetchingObjects,
 
-        // Pagination
-        totalPages,
-        pageNumber,
-        articlesPerPage,
-        setPageNumber,
-        setArticlesPerPage,
+    // Refetch
+    refetchObjects,
+  };
+};
 
-        // Loading
-        isLoadingObjects,
-
-        // Error
-        errorFetchingObjects,
-
-        // Refetch
-        refetchObjects
-    };
-
-
-}
-
-export default useBancaliDetails
+export default useBancaliDetails;

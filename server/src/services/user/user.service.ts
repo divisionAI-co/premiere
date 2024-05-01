@@ -2,12 +2,15 @@ import prismaClient from '../../../prisma/client'
 import { Role, User } from '@prisma/client'
 import {
   exclude,
-  findAllClientDepartmentIds,
-  findAllCoworkerDepartmentIds, sendEmailToCreatedUser,
+  findAllCoworkerDepartmentIds,
+  generate24hTime,
+  sendEmailToCreatedUser,
   validateUserDataOnCreation,
   validateUserDataOnEditing
 } from './user.utils'
 import { HARDCODED_PERMANENT_ADMIN_USERNAME, hashPassword, removeUndefined } from '@/utils'
+// @ts-expect-error-no-types
+import cryptoToken from 'crypto-token'
 
 async function findUserByUsername(username: string) {
   return prismaClient.user.findUnique({ where: { username } })
@@ -34,7 +37,7 @@ async function createUser(userData: {
     username: string
     email: string
     password: string
-    role: Role,
+    role: Role
     companyId: string
     department?: { connect: { id: string }[] }
     company?: { connect: { id: string }[] }
@@ -45,6 +48,12 @@ async function createUser(userData: {
     companyId: userData.companyId ? userData.companyId : 'premiere',
     role: Role[userData.role as Role]
   }
+
+  if (userData.role === Role.ADMIN || userData.role === Role.COWORKER) {
+    // @ts-expect-error-error
+    delete userCreateData.password
+  }
+
   if (userData.departmentIds) {
     userCreateData.department = {
       connect: userData.departmentIds.map((id) => ({ id }))
@@ -58,7 +67,23 @@ async function createUser(userData: {
   const user = await prismaClient.user.create({
     data: userCreateData
   })
-  await sendEmailToCreatedUser(user)
+
+  if (userData.role === Role.ADMIN || userData.role === Role.COWORKER) {
+    // Create token and send in email
+
+    const generatedToken = cryptoToken(20)
+
+    const accountConfirmation = await prismaClient.accountConfirmation.create({
+      data: {
+        userId: user.id,
+        token: generatedToken,
+        expiryDate: generate24hTime()
+      }
+    })
+
+    await sendEmailToCreatedUser(user, accountConfirmation.token)
+  }
+
   return exclude(user, ['password'])
 }
 
@@ -165,11 +190,11 @@ async function findAllUsersByPermission(
     if (!clientCompanyId) {
       throw new Error('Client companyId is required!')
     }
-    const coworkerDepartmentIds = await findAllCoworkerDepartmentIds(clientCompanyId, userFromToken.id)
-    whereFilter = {
-      id: { not: userFromToken.id },
-      companyId: clientCompanyId
-    }
+    // const coworkerDepartmentIds = await findAllCoworkerDepartmentIds(clientCompanyId, userFromToken.id)
+    // whereFilter = {
+    //   id: { not: userFromToken.id },
+    //   companyId: clientCompanyId
+    // }
   }
   if (userFromToken.role === Role.CLIENT) {
     if (!clientCompanyId) {

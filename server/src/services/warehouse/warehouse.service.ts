@@ -108,7 +108,7 @@ async function modifyWarehouse(id: string, dataWarehouse: WarehouseType) {
   if (await prismaClient.warehouse.count({ where: { name: dataWarehouse.name, id: { not: id } } })) {
     throw new Error('Warehouse with this name already exists. Please, try a new name!')
   }
-  removeUndefined(dataWarehouse);
+  removeUndefined(dataWarehouse)
   return prismaClient.warehouse.update({
     where: { id },
     data: { ...dataWarehouse }

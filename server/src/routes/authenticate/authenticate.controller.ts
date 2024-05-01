@@ -14,8 +14,11 @@ authRouter.post('/authenticate', async (req: Request, res: Response, next: NextF
     if (!user) {
       return res.status(400).json(`Either the username or password is not correct!`)
     }
-    if (!(await isValidPassword(password, user.password))) {
+    if (!(await isValidPassword(password, user.password!))) {
       return res.status(400).json(`Either the username or password is not correct!`)
+    }
+    if (!user.isUserActive) {
+      return res.status(400).json('Check if user exists or should be activated')
     }
     const token = createJwtToken({
       userId: user.id,
