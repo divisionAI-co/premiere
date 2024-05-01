@@ -85,8 +85,8 @@ userRouter.patch(
 
 userRouter.post('/users/add', permissionMiddleware, async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { username, email, password, role, departmentIds, clientCompanyIds } = req.body
-    res.status(201).json(await createUser({ username, email, password, role, departmentIds, clientCompanyIds }))
+    const { username, email, password, role, departmentIds, clientCompanyIds, companyId } = req.body
+    res.status(201).json(await createUser({ username, email, password, role, departmentIds, clientCompanyIds, companyId }))
   } catch (error) {
     next(error)
   }

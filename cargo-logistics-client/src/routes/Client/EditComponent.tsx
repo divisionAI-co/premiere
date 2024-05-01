@@ -130,7 +130,7 @@ const EditComponent = ({
 
                   <div className="flex flex-col items-start text-blue">
                     <p>{item[inputs[0]?.name]}</p>
-                    <p> {item?.departments && item.departments.join(",")}</p>
+                    <p> {item?.departments?.map(item => item.label).join(', ')}</p>
                   </div>
                 </div>
               </BulletListItem>
