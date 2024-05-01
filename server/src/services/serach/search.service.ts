@@ -8,7 +8,7 @@ export async function search(
     departmentId?: string[] | string
     warehouseId?: string[] | string
     name?: string
-    flag?: boolean
+    flag?: string
   },
   pagination: {
     page: number
@@ -51,7 +51,7 @@ export async function search(
   let flagQuery = {}
   if (searchDetails.flag !== undefined) {
     flagQuery = {
-      storageObject: { some: { flag: searchDetails.flag } }
+      storageObject: { some: { flag: JSON.parse(searchDetails.flag) } }
     }
   }
   let permissionConstraint = {}
@@ -78,6 +78,8 @@ export async function search(
       }
     }
   }
+
+  console.log(flagQuery, 'flagQuery')
   const whereFilter = {
     AND: [
       { ...clientCompanyQuery },
@@ -94,6 +96,7 @@ export async function search(
     where: whereFilter,
     include: { storageObject: true }
   })
+
   const totalCount = await prismaClient.storageObjectType.count({ where: whereFilter })
   const totalPages = Math.ceil(totalCount / pagination.pageSize)
   return { totalPages, currentPage: pagination.page, data: storageObjectTypes }

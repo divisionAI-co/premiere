@@ -17,7 +17,7 @@ searchRouter.get('/search', async (req: ExtendedRequest, res: Response, next: Ne
       departmentId?: string[] | string
       warehouseId?: string[] | string
       name?: string
-      flag?: boolean
+      flag?: string
     } = req.query
     const page = parseInt(req.query.page as string, 10) || 1
     const pageSize = parseInt(req.query.pageSize as string, 10) || 10
