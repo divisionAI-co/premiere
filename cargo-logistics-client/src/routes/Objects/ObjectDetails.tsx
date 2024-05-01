@@ -430,6 +430,18 @@ const ObjectDetails = () => {
                       </div>
                     );
                   }
+                  if (item == "flag") {
+                    return (<div className="flex items-start">
+                      <div className="basis-1/2 flex justify-start font-bold">
+                        {item.toUpperCase()} :
+                      </div>
+                      <div className="basis-1/2 flex justify-start">
+                        {
+                           selectedObject.flag ? "true" : "false"
+                        }
+                      </div>
+                    </div>)
+                  }
                   if (item == "department") return;
                   return (
                     <div className="flex items-start">

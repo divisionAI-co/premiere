@@ -82,7 +82,7 @@ const CheckboxOptions: React.FC<CheckBoxOptionsProps> = ({
             checked={
               Array.isArray(selectedValues) &&
               selectedValues &&
-              selectedValues?.findIndex((item) => item.value == option.value) !=
+              selectedValues?.findIndex((item) => item?.value == option.value) !=
                 -1
             }
             onChange={() => handleCheckboxChange(option)}

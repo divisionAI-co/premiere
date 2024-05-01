@@ -2,6 +2,7 @@ import { Role, State, User } from '@prisma/client'
 import prismaClient from '../../../prisma/client'
 import { deleteFilesInStorageForEntity, getBase64FilesInStorageForEntity, removeUndefined } from '@/utils'
 import fs from 'fs/promises'
+import { randomUUID } from 'crypto'
 
 async function findAllStorageObjects(
   userFromToken: User,
@@ -139,6 +140,9 @@ async function createStorageObject(storageObject: {
   departmentId: string
   storageObjectTypeId: string
 }) {
+  if (!storageObject.name) {
+    storageObject.name = randomUUID()
+  }  
   if (
     !storageObject.name ||
     !storageObject.quantity ||
