@@ -111,7 +111,7 @@ async function modifyWarehouse(id: string, dataWarehouse: WarehouseType) {
   removeUndefined(dataWarehouse);
   return prismaClient.warehouse.update({
     where: { id },
-    data: {...dataWarehouse}
+    data: { ...dataWarehouse }
   })
 }
 
@@ -135,13 +135,13 @@ async function deleteWarehouse(warehouseId: string) {
 }
 
 type WarehouseType = {
-  name: string;
-  clientCompanyId?: string;
-  streetName?: string;
-  postCode?: string;
-  locality?: string;
-  province?: string;
-  country?: string;
+  name: string
+  clientCompanyId?: string
+  streetName?: string
+  postCode?: string
+  locality?: string
+  province?: string
+  country?: string
 }
 
 async function createWarehouse(warehouseDetails: WarehouseType) {

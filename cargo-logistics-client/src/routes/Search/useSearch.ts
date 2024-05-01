@@ -7,7 +7,6 @@ import { SearchResults as SearchResultsEnum } from "../../enum";
 import { EnqueueSnackbar } from "notistack";
 
 const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
-
     const [totalPages, setTotalPages] = useState(1);
 
     const [pageNumber, setPageNumber] = useState(1);
@@ -84,46 +83,104 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
         }
     }, [pageNumber, articlesPerPage]);
 
-    const queryEndpoints = [{
-        endpoint: '/clientCompanies',
-        params: {}
-    },
-    {
-        endpoint: '/warehouses',
-        params: {}
-    },
-    ]
+    const queryEndpoints = [
+        {
+            endpoint: "/clientCompanies",
+            params: {},
+        },
+        {
+            endpoint: "/warehouses",
+            params: {},
+        },
+    ];
 
     const results = useQueries({
         queries: queryEndpoints?.map((el, ind) => ({
-            queryKey: ['criteria', ind],
+            queryKey: ["criteria", ind],
             queryFn: async () => {
-                const res = await axios.get(`${process.env.REACT_URI}/api${el.endpoint}`, {
-                    params: el.params
-                })
+                const res = await axios.get(
+                    `${process.env.REACT_URI}/api${el.endpoint}`,
+                    {
+                        params: el.params,
+                    }
+                );
 
-                return res.data
+                return res.data;
             },
         })),
-    })
+    });
 
     const { data: departments } = useQuery({
-        queryKey: ['departments', searchCriteria.clients.values],
+        queryKey: ["departments", searchCriteria.clients],
         queryFn: async () => {
-            const res = await axios.get(`${process.env.REACT_URI}/api/departments?companyClientId=${results[0].data?.data?.[0].id}}`, {
+            if (searchCriteria.clients?.length <= 0) {
+                return [];
+            }
 
-                params: {
+            // Create an array of promises for each axios request
+            const axiosPromises = searchCriteria.clients.map(async el => {
+                const res = await axios.get(`${process.env.REACT_URI}/api/departments`, {
+                    params: {
+                        clientCompanyId: el.value,
+                    },
+                });
 
-                    companyClientId: results[0].data?.data?.[0].id
-                }
-            },
-            )
+                const mapped = res.data?.data?.map(el => ({
+                    ...el,
+                    label: el.name,
+                    value: el.id
+                }));
 
-            return res.data
-        }
-    })
+                return mapped;
+            });
 
-    console.log(departments, 'departmetns')
+            // Wait for all promises to resolve
+            const mappedResponses = await Promise.all(axiosPromises);
+
+            // Flatten the array of responses
+            const flattenedResponse = mappedResponses.flat();
+
+            console.log(flattenedResponse, 'flattened response');
+
+            return flattenedResponse;
+        },
+    });
+
+
+    const { data: clientWarehouses } = useQuery({
+        queryKey: ["clientWarehouses", searchCriteria.clients],
+        queryFn: async () => {
+            if (searchCriteria.clients?.length <= 0) {
+                return [];
+            }
+
+            // Create an array of promises for each axios request
+            const axiosPromises = searchCriteria.clients.map(async el => {
+                const res = await axios.get(`${process.env.REACT_URI}/api/warehouses`, {
+                    params: {
+                        clientCompanyId: el.value,
+                    },
+                });
+
+                const mapped = res.data?.data?.map(el => ({
+                    ...el,
+                    label: el.name,
+                    value: el.id
+                }));
+
+                return mapped;
+            });
+
+            // Wait for all promises to resolve
+            const mappedResponses = await Promise.all(axiosPromises);
+
+            // Flatten the array of responses
+            const flattenedResponse = mappedResponses.flat();
+
+            return flattenedResponse;
+        },
+    });
+
 
     const searchInputs = [
         {
@@ -148,40 +205,41 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
         {
             tile: "CLIENTE",
             fieldName: "clients",
-            options: addTuttiOption(results[0].data?.data)?.map(el => ({ label: el.label ?? el.name, value: el.value ?? el.id })) || [],
+            options:
+                addTuttiOption(results[0].data?.data)?.map((el) => ({
+                    label: el.label ?? el.name,
+                    value: el.value ?? el.id,
+                })) || [],
         },
         {
             tile: "Dipartimento",
             fieldName: "departments",
-            options: addTuttiOption(results[1].data?.data)?.map(el => ({ label: el.label ?? el.name, value: el.value ?? el.id })) || [],
+            options:
+                addTuttiOption(departments)?.map(el => ({
+                    label: el.label ?? el.name,
+                    value: el.value ?? el.id
+                })) || []
         },
         {
             tile: "MAGAZZINI PREMIERE",
             fieldName: "premiere_magazines",
-            options: addTuttiOption(results[1]?.data?.data)?.map(el => ({ label: el.label ?? el.name, value: el.value ?? el.id })) || []
+            options:
+                addTuttiOption(results[1]?.data?.data)?.map((el) => ({
+                    label: el.label ?? el.name,
+                    value: el.value ?? el.id,
+                })) || [],
         },
         {
             tile: "MAGAZZINI CLIENTE",
             fieldName: "clients_magazines",
-            options: [
-                {
-                    label: "Tutti",
-                    value: "all",
-                    shouldSelectAll: true,
-                },
-                {
-                    label: "Nessuno",
-                    value: "magazzini_id",
-                },
-                {
-                    label: "Milano 2",
-                    value: "magazzini_id",
-                },
-            ],
+            options:
+                addTuttiOption(clientWarehouses)?.map(el => ({
+                    label: el.label ?? el.name,
+                    value: el.value ?? el.id
+                })) || []
         },
     ];
     return {
-
         isSearching,
         searchError,
 
@@ -196,8 +254,7 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
         searchInputs,
 
         search,
+    };
+};
 
-    }
-}
-
-export default useSearch
+export default useSearch;

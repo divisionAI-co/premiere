@@ -142,7 +142,7 @@ async function findAllLocations(
 }
 
 async function createLocation(locationDetails: { coordinates: string; warehouseId: string; note: string }) {
-  await validateLocationDetails(locationDetails, 'create')
+  await validateLocationDetails(locationDetails)
   return prismaClient.location.create({ data: locationDetails })
 }
 
@@ -175,16 +175,30 @@ async function deleteLocation(id: string) {
   })
 }
 
-async function modifyLocation(id: string, locationDetails: { coordinates: string; note: string; fileIds: string[] }) {
+async function modifyLocation(
+  id: string,
+  locationDetails: {
+    coordinates?: string
+    note?: string
+    fileIds?: string[]
+  }
+) {
   const location = await prismaClient.location.findUnique({ where: { id } })
   if (!location) {
     throw new Error('Location not found.')
   }
 
-  await validateLocationDetails(
-    { coordinates: locationDetails.coordinates, warehouseId: location.warehouseId },
-    'update'
-  )
+  if (location.coordinates === SPECIAL_LOCATION_COORDINATES) {
+    throw new Error('Can not modify this location!')
+  }
+
+  if (locationDetails.coordinates) {
+    await validateLocationDetails({
+      existingLocationId: id,
+      coordinates: locationDetails.coordinates,
+      warehouseId: location.warehouseId
+    })
+  }
   return prismaClient.$transaction(async () => {
     let fileQuery = {}
     if (locationDetails.fileIds) {
@@ -207,7 +221,6 @@ async function modifyLocation(id: string, locationDetails: { coordinates: string
     }
 
     if (locationDetails.fileIds) {
-      // @ts-expect-error-err
       delete locationDetails.fileIds
     }
 

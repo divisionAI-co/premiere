@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import Input from "../../components/core/Input";
 import QuickActions from "../../components/QuickActions";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
@@ -14,7 +14,11 @@ import FilesViewer from "../../components/core/FilesViewer";
 import FlagSmall from "../../assets/FlagSmall.png";
 
 const MagazineDetails = () => {
-  const { magazziniId } = useParams();
+  const params = useParams();
+
+  console.log(params, "paramosss");
+
+  const { magazziniId } = params;
 
   const { tabs } = useContext(Context);
 
@@ -53,6 +57,10 @@ const MagazineDetails = () => {
     handleFileChanges,
   } = useMagazineDetails(enqueueSnackbar, magazziniId);
 
+  const location = useLocation();
+  const queryParams = new URLSearchParams(location.search);
+  const magazineName = queryParams.get("magazineName");
+
   if (isLoadingDetails) {
     return <MagazineDetailsShimmering />;
   }
@@ -82,7 +90,7 @@ const MagazineDetails = () => {
       <div className="ml-xl">
         {/* Title */}
         <h1 className="flex page-title text-2xl my-4">
-          Magazzino {magazziniId}
+          Magazzino {magazineName ?? ""}
         </h1>
 
         {/* Separate in screen in 2 parts */}
