@@ -223,7 +223,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
           `${process.env.REACT_URI}/api/clientCompanies`
         );
 
-        return res?.data?.data.map(
+        return Array.isArray(res?.data?.data) && res?.data?.data?.map(
           (item: { id: string; code: string; name: string }) => {
             return { code: item.code, label: item.name, value: item.id };
           }
@@ -259,7 +259,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
           }
         );
 
-        return res?.data?.data?.map((it) => ({
+        return Array.isArray(res?.data?.data) && res?.data?.data?.map((it) => ({
           label: it.name,
           value: it.id,
         }));
@@ -283,7 +283,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
       try {
         const res = await axios.get(`${process.env.REACT_URI}/api/warehouses`);
 
-        return res?.data?.data?.map((it) => ({
+        return Array.isArray(res?.data?.data) && res?.data?.data?.map((it) => ({
           label: it.name,
           value: it.id,
         }));
@@ -314,7 +314,7 @@ const useObjectDetails = (id: string, enqueueSnackbar: EnqueueSnackbar, navigate
           },
         });
 
-        return res?.data?.data?.map((it) => ({
+        return Array.isArray(res?.data?.data) && res?.data?.data?.map((it) => ({
           label: it.code,
           value: it.id,
         }));

@@ -103,7 +103,7 @@ const Bancali = () => {
           },
         });
 
-        const mappedResponse = res?.data?.data?.map((item) => {
+        const mappedResponse = Array.isArray(res?.data?.data) && res?.data?.data?.map((item) => {
           return {
             date: formatDate(item?.createdAt),
             aisle: item?.coordinates.split("-")[0],
@@ -311,17 +311,25 @@ const Bancali = () => {
                                       className="width-6 h-6 border"
                                     />
                                   ) : it.key === "note" ? (
-                                    <img
-                                      src={noteImg}
-                                      alt=""
-                                      width={15}
-                                      height={15}
-                                      className="w-6 h-6 border"
-                                      data-tip={row[it.key]}
-                                      title={row[it.key]}
-                                    />
+                                    row.note ? (
+                                      <img
+                                        src={noteImg}
+                                        alt=""
+                                        width={15}
+                                        height={15}
+                                        className="w-6 h-6 border"
+                                        data-tip={row[it.key]}
+                                        title={row[it.key]}
+                                      />
+                                    ) : (
+                                      <div></div>
+                                    )
                                   ) : it.key === "entryDate" ? (
                                     <>{row[it.key]}</>
+                                  ) : it.key === "position" ? (
+                                    <div>
+                                      {`${row?.aisle}-${row?.post}-${row?.position}`}
+                                    </div>
                                   ) : (
                                     <>
                                       {it?.key2

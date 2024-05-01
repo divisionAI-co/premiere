@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import Input from "../../components/core/Input";
 import QuickActions from "../../components/QuickActions";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
@@ -14,7 +14,11 @@ import FilesViewer from "../../components/core/FilesViewer";
 import FlagSmall from "../../assets/FlagSmall.png";
 
 const MagazineDetails = () => {
-  const { magazziniId } = useParams();
+  const params = useParams();
+
+  console.log(params, "paramosss");
+
+  const { magazziniId } = params;
 
   const { tabs } = useContext(Context);
 
@@ -30,6 +34,7 @@ const MagazineDetails = () => {
 
     showInputs,
     setShowInputs,
+    isModifying,
 
     formFields,
     editFields,
@@ -51,6 +56,10 @@ const MagazineDetails = () => {
 
     handleFileChanges,
   } = useMagazineDetails(enqueueSnackbar, magazziniId);
+
+  const location = useLocation();
+  const queryParams = new URLSearchParams(location.search);
+  const magazineName = queryParams.get("magazineName");
 
   if (isLoadingDetails) {
     return <MagazineDetailsShimmering />;
@@ -81,7 +90,7 @@ const MagazineDetails = () => {
       <div className="ml-xl">
         {/* Title */}
         <h1 className="flex page-title text-2xl my-4">
-          Magazzino {magazziniId}
+          Magazzino {magazineName ?? ""}
         </h1>
 
         {/* Separate in screen in 2 parts */}
@@ -164,9 +173,11 @@ const MagazineDetails = () => {
           {(selectedRow?.toString() || showInputs) && (
             <div>
               <h2 className="w-fit text-xl my-8">
-                {formFields?.code
+                {showInputs
+                  ? "Nuove Posizione"
+                  : positions[selectedRow]?.code
                   ? positions[selectedRow]?.code
-                  : "Nuove Posizione"}
+                  : ""}
               </h2>
 
               <div>
@@ -218,7 +229,7 @@ const MagazineDetails = () => {
                       setShowInputs(false);
                     }}
                     onSave={() => {
-                      if (selectedRow?.toString()) {
+                      if (selectedRow?.toString() && isModifying) {
                         editPosition(positions[selectedRow!]?.id);
                         return;
                       }

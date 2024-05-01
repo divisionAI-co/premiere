@@ -177,7 +177,7 @@ const Objects = () => {
                                               >
                                                 {it.key === "isFlagged" ? (
                                                   <img
-                                                    src={FlagSmall}
+                                                    // src={FlagSmall}
                                                     src={
                                                       row.flag
                                                         ? FlagSelected

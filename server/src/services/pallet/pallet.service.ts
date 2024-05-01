@@ -197,6 +197,9 @@ async function modifyPallet(
   if (modifiedPallet.dimension) {
     validateDimensions(modifiedPallet.dimension)
   }
+  if (modifiedPallet.code === SPECIAL_LOCATION_COORDINATES) {
+    throw new Error('Can not modify this pallet!')
+  }
   if (modifiedPallet.locationId) {
     const location = await prismaClient.location.findUnique({
       where: { id: modifiedPallet.locationId as string },

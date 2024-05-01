@@ -100,96 +100,100 @@ const Magazines = () => {
         <h1 className="flex page-title text-2xl my-4">Magazzini Premiere</h1>
 
         <div className="w-fit">
-            {/* New Magazine */}
-            {showNewMagazineForm && (
-              <div className="my-8">
-                <Input
-                  label={"Nome Magazzino"}
-                  inputName={"Nome Magazzino"}
-                  type="text"
-                  value={newMagazineInfo}
-                  onChange={(e) => {
-                    setNewMagazineInfo(e.target.value);
-                  }}
-                />
-                {/* Buttons */}
-                <SaveCancelButtons
-                  onCancel={() => {
-                    setShowNewMagazineForm(false);
-                  }}
-                  onSave={addNewMagazine}
-                />
-              </div>
-            )}
+          {/* New Magazine */}
+          {showNewMagazineForm && (
+            <div className="my-8">
+              <Input
+                label={"Nome Magazzino"}
+                inputName={"Nome Magazzino"}
+                type="text"
+                value={newMagazineInfo}
+                onChange={(e) => {
+                  setNewMagazineInfo(e.target.value);
+                }}
+              />
+              {/* Buttons */}
+              <SaveCancelButtons
+                onCancel={() => {
+                  setShowNewMagazineForm(false);
+                }}
+                onSave={addNewMagazine}
+              />
+            </div>
+          )}
 
-            {/* List of magazines */}
-            <div className="flex flex-col">
-              {Array.isArray(magazines) &&
-                list?.map((magazine: MagazineType, ind: number) => {
-                  return (
-                    <div
-                      key={`unique_magazines_${ind}`}
-                      className="w-fit"
-                      draggable
-                      onDragStart={(e) => handleDragStart(e, ind)}
-                    >
-                      <div>
-                        <BulletListItem>
-                            <div className="flex flex-row">
-                              {showEditingTools && (
-                                <div className="flex flex-row gap-2 mr-2">
-                                  <img
-                                    draggable={false}
-                                    onDragOver={handleDragOver}
-                                    onDrop={handleDrop}
-                                    data-index={ind}
-                                    src={HandleIcon}
-                                    alt="Handle Icon"
-                                    className="w-[21px] cursor-pointer"
-                                  />
-                                  <img
-                                    src={EditIcon}
-                                    alt="Edit Icon"
-                                    className="w-[21px] cursor-pointer"
-                                    onClick={() => {
-                                      setEditMagazineInfo(magazine.label);
-                                      setShowEditMagazine({ status: true, row: ind });
-                                    }}
-                                  />
-                                  <img
-                                    src={MinusIcon}
-                                    alt="Minus Icon"
-                                    className="w-[21px] cursor-pointer"
-                                    onClick={() => {
-                                      setShowConfirmationModal?.({
-                                        status: true,
-                                        type: "error",
-                                        text: `Non puoi cancellare ${magazine.label}?`,
-                                        onContinue: () => {
-                                          deleteMagazine(magazine.id.toString());
-                                        },
-                                        onCancel: () => {
-                                          setShowEditMagazine((prev) => ({
-                                            ...prev,
-                                            status: false,
-                                          }));
-                                        },
-                                      });
-                                    }}
-                                  />
-                                </div>
-                              )}
-
-                              <Link
-                                to={`/magazzini/${magazine.id}`}
-                                className="text-blue"
-                              >
-                                {magazine.label}
-                              </Link>
+          {/* List of magazines */}
+          <div className="flex flex-col">
+            {Array.isArray(magazines) &&
+              list?.map((magazine: MagazineType, ind: number) => {
+                return (
+                  <div
+                    key={`unique_magazines_${ind}`}
+                    className="w-fit"
+                    draggable
+                    onDragStart={(e) => handleDragStart(e, ind)}
+                  >
+                    <div>
+                      <BulletListItem>
+                        <div className="flex flex-row">
+                          {showEditingTools && (
+                            <div className="flex flex-row gap-2 mr-2">
+                              <img
+                                draggable={false}
+                                onDragOver={handleDragOver}
+                                onDrop={handleDrop}
+                                data-index={ind}
+                                src={HandleIcon}
+                                alt="Handle Icon"
+                                className="w-[21px] cursor-pointer"
+                              />
+                              <img
+                                src={EditIcon}
+                                alt="Edit Icon"
+                                className="w-[21px] cursor-pointer"
+                                onClick={() => {
+                                  setEditMagazineInfo(magazine.label);
+                                  setShowEditMagazine({
+                                    status: true,
+                                    row: ind,
+                                  });
+                                }}
+                              />
+                              <img
+                                src={MinusIcon}
+                                alt="Minus Icon"
+                                className="w-[21px] cursor-pointer"
+                                onClick={() => {
+                                  setShowConfirmationModal?.({
+                                    status: true,
+                                    type: "error",
+                                    text: `Non puoi cancellare ${magazine.label}?`,
+                                    onContinue: () => {
+                                      deleteMagazine(magazine.id.toString());
+                                    },
+                                    onCancel: () => {
+                                      setShowEditMagazine((prev) => ({
+                                        ...prev,
+                                        status: false,
+                                      }));
+                                    },
+                                  });
+                                }}
+                              />
                             </div>
-                        </BulletListItem>
+                          )}
 
-                        {showEditMagazine.status && showEditMagazine.row === ind && (
+                          <Link
+                            to={`/magazzini/${magazine.id}?magazineName=${magazine.label}`}
+                            className="text-blue"
+                          >
+                            {magazine.label}
+                          </Link>
+                        </div>
+                      </BulletListItem>
+
+                      {showEditMagazine.status &&
+                        showEditMagazine.row === ind && (
                           <div className="my-8">
                             <Input
                               label={"Nome Magazzino"}
@@ -216,11 +220,11 @@ const Magazines = () => {
                             />
                           </div>
                         )}
-                      </div>
                     </div>
-                  );
-                })}
-            </div>
+                  </div>
+                );
+              })}
+          </div>
         </div>
       </div>
     </div>

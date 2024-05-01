@@ -22,10 +22,11 @@ function isValidCoordinate(coordinate: string) {
   return !(second.includes('*') && !third.includes('*'))
 }
 
-export async function validateLocationDetails(
-  locationDetails: { coordinates: string; warehouseId: string },
-  state: 'create' | 'update'
-) {
+export async function validateLocationDetails(locationDetails: {
+  existingLocationId?: string
+  coordinates: string
+  warehouseId: string
+}) {
   if (!isValidCoordinate(locationDetails.coordinates)) {
     throw new Error('Invalid coordinates!')
   }
@@ -33,10 +34,17 @@ export async function validateLocationDetails(
   if (!warehouse) {
     throw new Error('Warehouse not found.')
   }
-  if (state === 'update') {
-    return
+  let skipExistingLocation = {}
+  if (locationDetails.existingLocationId) {
+    skipExistingLocation = { id: { not: locationDetails.existingLocationId } }
   }
-  const numberOfLocations = await prismaClient.location.count({ where: locationDetails })
+  const numberOfLocations = await prismaClient.location.count({
+    where: {
+      coordinates: locationDetails.coordinates,
+      warehouseId: locationDetails.warehouseId,
+      ...skipExistingLocation
+    }
+  })
   if (numberOfLocations) {
     throw new Error('Location coordinates are already used in this warehouse')
   }
