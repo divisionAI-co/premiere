@@ -323,6 +323,7 @@ const ObjectDetails = () => {
                   }));
                 }}
               />
+
               {showBarCode.objectBarcode &&
                 typeDetails?.storageObjects?.[selectedObject.index]
                   ?.eanCode && (

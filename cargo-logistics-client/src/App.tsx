@@ -20,6 +20,7 @@ import "./NetworkInterceptors";
 import ObjectDetails from "./routes/Objects/ObjectDetails";
 import { Suspense } from "react";
 import { SnackbarProvider } from "notistack";
+import Activate from "./routes/Activate";
 
 function App() {
   const router = createBrowserRouter([
@@ -69,6 +70,10 @@ function App() {
           element: <ObjectDetails />,
         },
       ],
+    },
+    {
+      path: "activateAccount/:token",
+      element: <Activate />,
     },
     {
       path: "/login",

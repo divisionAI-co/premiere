@@ -16,8 +16,6 @@ import FlagSmall from "../../assets/FlagSmall.png";
 const MagazineDetails = () => {
   const params = useParams();
 
-  console.log(params, "paramosss");
-
   const { magazziniId } = params;
 
   const { tabs } = useContext(Context);

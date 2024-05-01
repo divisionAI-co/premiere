@@ -1,9 +1,9 @@
-import { useContext, useState } from "react";
+import { useContext, useMemo, useState } from "react";
 import { FieldTypes } from "../../components/core/RenderInput";
 import useObjects from "./useObjects";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import axios from "axios";
-import { ACTION_TYPES } from "../../enum";
+import { ACTION_TYPES, QuantityType } from "../../enum";
 import { EnqueueSnackbar } from "notistack";
 import { Context } from "../../context";
 
@@ -163,12 +163,12 @@ const useObjectDetails = (
             value: selectedObject?.state,
           },
           department: {
-            label: selectedObject.department.name,
-            value: selectedObject.department.id,
+            label: selectedObject?.department?.name,
+            value: selectedObject?.department?.id,
           },
           pallet: {
-            label: selectedObject.pallet.code,
-            value: selectedObject.pallet.id,
+            label: selectedObject?.pallet?.code,
+            value: selectedObject?.pallet?.id,
           },
         });
         setShowObjectInputs(true);
@@ -873,6 +873,12 @@ const useObjectDetails = (
     },
   ];
 
+  const memoizedObjectFields = useMemo(() => {
+    return typeDetails?.quantityType?.[0].value === QuantityType.SINGLE
+      ? objectActions.filter((it) => it.label != "Separa")
+      : objectActions;
+  }, [typeDetails?.quantityType]);
+
   return {
     typeDetails,
     isLoadingTypeDetails,
@@ -881,7 +887,7 @@ const useObjectDetails = (
 
     typeActions,
     typeFields,
-    objectActions,
+    objectActions: memoizedObjectFields,
     objectFields,
     handleInputChange,
     handleDimensionChange,
