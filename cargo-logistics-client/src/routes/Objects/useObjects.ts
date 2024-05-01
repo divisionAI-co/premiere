@@ -25,7 +25,7 @@ const useObjects = (enqueueSnackbar: EnqueueSnackbar) => {
         );
 
         setTotalPages(res?.data?.totalPages)
-        const mappedResponse = res?.data?.data.map(el => {
+        const mappedResponse = Array.isArray(res?.data?.data) && res?.data?.data?.map(el => {
           return {
             label: el?.name,
             id: el?.id,

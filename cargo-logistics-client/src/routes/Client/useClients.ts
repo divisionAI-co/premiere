@@ -49,7 +49,7 @@ const useClients = (enqueueSnackbar: EnqueueSnackbar) => {
         `${process.env.REACT_URI}/api/clientCompanies`
       );
 
-      const mappedResponse = res?.data?.data?.map(
+      const mappedResponse = Array.isArray(res?.data?.data) && res?.data?.data?.map(
         (item: { id: string; code: string; name: string }) => {
           return { id: item.id, code: item.code, label: item.name };
         }

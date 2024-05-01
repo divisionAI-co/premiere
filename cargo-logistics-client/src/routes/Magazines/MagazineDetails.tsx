@@ -30,6 +30,7 @@ const MagazineDetails = () => {
 
     showInputs,
     setShowInputs,
+    isModifying,
 
     formFields,
     editFields,
@@ -164,9 +165,11 @@ const MagazineDetails = () => {
           {(selectedRow?.toString() || showInputs) && (
             <div>
               <h2 className="w-fit text-xl my-8">
-                {formFields?.code
+                {showInputs
+                  ? "Nuove Posizione"
+                  : positions[selectedRow]?.code
                   ? positions[selectedRow]?.code
-                  : "Nuove Posizione"}
+                  : ""}
               </h2>
 
               <div>
@@ -218,7 +221,7 @@ const MagazineDetails = () => {
                       setShowInputs(false);
                     }}
                     onSave={() => {
-                      if (selectedRow?.toString()) {
+                      if (selectedRow?.toString() && isModifying) {
                         editPosition(positions[selectedRow!]?.id);
                         return;
                       }

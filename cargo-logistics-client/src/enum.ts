@@ -48,7 +48,7 @@ export const rolePermissionsMap = {
     [Tabs.OBJECTS]: {
       show: true,
       canEdit: true,
-      label: "Oggeti",
+      label: "Oggetti",
       to: "objects",
     },
     [Tabs.MAGAZINES]: {
@@ -80,7 +80,7 @@ export const rolePermissionsMap = {
     [Tabs.OBJECTS]: {
       show: true,
       canEdit: true,
-      label: "Oggeti",
+      label: "Oggetti",
       to: "objects",
     },
     [Tabs.MAGAZINES]: {
@@ -112,7 +112,7 @@ export const rolePermissionsMap = {
     [Tabs.OBJECTS]: {
       show: true,
       canEdit: false,
-      label: "Oggeti",
+      label: "Oggetti",
       to: "objects",
     },
     [Tabs.MAGAZINES]: {

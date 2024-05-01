@@ -93,11 +93,11 @@ const useClientDetails = (
       departmentName: "",
     },
     magazine: {
-        locationName: "",
-        postCode:'',
-        locality: '',
-        province: '',
-        country: '',
+      locationName: "",
+      postCode: '',
+      locality: '',
+      province: '',
+      country: '',
     },
     user: {
       userName: "",
@@ -141,7 +141,7 @@ const useClientDetails = (
           }
         );
 
-        return res?.data?.data?.map((it: { name: string; departmentName: string }) => {
+        return Array.isArray(res?.data?.data) && res?.data?.data?.map((it: { name: string; departmentName: string }) => {
           it.departmentName = it.name;
           return it;
         });
@@ -173,7 +173,7 @@ const useClientDetails = (
           },
         });
 
-        return res?.data?.data?.map((it: { name: string; locationName: string }) => {
+        return Array.isArray(res?.data?.data) && res?.data?.data?.map((it: { name: string; locationName: string }) => {
           it.locationName = it.name;
           return it;
         });
@@ -205,12 +205,12 @@ const useClientDetails = (
           },
         });
 
-        res?.data?.data?.map((it: { name: string; locationName: string }) => {
+        Array.isArray(res?.data?.data) && res?.data?.data?.map((it: { name: string; locationName: string }) => {
           it.locationName = it.name;
           return it;
         });
 
-        const mappedResponse = res?.data?.data?.map(
+        const mappedResponse = Array.isArray(res?.data?.data) && res?.data?.data?.map(
           (user: { username: string; company: string; id: string }) => {
             return {
               userName: user.username,
@@ -562,7 +562,7 @@ const useClientDetails = (
     },
     {
       name: "departments",
-      label: "CLIENTI ABILITATI",
+      label: "DIPARTIMENTI ABILITATI",
       type: INPUT_TYPES.CHECK_BOX,
       options: departments?.map(
         (item: { departmentName: string; id: string }) => ({

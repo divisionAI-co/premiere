@@ -21,7 +21,9 @@ const useMagazineDetails = (
       label: "Nuova Posizione",
       onClick: () => {
         setFormFields({});
+        setIsModifying(false)
         setShowInputs(true);
+
       },
     },
     {
@@ -34,6 +36,7 @@ const useMagazineDetails = (
             [editFields.posto]: positions[selectedRow].code.split("-")[2],
             [editFields.note]: positions[selectedRow].note,
           });
+        setIsModifying(true)
         setShowInputs(true);
       },
     },
@@ -90,6 +93,8 @@ const useMagazineDetails = (
 
   const [files, setFiles] = useState([])
 
+  const [isModifying, setIsModifying] = useState(false)
+
 
   const handleFileChanges = (files) => {
     setFiles(files)
@@ -119,7 +124,7 @@ const useMagazineDetails = (
           },
         });
 
-        return res?.data?.data.map((item: { id: string; coordinates: string, note?: string }) => {
+        return Array.isArray(res?.data?.data) && res?.data?.data?.map((item: { id: string; coordinates: string, note?: string }) => {
           // Change image link below and add note field, from BE
           return {
             id: item.id,
@@ -198,6 +203,7 @@ const useMagazineDetails = (
             return error;
           } finally {
             refetchPositions();
+            setSelectedRow(undefined)
             setShowInputs(false);
           }
         }
@@ -319,6 +325,7 @@ const useMagazineDetails = (
 
     showInputs,
     setShowInputs,
+    isModifying,
 
     formFields,
     editFields,
@@ -338,7 +345,7 @@ const useMagazineDetails = (
     // Retry
     refetchPositions,
 
-    handleFileChanges
+    handleFileChanges,
   };
 };
 

@@ -118,7 +118,7 @@ const useUsers = (enqueueSnackbar: EnqueueSnackbar) => {
       try {
         const res = await axios.get(`${process.env.REACT_URI}/api/users`);
 
-        return res?.data?.data?.map((item: { name: string; username: string }) => ({
+        return Array.isArray(res?.data?.data) && res?.data?.data?.map((item: { name: string; username: string }) => ({
           ...item,
           name: item.username,
         }));
