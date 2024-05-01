@@ -61,11 +61,12 @@ export async function validateUserDataOnCreation(userData: {
       where: { id: { in: userData.departmentIds } },
       select: { clientCompanyId: true }
     })
-    if (new Set(clientCompaniesOfDepartments).size > 1) {
-      throw new Error(
-        'Client can not be part of departments of different companies! Please include departments of the same client company.'
-      )
-    }
+    
+    // if (new Set(clientCompaniesOfDepartments).size > 1) {
+    //   throw new Error(
+    //     'Client can not be part of departments of different companies! Please include departments of the same client company.'
+    //   )
+    // }
     await validateDepartmentIds(userData.departmentIds)
   }
   if (userData.role === Role.COWORKER && userData.clientCompanyIds) {
@@ -130,11 +131,11 @@ export async function validateUserDataOnEditing(
       where: { id: { in: userData.departmentIds } },
       select: { clientCompanyId: true }
     })
-    if (new Set(clientCompaniesOfDepartments).size > 1) {
-      throw new Error(
-        'Client can not be part of departments of different companies! Please include departments of the same client company.'
-      )
-    }
+    // if (new Set(clientCompaniesOfDepartments).size > 1) {
+    //   throw new Error(
+    //     'Client can not be part of departments of different companies! Please include departments of the same client company.'
+    //   )
+    // }
     await validateDepartmentIds(userData.departmentIds)
   }
   if (userData.clientCompanyIds && user.role == Role.COWORKER) {

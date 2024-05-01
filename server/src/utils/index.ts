@@ -67,7 +67,8 @@ export async function createPermanentAdmin() {
       data: {
         username: HARDCODED_PERMANENT_ADMIN_USERNAME,
         password: await hashPassword(HARDCODED_PERMANENT_ADMIN_PASSWORD),
-        role: Role.ADMIN
+        role: Role.ADMIN,
+        companyId: 'premiere'
       }
     })
   }

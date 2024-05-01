@@ -41,6 +41,7 @@ model User {
   role       Role
   department Department[]    @relation("CompanyClientsToDepartment")
   company    ClientCompany[] @relation("CoworkerToCompany")
+  companyId  String
   order      Int             @default(autoincrement())
 }
 

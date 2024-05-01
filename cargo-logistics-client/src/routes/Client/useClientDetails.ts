@@ -211,10 +211,10 @@ const useClientDetails = (
         });
 
         const mappedResponse = res?.data?.data?.map(
-          (user: { username: string; company: string; id: string }) => {
+          (user: { username: string; company: string; id: string, department: Array<any> }) => {
             return {
               userName: user.username,
-              departments: user.company,
+              departments: user.department,
               id: user.id,
             };
           }
@@ -427,6 +427,7 @@ const useClientDetails = (
           password: editInfo.user.password,
           role: "CLIENT",
           departmentIds: Array.isArray(editInfo.user.departments) ? editInfo.user.departments.map(el => (el.value)) : [],
+          companyId: clientId
         });
 
         return res?.data;
@@ -562,7 +563,7 @@ const useClientDetails = (
     },
     {
       name: "departments",
-      label: "CLIENTI ABILITATI",
+      label: "DEPARTAMENTI",
       type: INPUT_TYPES.CHECK_BOX,
       options: departments?.map(
         (item: { departmentName: string; id: string }) => ({
