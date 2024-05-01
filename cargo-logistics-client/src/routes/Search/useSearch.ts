@@ -71,13 +71,15 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
     });
 
     useEffect(() => {
+        console.log('here')
         if (
-            searchCriteria.input ||
-            searchCriteria.clients?.length > 0 ||
-            searchCriteria.departments?.length > 0 ||
-            searchCriteria.flag?.length > 0 ||
-            searchCriteria.clients_magazines?.length > 0 ||
-            searchCriteria.premiere_magazines?.length > 0
+            (searchCriteria.input ||
+                searchCriteria.clients?.length > 0 ||
+                searchCriteria.departments?.length > 0 ||
+                searchCriteria.flag?.length > 0 ||
+                searchCriteria.clients_magazines?.length > 0 ||
+                searchCriteria.premiere_magazines?.length > 0) &&
+            !searchCriteria.reset
         ) {
             search();
         }
@@ -139,8 +141,6 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
 
             // Flatten the array of responses
             const flattenedResponse = mappedResponses.flat();
-
-            console.log(flattenedResponse, 'flattened response');
 
             return flattenedResponse;
         },

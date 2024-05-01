@@ -10,7 +10,7 @@ import DangerIcon from "../assets/Danger.svg";
 import ErrorIcon from "../assets/Error.svg";
 import { UserTypes, rolePermissionsMap } from "../enum";
 import SearchCriteriaSideBar from "../components/core/SearchCriteriaSideBar";
-import './Layout.css';
+import "./Layout.css";
 
 const Layout = () => {
   const {
@@ -89,10 +89,10 @@ const Layout = () => {
     <div className="container-holder">
       <div className="flex flex-row gap-2 w-full">
         {/* Main page */}
-          <div className="w-full mb-20">
-            <div className="w-full flex justify-center align-middle">
-              <img src={Logo} alt="" style={{ width: 307 }} />
-            </div>
+        <div className="w-full mb-20">
+          <div className="w-full flex justify-center align-middle">
+            <img src={Logo} alt="" style={{ width: 307 }} />
+          </div>
           {/* Link Bar */}
           <div className="navigation-container flex flex-row justify-between align-middle items-end w-full items-center">
             <div className="flex flex-row w-full items-end">
@@ -102,28 +102,30 @@ const Layout = () => {
                     to={link.to}
                     key={link.label}
                     className={({ isActive }) => {
-                      return `header-navigation px-4 py-2 h-fit text-blue font-bold ${isActive && "bg-gray-200"}`;
+                      return `header-navigation px-4 py-2 h-fit text-blue font-bold ${
+                        isActive && "bg-gray-200"
+                      }`;
                     }}
                   >
                     {link.label}
                   </NavLink>
                 );
               })}
-              </div>
-              <div className="flex flex-row w-full items-end px-4 justify-end">
-                <div className="w-fit mr-2">Benvenuto {user?.name}</div>
-                <button
-                  className="px-8 h-fit border border-blue text-blue rounded-full"
-                  onClick={() => {
-                    localStorage.removeItem("access_token");
-                    navigate("/login");
-                  }}
-                >
-                  LOGOUT
-                </button>
-              </div>
+            </div>
+            <div className="flex flex-row w-full items-end px-4 justify-end">
+              <div className="w-fit mr-2">Benvenuto {user?.name}</div>
+              <button
+                className="px-8 h-fit border border-blue text-blue rounded-full"
+                onClick={() => {
+                  localStorage.removeItem("access_token");
+                  navigate("/login");
+                }}
+              >
+                LOGOUT
+              </button>
+            </div>
           </div>
-            <Outlet />
+          <Outlet />
         </div>
 
         {/* ---------------------------------------------------------------------------------------------- */}
@@ -134,6 +136,10 @@ const Layout = () => {
             <div
               className="cursor-pointer"
               onClick={() => {
+                setSearchCriteria((prev) => ({
+                  ...prev,
+                  reset: true,
+                }));
                 navigate("/search");
               }}
             >
