@@ -118,7 +118,7 @@ const useUsers = (enqueueSnackbar: EnqueueSnackbar) => {
       try {
         const res = await axios.get(`${process.env.REACT_URI}/api/users`);
 
-        return res?.data?.data?.map((item: { name: string; username: string }) => ({
+        return Array.isArray(res?.data?.data) && res?.data?.data?.map((item: { name: string; username: string }) => ({
           ...item,
           name: item.username,
         }));
@@ -302,19 +302,29 @@ const useUsers = (enqueueSnackbar: EnqueueSnackbar) => {
     {
       label: "Nuovo",
       onClick: () => {
-        setFormValues({});
+        setFormValues({
+          name: "",
+          email: "",
+          userType: [
+            {
+              label: "COWORKER",
+              value: "COWORKER",
+            },
+          ],
+          clients: [
+            {
+              label: "Tutti",
+              value: "all",
+            },
+            ...(clients.map((it: { name: string; id: string }) => ({
+              label: it.name,
+              value: it.id,
+            }))),
+          ],
+        });
         setShowUtilsColumn(() => ({
           status: true,
           state: "NEW",
-        }));
-      },
-    },
-    {
-      label: "Visualizza selezionato",
-      onClick: () => {
-        setShowUtilsColumn(() => ({
-          status: true,
-          state: "VISUALIZE",
         }));
       },
     },

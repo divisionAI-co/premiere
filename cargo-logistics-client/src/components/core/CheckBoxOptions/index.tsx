@@ -82,12 +82,14 @@ const CheckboxOptions: React.FC<CheckBoxOptionsProps> = ({
             checked={
               Array.isArray(selectedValues) &&
               selectedValues &&
-              selectedValues?.findIndex((item) => item.value == option.value) !=
+              selectedValues?.findIndex((item) => item?.value == option.value) !=
                 -1
             }
             onChange={() => handleCheckboxChange(option)}
           />
-          <label className="ml-4" htmlFor={option.value}>{option.label}</label>
+          <label className="ml-4" htmlFor={option.value + option.label}>
+            {option.label}
+          </label>
         </div>
       ))}
     </div>

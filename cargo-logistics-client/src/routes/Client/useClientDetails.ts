@@ -93,11 +93,11 @@ const useClientDetails = (
       departmentName: "",
     },
     magazine: {
-        locationName: "",
-        postCode:'',
-        locality: '',
-        province: '',
-        country: '',
+      locationName: "",
+      postCode: '',
+      locality: '',
+      province: '',
+      country: '',
     },
     user: {
       userName: "",
@@ -141,7 +141,7 @@ const useClientDetails = (
           }
         );
 
-        return res?.data?.data?.map((it: { name: string; departmentName: string }) => {
+        return Array.isArray(res?.data?.data) && res?.data?.data?.map((it: { name: string; departmentName: string }) => {
           it.departmentName = it.name;
           return it;
         });
@@ -173,7 +173,7 @@ const useClientDetails = (
           },
         });
 
-        return res?.data?.data?.map((it: { name: string; locationName: string }) => {
+        return Array.isArray(res?.data?.data) && res?.data?.data?.map((it: { name: string; locationName: string }) => {
           it.locationName = it.name;
           return it;
         });
@@ -205,16 +205,16 @@ const useClientDetails = (
           },
         });
 
-        res?.data?.data?.map((it: { name: string; locationName: string }) => {
+        Array.isArray(res?.data?.data) && res?.data?.data?.map((it: { name: string; locationName: string }) => {
           it.locationName = it.name;
           return it;
         });
 
         const mappedResponse = res?.data?.data?.map(
-          (user: { username: string; company: string; id: string }) => {
+          (user: { username: string; company: string; id: string, department: Array<any> }) => {
             return {
               userName: user.username,
-              departments: user.company,
+              departments: user.department,
               id: user.id,
             };
           }
@@ -427,6 +427,7 @@ const useClientDetails = (
           password: editInfo.user.password,
           role: "CLIENT",
           departmentIds: Array.isArray(editInfo.user.departments) ? editInfo.user.departments.map(el => (el.value)) : [],
+          companyId: clientId
         });
 
         return res?.data;
@@ -562,7 +563,7 @@ const useClientDetails = (
     },
     {
       name: "departments",
-      label: "CLIENTI ABILITATI",
+      label: "DEPARTAMENTI",
       type: INPUT_TYPES.CHECK_BOX,
       options: departments?.map(
         (item: { departmentName: string; id: string }) => ({

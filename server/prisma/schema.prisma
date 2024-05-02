@@ -34,14 +34,27 @@ model Department {
 }
 
 model User {
-  id         String          @id @default(uuid())
-  username   String          @unique
-  password   String
-  email      String?
-  role       Role
-  department Department[]    @relation("CompanyClientsToDepartment")
-  company    ClientCompany[] @relation("CoworkerToCompany")
-  order      Int             @default(autoincrement())
+  id                  String                @id @default(uuid())
+  username            String                @unique
+  password            String?
+  email               String?
+  role                Role
+  department          Department[]          @relation("CompanyClientsToDepartment")
+  company             ClientCompany[]       @relation("CoworkerToCompany")
+  companyId           String
+  order               Int                   @default(autoincrement())
+  isUserActive        Boolean               @default(false)
+  createdAt           DateTime              @default(now())
+  AccountConfirmation AccountConfirmation[]
+}
+
+model AccountConfirmation {
+  id         String   @id @default(uuid())
+  user       User     @relation(fields: [userId], references: [id])
+  userId     String
+  token      String   @unique
+  expiryDate DateTime
+  createdAt  DateTime @default(now())
 }
 
 model Warehouse {
@@ -69,7 +82,7 @@ model Pallet {
   storageObject            StorageObject[]
   createdAt                DateTime        @default(now())
   file                     File[]
-  flag                     Boolean           @default(false)
+  flag                     Boolean         @default(false)
 }
 
 model Location {

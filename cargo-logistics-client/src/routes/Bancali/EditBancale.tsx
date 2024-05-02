@@ -6,13 +6,12 @@ import { MagazineType } from "../Magazines";
 import useEditBancale, { Types } from "./useEditBancale";
 import FilesInput from "../../components/core/FilesInput";
 import DatePickerComponent from "../../components/core/Datepicker";
-import { useEffect } from "react";
 
 const EditBancale = ({
   magazines,
   pallet,
   onSave,
-  onCancel
+  onCancel,
 }: {
   magazines: MagazineType[];
   pallet: any;
@@ -32,30 +31,17 @@ const EditBancale = ({
     enqueueSnackbar,
   });
 
-  const hideMqField = () => {
-    const labelElement = document.querySelector(`label[for="mq"]`);
-    const inputElement = document.querySelector('input[name="mq"]');
-
-    if (inputElement && labelElement) {
-      inputElement.style.display = "none";
-      inputElement.value = 2;
-      labelElement.style.display = "none";
-    }
-  };
-  const showMqField = () => {
-    const labelElement = document.querySelector(`label[for="mq"]`);
-    const inputElement = document.querySelector('input[name="mq"]');
-
-    if (inputElement && labelElement) {
-      inputElement.style.display = "block";
-      labelElement.style.display = "block";
-    }
-  };
   return (
     <div className="mb-20">
-      <h2 className="text-lg font-bold">Nuovo Bancale</h2>
+      <h2 className="text-lg font-bold">
+        {pallet?.eanCode ?? "Modifica Bancale"}
+      </h2>
 
-      <FilesInput limit={2} onFilesChange={handleFilesChanges} />
+      <FilesInput
+        limit={2}
+        onFilesChange={handleFilesChanges}
+        preFilledFiles={pallet?.images}
+      />
 
       <div className="flex flex-col gap-4 min-w-[300px]">
         {fields.map((field) => {
@@ -81,34 +67,24 @@ const EditBancale = ({
                 label={field.label}
                 selectedOption={formValues[field.name]}
                 options={field?.options}
-            
                 onOptionSelect={(e) => {
                   handleInputChange(e);
-                  if (field.name === "dimension") {
-                    if (e.target.value.value === "STANDARD") {
-                      hideMqField();
-                    } else {
-                      showMqField();
-                    }
-                  }
                 }}
               />
             );
-          } 
-          else if (field.type === Types.DATE) {
+          } else if (field.type === Types.DATE) {
             return (
               <DatePickerComponent
                 key={field.name}
                 label={field.label}
                 value={formValues[field.name]}
-                onDateChange={(date)=>{
+                onDateChange={(date) => {
                   handleInputChange({
                     target: { name: field.name, value: date },
-                  } as React.ChangeEvent<HTMLInputElement>)
+                  } as React.ChangeEvent<HTMLInputElement>);
                 }}
               />
             );
-          
           }
         })}
         <SaveCancelButtons onCancel={onCancel} onSave={editPallet} />

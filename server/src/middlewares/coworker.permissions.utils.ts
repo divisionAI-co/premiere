@@ -73,11 +73,11 @@ async function validatePermissionsForUser(req: ExtendedRequest, res: Response, n
   } else {
     const { role, departmentIds } = req.body
     if (!departmentIds) {
-      throw new Error('Department ids are required!')
+      throw { statusCode: 400, message: 'Department ids are required!' }
     }
     const roleFromRequest = Role[role as Role]
     if (!roleFromRequest) {
-      throw new Error('Invalid role!')
+      throw { statusCode: 400, message: 'Invalid role!' }
     }
     if (roleFromRequest === Role.CLIENT) {
       if (

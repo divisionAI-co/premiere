@@ -1,9 +1,11 @@
 
 import moment from 'moment';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 (window as any).moment = moment;
 
 const DatePickerComponent = ({ onDateChange, label, value }) => {
+
+  const [dateState, setDateState] = useState(String);  
   
   const convertDate = (dateString: string) => {
     const parts = dateString.split('/');
@@ -11,10 +13,29 @@ const DatePickerComponent = ({ onDateChange, label, value }) => {
     return formattedDate;
   }
 
+  const getCurrentDate = () => {
+    const date = new Date();
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-based in JavaScript
+    const year = date.getFullYear();
+
+    const dateString = `${day}/${month}/${year}`;
+    return dateString;
+  }
   const date = useMemo(() => {
-    if(value?.includes('/')) return convertDate(value);
-    return value;
-  }, [value]);
+    
+    let valueToTest = value;
+    if(!valueToTest && dateState) {
+      valueToTest = dateState;
+    }
+
+    if(!valueToTest) return convertDate(getCurrentDate());
+    
+    if(valueToTest?.includes('/')) return convertDate(valueToTest);
+    return valueToTest;
+
+  }, [dateState, value]);
+
   useEffect(() => {onDateChange(date)}, []);
 
   return (
@@ -25,8 +46,10 @@ const DatePickerComponent = ({ onDateChange, label, value }) => {
         type="date"   
         value={date}     
         onChange={(e) => 
-          onDateChange(e.target.value)
-          
+          {
+            onDateChange(e.target.value)
+            setDateState(e.target.value)
+          }
         }
       />
     </div>

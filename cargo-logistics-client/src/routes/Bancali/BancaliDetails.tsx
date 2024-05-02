@@ -42,7 +42,7 @@ const BancaliDetails = () => {
   }
 
   return (
-    <div className="flex flex-col items-start justify-start flex flex-col mt-8 ml-xl">
+    <div className="flex flex-col items-start justify-start mt-8 ml-xl">
       <div onClick={() => navigate("/bancali")} className="text-blue">
         Indietro
       </div>
@@ -72,7 +72,7 @@ const BancaliDetails = () => {
                 }}
               >
                 <img
-                  src={item?.images?.[0] ?? ImagePlaceholder}
+                  src={item?.image ?? ImagePlaceholder}
                   alt="object_type_image"
                   className="h-[122px] w-auto border border-black"
                 />
@@ -83,70 +83,81 @@ const BancaliDetails = () => {
                   </h3>
                   {/* Table */}
                   <div className="mt-10">
-                    <table className="min-w-full leading-normal">
-                      <thead className="border-b-2 border-gray">
-                        <tr>
-                          {objectTypeColumns?.map((item) => {
-                            return (
-                              <th
-                                key={`bancali_table_column_name${item.label}`}
-                                className="pr-3 py-2 text-left text-xs font-bold tracking-wider"
-                              >
-                                {item.label}
-                              </th>
-                            );
-                          })}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {Array.isArray(item.storageObjects) &&
-                          item?.storageObjects?.map((row, index) => {
-                            return (
-                              <>
-                                <tr key={index} className={`mx-8`}>
-                                  {objectTypeColumns.map((it, ind) => {
-                                    return (
-                                      <td className="pr-2 text-left text-xs" key={`row_${ind}_cell`}>
-                                        {it.key === "isFlagged" ? (
-                                          <img
-                                            src={FlagSmall}
-                                            alt=""
-                                            className="width-6 h-6"
-                                          />
-                                        ) : it.key === "image" ? (
-                                          <img
-                                            src={row[it.key]}
-                                            alt=""
-                                            className="width-6 h-6 border"
-                                          />
+                    {Array.isArray(item.storageObjects) ? (
+                      <table className="min-w-full leading-normal">
+                        <thead className="border-b-2 border-gray">
+                          <tr>
+                            {objectTypeColumns?.map((item) => {
+                              return (
+                                <th
+                                  key={`bancali_table_column_name${item.label}`}
+                                  className="pr-3 py-2 text-left text-xs font-bold tracking-wider"
+                                >
+                                  {item.label}
+                                </th>
+                              );
+                            })}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {Array.isArray(item.storageObjects) &&
+                            item?.storageObjects?.map((row, index) => {
+                              return (
+                                <>
+                                  <tr key={index} className={`mx-8`}>
+                                    {objectTypeColumns.map((it, ind) => {
+                                      return (
+                                        <td
+                                          className="pr-2 text-left text-xs"
+                                          key={`row_${ind}_cell`}
+                                        >
+                                          {it.key === "isFlagged" ? (
+                                            <img
+                                              src={FlagSmall}
+                                              alt=""
+                                              className="width-6 h-6"
+                                            />
+                                          ) : it.key === "image" ? (
+                                            <img
+                                              src={row[it.key]}
+                                              alt=""
+                                              className="width-6 h-6 border"
+                                            />
                                           ) : it.key === "note" ? (
-                                          <img
-                                            src={noteImg}
-                                            alt=""
-                                            width={15}
-                                            height={15}
-                                            className="w-6 h-6 border"
-                                            data-tip={row[it.key]}
-                                            title={row[it.key]}
-                                          />
-                                         ) : it.key === "entryDate" ? (
-                                              <>
-                                                {row[it.key]}
-                                              </>
+                                            <img
+                                              src={noteImg}
+                                              alt=""
+                                              width={15}
+                                              height={15}
+                                              className="w-6 h-6 border"
+                                              data-tip={row[it.key]}
+                                              title={row[it.key]}
+                                            />
+                                          ) : it.key === "entryDate" ? (
+                                            <>{row[it.key]}</>
                                           ) : (
-                                              <>
-                                                  {it?.key2? (it?.key3? row?.[it.key]?.[it.key2]?.[it.key3] : row?.[it.key]?.[it.key2]) : row?.[it.key]}
-                                              </>
+                                            <>
+                                              {it?.key2
+                                                ? it?.key3
+                                                  ? row?.[it.key]?.[it.key2]?.[
+                                                      it.key3
+                                                    ]
+                                                  : row?.[it.key]?.[it.key2]
+                                                : row?.[it.key]}
+                                            </>
                                           )}
-                                      </td>
-                                    );
-                                  })}
-                                </tr>
-                              </>
-                            );
-                          })}
-                      </tbody>
-                    </table>
+                                        </td>
+                                      );
+                                    })}
+                                  </tr>
+                                </>
+                              );
+                            })}
+                        </tbody>
+                      </table>
+                    ) : (
+                      <div>There are no instances in this pallet.</div>
+                    )}
                   </div>
                 </div>
               </div>

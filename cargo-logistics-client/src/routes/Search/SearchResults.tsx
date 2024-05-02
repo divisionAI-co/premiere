@@ -77,8 +77,8 @@ const SearchResults = ({
                         </tr>
                       </thead>
                       <tbody>
-                        {Array.isArray(item.storageObjects) &&
-                          item?.storageObjects?.map(
+                        {Array.isArray(item.storageObject) &&
+                          item?.storageObject?.map(
                             (row: StorageObject, index: number) => {
                               return (
                                 <>

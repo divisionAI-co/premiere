@@ -22,6 +22,7 @@ const renderInput = ({
   options,
   isInputRadio,
   pattern,
+  disabled,
 }: {
   fieldName: string;
   value: string | OptionType[];
@@ -42,6 +43,7 @@ const renderInput = ({
   options: OptionType[];
   isInputRadio: boolean;
   pattern: string;
+  disabled: boolean;
 }) => {
   switch (fieldType) {
     case FieldTypes.INPUT: {
@@ -76,7 +78,11 @@ const renderInput = ({
           key={`${key}_formValues_2`}
           label={label}
           options={options}
-          selectedValues={value as OptionType[]}
+          selectedValues={
+            Array.isArray(value)
+              ? (value as OptionType[])
+              : ([value] as OptionType[])
+          }
           type={isInputRadio ? "RADIO" : "CHECKBOX"}
           onBoxCheck={(val: OptionType) => {
             handleInputChange({
@@ -102,7 +108,7 @@ const renderInput = ({
                   label={label}
                   value={value?.split("x")?.[it] as string}
                   onChange={(e) => {
-                    handleDimensionChange?.(e, it)
+                    handleDimensionChange?.(e, it);
                   }}
                 />
                 {it < 2 && "X"}
@@ -124,6 +130,7 @@ const renderInput = ({
           onOptionSelect={(val: OptionType) => {
             handleInputChange(val);
           }}
+          disabled={disabled}
         />
       );
     }

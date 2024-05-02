@@ -15,10 +15,12 @@ const transporter = nodemailer.createTransport({
   }
 })
 
-const defaultMailOptions = {
-  from: process.env.EMAIL,
-  subject: 'Your premiere account has been created',
-  text: 'Your account to log in on premiers site has been created. Contact one of premiers administrators for more details.'
+const getdefaultMailOptions = (token: string) => {
+  return {
+    from: process.env.EMAIL,
+    subject: 'Your premiere account has been created',
+    text: `Your account to log in on premiers site has been created. You have 24 hours to activate your account at http://localhost:5147/activateAccount/${token}`
+  }
 }
 
 export async function validateUserDataOnCreation(userData: {
@@ -30,42 +32,44 @@ export async function validateUserDataOnCreation(userData: {
   clientCompanyIds?: string[]
 }) {
   if (!userData.email) {
-    throw new Error('Email is required')
+    throw { statusCode: 400, message: 'Email is required' }
   }
   if (!userData.password) {
-    throw new Error('Password is required')
+    throw { statusCode: 400, message: 'Password is required' }
   }
   validateEmail(userData.email)
   validatePassword(userData.password)
   const usernameCount = await prismaClient.user.count({ where: { username: userData.username } })
   if (usernameCount) {
-    throw new Error('Username already exists!')
+    throw { statusCode: 400, message: 'Username already exists!' }
   }
   if (!Role[userData.role as Role]) {
-    throw new Error('Not a valid role!')
+    throw { statusCode: 400, message: 'Not a valid role!' }
   }
   if (userData.role !== Role.COWORKER && userData.clientCompanyIds) {
-    throw new Error('Only coworker are related to client companies.')
+    userData.clientCompanyIds = []
+    //     throw { statusCode: 400, message: 'Only coworker are related to client companies.'}
   }
   if (userData.role !== Role.CLIENT && userData.departmentIds) {
-    throw new Error('Only clients are related to departments.')
+    throw { statusCode: 400, message: 'Only clients are related to departments.' }
   }
   if (userData.role === Role.CLIENT && !userData.departmentIds) {
-    throw new Error('Clients need to be related to at least one department.')
+    throw { statusCode: 400, message: 'Clients need to be related to at least one department.' }
   }
   if (userData.role === Role.COWORKER && !userData.clientCompanyIds) {
-    throw new Error('Coworkers need to be related to at least one client company.')
+    throw { statusCode: 400, message: 'Coworkers need to be related to at least one client company.' }
   }
   if (userData.role === Role.CLIENT && userData.departmentIds) {
     const clientCompaniesOfDepartments = await prismaClient.department.findMany({
       where: { id: { in: userData.departmentIds } },
       select: { clientCompanyId: true }
     })
-    if (new Set(clientCompaniesOfDepartments).size > 1) {
-      throw new Error(
-        'Client can not be part of departments of different companies! Please include departments of the same client company.'
-      )
-    }
+
+    // if (new Set(clientCompaniesOfDepartments).size > 1) {
+    //       throw { statusCode: 400, message:
+    //     'Client can not be part of departments of different companies! Please include departments of the same client company.'
+    //   }
+    // }
     await validateDepartmentIds(userData.departmentIds)
   }
   if (userData.role === Role.COWORKER && userData.clientCompanyIds) {
@@ -85,10 +89,10 @@ export async function validateUserDataOnEditing(
 ) {
   const user = await prismaClient.user.findUnique({ where: { id } })
   if (!user) {
-    throw new Error('User with this id does not exist!')
+    throw { statusCode: 400, message: 'User with this id does not exist!' }
   }
   if (user.username === HARDCODED_PERMANENT_ADMIN_USERNAME) {
-    throw new Error('You can not edit this user!')
+    throw { statusCode: 400, message: 'You can not edit this user!' }
   }
   if (userData.email) {
     validateEmail(userData.email)
@@ -101,17 +105,19 @@ export async function validateUserDataOnEditing(
       }
     })
     if (usernameCount) {
-      throw new Error('Username already exists!')
+      throw { statusCode: 400, message: 'Username already exists!' }
     }
   }
   if (userData.role) {
     if (!Role[userData.role as Role]) {
-      throw new Error('Not a valid role!')
+      throw { statusCode: 400, message: 'Not a valid role!' }
     }
     if (!isRoleTransitionAllowed(user.role, Role[userData.role as Role])) {
-      throw new Error(
-        'Can not modify role of this user. Please, make sure only coworker and admins change roles to one another.'
-      )
+      throw {
+        statusCode: 400,
+        message:
+          'Can not modify role of this user. Please, make sure only coworker and admins change roles to one another.'
+      }
     }
   }
   if (
@@ -120,21 +126,22 @@ export async function validateUserDataOnEditing(
     userData.role &&
     Role[userData.role as Role] !== Role.COWORKER
   ) {
-    throw new Error('Only coworker are related to client companies.')
+    //     throw { statusCode: 400, message: 'Only coworker are related to client companies.'}
+    userData.clientCompanyIds = []
   }
   if (userData.departmentIds && user.role !== Role.CLIENT) {
-    throw new Error('Only clients are related to departments.')
+    throw { statusCode: 400, message: 'Only clients are related to departments.' }
   }
   if (userData.departmentIds && user.role === Role.CLIENT) {
     const clientCompaniesOfDepartments = await prismaClient.department.findMany({
       where: { id: { in: userData.departmentIds } },
       select: { clientCompanyId: true }
     })
-    if (new Set(clientCompaniesOfDepartments).size > 1) {
-      throw new Error(
-        'Client can not be part of departments of different companies! Please include departments of the same client company.'
-      )
-    }
+    // if (new Set(clientCompaniesOfDepartments).size > 1) {
+    //       throw { statusCode: 400, message:
+    //     'Client can not be part of departments of different companies! Please include departments of the same client company.'
+    //   }
+    // }
     await validateDepartmentIds(userData.departmentIds)
   }
   if (userData.clientCompanyIds && user.role == Role.COWORKER) {
@@ -148,7 +155,10 @@ async function validateDepartmentIds(departmentIds: string[]) {
   )
   const notFoundIds = departmentIds.filter((d) => !foundDepartmentIds.includes(d))
   if (notFoundIds.length) {
-    throw new Error(`Department ids: ${notFoundIds.join(', ')} are not found. Please, make sure to include valid ids!`)
+    throw {
+      statusCode: 400,
+      message: `Department ids: ${notFoundIds.join(', ')} are not found. Please, make sure to include valid ids!`
+    }
   }
 }
 
@@ -158,9 +168,10 @@ async function validateClientCompaniesIds(clientCompanyIds: string[]) {
   ).map((c) => c.id)
   const notFoundIds = clientCompanyIds.filter((c) => !foundClientCompanyIds.includes(c))
   if (notFoundIds.length) {
-    throw new Error(
-      `Client Company ids: ${notFoundIds.join(', ')} are not found. Please, make sure to include valid ids!`
-    )
+    throw {
+      statusCode: 400,
+      message: `Client Company ids: ${notFoundIds.join(', ')} are not found. Please, make sure to include valid ids!`
+    }
   }
 }
 
@@ -181,15 +192,17 @@ function isRoleTransitionAllowed(currentRole: Role, newRole: Role) {
 
 function validateEmail(email: string) {
   if (!isEmail(email)) {
-    throw new Error('Invalid email address')
+    throw { statusCode: 400, message: 'Invalid email address' }
   }
 }
 
 function validatePassword(password: string) {
   if (!isStrongPassword(password)) {
-    throw new Error(
-      'Invalid password. Please make sure your password is at least 8 characters long, includes at least a lower case character, an upper case one, a symbol and a number!'
-    )
+    throw {
+      statusCode: 400,
+      message:
+        'Invalid password. Please make sure your password is at least 8 characters long, includes at least a lower case character, an upper case one, a symbol and a number!'
+    }
   }
 }
 
@@ -229,9 +242,15 @@ export async function findAllClientDepartmentIds(clientCompanyId: string, client
   ).map((d) => d.id)
 }
 
-export async function sendEmailToCreatedUser(user: User) {
+export const generate24hTime = () => {
+  const expiry = new Date(new Date().getTime() + 24 * 60 * 60 * 1000)
+
+  return expiry
+}
+
+export async function sendEmailToCreatedUser(user: User, token: string) {
   try {
-    await transporter.sendMail({ ...defaultMailOptions, to: user.email! })
+    await transporter.sendMail({ ...getdefaultMailOptions(token), to: user.email! })
   } catch (error) {
     console.error('Error sending email to user with email:', user.email)
   }

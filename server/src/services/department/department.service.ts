@@ -93,9 +93,11 @@ async function deleteDepartmentById(id: string) {
   const numberOfUsersInDepartment = await prismaClient.user.count({ where: { department: { some: { id } } } })
   const numberOfStorageObjectsInDepartment = await prismaClient.storageObject.count({ where: { departmentId: id } })
   if (numberOfUsersInDepartment || numberOfStorageObjectsInDepartment) {
-    throw new Error(
-      'This department can not be deleted as it still has clients or storage objects. Pleas make sure you delete a department after removing these relations to it.'
-    )
+    throw {
+      statusCode: 400,
+      message:
+        'This department can not be deleted as it still has clients or storage objects. Pleas make sure you delete a department after removing these relations to it.'
+    }
   }
   await prismaClient.department.delete({ where: { id } })
 }
@@ -103,7 +105,10 @@ async function deleteDepartmentById(id: string) {
 async function modifyDepartment(id: string, modifiedDepartment: { name?: string }) {
   const department = await prismaClient.department.findUnique({ where: { id } })
   if (!department) {
-    throw new Error('Department with this id does not exists!')
+    throw {
+      statusCode: 400,
+      message: 'Department with this id does not exists!'
+    }
   }
   const departmentsInCompany = await prismaClient.department.findUnique({
     where: { id },
@@ -113,22 +118,26 @@ async function modifyDepartment(id: string, modifiedDepartment: { name?: string 
     (d) => d.name === modifiedDepartment.name && d.id !== id
   )
   if (filter?.length) {
-    throw new Error(
-      `Department with this name already exists in ${departmentsInCompany?.clientCompany.name} client company!`
-    )
+    throw {
+      statusCode: 400,
+      message: `Department with this name already exists in ${departmentsInCompany?.clientCompany.name} client company!`
+    }
   }
   return prismaClient.department.update({ where: { id }, data: modifiedDepartment })
 }
 
 async function createDepartment(departmentDetails: { name: string; clientCompanyId: string }) {
   if (!departmentDetails.name || !departmentDetails.clientCompanyId) {
-    throw new Error('Department id and clientCompany id are required!')
+    throw { statusCode: 400, message: 'Department id and clientCompany id are required!' }
   }
   const clientCompany = await prismaClient.clientCompany.findUnique({
     where: { id: departmentDetails.clientCompanyId }
   })
   if (!clientCompany) {
-    throw new Error('Client company with this id does not exists!')
+    throw {
+      statusCode: 400,
+      message: 'Client company with this id does not exists!'
+    }
   }
   const departmentsInCompany = await prismaClient.clientCompany.findUnique({
     where: { id: departmentDetails.clientCompanyId },
@@ -136,7 +145,10 @@ async function createDepartment(departmentDetails: { name: string; clientCompany
   })
   const filter = departmentsInCompany?.department.filter((d) => d.name === departmentDetails.name)
   if (filter?.length) {
-    throw new Error(`Department with this name already exists in ${departmentsInCompany?.name} client company!`)
+    throw {
+      statusCode: 400,
+      message: `Department with this name already exists in ${departmentsInCompany?.name} client company!`
+    }
   }
   return prismaClient.department.create({ data: departmentDetails })
 }

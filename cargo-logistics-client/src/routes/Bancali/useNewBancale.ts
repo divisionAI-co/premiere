@@ -11,26 +11,26 @@ export enum Types {
 }
 
 const initialFormSate = {
-    name: "",
-    code: "",
-    date: "",
-    magazine: "",
-    aisle: "",
-    position: "",
-    post: "",
-    dimension: "",
-    mq: "",
-    note: "",
-}
+  name: "",
+  code: "",
+  date: "",
+  magazine: "",
+  aisle: "",
+  position: "",
+  post: "",
+  mq: "",
+  dimension: "",
+  note: "",
+};
 
 const useNewBancale = ({
   magazines,
   onSave,
-  enqueueSnackbar
+  enqueueSnackbar,
 }: {
   magazines: MagazineType[];
   onSave: () => void;
-  enqueueSnackbar: EnqueueSnackbar
+  enqueueSnackbar: EnqueueSnackbar;
 }) => {
   const [formValues, setFormValues] = useState(initialFormSate);
   const [files, setFiles] = useState<Blob[]>([]);
@@ -47,10 +47,9 @@ const useNewBancale = ({
     note: "note",
   };
 
-
   const handleFilesChanges = (e: Blob[]) => {
-    setFiles(e)
-  }
+    setFiles(e);
+  };
 
   const { data: locations, refetch: refetchLocations } = useQuery({
     queryKey: ["locations"],
@@ -70,7 +69,7 @@ const useNewBancale = ({
         enqueueSnackbar(
           // @ts-expect-error-error
           (error?.response?.data || error?.message || "Something went wrong") +
-          " | Trying to get available positions",
+            " | Trying to get available positions",
           {
             variant: "error",
           }
@@ -125,14 +124,14 @@ const useNewBancale = ({
       name: fieldNames.code,
       value: formValues[fieldNames.code],
       type: Types.TEXT,
-      pattern: "^[A-Za-z0-9]{0,8}$"
+      pattern: "^[A-Za-z0-9]{0,8}$",
     },
     {
       label: "DATA CREAZIONE",
       name: fieldNames.date,
       value: formValues[fieldNames.date],
       type: Types.DATE,
-      pattern: '^[0-9]{0,2}\/?[0-9]{0,2}\/?[0-9]{0,4}$'
+      pattern: "^[0-9]{0,2}/?[0-9]{0,2}/?[0-9]{0,4}$",
     },
     {
       label: "MAGAZZINO",
@@ -155,6 +154,7 @@ const useNewBancale = ({
       type: Types.SELECTION,
       options:
         Object.keys(coordinates)?.map((it) => ({ label: it, value: it })) ?? [],
+      dependsOn: fieldNames.magazine,
     },
     {
       label: "CAMPATA",
@@ -167,6 +167,7 @@ const useNewBancale = ({
           value: it,
         })
       ),
+      dependsOn: fieldNames.aisle,
     },
     {
       label: "POSTO",
@@ -177,6 +178,7 @@ const useNewBancale = ({
         coordinates[formValues.aisle.value]?.[formValues.position.value]?.map(
           (it) => ({ label: it, value: it })
         ) ?? [],
+      dependsOn: fieldNames.position,
     },
     {
       label: "DIMENSIONE",
@@ -209,7 +211,7 @@ const useNewBancale = ({
   ];
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormValues((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    setFormValues((prev) => ({ ...prev, [e.target?.name]: e.target.value }));
   };
 
   const { mutate } = useMutation({
@@ -227,20 +229,27 @@ const useNewBancale = ({
           try {
             const formData = new FormData();
 
-            files.forEach(file => {
-              formData.append('files', file);
+            files.forEach((file) => {
+              formData.append("files", file);
             });
 
-            const res = await axios.post(`${process.env.REACT_URI}/api/pallets/add`, {
-              ...data,
-            });
+            const res = await axios.post(
+              `${process.env.REACT_URI}/api/pallets/add`,
+              {
+                ...data,
+              }
+            );
 
-            if (res.status.toString().startsWith('2')) {
-              await axios.post(`${process.env.REACT_URI}/api/upload?entity=pallet&id=${res.data?.id}`, formData, {
-                params: {
-                  headers: { "Content-Type": "multipart/form-data" },
-                },
-              })
+            if (res.status.toString().startsWith("2")) {
+              await axios.post(
+                `${process.env.REACT_URI}/api/upload?entity=pallet&id=${res.data?.id}`,
+                formData,
+                {
+                  params: {
+                    headers: { "Content-Type": "multipart/form-data" },
+                  },
+                }
+              );
             }
 
             onSave();
@@ -249,8 +258,9 @@ const useNewBancale = ({
           } catch (error) {
             enqueueSnackbar(
               // @ts-expect-error-error
-              (error?.response?.data || error?.message || "Something went wrong") +
-              " | Trying to add pallet",
+              (error?.response?.data ||
+                error?.message ||
+                "Something went wrong") + " | Trying to add pallet",
               {
                 variant: "error",
               }
@@ -271,9 +281,13 @@ const useNewBancale = ({
 
     const data = {
       locationId: locationId[0]?.id,
-      dimension: formValues.dimension.value == "STANDARD" ? "2" : formValues.mq,
+      dimension: formValues.mq,
+      note: formValues.note,
+      code: formValues.code,
+      createdAt: formValues.date,
       isOccupiedBySingleObject:
         formValues.dimension?.value === "dimension 2" ? true : false,
+      fileIds: files.filter((el) => el.id).map((it) => it.id),
     };
     mutate({
       type: ACTION_TYPES.ADD,
@@ -286,8 +300,9 @@ const useNewBancale = ({
     formValues,
     fieldNames,
     addPallet,
+    setFormValues,
     handleInputChange,
-    handleFilesChanges
+    handleFilesChanges,
   };
 };
 

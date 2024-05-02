@@ -38,7 +38,7 @@ const useMagazines = (enqueueSnackbar: EnqueueSnackbar) => {
         enqueueSnackbar(
           // @ts-expect-error-error
           (error?.response?.data || error?.message || "Something went wrong") +
-            ` | Trying to get magazines`,
+          ` | Trying to get magazines`,
           {
             variant: "error",
           }
@@ -78,7 +78,7 @@ const useMagazines = (enqueueSnackbar: EnqueueSnackbar) => {
           try {
             await axios.patch(`${process.env.REACT_URI}/api/warehouses/${id}`, {
               name: editMagazineInfo,
-              isExternalSupplier: false,
+              // isExternalSupplier: false,
             });
 
             await refetchMagazines();
@@ -92,7 +92,7 @@ const useMagazines = (enqueueSnackbar: EnqueueSnackbar) => {
                 // @ts-expect-error-error
                 error?.message ||
                 "Something went wrong") +
-                ` | Trying to add edit magazine ${id}`,
+              ` | Trying to add edit magazine ${id}`,
               {
                 variant: "error",
               }

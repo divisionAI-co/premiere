@@ -21,7 +21,9 @@ const useMagazineDetails = (
       label: "Nuova Posizione",
       onClick: () => {
         setFormFields({});
+        setIsModifying(false)
         setShowInputs(true);
+
       },
     },
     {
@@ -34,6 +36,7 @@ const useMagazineDetails = (
             [editFields.posto]: positions[selectedRow].code.split("-")[2],
             [editFields.note]: positions[selectedRow].note,
           });
+        setIsModifying(true)
         setShowInputs(true);
       },
     },
@@ -90,6 +93,8 @@ const useMagazineDetails = (
 
   const [files, setFiles] = useState([])
 
+  const [isModifying, setIsModifying] = useState(false)
+
 
   const handleFileChanges = (files) => {
     setFiles(files)
@@ -119,13 +124,18 @@ const useMagazineDetails = (
           },
         });
 
-        return res?.data?.data.map((item: { id: string; coordinates: string, note?: string }) => {
+        return Array.isArray(res?.data?.data) && res?.data?.data?.map((item: { id: string; coordinates: string, note?: string }) => {
           // Change image link below and add note field, from BE
           return {
             id: item.id,
             code: item.coordinates,
-            image:
-              "https://www.bodema.it/media/catalog/product/cache/1/small_image/17f82f742ffe127f42dca9de82fb58b1/b/o/bodema-poltrona-ilary-01.jpg",
+            images: item?.file?.map(it => {
+              return {
+                ...it,
+                content: `data:image/png;base64,${it.content}`
+              }
+            }) || [],
+            image: item?.images?.[0] || "",
             note: item.note ?? ''
           };
         });
@@ -193,15 +203,34 @@ const useMagazineDetails = (
             return error;
           } finally {
             refetchPositions();
+            setSelectedRow(undefined)
             setShowInputs(false);
           }
         }
         case ACTION_TYPES.EDIT: {
           try {
-            await axios.patch(
+
+            const formData = new FormData();
+
+            files.filter(el => !el.isPrefilled).forEach(file => {
+              formData.append('files', file);
+            });
+
+            const res = await axios.patch(
               `${process.env.REACT_URI}/api/locations/${id}`,
               data
             );
+
+            if (res.status.toString().startsWith('2')) {
+              await axios.post(`${process.env.REACT_URI}/api/upload?entity=location&id=${res.data?.id}`, formData, {
+                params: {
+                  headers: { "Content-Type": "multipart/form-data" },
+                },
+              })
+            }
+
+
+
 
             return true;
           } catch (error) {
@@ -270,7 +299,8 @@ const useMagazineDetails = (
       data: {
         coordinates: `${formFields.corsia}-${formFields.campata}-${formFields.posto}`,
         warehouseId: magazziniId,
-        note: formFields.note
+        note: formFields.note,
+        fileIds: files.filter(el => el.id).map(it => it.id)
       },
       id: id,
     });
@@ -295,6 +325,7 @@ const useMagazineDetails = (
 
     showInputs,
     setShowInputs,
+    isModifying,
 
     formFields,
     editFields,
@@ -314,7 +345,7 @@ const useMagazineDetails = (
     // Retry
     refetchPositions,
 
-    handleFileChanges
+    handleFileChanges,
   };
 };
 

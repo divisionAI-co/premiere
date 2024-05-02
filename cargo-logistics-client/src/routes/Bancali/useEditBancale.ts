@@ -22,6 +22,7 @@ const useEditBancale = ({
   onSave: () => void;
   enqueueSnackbar: EnqueueSnackbar
 }) => {
+
   const [formValues, setFormValues] = useState({
     id: pallet?.id || "",
     code: pallet?.code || "",
@@ -42,7 +43,7 @@ const useEditBancale = ({
       label: pallet?.post || "",
       value: pallet?.post || "",
     },
-    dimension: (pallet?.dimension =="2") ? {
+    dimension: (pallet?.dimension == "2") ? {
       label: "Standard",
       value: "STANDARD",
     } : {
@@ -102,7 +103,7 @@ const useEditBancale = ({
   useEffect(() => {
     refetchLocations();
   }, [formValues.magazine]);
-  
+
   const createTreeFromLocations = (coordinates: string[]) => {
     const availableCoordinates: any = {};
     Array.isArray(coordinates) &&
@@ -133,7 +134,7 @@ const useEditBancale = ({
       locations?.forEach((el: { coordinates: string }) => {
         arrayOfCoordinates.push(el.coordinates);
       });
-    arrayOfCoordinates.push(formValues.aisle.value+"-"+formValues.position.value+"-"+formValues.post.value);
+    arrayOfCoordinates.push(formValues.aisle.value + "-" + formValues.position.value + "-" + formValues.post.value);
     setCoordinates(createTreeFromLocations(arrayOfCoordinates))
   }, [locations]);
 
@@ -168,10 +169,10 @@ const useEditBancale = ({
     {
       label: "CORSIA",
       name: fieldNames.aisle,
-      value:formValues[fieldNames.aisle],
+      value: formValues[fieldNames.aisle],
       type: Types.SELECTION,
       options:
-       Object.keys(coordinates)?.map((it) => ({ label: it, value: it })) ?? [],
+        Object.keys(coordinates)?.map((it) => ({ label: it, value: it })) ?? [],
     },
     {
       label: "CAMPATA",
@@ -277,16 +278,24 @@ const useEditBancale = ({
         }
         case ACTION_TYPES.EDIT: {
           try {
-           
-
+            
             const formData = new FormData();
 
-            files.forEach(file => {
+            files.filter(el => !el.isPrefilled).forEach(file => {
               formData.append('files', file);
             });
-            await axios.patch(`${process.env.REACT_URI}/api/pallets/${data.id}`, {
+
+            const res = await axios.patch(`${process.env.REACT_URI}/api/pallets/${data.id}`, {
               ...data.modifiedPallet,
             });
+
+            if (res.status.toString().startsWith('2')) {
+              await axios.post(`${process.env.REACT_URI}/api/upload?entity=pallet&id=${res.data?.id}`, formData, {
+                params: {
+                  headers: { "Content-Type": "multipart/form-data" },
+                },
+              })
+            }
 
             onSave();
             refetchLocations();
@@ -320,9 +329,10 @@ const useEditBancale = ({
         locationId: locationId[0]?.id,
         dimension: formValues.dimension.value == "STANDARD" ? "2" : formValues.mq,
         isOccupiedBySingleObject: formValues.dimension.value == "STANDARD" ? true : false,
-        code: formValues.code? formValues.code : "",
+        code: formValues.code ? formValues.code : "",
         createdAt: formValues.date ? formValues.date : "",
         note: formValues.note ? formValues.note : "",
+        fileIds: files.filter(el => el.id).map(it => it.id)
       }
     }
     mutate({
@@ -351,7 +361,7 @@ const useEditBancale = ({
         label: pallet?.post || "",
         value: pallet?.post || "",
       },
-      dimension: (pallet?.dimension =="2") ? {
+      dimension: (pallet?.dimension == "2") ? {
         label: "Standard",
         value: "STANDARD",
       } : {

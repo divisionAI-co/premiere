@@ -25,7 +25,7 @@ const useObjects = (enqueueSnackbar: EnqueueSnackbar) => {
         );
 
         setTotalPages(res?.data?.totalPages)
-        const mappedResponse = res?.data?.data.map(el => {
+        const mappedResponse = Array.isArray(res?.data?.data) && res?.data?.data?.map(el => {
           return {
             label: el?.name,
             id: el?.id,
@@ -33,7 +33,7 @@ const useObjects = (enqueueSnackbar: EnqueueSnackbar) => {
             dimensions: el?.dimensions,
             description: el?.description,
             quantityType: el?.quantityType,
-            storageObjects: el?.storageObject?.sort((a: { name: string; }, b: { name: string; }) => a?.name > b?.name ? -1 : 1 )
+            storageObjects: el?.storageObject?.sort((a: { name: string; }, b: { name: string; }) => a?.name > b?.name ? -1 : 1)
           }
         })
 
@@ -55,7 +55,7 @@ const useObjects = (enqueueSnackbar: EnqueueSnackbar) => {
   const storeObjectFlag = async (id: string, flag: boolean) => {
     try {
       await axios.patch(
-        `${process.env.REACT_URI}/api/storageObjects/${id}`, {flag}
+        `${process.env.REACT_URI}/api/storageObjects/${id}`, { flag }
       );
       refetchObjects()
     } catch (error) {
@@ -82,7 +82,7 @@ const useObjects = (enqueueSnackbar: EnqueueSnackbar) => {
   return {
     // Objects data
     typesWithObjects,
-  
+
     // Pagination
     totalPages,
     pageNumber,

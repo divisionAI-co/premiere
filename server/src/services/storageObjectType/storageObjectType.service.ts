@@ -44,17 +44,14 @@ const includes = {
 
 async function findAllStorageObjectTypes(
   userFromToken: User,
-  pagination: {
-    page: number
-    pageSize: number
-  },
-  palletId?: string,
-  flag?: string
+  pagination: { page: number; pageSize: number },
+  flag?: string,
+  palletId?: string
 ) {
   if (palletId) {
     const pallet = await prismaClient.pallet.findUnique({ where: { id: palletId } })
     if (!pallet) {
-      throw new Error('Pallet with this id does not exist')
+      throw { statusCode: 400, message: 'Pallet with this id does not exist' }
     }
   }
   let whereFilter = {}
@@ -142,20 +139,23 @@ async function findStorageObjectTypeById(id: string, userFromToken: User) {
   const newStorageObject = await Promise.all(
     storageObject.map(async (so) => ({
       ...so,
-      file: await getBase64FilesInStorageForEntity('storageObject', so.id)
+      file: (await getBase64FilesInStorageForEntity('storageObject', so.id)) || []
     }))
   )
   return {
     ...rest,
     storageObject: newStorageObject,
-    file: await getBase64FilesInStorageForEntity('storageObjectType', id)
+    file: (await getBase64FilesInStorageForEntity('storageObjectType', id)) || []
   }
 }
 
 async function deleteStorageObjectTypeById(id: string) {
   const objectsWithType = await prismaClient.storageObject.count({ where: { storageObjectTypeId: id } })
   if (objectsWithType) {
-    throw new Error('Can not delete Storage Object Type as there are Storage Objects assigned to this type!')
+    throw {
+      statusCode: 400,
+      message: 'Can not delete Storage Object Type as there are Storage Objects assigned to this type!'
+    }
   }
   return prismaClient.$transaction(async () => {
     await deleteFilesInStorageForEntity('storageObjectType', id)
@@ -163,7 +163,7 @@ async function deleteStorageObjectTypeById(id: string) {
       return await prismaClient.storageObjectType.delete({ where: { id } })
     } catch (error) {
       console.error(error)
-      throw new Error('Could not delete Storage Object Type')
+      throw { statusCode: 400, message: 'Could not delete Storage Object Type' }
     }
   })
 }
@@ -210,7 +210,7 @@ async function modifyStorageObjectType(
       })
     } catch (error) {
       console.error(error)
-      throw new Error('Could not modify Storage Object Type')
+      throw { statusCode: 400, message: 'Could not modify Storage Object Type' }
     }
   })
 }
@@ -223,12 +223,12 @@ async function createStorageObjectType(storageObjectType: {
   quantityType: QuantityType
 }) {
   if (!storageObjectType.name) {
-    throw new Error('Please, provide a name!')
+    throw { statusCode: 400, message: 'Please, provide a name!' }
   }
   if (
     ![QuantityType.MULTIPLE, QuantityType.SINGLE].includes(QuantityType[storageObjectType.quantityType as QuantityType])
   ) {
-    throw new Error('Wrong quantity type')
+    throw { statusCode: 400, message: 'Wrong quantity type' }
   }
   if (!storageObjectType.eanCode) {
     storageObjectType.eanCode = generateEanCode()

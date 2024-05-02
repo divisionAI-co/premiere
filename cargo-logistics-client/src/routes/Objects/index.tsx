@@ -71,148 +71,180 @@ const Objects = () => {
       <div className="ml-xl">
         <h1 className="flex page-title text-2xl my-4">Oggetti</h1>
         <div className="flex flex-col">
-            {
-              showTypeInputs && (
-              <div className="flex flex-col justify-center">
-                <FilesInput limit={4} onFilesChange={handleTypeFilesChange} />
-                  {typeFields?.map((field) => {
-                    return renderInput({
-                      fieldName: field.fieldName,
-                      value: typeInputValues[field.fieldName],
-                      label: field.label,
-                      fieldType: field.fieldType,
-                      options: field.options,
-                      handleInputChange,
-                      handleDimensionChange,
-                      isInputRadio: field.isInputRadio,
-                      pattern: field?.pattern,
-                    });
-                  })}
-                  <SaveCancelButtons
-                    onCancel={() => {
-                      setShowTypeInputs(false);
-                      setTypeInputValues({});
-                      setIsModifyingType(false);
-                    }}
-                    onSave={addNewType}
-                  />
-                </div>
-              )
-            }
+          {showTypeInputs && (
+            <div className="flex flex-col justify-center">
+              <FilesInput limit={4} onFilesChange={handleTypeFilesChange} />
+              {typeFields?.map((field) => {
+                return renderInput({
+                  fieldName: field.fieldName,
+                  value: typeInputValues[field.fieldName],
+                  label: field.label,
+                  fieldType: field.fieldType,
+                  options: field.options,
+                  handleInputChange,
+                  handleDimensionChange,
+                  isInputRadio: field.isInputRadio,
+                  pattern: field?.pattern,
+                });
+              })}
+              <SaveCancelButtons
+                onCancel={() => {
+                  setShowTypeInputs(false);
+                  setTypeInputValues({});
+                  setIsModifyingType(false);
+                }}
+                onSave={addNewType}
+              />
+            </div>
+          )}
 
-            {/* Pagination */}
-            {
-              !showTypeInputs && (
-                <>
-                  <Pagination
-                    totalPages={totalPages}
-                    pageNumber={pageNumber}
-                    articlesPerPage={articlesPerPage}
-                    setPageNumber={setPageNumber}
-                    setArticlesPerPage={setArticlesPerPage}
-                  />
+          {/* Pagination */}
+          {!showTypeInputs && (
+            <>
+              <Pagination
+                totalPages={totalPages}
+                pageNumber={pageNumber}
+                articlesPerPage={articlesPerPage}
+                setPageNumber={setPageNumber}
+                setArticlesPerPage={setArticlesPerPage}
+              />
 
-                  {/* Separate screen */}
-                  <div className="flex flex-col gap-5">
-                    {typesWithObjects &&
-                      Array.isArray(typesWithObjects) &&
-                      typesWithObjects.map((item) => {
-                        return (
-                          <div
-                            className="flex flex-row items-start gap-4 cursor-pointer"
-                            onClick={() => {
-                              navigate(`/objects/${item.id}`);
-                            }}
-                          >
-                            <img
-                              src={item?.images?.[0] ?? ImagePlaceholder}
-                              alt="object_type_image"
-                              className="h-[122px] w-auto border border-black"
-                            />
-                            <div className="flex flex-col justify-start">
-                              <h3 className="flex font-bold">
-                                {item.label}
-                                {` [${item.eanCode}]`}
-                              </h3>
-                              {/* Table */}
-                              {
-                                Array.isArray(item.storageObjects) &&
-                                <div className="mt-10">
-                                  <table className="min-w-full leading-normal">
-                                    <thead className="border-b-2 border-gray">
-                                      <tr>
-                                        {objectTypeColumns?.map((item) => {
-                                          return (
-                                            <th
-                                              key={`bancali_table_column_name${item.label}`}
-                                              className="pr-3 py-2 text-left text-xs font-bold tracking-wider"
-                                            >
-                                              {item.label}
-                                            </th>
-                                          );
-                                        })}
-                                      </tr>
-                                    </thead>
-                                    <tbody>
-                                      {
-                                        item?.storageObjects?.map((row, index) => {
-                                          row.entryDate = row.entryDate.includes('.') ? moment(row.entryDate).format('DD/MM/YYYY') : row.entryDate;
-                                          row.updatedAt = row.updatedAt.includes('.') ? moment(row.updatedAt).format('DD/MM/YYYY') : row.updatedAt;
-                                          row["magazine"] = row.pallet.location.warehouse.name
-                                          row["position"] = row.pallet.location.coordinates;
+              {/* Separate screen */}
+              <div className="flex flex-col gap-5">
+                {typesWithObjects &&
+                  Array.isArray(typesWithObjects) &&
+                  typesWithObjects.map((item) => {
+                    return (
+                      <div
+                        className="flex flex-row items-start gap-4 cursor-pointer"
+                        onClick={() => {
+                          navigate(`/objects/${item.id}`);
+                        }}
+                      >
+                        <img
+                          src={item?.images?.[0] ?? ImagePlaceholder}
+                          alt="object_type_image"
+                          className="h-[122px] w-auto border border-black"
+                        />
+                        <div className="flex flex-col justify-start">
+                          <h3 className="flex font-bold">
+                            {item.label}
+                            {` [${item.eanCode}]`}
+                          </h3>
+                          {/* Table */}
+                          {Array.isArray(item.storageObjects) &&
+                          item.storageObjects.length > 0 ? (
+                            <div className="mt-10">
+                              <table className="min-w-full leading-normal">
+                                <thead className="border-b-2 border-gray">
+                                  <tr>
+                                    {objectTypeColumns?.map((item) => {
+                                      return (
+                                        <th
+                                          key={`bancali_table_column_name${item.label}`}
+                                          className="pr-3 py-2 text-left text-xs font-bold tracking-wider"
+                                        >
+                                          {item.label}
+                                        </th>
+                                      );
+                                    })}
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {item?.storageObjects?.map((row, index) => {
+                                    row.entryDate = row.entryDate.includes(".")
+                                      ? moment(row.entryDate).format(
+                                          "DD/MM/YYYY"
+                                        )
+                                      : row.entryDate;
+                                    row.updatedAt = row.updatedAt.includes(".")
+                                      ? moment(row.updatedAt).format(
+                                          "DD/MM/YYYY"
+                                        )
+                                      : row.updatedAt;
+                                    row["magazine"] =
+                                      row.pallet.location.warehouse.name;
+                                    row["position"] =
+                                      row.pallet.location.coordinates;
 
-                                          return (
-                                            <>
-                                              <tr key={index} className={`mx-8`}>
-                                                {objectTypeColumns.map((it, ind) => {
-                                                  return (
-                                                    <td className="pr-2 text-left text-xs" key={`row_${ind}_cell`}>
-                                                      {it.key === "isFlagged" ? (
-                                                        <img
-                                                          src={FlagSmall}
-                                                          alt=""
-                                                          className="width-6 h-6"
-                                                        />
-                                                      ) : it.key === "image" ? (
-                                                        <img
-                                                          src={row[it.key]}
-                                                          alt=""
-                                                          className="width-6 h-6 border"
-                                                        />
-                                                        ) : it.key === "note" ? (
-                                                          <img
-                                                            src={noteImg}
-                                                            alt=""
-                                                            width={15}
-                                                            height={15}
-                                                            className="w-6 h-6 border"
-                                                            data-tip={row[it.key]}
-                                                            title={row[it.key]}
-                                                          />
-                                                        ) : (
-                                                            <>
-                                                              {it?.key2? (it?.key3? row?.[it.key]?.[it.key2]?.[it.key3] : row?.[it.key]?.[it.key2]) : row?.[it.key]}
-                                                            </>
-                                                        )}
-                                                    </td>
-                                                  );
-                                                })}
-                                              </tr>
-                                            </>
-                                          );
-                                        })}
-                                    </tbody>
-                                  </table>
-                                </div>
-                              }
+                                    return (
+                                      <>
+                                        <tr key={index} className={`mx-8`}>
+                                          {objectTypeColumns.map((it, ind) => {
+                                            return (
+                                              <td
+                                                className="pr-2 text-left text-xs"
+                                                key={`row_${ind}_cell`}
+                                              >
+                                                {it.key === "isFlagged" ? (
+                                                  <img
+                                                    // src={FlagSmall}
+                                                    src={
+                                                      row.flag
+                                                        ? FlagSelected
+                                                        : FlagSmall
+                                                    }
+                                                    alt=""
+                                                    className="w-6 h-6 border"
+                                                    onClick={(event) => {
+                                                      event.stopPropagation();
+                                                      storeObjectFlag(
+                                                        row.id,
+                                                        !row.flag
+                                                      );
+                                                    }}
+                                                  />
+                                                ) : it.key === "image" ? (
+                                                  <img
+                                                    src={row[it.key]}
+                                                    alt=""
+                                                    className="width-6 h-6 border"
+                                                  />
+                                                ) : it.key === "note" ? (
+                                                  <img
+                                                    src={noteImg}
+                                                    alt=""
+                                                    width={15}
+                                                    height={15}
+                                                    className="w-6 h-6 border"
+                                                    data-tip={row[it.key]}
+                                                    title={row[it.key]}
+                                                  />
+                                                ) : (
+                                                  <>
+                                                    {it?.key2
+                                                      ? it?.key3
+                                                        ? row?.[it.key]?.[
+                                                            it.key2
+                                                          ]?.[it.key3]
+                                                        : row?.[it.key]?.[
+                                                            it.key2
+                                                          ]
+                                                      : row?.[it.key]}
+                                                  </>
+                                                )}
+                                              </td>
+                                            );
+                                          })}
+                                        </tr>
+                                      </>
+                                    );
+                                  })}
+                                </tbody>
+                              </table>
                             </div>
-                          </div>
-                        );
-                      })}
-                  </div>
-                </>
-              )
-            }
+                          ) : (
+                            <div>
+                              There are no instances associated with this type.
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+              </div>
+            </>
+          )}
         </div>
       </div>
     </div>

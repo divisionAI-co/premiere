@@ -10,8 +10,8 @@ const FilesViewer = ({ files, limit = 2 }) => {
             style={{ position: "relative", marginBottom: "10px" }}
           >
             {files[index] ? (
-              files[index].content.startsWith("image/") ||
-              files[index].content.startsWith("data:image") ? (
+              files[index]?.content.startsWith("image/") ||
+              files[index]?.content.startsWith("data:image") ? (
                 <div>
                   <img
                     src={files[index].content}

@@ -2,12 +2,14 @@ import prismaClient from '../../../prisma/client'
 import { Role, User } from '@prisma/client'
 import {
   exclude,
-  findAllClientDepartmentIds,
-  findAllCoworkerDepartmentIds, sendEmailToCreatedUser,
+  generate24hTime,
+  sendEmailToCreatedUser,
   validateUserDataOnCreation,
   validateUserDataOnEditing
 } from './user.utils'
 import { HARDCODED_PERMANENT_ADMIN_USERNAME, hashPassword, removeUndefined } from '@/utils'
+// @ts-expect-error-no-types
+import cryptoToken from 'crypto-token'
 
 async function findUserByUsername(username: string) {
   return prismaClient.user.findUnique({ where: { username } })
@@ -24,6 +26,7 @@ async function createUser(userData: {
   role: string
   departmentIds?: string[]
   clientCompanyIds?: string[]
+  companyId?: string
 }) {
   if (!userData.password) {
     userData.password = process.env.STANDARD_PASSWORD || 'Password$12'
@@ -34,14 +37,22 @@ async function createUser(userData: {
     email: string
     password: string
     role: Role
+    companyId: string
     department?: { connect: { id: string }[] }
     company?: { connect: { id: string }[] }
   } = {
     username: userData.username,
     email: userData.email,
     password: await hashPassword(userData.password),
+    companyId: userData.companyId ? userData.companyId : 'premiere',
     role: Role[userData.role as Role]
   }
+
+  if (userData.role === Role.ADMIN || userData.role === Role.COWORKER) {
+    // @ts-expect-error-error
+    delete userCreateData.password
+  }
+
   if (userData.departmentIds) {
     userCreateData.department = {
       connect: userData.departmentIds.map((id) => ({ id }))
@@ -55,17 +66,33 @@ async function createUser(userData: {
   const user = await prismaClient.user.create({
     data: userCreateData
   })
-  await sendEmailToCreatedUser(user)
+
+  if (userData.role === Role.ADMIN || userData.role === Role.COWORKER) {
+    // Create token and send in email
+
+    const generatedToken = cryptoToken(20)
+
+    const accountConfirmation = await prismaClient.accountConfirmation.create({
+      data: {
+        userId: user.id,
+        token: generatedToken,
+        expiryDate: generate24hTime()
+      }
+    })
+
+    await sendEmailToCreatedUser(user, accountConfirmation.token)
+  }
+
   return exclude(user, ['password'])
 }
 
 async function deleteUserById(id: string) {
   const user = await prismaClient.user.findUnique({ where: { id } })
   if (!user) {
-    throw new Error('User does not exist!')
+    throw { statusCode: 400, message: 'User does not exist!' }
   }
   if (user.username === HARDCODED_PERMANENT_ADMIN_USERNAME) {
-    throw new Error('You can not delete this user!')
+    throw { statusCode: 400, message: 'You can not delete this user!' }
   }
   await prismaClient.user.delete({ where: { id } })
 }
@@ -153,36 +180,27 @@ async function findAllUsersByPermission(
     const userQuery = clientCompanyId
       ? {
           role: Role.CLIENT,
-          department: { some: { clientCompanyId } }
+          companyId: clientCompanyId
         }
       : { role: { not: Role.CLIENT } }
     whereFilter = { ...userQuery, id: { not: userFromToken.id } }
   }
   if (userFromToken.role === Role.COWORKER) {
     if (!clientCompanyId) {
-      throw new Error('Client companyId is required!')
+      throw { statusCode: 400, message: 'Client companyId is required!' }
     }
-    const coworkerDepartmentIds = await findAllCoworkerDepartmentIds(clientCompanyId, userFromToken.id)
-    whereFilter = {
-      id: { not: userFromToken.id },
-      department: {
-        some: { id: { in: coworkerDepartmentIds } }
-      }
-    }
+    // const coworkerDepartmentIds = await findAllCoworkerDepartmentIds(clientCompanyId, userFromToken.id)
+    // whereFilter = {
+    //   id: { not: userFromToken.id },
+    //   companyId: clientCompanyId
+    // }
   }
   if (userFromToken.role === Role.CLIENT) {
     if (!clientCompanyId) {
-      throw new Error('Client companyId is required!')
+      throw { statusCode: 400, message: 'Client companyId is required!' }
     }
-    const clientsDepartmentIds = await findAllClientDepartmentIds(clientCompanyId, userFromToken.id)
-    whereFilter = {
-      id: { not: userFromToken.id },
-      department: {
-        some: {
-          id: { in: clientsDepartmentIds }
-        }
-      }
-    }
+    // const clientsDepartmentIds = await findAllClientDepartmentIds(clientCompanyId, userFromToken.id)
+    // whereFilter = {id: { not: userFromToken.id }, companyId: clientCompanyId };
   }
   pagination.page = pagination.page < 0 ? 1 : pagination.page
   const skip = (pagination.page - 1) * pagination.pageSize
@@ -192,7 +210,7 @@ async function findAllUsersByPermission(
     skip,
     take,
     where: whereFilter,
-    include: { company: { select: { name: true, id: true } } },
+    include: { company: { select: { name: true, id: true } }, department: true },
     orderBy: { order }
   })
   const totalCount = await prismaClient.user.count({ where: whereFilter })
@@ -203,6 +221,10 @@ async function findAllUsersByPermission(
       company: u.company.map((company) => ({
         label: company.name,
         value: company.id
+      })),
+      department: u.department.map((department) => ({
+        label: department.name,
+        value: department.id
       }))
     }
     return exclude(user, ['password'])

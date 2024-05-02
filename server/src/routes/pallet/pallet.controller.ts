@@ -1,8 +1,13 @@
 import { NextFunction, Request, Response, Router } from 'express'
 import { ExtendedRequest } from '@/types'
 import permissionMiddleware from '@middlewares/permissionMiddleware'
-import { createPallet, deletePallet, findAllPallets, modifyPallet } from '@services/pallet/pallet.service'
-import { findAllStorageObjectTypes } from '@services/storageObjectType/storageObjectType.service'
+import {
+  createPallet,
+  deletePallet,
+  findAllPallets,
+  findPalletById,
+  modifyPallet
+} from '@services/pallet/pallet.service'
 
 const palletRouter = Router()
 
@@ -20,7 +25,7 @@ palletRouter.get('/pallets/:id', async (req: ExtendedRequest, res: Response, nex
   try {
     const page = parseInt(req.query.page as string, 10) || 1
     const pageSize = parseInt(req.query.pageSize as string, 10) || 10
-    const pallet = await findAllStorageObjectTypes(req.userFromToken!, { page, pageSize }, req.params.id)
+    const pallet = await findPalletById(req.params.id, { page, pageSize }, req.userFromToken!, req.query.flag as string)
     res.status(200).json(pallet)
   } catch (error) {
     next(error)

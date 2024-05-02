@@ -1,6 +1,8 @@
 import prismaClient from '../../../prisma/client'
 import { Role, User } from '@prisma/client'
 
+import { categoriseByTypes } from '@/utils'
+
 export async function search(
   userFromToken: User,
   searchDetails: {
@@ -8,7 +10,7 @@ export async function search(
     departmentId?: string[] | string
     warehouseId?: string[] | string
     name?: string
-    flag?: boolean
+    flag?: string
   },
   pagination: {
     page: number
@@ -23,61 +25,53 @@ export async function search(
     const clientCompanyEquality = Array.isArray(searchDetails.clientCompanyId)
       ? { clientCompanyId: { in: searchDetails.clientCompanyId } }
       : { clientCompanyId: searchDetails.clientCompanyId }
-    clientCompanyQuery = { storageObject: { some: { department: { ...clientCompanyEquality } } } }
+    clientCompanyQuery = { department: { ...clientCompanyEquality } }
   }
   let departmentQuery = {}
   if (searchDetails.departmentId) {
-    const departmentEquality = Array.isArray(searchDetails.departmentId)
+    departmentQuery = Array.isArray(searchDetails.departmentId)
       ? { departmentId: { in: searchDetails.departmentId } }
       : { departmentId: searchDetails.departmentId }
-    departmentQuery = { storageObject: { some: { ...departmentEquality } } }
   }
   let warehouseQuery = {}
   if (searchDetails.warehouseId) {
     const warehouseEquality = Array.isArray(searchDetails.warehouseId)
       ? { warehouseId: { in: searchDetails.warehouseId } }
       : { warehouseId: searchDetails.warehouseId }
-    warehouseQuery = { storageObject: { some: { pallet: { location: { ...warehouseEquality } } } } }
+    warehouseQuery = { pallet: { location: { ...warehouseEquality } } }
   }
   let nameQuery = {}
   if (searchDetails.name) {
     nameQuery = {
       OR: [
-        { name: { contains: searchDetails.name, mode: 'insensitive' } },
-        { storageObject: { some: { name: { contains: searchDetails.name, mode: 'insensitive' } } } }
+        { storageObjectType: { name: { contains: searchDetails.name, mode: 'insensitive' } } },
+        { name: { contains: searchDetails.name, mode: 'insensitive' } }
       ]
     }
   }
   let flagQuery = {}
   if (searchDetails.flag !== undefined) {
     flagQuery = {
-      storageObject: { some: { flag: searchDetails.flag } }
+      flag: JSON.parse(searchDetails.flag)
     }
   }
   let permissionConstraint = {}
   if (userFromToken.role === Role.COWORKER) {
     permissionConstraint = {
-      storageObject: {
-        some: {
-          department: {
-            clientCompany: {
-              coworker: { some: { id: { equals: userFromToken.id } } }
-            }
-          }
+      department: {
+        clientCompany: {
+          coworker: { some: { id: { equals: userFromToken.id } } }
         }
       }
     }
   } else if (userFromToken.role === Role.CLIENT) {
     permissionConstraint = {
-      storageObject: {
-        some: {
-          department: {
-            clients: { some: { id: { equals: userFromToken.id } } }
-          }
-        }
+      department: {
+        clients: { some: { id: { equals: userFromToken.id } } }
       }
     }
   }
+
   const whereFilter = {
     AND: [
       { ...clientCompanyQuery },
@@ -88,13 +82,16 @@ export async function search(
       { ...flagQuery }
     ]
   }
-  const storageObjectTypes = await prismaClient.storageObjectType.findMany({
+  const storageObjects = await prismaClient.storageObject.findMany({
     skip,
     take,
     where: whereFilter,
-    include: { storageObject: true }
+    include: {
+      storageObjectType: true
+    }
   })
-  const totalCount = await prismaClient.storageObjectType.count({ where: whereFilter })
+
+  const totalCount = await prismaClient.storageObject.count({ where: whereFilter })
   const totalPages = Math.ceil(totalCount / pagination.pageSize)
-  return { totalPages, currentPage: pagination.page, data: storageObjectTypes }
+  return { totalPages, currentPage: pagination.page, data: categoriseByTypes(storageObjects) }
 }

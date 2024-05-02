@@ -102,7 +102,7 @@ const bancaliColumns = [
   },
   {
     label: "Codice",
-    key: "id",
+    key: "code",
   },
   {
     label: "Data",
