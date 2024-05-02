@@ -21,13 +21,15 @@ type ObjectTableType = {
     selectedObject: number;
     setSelectedObject: (storedObject: any) => void;
     storeObjectFlag: (id: string, flag: string) => void;
+    errorMessage: string;
 }
 
 export const ObjectTable = ({
     storageObjects,
     selectedObject,
     setSelectedObject,
-    storeObjectFlag
+    storeObjectFlag,
+    errorMessage = 'Non sono presenti istanze associate a questo tipo.'
 }: ObjectTableType) => {
     return (
         <>
@@ -123,7 +125,7 @@ export const ObjectTable = ({
                     )}
                     </> :
                      <div className="flex">
-                        Non sono presenti istanze associate a questo tipo.
+                        {errorMessage}
                     </div>
             }
         </>

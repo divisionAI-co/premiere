@@ -1,24 +1,19 @@
 import { ObjectTable } from './../../components/ObjectTable/objectTable';
 import { useNavigate, useParams } from "react-router-dom";
 import BarcodeImage from "../../assets/Barcode ON.svg";
-import FlagSmall from "../../assets/FlagSmall.png";
-import FlagSelected from "../../assets/FlagIconSelected.png";
 import Barcode from "react-jsbarcode";
 import QuickActions from "../../components/QuickActions";
 import renderInput from "../../components/core/RenderInput";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
 import useObjectDetails from "./useObjectDetails";
-import { useContext } from "react";
+import { useContext, useMemo } from "react";
 import { Context } from "../../context";
 import { Tabs } from "../../enum";
-import noteImg from "../../assets/noteIcon.png";
 import { enqueueSnackbar } from "notistack";
 import TryAgain from "../../components/core/TryAgain";
 import ObjectDetailsShimmering from "./ObjectDetailsShimmering";
 import FilesInput from "../../components/core/FilesInput";
 import FilesViewer from "../../components/core/FilesViewer";
-import { objectTypeColumns } from "./constants";
-import moment from "moment";
 
 const ObjectDetails = () => {
   const { typeId } = useParams();
@@ -26,7 +21,7 @@ const ObjectDetails = () => {
   const navigate = useNavigate();
 
   const { tabs } = useContext(Context);
-
+  
   const {
     typeDetails,
     isLoadingTypeDetails,
@@ -227,7 +222,7 @@ const ObjectDetails = () => {
                 storageObjects={typeDetails?.storageObjects}
                 selectedObject={selectedObject}
                 setSelectedObject={setSelectedObject}
-                storeObjectFlag={storeObjectFlag} />
+                storeObjectFlag={storeObjectFlag}/>
             </div>
           </div>
           <div className="basis-1/3">

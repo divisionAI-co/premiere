@@ -1,6 +1,4 @@
-import { useContext, useState } from "react";
-import FlagSmall from "../../assets/FlagSmall.png";
-import FlagSelected from "../../assets/FlagIconSelected.png";
+import { useContext, useMemo, useState } from "react";
 import NewBancale from "./NewBancale";
 import { useNavigate } from "react-router-dom";
 import QuickActions from "../../components/QuickActions";
@@ -15,9 +13,8 @@ import TryAgain from "../../components/core/TryAgain";
 import BancaliShimmering from "./BancaliShimmering";
 import { enqueueSnackbar } from "notistack";
 import EditBancale from "./EditBancale";
-import { bancaliColumns } from "../Objects/constants";
-import noteImg from "../../assets/noteIcon.png";
 import FilesViewer from "../../components/core/FilesViewer";
+import { BancaliTable } from "../../components/BancaliTable";
 
 const Bancali = () => {
   const navigate = useNavigate();
@@ -165,6 +162,14 @@ const Bancali = () => {
     }
   };
 
+  const getFlagedBancals = useMemo(() => {
+    return pallets?.filter((item) => item.flag);
+  }, [pallets])
+
+  const getUnflagedBancals = useMemo(() => {
+    return pallets?.filter((item) => !item.flag);
+  }, [pallets]);
+
   const { mutate: deletePallet } = useMutation({
     mutationKey: ["pallets"],
     mutationFn: async () => {
@@ -262,98 +267,26 @@ const Bancali = () => {
 
             {/* Table */}
             <div className="mt-10">
-              <table className="min-w-full leading-normal">
-                <thead className="border-b-2 border-gray">
-                  <tr>
-                    {bancaliColumns?.map((item) => {
-                      return (
-                        <th
-                          key={`bancali_table_column_name${item.label}`}
-                          className="pr-3 py-2 text-left text-xs font-bold tracking-wider"
-                        >
-                          {item?.label}
-                        </th>
-                      );
-                    })}
-                  </tr>
-                </thead>
-                <tbody>
-                  {pallets &&
-                    Array.isArray(pallets) &&
-                    pallets?.map((row, index) => {
-                      return (
-                        <>
-                          <tr
-                            key={index}
-                            className={`mx-8 ${
-                              selectedRow === index && "bg-gray-200"
-                            }`}
-                            onClick={() => {
-                              setSelectedRow(index);
-                              setShowBarCode(false);
-                              setShowEdit(false);
-                            }}
-                          >
-                            {bancaliColumns.map((it, ind) => {
-                              return (
-                                <td
-                                  className="pr-2 text-left text-xs"
-                                  key={`row_${ind}_cell`}
-                                >
-                                  {it.key === "isFlagged" ? (
-                                    <img
-                                      src={row.flag ? FlagSelected : FlagSmall}
-                                      alt=""
-                                      className="width-6 h-6"
-                                      onClick={(event) => {
-                                        event.stopPropagation();
-                                        storePalletFlag(row.id, !row.flag);
-                                      }}
-                                    />
-                                  ) : it.key === "image" ? (
-                                    <img
-                                      src={row[it.key]}
-                                      alt=""
-                                      className="width-6 h-6 border"
-                                    />
-                                  ) : it.key === "note" ? (
-                                    row.note ? (
-                                      <img
-                                        src={noteImg}
-                                        alt=""
-                                        width={15}
-                                        height={15}
-                                        className="w-6 h-6 border"
-                                        data-tip={row[it.key]}
-                                        title={row[it.key]}
-                                      />
-                                    ) : (
-                                      <div></div>
-                                    )
-                                  ) : it.key === "entryDate" ? (
-                                    <>{row[it.key]}</>
-                                  ) : it.key === "position" ? (
-                                    <div>
-                                      {`${row?.aisle}-${row?.post}-${row?.position}`}
-                                    </div>
-                                  ) : (
-                                    <>
-                                      {it?.key2
-                                        ? it?.key3
-                                          ? row?.[it.key]?.[it.key2]?.[it.key3]
-                                          : row?.[it.key]?.[it.key2]
-                                        : row?.[it.key]}
-                                    </>
-                                  )}
-                                </td>
-                              );
-                            })}
-                          </tr>
-                        </>
-                      );
-                    })}
-                </tbody>
-              </table>
+              <BancaliTable
+                pallets={getFlagedBancals}
+                onRowClick={(index) => {
+                  setSelectedRow(index);
+                  setShowBarCode(false);
+                  setShowEdit(false);
+                }}
+                selectedRow={selectedRow}
+                onFlagClick={(id, flag) => storePalletFlag(id, flag)} />
+            </div>
+            <div className="mt-10">
+              <BancaliTable
+                pallets={getUnflagedBancals}
+                onRowClick={(index) => {
+                  setSelectedRow(index);
+                  setShowBarCode(false);
+                  setShowEdit(false);
+                }}
+                selectedRow={selectedRow}
+                onFlagClick={(id, flag) => storePalletFlag(id, flag)} />
             </div>
           </div>
 
