@@ -101,7 +101,7 @@ const useClientDetails = (
     },
     user: {
       userName: "",
-      login: "",
+      email: "",
       password: "",
       departments: "",
     },
@@ -211,11 +211,12 @@ const useClientDetails = (
         });
 
         const mappedResponse = res?.data?.data?.map(
-          (user: { username: string; company: string; id: string, department: Array<any> }) => {
+          (user: { username: string; company: string; id: string, department: Array<any>, email: string }) => {
             return {
               userName: user.username,
               departments: user.department,
               id: user.id,
+              email: user.email
             };
           }
         );
@@ -423,7 +424,7 @@ const useClientDetails = (
       try {
         const res = await axios.post(`${process.env.REACT_URI}/api/users/add`, {
           username: editInfo.user.userName,
-          email: editInfo.user.login,
+          email: editInfo.user.email,
           password: editInfo.user.password,
           role: "CLIENT",
           departmentIds: Array.isArray(editInfo.user.departments) ? editInfo.user.departments.map(el => (el.value)) : [],
@@ -455,7 +456,7 @@ const useClientDetails = (
           `${process.env.REACT_URI}/api/users/${id}`,
           {
             username: editInfo.user.userName,
-            email: editInfo.user.login,
+            email: editInfo.user.email,
             password: editInfo.user.password,
             role: "CLIENT",
             departmentIds: Array.isArray(editInfo.user.departments) ? editInfo.user.departments.map(el => (el.value)) : [],
@@ -552,7 +553,7 @@ const useClientDetails = (
       type: INPUT_TYPES.INPUT,
     },
     {
-      name: "login",
+      name: "email",
       label: "LOGIN",
       type: INPUT_TYPES.INPUT,
     },

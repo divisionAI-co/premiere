@@ -235,7 +235,7 @@ const Objects = () => {
                             </div>
                           ) : (
                             <div>
-                              There are no instances associated with this type.
+                              Non sono presenti istanze associate a questo tipo.
                             </div>
                           )}
                         </div>

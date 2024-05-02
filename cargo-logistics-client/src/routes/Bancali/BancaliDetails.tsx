@@ -7,6 +7,7 @@ import ImagePlaceholder from "../../assets/ImagePlaceholder.png";
 import FlagSmall from "../../assets/FlagSmall.png";
 import { objectTypeColumns } from "../Objects/constants";
 import noteImg from "../../assets/noteIcon.png";
+import FlagSelected from "../../assets/FlagIconSelected.png";
 
 const BancaliDetails = () => {
   const navigate = useNavigate();
@@ -113,7 +114,7 @@ const BancaliDetails = () => {
                                         >
                                           {it.key === "isFlagged" ? (
                                             <img
-                                              src={FlagSmall}
+                                              src={row.flag ? FlagSelected : FlagSmall}
                                               alt=""
                                               className="width-6 h-6"
                                             />

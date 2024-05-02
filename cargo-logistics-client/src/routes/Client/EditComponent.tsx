@@ -79,7 +79,7 @@ const EditComponent = ({
 
   return (
     <div>
-      <h2 className="w-fit text-xl my-8">{label}</h2>
+      <h2 className="text-xl page-subtitle">{label}</h2>
       <div className="flex flex-col">
         {list.map((item, ind) => {
           return (

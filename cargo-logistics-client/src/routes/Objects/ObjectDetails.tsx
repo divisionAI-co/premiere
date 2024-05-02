@@ -1,3 +1,4 @@
+import { ObjectTable } from './../../components/ObjectTable/objectTable';
 import { useNavigate, useParams } from "react-router-dom";
 import BarcodeImage from "../../assets/Barcode ON.svg";
 import FlagSmall from "../../assets/FlagSmall.png";
@@ -220,93 +221,11 @@ const ObjectDetails = () => {
               </div>
             </div>
             <div className="basis mt-10">
-              {Array.isArray(typeDetails?.storageObjects) && (
-                <table className="min-w-full leading-normal">
-                  <thead className="border-b-2 border-gray">
-                    <tr>
-                      {objectTypeColumns?.map((item) => {
-                        return (
-                          <th
-                            key={`bancali_table_column_name${item.label}`}
-                            className="pr-3 py-2 text-left text-xs font-bold tracking-wider"
-                          >
-                            {item.label}
-                          </th>
-                        );
-                      })}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {typeDetails?.storageObjects?.map((row, index) => {
-                      row["magazine"] = row.pallet.location.warehouse.name;
-                      row["position"] = row.pallet.location.coordinates;
-                      row.entryDate = row.entryDate.includes(".")
-                        ? moment(row.entryDate).format("DD/MM/YYYY")
-                        : row.entryDate;
-                      row.updatedAt = row.updatedAt.includes(".")
-                        ? moment(row.updatedAt).format("DD/MM/YYYY")
-                        : row.updatedAt;
-
-                      return (
-                        <>
-                          <tr key={index} className={`mx-8`}>
-                            {objectTypeColumns.map((it, ind) => {
-                              return (
-                                <td
-                                  className={`pr-2 text-left text-xs ${
-                                    selectedObject?.index === index &&
-                                    "bg-gray-200"
-                                  }`}
-                                  key={`row_${ind}_cell`}
-                                  onClick={() => {
-                                    setSelectedObject({ ...row, index: index });
-                                  }}
-                                >
-                                  {it.key === "isFlagged" ? (
-                                    <img
-                                      src={row.flag ? FlagSelected : FlagSmall}
-                                      alt=""
-                                      className="width-6 h-6 border"
-                                      onClick={(event) => {
-                                        event.stopPropagation();
-                                        storeObjectFlag(row.id, !row.flag);
-                                      }}
-                                    />
-                                  ) : it.key === "image" ? (
-                                    <img
-                                      src={row[it.key]}
-                                      alt=""
-                                      className="width-6 h-6 border"
-                                    />
-                                  ) : it.key === "note" ? (
-                                    <img
-                                      src={noteImg}
-                                      alt=""
-                                      width={15}
-                                      height={15}
-                                      className="w-6 h-6 border"
-                                      data-tip={row[it.key]}
-                                      title={row[it.key]}
-                                    />
-                                  ) : (
-                                    <>
-                                      {it?.key2
-                                        ? it?.key3
-                                          ? row?.[it.key]?.[it.key2]?.[it.key3]
-                                          : row?.[it.key]?.[it.key2]
-                                        : row?.[it.key]}
-                                    </>
-                                  )}
-                                </td>
-                              );
-                            })}
-                          </tr>
-                        </>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              )}
+              <ObjectTable
+                storageObjects={typeDetails?.storageObjects}
+                selectedObject={selectedObject}
+                setSelectedObject={setSelectedObject}
+                storeObjectFlag={storeObjectFlag} />
             </div>
           </div>
           <div className="basis-1/3">

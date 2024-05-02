@@ -81,7 +81,7 @@ const renderInput = ({
           selectedValues={
             Array.isArray(value)
               ? (value as OptionType[])
-              : ([value] as OptionType[])
+              : []
           }
           type={isInputRadio ? "RADIO" : "CHECKBOX"}
           onBoxCheck={(val: OptionType) => {

@@ -94,10 +94,10 @@ const MagazineDetails = () => {
         {/* Separate in screen in 2 parts */}
         <div className="flex flex-row gap-4 justify-between">
           {/* Left Side */}
-          <div>
-            <h2 className="w-fit text-xl my-8">Posizioni</h2>
+          <div className="basis-3/4">
+            <h2 className="text-xl page-subtitle">Posizioni</h2>
             {/* Table */}
-            <div className="mt-10 w-full">
+            <div className="mt-10">
               <table className="min-w-full leading-normal">
                 <thead className="border-b-2 border-gray">
                   <tr>
@@ -129,7 +129,7 @@ const MagazineDetails = () => {
                             {columns.map((it, ind) => {
                               return (
                                 <td
-                                  className="p-2 text-left text-xs"
+                                  className="py-2 text-left text-xs"
                                   key={`row_${ind}_cell`}
                                 >
                                   {it.key === "isFlagged" ? (
@@ -167,93 +167,95 @@ const MagazineDetails = () => {
             </div>
           </div>
 
-          {/* Right Side */}
-          {(selectedRow?.toString() || showInputs) && (
-            <div>
-              <h2 className="w-fit text-xl my-8">
-                {showInputs
-                  ? "Nuove Posizione"
-                  : positions[selectedRow]?.code
-                  ? positions[selectedRow]?.code
-                  : ""}
-              </h2>
-
+          <div className="basis-1/4">
+            {/* Right Side */}
+            {(selectedRow?.toString() || showInputs) && (
               <div>
-                {/* add here to input to add images */}
+                <h2 className="text-xl page-subtitle mb-8">
+                  {showInputs
+                    ? "Nuove Posizione"
+                    : positions[selectedRow]?.code
+                    ? positions[selectedRow]?.code
+                    : ""}
+                </h2>
+
+                <div>
+                  {/* add here to input to add images */}
+                  {showInputs ? (
+                    <FilesInput
+                      limit={2}
+                      onFilesChange={handleFileChanges}
+                      preFilledFiles={positions[selectedRow]?.images}
+                    />
+                  ) : (
+                    <FilesViewer
+                      limit={2}
+                      files={positions[selectedRow].images}
+                    />
+                  )}
+
+                  {/* <img
+                      src={positions[selectedRow]?.image}
+                      alt="Image for magazine"
+                      className="max-w-[123px]"
+                    /> */}
+                </div>
+
                 {showInputs ? (
-                  <FilesInput
-                    limit={2}
-                    onFilesChange={handleFileChanges}
-                    preFilledFiles={positions[selectedRow]?.images}
-                  />
-                ) : (
-                  <FilesViewer
-                    limit={2}
-                    files={positions[selectedRow].images}
-                  />
-                )}
-
-                {/* <img
-                    src={positions[selectedRow]?.image}
-                    alt="Image for magazine"
-                    className="max-w-[123px]"
-                  /> */}
-              </div>
-
-              {showInputs ? (
-                <div>
-                  {/* Input types */}
-                  {Object.keys(editFields).map((key, ind) => {
-                    return (
-                      <Input
-                        key={`${key}_formFields_1`}
-                        inputName={key}
-                        type="text"
-                        label={key.toUpperCase()}
-                        value={formFields[key]}
-                        onChange={handleEditInputChange}
-                        pattern={
-                          ind == 3
-                            ? ""
-                            : ind == 0
-                            ? "^[A-Za-z0-9]{0,2}$"
-                            : "^[A-Za-z0-9]{0,3}$"
+                  <div>
+                    {/* Input types */}
+                    {Object.keys(editFields).map((key, ind) => {
+                      return (
+                        <Input
+                          key={`${key}_formFields_1`}
+                          inputName={key}
+                          type="text"
+                          label={key.toUpperCase()}
+                          value={formFields[key]}
+                          onChange={handleEditInputChange}
+                          pattern={
+                            ind == 3
+                              ? ""
+                              : ind == 0
+                              ? "^[A-Za-z0-9]{0,2}$"
+                              : "^[A-Za-z0-9]{0,3}$"
+                          }
+                        />
+                      );
+                    })}
+                    <SaveCancelButtons
+                      onCancel={() => {
+                        setShowInputs(false);
+                      }}
+                      onSave={() => {
+                        if (selectedRow?.toString() && isModifying) {
+                          editPosition(positions[selectedRow!]?.id);
+                          return;
                         }
-                      />
-                    );
-                  })}
-                  <SaveCancelButtons
-                    onCancel={() => {
-                      setShowInputs(false);
-                    }}
-                    onSave={() => {
-                      if (selectedRow?.toString() && isModifying) {
-                        editPosition(positions[selectedRow!]?.id);
-                        return;
-                      }
 
-                      addNewPosition();
-                    }}
-                  />
-                </div>
-              ) : (
-                <div>
-                  <div className="flex flex-row justify-between">
-                    Corsia: {positions[selectedRow]?.code.split("-")[0]}
+                        addNewPosition();
+                      }}
+                    />
                   </div>
-                  <div className="flex flex-row justify-between">
-                    Campata: {positions[selectedRow]?.code.split("-")[1]}
+                ) : (
+                  <div>
+                    <div className="flex flex-row justify-between">
+                      Corsia: {positions[selectedRow]?.code.split("-")[0]}
+                    </div>
+                    <div className="flex flex-row justify-between">
+                      Campata: {positions[selectedRow]?.code.split("-")[1]}
+                    </div>
+                    <div className="flex flex-row justify-between">
+                      Posto: {positions[selectedRow]?.code.split("-")[2]}
+                    </div>
+                    <div className="flex flex-row justify-between">
+                      Nota: {positions[selectedRow]?.note}
+                    </div>
                   </div>
-                  <div className="flex flex-row justify-between">
-                    Posto: {positions[selectedRow]?.code.split("-")[2]}
-                  </div>
-                  <div className="flex flex-row justify-between">
-                    Nota: {positions[selectedRow]?.note}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

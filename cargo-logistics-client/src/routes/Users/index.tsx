@@ -63,10 +63,10 @@ const Users = () => {
         {/* Title */}
         <h1 className="flex page-title text-2xl my-4">Utenti</h1>
 
-        <div className="grid grid-cols-3 gap-4">
-          <div className="flex flex-col justify-start items-start">
-            <h2 className="w-fit text-xl my-8">Admministratori</h2>
-            <div>
+        <div className="flex flex-row gap-2">
+          <div className="basis-1/3">
+            <h2 className="text-xl page-subtitle">Admministratori</h2>
+            <div className="mx-xl">
               {users
                 ?.filter((item) => item.role == UserTypes.ADMINISTRATOR)
                 .map((el) => {
@@ -90,9 +90,9 @@ const Users = () => {
                 })}
             </div>
           </div>
-          <div className="flex flex-col justify-start items-start">
-            <h2 className="w-fit text-xl my-8">Coworker</h2>
-            <div>
+          <div className="basis-1/3">
+            <h2 className="text-xl page-subtitle">Coworker</h2>
+            <div className="mx-xl">
               {users
                 ?.filter((item) => item.role == UserTypes.COWORKER)
                 .map((el) => {
@@ -116,13 +116,13 @@ const Users = () => {
                 })}
             </div>
           </div>
-          <div className="flex flex-col">
+          <div className="basis-1/3">
             {showUtilsColumn.status && (
               <>
                 {(showUtilsColumn.state === "NEW" ||
                   showUtilsColumn.state === "EDIT") && (
                   <div>
-                    <h2 className="w-fit text-xl my-8">
+                    <h2 className="text-xl page-subtitle">
                       {showUtilsColumn.state === "EDIT"
                         ? formValues[fieldNames.name]
                         : "Nuovo Utente"}{" "}
@@ -159,33 +159,49 @@ const Users = () => {
                 )}
 
                 {showUtilsColumn.state === "VISUALIZE" && (
-                  <>
-                    <h2 className="w-fit text-xl my-8">
-                      {formValues[fieldNames.name]}
-                    </h2>
-                    <div className="flex flex-col items-start">
+                    <>
                       {users
                         .filter((it) => it.id == selectedUserId)
                         .map((el) => {
                           return (
-                            <div>
-                              Email: {el.email}
-                              <br></br>
-                              Tipo Utente: {el.role}
-                              <br></br>
-                              {el?.company.length > 0 && (
-                                <p>
-                                  Clienti:{" "}
-                                  {el?.company
-                                    .map((_: { label: string }) => _.label)
-                                    .join(", ")}
-                                </p>
-                              )}
-                            </div>
+                            <>
+                              <h2 className="text-xl page-subtitle">
+                                {el.name}
+                              </h2>
+                              <div>
+                                <div className="flex flex-row text-start mx-4">
+                                  <div className="basis-1/2 font-bold">
+                                    Email:
+                                  </div>
+                                   <div className="basis-1/2">
+                                    {el.email}
+                                  </div>
+                                </div>
+                                <div className="flex flex-row text-start mx-4">
+                                  <div className="basis-1/2 font-bold">
+                                    Tipo Utente:
+                                  </div>
+                                   <div className="basis-1/2">
+                                    {el.role}
+                                  </div>
+                                </div>
+                                {el?.company.length > 0 && (
+                                  <div className="flex flex-row text-start mx-4">
+                                    <div className="basis-1/2 font-bold">
+                                      Clienti:
+                                    </div>
+                                    <div className="basis-1/2">
+                                     {el?.company
+                                      .map((_: { label: string }) => _.label)
+                                      .join(", ")}
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            </>
                           );
                         })}
-                    </div>
-                  </>
+                    </>
                 )}
               </>
             )}

@@ -16,14 +16,14 @@ const FilesViewer = ({ files, limit = 2 }) => {
                   <img
                     src={files[index].content}
                     alt={files[index].name}
-                    className="w-[122px]"
+                    className="w-[100px] h-[100px]"
                   />
                 </div>
               ) : (
                 <iframe
                   src={URL.createObjectURL(files[index])}
                   title={files[index].name}
-                  className="w-[122px]"
+                  className="w-[100px] h-[100px]"
                 />
               )
             ) : (

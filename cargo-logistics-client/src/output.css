@@ -987,6 +987,11 @@ video {
   border-color: gray;
 }
 
+.page-subtitle {
+  padding: 8px 16px;
+  border-bottom: 2px solid gray;
+}
+
 .text-base {
   font-size: 16px;
   line-height: 20px;

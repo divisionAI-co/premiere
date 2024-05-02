@@ -22,10 +22,10 @@ const CheckboxOptions: React.FC<CheckBoxOptionsProps> = ({
         let updatedCheckedItems = [...selectedValues];
 
         const foundIndex = updatedCheckedItems.findIndex(
-          (item) => item.value == option.value
+          (item) => item?.value == option?.value
         );
 
-        if (foundIndex == -1) {
+        if (foundIndex === -1) {
           if (option?.shouldSelectAll) {
             updatedCheckedItems = options;
           } else {
