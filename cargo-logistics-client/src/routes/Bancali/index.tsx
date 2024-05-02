@@ -1,4 +1,6 @@
-import { useContext, useState } from "react";
+import { createRef, useContext, useEffect, useState } from "react";
+import html2canvas from 'html2canvas';
+import jsPDF from 'jspdf';
 import FlagSmall from "../../assets/FlagSmall.png";
 import FlagSelected from "../../assets/FlagIconSelected.png";
 import NewBancale from "./NewBancale";
@@ -33,6 +35,23 @@ const Bancali = () => {
   const [showAddNew, setShowAddNew] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
   const [showBarCode, setShowBarCode] = useState(false);
+  const bancaleBarcodeRef = createRef();
+
+  useEffect(() => {
+    if(!bancaleBarcodeRef.current) return;
+
+    html2canvas( bancaleBarcodeRef.current as HTMLElement, { scale: 2 })
+    .then((a) => {
+      const imgData = a.toDataURL('image/png');
+      const pdf = new jsPDF({
+        unit: "mm",
+        orientation: "landscape",
+        format: [100, 150], // Set custom PDF size (width, height)
+      });  
+      pdf.addImage(imgData, 'PNG', 30, 25, 90, 45);
+      pdf.save("bancale-barcode.pdf");
+    })
+  }), [bancaleBarcodeRef.current];
 
   const actions = [
     {
@@ -375,6 +394,8 @@ const Bancali = () => {
               pallets[selectedRow] && (
                 <div className="flex flex-col justify-end">
                   {showBarCode ? (
+                    <>
+                    <div ref={bancaleBarcodeRef}>
                     <Barcode
                       className="flex w-full justify-center"
                       value={pallets[selectedRow].code}
@@ -382,6 +403,8 @@ const Bancali = () => {
                       // @ts-expect-error-err
                       renderer="svg"
                     />
+                    </div>
+                    </>
                   ) : (
                     <div className="flex flex-row gap-2">
                       {pallets[selectedRow]?.code}

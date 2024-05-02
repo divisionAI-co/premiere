@@ -1,8 +1,6 @@
 import { ObjectTable } from './../../components/ObjectTable/objectTable';
 import { useNavigate, useParams } from "react-router-dom";
 import BarcodeImage from "../../assets/Barcode ON.svg";
-import FlagSmall from "../../assets/FlagSmall.png";
-import FlagSelected from "../../assets/FlagIconSelected.png";
 import Barcode from "react-jsbarcode";
 import QuickActions from "../../components/QuickActions";
 import renderInput from "../../components/core/RenderInput";
@@ -11,14 +9,11 @@ import useObjectDetails from "./useObjectDetails";
 import { useContext } from "react";
 import { Context } from "../../context";
 import { Tabs } from "../../enum";
-import noteImg from "../../assets/noteIcon.png";
 import { enqueueSnackbar } from "notistack";
 import TryAgain from "../../components/core/TryAgain";
 import ObjectDetailsShimmering from "./ObjectDetailsShimmering";
 import FilesInput from "../../components/core/FilesInput";
 import FilesViewer from "../../components/core/FilesViewer";
-import { objectTypeColumns } from "./constants";
-import moment from "moment";
 
 const ObjectDetails = () => {
   const { typeId } = useParams();
@@ -26,7 +21,6 @@ const ObjectDetails = () => {
   const navigate = useNavigate();
 
   const { tabs } = useContext(Context);
-
   const {
     typeDetails,
     isLoadingTypeDetails,
@@ -74,6 +68,8 @@ const ObjectDetails = () => {
     handleObjectTypeFilesChange,
     separateObject,
     storeObjectFlag,
+    barcode1,
+    barcode2,
   } = useObjectDetails(typeId ?? "", enqueueSnackbar, navigate);
 
   if (isLoadingTypeDetails) {
@@ -83,7 +79,6 @@ const ObjectDetails = () => {
   if (typeDetailsError) {
     return <TryAgain retryFn={refetchTypeObjects} />;
   }
-
   return (
     <div className="my-18">
       <div className="flex flex-row border-b-2 border-blue py-2">
@@ -129,18 +124,20 @@ const ObjectDetails = () => {
                 onClick={() => {
                   setShowBarCode((prev) => ({
                     ...prev,
-                    typeBarcode: !prev.typeBarcode,
+                    typeBarcode: true,
                   }));
                 }}
               />
               {showBarCode.typeBarcode && (
-                <Barcode
-                  className="flex w-full justify-center"
-                  value={typeDetails?.eanCode}
-                  options={{ format: "code128" }}
-                  // @ts-expect-error-err
-                  renderer="svg"
-                />
+                <div ref={barcode1}>
+                  <Barcode
+                    className="flex w-full justify-center"
+                    value={typeDetails?.eanCode}
+                    options={{ format: "code128" }}
+                    // @ts-expect-error-err
+                    renderer="svg"
+                  />
+                </div>
               )}
             </div>
             <div className="flex">
@@ -237,25 +234,27 @@ const ObjectDetails = () => {
                 className="h-[33px] cursor-pointer"
                 onClick={() => {
                   setShowBarCode((prev) => ({
-                    ...prev,
-                    objectBarcode: !prev.objectBarcode,
+                    typeBarcode: true,
+                    objectBarcode: true,
                   }));
                 }}
               />
-
-              {showBarCode.objectBarcode &&
+              {
+              showBarCode.objectBarcode &&
                 typeDetails?.storageObjects?.[selectedObject.index]
-                  ?.eanCode && (
-                  <Barcode
-                    className="flex w-full justify-center"
-                    value={
-                      typeDetails?.storageObjects?.[selectedObject.index]
-                        ?.eanCode
-                    }
-                    options={{ format: "code128" }}
-                    // @ts-expect-error-err
-                    renderer="svg"
-                  />
+                  ?.id && (
+                  <div ref={barcode2}>
+                    <Barcode
+                      className="flex w-full justify-center"
+                      value={
+                        typeDetails?.storageObjects?.[selectedObject.index]
+                          ?.name
+                      }
+                      options={{ format: "code128" }}
+                      // @ts-expect-error-err
+                      renderer="svg"
+                    />
+                  </div>
                 )}
             </div>
             <div>
