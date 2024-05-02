@@ -8,13 +8,15 @@ type BancaliTableType = {
     onRowClick: (index: number) => void;
     selectedRow?: number;
     onFlagClick: (id: string, flag: boolean) => void;
+    showSelection: boolean;
 }  
 
 export const BancaliTable = ({
     pallets,
     onRowClick,
     selectedRow,
-    onFlagClick
+    onFlagClick,
+    showSelection
 }: BancaliTableType) => {
     return (
         <>
@@ -42,9 +44,9 @@ export const BancaliTable = ({
                             return (
                                 <>
                                 <tr
-                                    key={index}
+                                    key={`${index}-${row.id}`}
                                     className={`mx-8 ${
-                                    selectedRow === index && "bg-gray-200"
+                                    (showSelection && selectedRow == index) && "bg-gray-200"
                                     }`}
                                     onClick={() => onRowClick(index)}
                                 >

@@ -26,43 +26,11 @@ const Bancali = () => {
     label: "Tutti",
   });
 
-  const [selectedRow, setSelectedRow] = useState<number>();
+  const [selectedRow, setSelectedRow] = useState<number>(-1);
+  const [isFlaggedClicked, setIsFlaggedClicked] = useState<boolean>(false);
   const [showAddNew, setShowAddNew] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
   const [showBarCode, setShowBarCode] = useState(false);
-
-  const actions = [
-    {
-      label: "Nuovo",
-      onClick: () => {
-        setShowAddNew(true);
-        setShowEdit(false);
-      },
-    },
-    {
-      label: "Visualizza selezionato",
-      onClick: () => {
-        selectedRow?.toString() && navigate(`${pallets[selectedRow].id}`);
-      },
-    },
-    {
-      label: "Modifica selezionato",
-      onClick: () => {
-        setShowEdit(true);
-        setShowAddNew(false);
-      },
-    },
-    {
-      label: "Elimina selezionato",
-      onClick: () => {
-        deletePallet();
-      },
-    },
-    {
-      label: "Sposta Flaggati",
-      onClick: () => {},
-    },
-  ];
 
   const {
     data: magazines,
@@ -163,12 +131,61 @@ const Bancali = () => {
   };
 
   const getFlagedBancals = useMemo(() => {
-    return pallets?.filter((item) => item.flag);
+    return pallets?.filter((item) => item.flag) ?? [];
   }, [pallets])
 
   const getUnflagedBancals = useMemo(() => {
-    return pallets?.filter((item) => !item.flag);
+    return pallets?.filter((item) => !item.flag) ?? [];
   }, [pallets]);
+
+  // const getSelectedObjectData = useMemo(() => {
+  //   if (isFlaggedClicked) {
+  //     return getFlagedBancals?.filter((item) => item.id === selectedRow);
+  //   }
+
+  //   return getUnflagedBancals?.filter((item) => item.id === selectedRow);
+  // }, [])
+
+  const getObjectArray = useMemo(() => {
+    if (isFlaggedClicked) {
+      return getFlagedBancals;
+    } else {
+      return getUnflagedBancals;
+    }
+  }, [isFlaggedClicked, pallets]);
+
+    const actions = [
+    {
+      label: "Nuovo",
+      onClick: () => {
+        setShowAddNew(true);
+        setShowEdit(false);
+      },
+    },
+    {
+      label: "Visualizza selezionato",
+      onClick: () => {
+        selectedRow?.toString() && navigate(`${getObjectArray[selectedRow].id}`);
+      },
+    },
+    {
+      label: "Modifica selezionato",
+      onClick: () => {
+        setShowEdit(true);
+        setShowAddNew(false);
+      },
+    },
+    {
+      label: "Elimina selezionato",
+      onClick: () => {
+        deletePallet();
+      },
+    },
+    {
+      label: "Sposta Flaggati",
+      onClick: () => {},
+    },
+  ];
 
   const { mutate: deletePallet } = useMutation({
     mutationKey: ["pallets"],
@@ -176,7 +193,7 @@ const Bancali = () => {
       try {
         if (selectedRow === undefined) return;
         const res = await axios.delete(
-          `${process.env.REACT_URI}/api/pallets/${pallets[selectedRow].id}`
+          `${process.env.REACT_URI}/api/pallets/${getObjectArray[selectedRow].id}`
         );
 
         return res;
@@ -269,10 +286,12 @@ const Bancali = () => {
             <div className="mt-10">
               <BancaliTable
                 pallets={getFlagedBancals}
+                showSelection={isFlaggedClicked && selectedRow >=0}
                 onRowClick={(index) => {
                   setSelectedRow(index);
                   setShowBarCode(false);
                   setShowEdit(false);
+                  setIsFlaggedClicked(true)
                 }}
                 selectedRow={selectedRow}
                 onFlagClick={(id, flag) => storePalletFlag(id, flag)} />
@@ -280,10 +299,12 @@ const Bancali = () => {
             <div className="mt-10">
               <BancaliTable
                 pallets={getUnflagedBancals}
+                showSelection={isFlaggedClicked && selectedRow >=0}
                 onRowClick={(index) => {
                   setSelectedRow(index);
                   setShowBarCode(false);
                   setShowEdit(false);
+                  setIsFlaggedClicked(false)
                 }}
                 selectedRow={selectedRow}
                 onFlagClick={(id, flag) => storePalletFlag(id, flag)} />
@@ -309,11 +330,11 @@ const Bancali = () => {
             {!showAddNew &&
               !showEdit &&
               selectedRow?.toString() &&
-              pallets[selectedRow] && (
+              getObjectArray[selectedRow] && (
               <div className="flex flex-col justify-end">
                 <div className="flex flex-row page-subtitle mb-4">
                   <h2 className="text-lg">
-                    {pallets[selectedRow]?.code}
+                    {getObjectArray[selectedRow]?.code}
                   </h2>
                   <img
                       src={BarcodeImage}
@@ -327,47 +348,47 @@ const Bancali = () => {
                   {showBarCode && (
                     <Barcode
                       className="flex w-full justify-center"
-                      value={pallets[selectedRow].code}
+                      value={getObjectArray[selectedRow].code}
                       options={{ format: "code128" }}
                       // @ts-expect-error-err
                       renderer="svg"
                     />
                   )}
-                  <FilesViewer files={pallets[selectedRow]?.images} />
+                  <FilesViewer files={getObjectArray[selectedRow]?.images} />
                   <div className="flex flex-row text-start">
                     <div className="basis-1/2 text-bold">Data:</div>
                     <div className="basis-1/2">
-                      {pallets[selectedRow]?.date}
+                      {getObjectArray[selectedRow]?.date}
                     </div>
                   </div>
                   <div className="flex flex-row text-start">
                     <div className="basis-1/2 text-bold">Maggazzino:</div>
                     <div className="basis-1/2">
-                      {pallets[selectedRow]?.warehouseName}
+                      {getObjectArray[selectedRow]?.warehouseName}
                     </div>
                   </div>
                   <div className="flex flex-row text-start">
                     <div className="basis-1/2 text-bold">Corsia:</div>
                     <div className="basis-1/2">
-                      {pallets[selectedRow]?.aisle}
+                      {getObjectArray[selectedRow]?.aisle}
                     </div>
                   </div>
                   <div className="flex flex-row text-start">
                     <div className="basis-1/2 text-bold">Campata:</div>
                     <div className="basis-1/2">
-                      {pallets[selectedRow]?.position}
+                      {getObjectArray[selectedRow]?.position}
                     </div>
                   </div>
                   <div className="flex flex-row text-start">
                     <div className="basis-1/2 text-bold">Posto:</div>
                     <div className="basis-1/2">
-                      {pallets[selectedRow]?.post}
+                      {getObjectArray[selectedRow]?.post}
                     </div>
                   </div>
                   <div className="flex flex-row text-start">
                     <div className="basis-1/2 text-bold">Dimensione:</div>
                     <div className="basis-1/2">
-                      {pallets[selectedRow]?.dimension == 2
+                      {getObjectArray[selectedRow]?.dimension == 2
                         ? "Standard"
                         : "Fuori Misura"}
                     </div>
@@ -375,14 +396,14 @@ const Bancali = () => {
                   <div className="flex flex-row text-start">
                     <div className="basis-1/2 text-bold">Mq:</div>
                     <div className="basis-1/2">
-                      {pallets[selectedRow]?.dimension}
+                      {getObjectArray[selectedRow]?.dimension}
                     </div>
                   </div>
-                  {pallets[selectedRow]?.note && (
+                  {getObjectArray[selectedRow]?.note && (
                     <div className="flex flex-row text-start">
                       <div className="basis-1/2 text-bold">Nota:</div>
                       <div className="basis-1/2">
-                        {pallets[selectedRow]?.note}
+                        {getObjectArray[selectedRow]?.note}
                       </div>
                     </div>
                   )}
@@ -392,7 +413,7 @@ const Bancali = () => {
             {showEdit && selectedRow?.toString() && (
               <EditBancale
                 magazines={magazines}
-                pallet={pallets[selectedRow]}
+                pallet={getObjectArray[selectedRow]}
                 onSave={() => {
                   refetchPallets();
                   setShowEdit(false);
