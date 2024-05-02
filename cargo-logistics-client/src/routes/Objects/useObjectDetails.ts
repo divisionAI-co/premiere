@@ -1,6 +1,5 @@
 import { useContext, useMemo, useState } from "react";
 import { FieldTypes } from "../../components/core/RenderInput";
-import useObjects from "./useObjects";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { ACTION_TYPES, QuantityType } from "../../enum";
@@ -14,7 +13,7 @@ const useObjectDetails = (
 ) => {
   const { setShowConfirmationModal } = useContext(Context);
 
-  const [selectedObject, setSelectedObject] = useState({});
+  const [selectedObject, setSelectedObject] = useState(-1);
   const [isModifyingType, setIsModifyingType] = useState(false);
   const [showSeparate, setShowSeparate] = useState(false);
 
@@ -646,7 +645,7 @@ const useObjectDetails = (
         setObjectInputValues({});
         setShowObjectInputs(false);
 
-        setSelectedObject({});
+        setSelectedObject(-1);
 
         refetchTypeObjects();
       }

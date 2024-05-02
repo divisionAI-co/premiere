@@ -81,7 +81,7 @@ const Users = () => {
                             state: "VISUALIZE"
                           });
                         }}
-                        className={`text-blue ${el.id == selectedUserId ? 'bg-gray-300' : ''}`}
+                        className={`text-blue cursor-pointer ${el.id == selectedUserId ? 'bg-gray-300' : ''}`}
                       >
                         {el.name}
                       </div>
@@ -107,7 +107,7 @@ const Users = () => {
                             state: "VISUALIZE"
                           });
                         }}
-                        className={`text-blue ${el.id == selectedUserId ? 'bg-gray-300' : ''}`}
+                        className={`text-blue cursor-pointer ${el.id == selectedUserId ? 'bg-gray-300' : ''}`}
                       >
                         {el.name}
                       </div>

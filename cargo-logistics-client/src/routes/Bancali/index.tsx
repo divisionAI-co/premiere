@@ -332,7 +332,7 @@ const Bancali = () => {
               selectedRow?.toString() &&
               getObjectArray[selectedRow] && (
               <div className="flex flex-col justify-end">
-                <div className="flex flex-row page-subtitle mb-4">
+                <div className="flex flex-row page-subtitle mb-4 justify-center">
                   <h2 className="text-lg">
                     {getObjectArray[selectedRow]?.code}
                   </h2>

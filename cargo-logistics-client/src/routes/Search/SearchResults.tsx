@@ -14,6 +14,7 @@ const SearchResults = ({
   articlesPerPage,
   setPageNumber,
   setArticlesPerPage,
+  storeObjectFlag,
 }: {
   searchResults: SearchResultsEnum;
   totalPages: number;
@@ -21,6 +22,7 @@ const SearchResults = ({
   articlesPerPage: number;
   setPageNumber: React.Dispatch<React.SetStateAction<number>>;
   setArticlesPerPage: React.Dispatch<React.SetStateAction<number>>;
+  storeObjectFlag: (id: number, flag: boolean) => void
 }) => {
   const navigate = useNavigate();
 
@@ -93,6 +95,10 @@ const SearchResults = ({
                                                 src={row.flag ? FlagSelected : FlagSmall}
                                                 alt=""
                                                 className="width-6 h-6"
+                                                onClick={(event) => {
+                                                event.stopPropagation();
+                                                    storeObjectFlag(row.id, !row.flag);
+                                                }}
                                               />
                                             ) : it.key === "image" ? (
                                               <img

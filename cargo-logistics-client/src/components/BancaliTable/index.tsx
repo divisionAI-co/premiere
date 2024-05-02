@@ -45,7 +45,7 @@ export const BancaliTable = ({
                                 <>
                                 <tr
                                     key={`${index}-${row.id}`}
-                                    className={`mx-8 ${
+                                    className={`mx-8 cursor-pointer ${
                                     (showSelection && selectedRow == index) && "bg-gray-200"
                                     }`}
                                     onClick={() => onRowClick(index)}

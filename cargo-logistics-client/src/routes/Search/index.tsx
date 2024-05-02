@@ -20,7 +20,7 @@ const Search = () => {
     setArticlesPerPage,
     setSearchCriteria,
     searchInputs,
-
+    storeObjectFlag,
     search,
   } = useSearch(enqueueSnackbar);
 
@@ -41,6 +41,7 @@ const Search = () => {
         articlesPerPage={articlesPerPage}
         setPageNumber={setPageNumber}
         setArticlesPerPage={setArticlesPerPage}
+        storeObjectFlag={(id, flag) => storeObjectFlag(id, flag)}
       />
     );
   }

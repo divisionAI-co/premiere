@@ -44,7 +44,7 @@ const BancaliDetails = () => {
 
   return (
     <div className="flex flex-col items-start justify-start mt-8 ml-xl">
-      <div onClick={() => navigate("/bancali")} className="text-blue">
+      <div onClick={() => navigate("/bancali")} className="text-blue cursor-pointer">
         Indietro
       </div>
 

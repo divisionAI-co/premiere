@@ -71,6 +71,24 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
     enabled: false,
   });
 
+    const storeObjectFlag = async (id: string, flag: boolean) => {
+    try {
+      await axios.patch(
+        `${process.env.REACT_URI}/api/storageObjects/${id}`, { flag }
+      );
+      search()
+    } catch (error) {
+      enqueueSnackbar(
+        // @ts-expect-error-error
+        (error?.response?.data || error?.message || "Something went wrong") +
+        ` | Trying to flag object`,
+        {
+          variant: "error",
+        }
+      );
+    }
+    };
+
   useEffect(() => {
     if (
       (searchCriteria.input ||
@@ -253,7 +271,7 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
     setArticlesPerPage,
     setSearchCriteria,
     searchInputs,
-
+    storeObjectFlag,
     search,
   };
 };

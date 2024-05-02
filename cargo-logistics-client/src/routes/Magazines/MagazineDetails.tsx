@@ -117,7 +117,7 @@ const MagazineDetails = () => {
                         <>
                           <tr
                             key={index}
-                            className={`mx-8 w-full ${
+                            className={`mx-8 w-full cursor-pointer ${
                               selectedRow === index && "bg-gray-200"
                             }`}
                             onClick={() => {
