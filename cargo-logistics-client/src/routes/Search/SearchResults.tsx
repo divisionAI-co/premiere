@@ -6,6 +6,12 @@ import noteImg from "../../assets/noteIcon.png";
 import { useNavigate } from "react-router-dom";
 import { SearchResults as SearchResultsEnum, StorageObject } from "../../enum";
 import { objectTypeColumns } from "../Objects/constants";
+import QuickActions from "../../components/QuickActions";
+import { useState } from "react";
+import Select from "../../components/core/Select";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import axios from "axios";
+import SaveCancelButtons from "../../components/SaveCancelButtons";
 
 const SearchResults = ({
   searchResults,
@@ -15,6 +21,7 @@ const SearchResults = ({
   setPageNumber,
   setArticlesPerPage,
   storeObjectFlag,
+  research,
 }: {
   searchResults: SearchResultsEnum;
   totalPages: number;
@@ -22,12 +29,230 @@ const SearchResults = ({
   articlesPerPage: number;
   setPageNumber: React.Dispatch<React.SetStateAction<number>>;
   setArticlesPerPage: React.Dispatch<React.SetStateAction<number>>;
-  storeObjectFlag: (id: number, flag: boolean) => void
+  storeObjectFlag: (id: number, flag: boolean) => void;
+  research: () => void;
+  // actions: {
+  //   label: string;
+  //   onClick: () => void;
+  // }[];
 }) => {
   const navigate = useNavigate();
 
+  const [magazineInput, setMagazineInput] = useState({
+    label: "",
+    value: "",
+  });
+  const [clientInput, setClientInput] = useState();
+  const [showInputs, setShowInputs] = useState({
+    shouldShow: false,
+    inputs: ["magazine"],
+  });
+
+  const actions = [
+    {
+      label: "Spedisci",
+      onClick: () => {
+        refetchClients();
+        setShowInputs({
+          shouldShow: true,
+          inputs: ["magazine", "client"],
+        });
+      },
+    },
+    {
+      label: "Ricevi",
+      onClick: () => {
+        refetchMagazines();
+        setShowInputs({
+          shouldShow: true,
+          inputs: ["magazine"],
+        });
+      },
+    },
+    {
+      label: "XLSX",
+      onClick: () => {
+        setShowInputs((prev) => ({
+          ...prev,
+          shouldShow: false,
+        }));
+      },
+    },
+  ];
+
+  const handleOptionSelect = (e) => {
+    switch (e.target.name) {
+      case "client": {
+        setClientInput(e.target.value);
+        break;
+      }
+      case "magazine": {
+        setMagazineInput(e.target.value);
+      }
+    }
+  };
+
+  const {
+    data: clientsRes,
+    isFetching: isLoading,
+    error: clientsError,
+    refetch: refetchClients,
+  } = useQuery({
+    queryKey: ["clients"],
+    queryFn: async () => {
+      const res = await axios.get(
+        `${process.env.REACT_URI}/api/clientCompanies`
+      );
+
+      const mappedResponse =
+        Array.isArray(res?.data?.data) &&
+        res?.data?.data?.map((item: { id: string; name: string }) => {
+          return { value: item.id, label: item.name };
+        });
+
+      return mappedResponse;
+    },
+    enabled: false,
+  });
+
+  const {
+    data: magazinesRes,
+    isFetching: isLoadingMagazines,
+    error: magazinesError,
+    refetch: refetchMagazines,
+  } = useQuery({
+    queryKey: ["magazines"],
+    queryFn: async () => {
+      const res = await axios.get(`${process.env.REACT_URI}/api/warehouses`);
+
+      const mappedResponse =
+        Array.isArray(res?.data?.data) &&
+        res?.data?.data?.map((item: { id: string; name: string }) => {
+          return { value: item.id, label: item.name };
+        });
+
+      return mappedResponse;
+    },
+    enabled: false,
+  });
+
+  enum CHANGE_LOCATION_TYPES {
+    RECEIVE = "RECEIVE",
+    MOVE_OUT = "MOVE_OUT",
+  }
+
+  const {
+    data: clientsMagazines,
+    isFetching: isLoadingClientsLocation,
+    error: clientsMagazinesError,
+    refetch: refetchClientsMagazines,
+  } = useQuery({
+    queryKey: ["clientsMagazines", clientInput?.value],
+    queryFn: async () => {
+      const res = await axios.get(`${process.env.REACT_URI}/api/warehouses`, {
+        params: {
+          clientCompanyId: clientInput?.value,
+        },
+      });
+
+      const mappedResponse =
+        Array.isArray(res?.data?.data) &&
+        res?.data?.data?.map((item: { id: string; name: string }) => {
+          return { value: item.id, label: item.name };
+        });
+
+      return mappedResponse;
+    },
+  });
+
+  const { mutate } = useMutation({
+    mutationKey: ["changeLocation"],
+    mutationFn: async () => {
+      const objects: string[] = [];
+
+      Array.isArray(searchResults) &&
+        searchResults?.forEach((it) => {
+          it?.storageObject?.forEach((el) => {
+            objects.push(el.id);
+          });
+        });
+
+      const res = await axios.post(
+        `${process.env.REACT_URI}/api/changeLocation`,
+        {
+          objects,
+          magazineId: magazineInput.value,
+          type: CHANGE_LOCATION_TYPES.RECEIVE,
+        }
+      );
+
+      research();
+
+      console.log(res, "response");
+    },
+  });
+
+  const spedisci = () => {
+    alert("spedisci");
+  };
+
+  const ricevi = () => {
+    mutate();
+  };
+
+  if (clientsError || clientsMagazinesError) {
+    return <div>Error!</div>;
+  }
+
   return (
     <div className="ml-xl">
+      <QuickActions actions={actions} />
+
+      {showInputs.shouldShow &&
+        (isLoading || isLoadingClientsLocation ? (
+          <div>Loading...</div>
+        ) : (
+          <>
+            <div className="flex flex-row gap-4 w-fit">
+              {showInputs.inputs.includes("client") && (
+                <Select
+                  name="client"
+                  label="CLIENTE"
+                  options={clientsRes}
+                  selectedOption={clientInput}
+                  onOptionSelect={handleOptionSelect}
+                />
+              )}
+
+              <Select
+                name="magazine"
+                label={
+                  showInputs.inputs.includes("client")
+                    ? "LOCATION CLIENTE"
+                    : "MAGAZZINI PREMIERE"
+                }
+                options={
+                  showInputs.inputs.includes("client")
+                    ? clientsMagazines
+                    : magazinesRes
+                }
+                selectedOption={magazineInput}
+                onOptionSelect={handleOptionSelect}
+              />
+            </div>
+            <div className="w-fit">
+              <SaveCancelButtons
+                onCancel={() => {
+                  setShowInputs((prev) => ({ ...prev, shouldShow: false }));
+                }}
+                onSave={() => {
+                  showInputs.inputs.includes("client") ? spedisci() : ricevi();
+                }}
+              />
+            </div>
+          </>
+        ))}
+
       {/* Title */}
       <h1 className="flex page-title text-2xl my-4">Oggetti</h1>
 
@@ -42,109 +267,124 @@ const SearchResults = ({
 
       {/* Separate screen */}
       <div className="flex flex-col gap-5">
-        {searchResults?.length ?
+        {searchResults?.length ? (
           <>
             {Array.isArray(searchResults) &&
-            searchResults.map((item) => {
-              return (
-                <div
-                  className="flex flex-row items-start gap-4 cursor-pointer"
-                  onClick={() => {
-                    navigate(`/objects/${item.id}`);
-                  }}
-                >
-                  <img
-                    src={item?.images?.[0] ?? ImagePlaceholder}
-                    alt="object_type_image"
-                    className="h-[122px] w-auto border border-black"
-                  />
-                  <div>
-                    <h3>
-                      {item.label}
-                      {` [${item.eanCode}]`}
-                    </h3>
-                    {/* Table */}
-                    <div className="mt-10">
-                      <table className="min-w-full leading-normal">
-                        <thead className="border-b-2 border-gray">
-                          <tr>
-                            {objectTypeColumns?.map((item) => {
-                              return (
-                                <th
-                                  key={`bancali_table_column_name${item.label}`}
-                                  className="pr-3 py-2 text-left text-xs font-bold tracking-wider"
-                                >
-                                  {item.label}
-                                </th>
-                              );
-                            })}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {Array.isArray(item.storageObject) &&
-                            item?.storageObject?.map(
-                              (row: StorageObject, index: number) => {
+              searchResults.map((item) => {
+                return (
+                  <div
+                    className="flex flex-row items-start gap-4 cursor-pointer"
+                    onClick={() => {
+                      navigate(`/objects/${item.id}`);
+                    }}
+                  >
+                    <img
+                      src={item?.images?.[0] ?? ImagePlaceholder}
+                      alt="object_type_image"
+                      className="h-[122px] w-auto border border-black"
+                    />
+                    <div>
+                      <h3>
+                        {item.label}
+                        {` [${item.eanCode}]`}
+                      </h3>
+                      {/* Table */}
+                      <div className="mt-10">
+                        <table className="min-w-full leading-normal">
+                          <thead className="border-b-2 border-gray">
+                            <tr>
+                              {objectTypeColumns?.map((item) => {
                                 return (
-                                  <>
-                                    <tr key={index} className={`mx-8`}>
-                                      {objectTypeColumns.map((it, ind) => {
-                                        return (
-                                          <td className="pr-2 text-left text-xs" key={`row_${ind}_cell`}>
-                                            {it.key === "isFlagged" ? (
-                                              <img
-                                                src={row.flag ? FlagSelected : FlagSmall}
-                                                alt=""
-                                                className="width-6 h-6"
-                                                onClick={(event) => {
-                                                event.stopPropagation();
-                                                    storeObjectFlag(row.id, !row.flag);
-                                                }}
-                                              />
-                                            ) : it.key === "image" ? (
-                                              <img
-                                                src={row[it.key]}
-                                                alt=""
-                                                className="width-6 h-6 border"
-                                              />
-                                              ) : it.key === "note" ? (
-                                              <img
-                                                src={noteImg}
-                                                alt=""
-                                                width={15}
-                                                height={15}
-                                                className="w-6 h-6 border"
-                                                data-tip={row[it.key]}
-                                                title={row[it.key]}
-                                              />
-                                              ) : it.key === "entryDate" ? (
-                                                  <>
-                                                    {row[it.key]}
-                                                  </>
-                                              ) : (
-                                                  <>
-                                                    {it?.key2? (it?.key3? row?.[it.key]?.[it.key2]?.[it.key3] : row?.[it.key]?.[it.key2]) : row?.[it.key]}
-                                                  </>
-                                              )}
-                                          </td>
-                                        );
-                                      })}
-                                    </tr>
-                                  </>
+                                  <th
+                                    key={`bancali_table_column_name${item.label}`}
+                                    className="pr-3 py-2 text-left text-xs font-bold tracking-wider"
+                                  >
+                                    {item.label}
+                                  </th>
                                 );
-                              }
-                            )}
-                        </tbody>
-                      </table>
+                              })}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {Array.isArray(item.storageObject) &&
+                              item?.storageObject?.map(
+                                (row: StorageObject, index: number) => {
+                                  return (
+                                    <>
+                                      <tr key={index} className={`mx-8`}>
+                                        {objectTypeColumns.map((it, ind) => {
+                                          return (
+                                            <td
+                                              className="pr-2 text-left text-xs"
+                                              key={`row_${ind}_cell`}
+                                            >
+                                              {it.key === "isFlagged" ? (
+                                                <img
+                                                  src={
+                                                    row.flag
+                                                      ? FlagSelected
+                                                      : FlagSmall
+                                                  }
+                                                  alt=""
+                                                  className="width-6 h-6"
+                                                  onClick={(event) => {
+                                                    event.stopPropagation();
+                                                    storeObjectFlag(
+                                                      row.id,
+                                                      !row.flag
+                                                    );
+                                                  }}
+                                                />
+                                              ) : it.key === "image" ? (
+                                                <img
+                                                  src={row[it.key]}
+                                                  alt=""
+                                                  className="width-6 h-6 border"
+                                                />
+                                              ) : it.key === "note" ? (
+                                                <img
+                                                  src={noteImg}
+                                                  alt=""
+                                                  width={15}
+                                                  height={15}
+                                                  className="w-6 h-6 border"
+                                                  data-tip={row[it.key]}
+                                                  title={row[it.key]}
+                                                />
+                                              ) : it.key === "entryDate" ? (
+                                                <>{row[it.key]}</>
+                                              ) : (
+                                                <>
+                                                  {it?.key2
+                                                    ? it?.key3
+                                                      ? row?.[it.key]?.[
+                                                          it.key2
+                                                        ]?.[it.key3]
+                                                      : row?.[it.key]?.[it.key2]
+                                                    : row?.[it.key]}
+                                                </>
+                                              )}
+                                            </td>
+                                          );
+                                        })}
+                                      </tr>
+                                    </>
+                                  );
+                                }
+                              )}
+                          </tbody>
+                        </table>
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
-          </> : 
+                );
+              })}
+          </>
+        ) : (
           <div className="flex">
             Non sono presenti istanze associate a questo tipo.
           </div>
-        }
+        )}
       </div>
     </div>
   );

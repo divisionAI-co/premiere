@@ -23,6 +23,8 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
     queryKey: ["search", pageNumber, articlesPerPage],
     queryFn: async () => {
       try {
+        console.log(searchCriteria.flag, "flagos");
+
         const res = await axios.get(`${process.env.REACT_URI}/api/search`, {
           params: {
             // Page size
@@ -44,7 +46,7 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
                 (it) => it.value
               ),
             ],
-            flag: searchCriteria.flag[0]?.value,
+            flag: removeTuttiOption(searchCriteria?.flag).map((it) => it.value),
             name: searchCriteria.input,
           },
         });
@@ -71,23 +73,23 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
     enabled: false,
   });
 
-    const storeObjectFlag = async (id: string, flag: boolean) => {
+  const storeObjectFlag = async (id: string, flag: boolean) => {
     try {
-      await axios.patch(
-        `${process.env.REACT_URI}/api/storageObjects/${id}`, { flag }
-      );
-      search()
+      await axios.patch(`${process.env.REACT_URI}/api/storageObjects/${id}`, {
+        flag,
+      });
+      search();
     } catch (error) {
       enqueueSnackbar(
         // @ts-expect-error-error
         (error?.response?.data || error?.message || "Something went wrong") +
-        ` | Trying to flag object`,
+          ` | Trying to flag object`,
         {
           variant: "error",
         }
       );
     }
-    };
+  };
 
   useEffect(() => {
     if (
@@ -228,6 +230,7 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
         addTuttiOption(results[0].data?.data)?.map((el) => ({
           label: el.label ?? el.name,
           value: el.value ?? el.id,
+          shouldSelectAll: el?.shouldSelectAll,
         })) || [],
     },
     {
@@ -237,6 +240,7 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
         addTuttiOption(departments)?.map((el) => ({
           label: el.label ?? el.name,
           value: el.value ?? el.id,
+          shouldSelectAll: el?.shouldSelectAll,
         })) || [],
     },
     {
@@ -246,6 +250,7 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
         addTuttiOption(results[1]?.data?.data)?.map((el) => ({
           label: el.label ?? el.name,
           value: el.value ?? el.id,
+          shouldSelectAll: el?.shouldSelectAll,
         })) || [],
     },
     {
@@ -255,6 +260,7 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
         addTuttiOption(clientWarehouses)?.map((el) => ({
           label: el.label ?? el.name,
           value: el.value ?? el.id,
+          shouldSelectAll: el?.shouldSelectAll,
         })) || [],
     },
   ];

@@ -13,6 +13,7 @@ import clientCompanyRouter from '@routes/clientCompany/clientCompany.controller'
 import orderRouter from '@routes/order/order.controller'
 import uploadRouter from '@routes/upload/upload.controller'
 import userConfirmationRouter from '@routes/activate/activate.controller'
+import changeLocationRouter from '@routes/changeLocation/changeLocation.controller'
 
 const apiRouter = Router()
   .use(userConfirmationRouter)
@@ -29,5 +30,6 @@ const apiRouter = Router()
   .use(searchRouter)
   .use(orderRouter)
   .use(uploadRouter)
+  .use(changeLocationRouter)
 
 export default Router().use('/api', apiRouter)

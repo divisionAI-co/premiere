@@ -51,9 +51,19 @@ export async function search(
   }
   let flagQuery = {}
   if (searchDetails.flag !== undefined) {
-    flagQuery = {
-      flag: JSON.parse(searchDetails.flag)
-    }
+    flagQuery = Array.isArray(searchDetails.flag)
+      ? {
+          OR: searchDetails.flag.map((value) => ({
+            flag: value === 'true' // Convert string to boolean
+          }))
+        }
+      : {
+          flag: searchDetails.flag === 'true' // Convert string to boolean
+        }
+
+    // flagQuery = {
+    //   flag: JSON.parse(searchDetails.flag)
+    // }
   }
   let permissionConstraint = {}
   if (userFromToken.role === Role.COWORKER) {

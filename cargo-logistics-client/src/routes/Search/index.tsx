@@ -42,6 +42,7 @@ const Search = () => {
         setPageNumber={setPageNumber}
         setArticlesPerPage={setArticlesPerPage}
         storeObjectFlag={(id, flag) => storeObjectFlag(id, flag)}
+        research={search}
       />
     );
   }

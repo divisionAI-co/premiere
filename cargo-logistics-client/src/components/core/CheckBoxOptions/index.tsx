@@ -17,11 +17,12 @@ const CheckboxOptions: React.FC<CheckBoxOptionsProps> = ({
   options,
   onBoxCheck,
   selectedValues = [],
-  isRow
+  isRow,
 }) => {
   const handleCheckboxChange = (option: OptionType) => {
     switch (type) {
       case "CHECKBOX": {
+        debugger;
         let updatedCheckedItems = [...selectedValues];
 
         const foundIndex = updatedCheckedItems.findIndex(
@@ -33,7 +34,10 @@ const CheckboxOptions: React.FC<CheckBoxOptionsProps> = ({
             updatedCheckedItems = options;
           } else {
             updatedCheckedItems.push(option);
-            if (updatedCheckedItems.length == options.length) {
+            if (
+              updatedCheckedItems.length == options.length ||
+              updatedCheckedItems.length == options.length - 1
+            ) {
               const ind = updatedCheckedItems.findIndex(
                 (item) => item.shouldSelectAll
               );
@@ -74,25 +78,26 @@ const CheckboxOptions: React.FC<CheckBoxOptionsProps> = ({
   };
 
   return (
-    <div className={`${isRow? '': 'w-full flex flex-col items-start'}`}>
+    <div className={`${isRow ? "" : "w-full flex flex-col items-start"}`}>
       <h2 className="font-semibold flex">{label}</h2>
-      <div className={`${isRow? 'flex flex-row': ''}`}>
+      <div className={`${isRow ? "flex flex-row" : ""}`}>
         {options?.map((option) => (
           <>
-              <div className="basis-1/4 my-2">
-                <CheckBox
-                  label={option.label}
-                  isChecked={
-                    Array.isArray(selectedValues) &&
-                        selectedValues &&
-                        selectedValues?.findIndex((item) => item?.value == option.value) !=
-                          -1
-                  }
-                  onClick={() => {
-                    handleCheckboxChange(option)
-                  }}
-                />
-              </div>
+            <div className="basis-1/4 my-2">
+              <CheckBox
+                label={option.label}
+                isChecked={
+                  Array.isArray(selectedValues) &&
+                  selectedValues &&
+                  selectedValues?.findIndex(
+                    (item) => item?.value == option.value
+                  ) != -1
+                }
+                onClick={() => {
+                  handleCheckboxChange(option);
+                }}
+              />
+            </div>
           </>
         ))}
       </div>
