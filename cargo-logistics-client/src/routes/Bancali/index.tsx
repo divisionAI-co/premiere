@@ -299,7 +299,7 @@ const Bancali = () => {
             <div className="mt-10">
               <BancaliTable
                 pallets={getUnflagedBancals}
-                showSelection={isFlaggedClicked && selectedRow >=0}
+                showSelection={!isFlaggedClicked && selectedRow >=0}
                 onRowClick={(index) => {
                   setSelectedRow(index);
                   setShowBarCode(false);
