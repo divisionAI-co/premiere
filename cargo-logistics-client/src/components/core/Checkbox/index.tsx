@@ -1,0 +1,19 @@
+import CheckedIcon from "../../../assets/RadioActive.svg";
+import CheckBoxIcon from "../../../assets/checkbox.svg";
+
+type CheckBoxType = {
+    isChecked: boolean;
+    label: string;
+    onClick: () => void;
+}
+
+const CheckBox = ({ isChecked, label, onClick }: CheckBoxType) => {
+    return (
+        <div className="flex flex-row" onClick={() => onClick()}>
+            <img src={isChecked? CheckedIcon: CheckBoxIcon} alt="check-box" className="w-[22px]" />
+            <em className="ml-2">{label}</em>
+        </div>
+    )
+}
+
+export default CheckBox;

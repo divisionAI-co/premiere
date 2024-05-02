@@ -66,13 +66,14 @@ const Search = () => {
           }}
         />
       </div>
-      <div className="mx-xl px-2">
+      <div className="flex flex-col mx-xl px-2 my-8">
         {searchInputs?.map((criteria) => {
           return (
-            <div className="mt-2">
+            <div>
               <h2 className="flex border-b-2">{criteria.tile}</h2>
               <CheckboxOptions
                 label={""}
+                isRow={true}
                 options={criteria.options}
                 onBoxCheck={(value) => {
                   setSearchCriteria((prev) => ({

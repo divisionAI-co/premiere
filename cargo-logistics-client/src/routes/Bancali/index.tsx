@@ -15,6 +15,7 @@ import { enqueueSnackbar } from "notistack";
 import EditBancale from "./EditBancale";
 import FilesViewer from "../../components/core/FilesViewer";
 import { BancaliTable } from "../../components/BancaliTable";
+import CheckBox from "../../components/core/Checkbox";
 
 const Bancali = () => {
   const navigate = useNavigate();
@@ -258,28 +259,28 @@ const Bancali = () => {
             {/* MAGAZZINI PREMIERE */}
             <div className="w-full justify-start">
               <h3 className="flex text-lg page-subtitle mb-4">MAGAZZINI PREMIERE</h3>
-              {magazines &&
-                Array.isArray(magazines) &&
-                addTuttiOption(magazines)?.map((magazine, index) => {
-                  return (
-                    <div
-                      key={magazine?.id ?? index}
-                      className="flex flex-row gap-2"
-                    >
-                      <input
-                        type="radio"
-                        checked={selectedRadioInput?.id == magazine?.id}
-                        onChange={(e) => {
-                          setSelectedRadioInput({
-                            id: magazine.id,
-                            label: e.target.value,
-                          });
-                        }}
-                      />
-                      {magazine?.label}
-                    </div>
-                  );
-                })}
+              <div className="flex flex-row">
+                {magazines &&
+                  Array.isArray(magazines) &&
+                  addTuttiOption(magazines)?.map((magazine, index) => {
+                    return (
+                      <div
+                        key={magazine?.id ?? index}
+                        className="basis-1/3"
+                      >
+                        <CheckBox
+                          isChecked={selectedRadioInput?.id == magazine?.id}
+                          label={magazine?.label} onClick={() => {
+                            setSelectedRadioInput({
+                              id: magazine.id,
+                              label: !(selectedRadioInput?.id === magazine?.id),
+                            });
+                          }}
+                        />
+                      </div>
+                    );
+                  })}
+              </div>
             </div>
 
             {/* Table */}

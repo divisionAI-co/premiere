@@ -1,5 +1,6 @@
 import React from "react";
 import { OptionType } from "../../../enum";
+import CheckBox from "../Checkbox";
 
 interface CheckBoxOptionsProps {
   label: string;
@@ -7,6 +8,7 @@ interface CheckBoxOptionsProps {
   onBoxCheck: (val: OptionType | OptionType[]) => void;
   selectedValues: OptionType[];
   type?: "RADIO" | "CHECKBOX";
+  isRow?: boolean;
 }
 
 const CheckboxOptions: React.FC<CheckBoxOptionsProps> = ({
@@ -15,6 +17,7 @@ const CheckboxOptions: React.FC<CheckBoxOptionsProps> = ({
   options,
   onBoxCheck,
   selectedValues = [],
+  isRow
 }) => {
   const handleCheckboxChange = (option: OptionType) => {
     switch (type) {
@@ -71,27 +74,28 @@ const CheckboxOptions: React.FC<CheckBoxOptionsProps> = ({
   };
 
   return (
-    <div className="w-full flex flex-col items-start">
-      <h2 className="font-semibold">{label}</h2>
-      {options?.map((option) => (
-        <div key={option.value + option.label}>
-          <input
-            key={option.value}
-            type={type === "RADIO" ? "radio" : "checkbox"}
-            id={option.value}
-            checked={
-              Array.isArray(selectedValues) &&
-              selectedValues &&
-              selectedValues?.findIndex((item) => item?.value == option.value) !=
-                -1
-            }
-            onChange={() => handleCheckboxChange(option)}
-          />
-          <label className="ml-4" htmlFor={option.value + option.label}>
-            {option.label}
-          </label>
-        </div>
-      ))}
+    <div className={`${isRow? '': 'w-full flex flex-col items-start'}`}>
+      <h2 className="font-semibold flex">{label}</h2>
+      <div className={`${isRow? 'flex flex-row': ''}`}>
+        {options?.map((option) => (
+          <>
+              <div className="basis-1/4 my-2">
+                <CheckBox
+                  label={option.label}
+                  isChecked={
+                    Array.isArray(selectedValues) &&
+                        selectedValues &&
+                        selectedValues?.findIndex((item) => item?.value == option.value) !=
+                          -1
+                  }
+                  onClick={() => {
+                    handleCheckboxChange(option)
+                  }}
+                />
+              </div>
+          </>
+        ))}
+      </div>
     </div>
   );
 };
