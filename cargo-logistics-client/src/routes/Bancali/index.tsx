@@ -39,6 +39,7 @@ const Bancali = () => {
       label: "Nuovo",
       onClick: () => {
         setShowAddNew(true);
+        setShowEdit(false);
       },
     },
     {
@@ -49,7 +50,10 @@ const Bancali = () => {
     },
     {
       label: "Modifica selezionato",
-      onClick: () => setShowEdit(true),
+      onClick: () => {
+        setShowEdit(true);
+        setShowAddNew(false);
+      },
     },
     {
       label: "Elimina selezionato",
@@ -231,7 +235,7 @@ const Bancali = () => {
           <div className="basis-2/3">
             {/* MAGAZZINI PREMIERE */}
             <div className="w-full justify-start">
-              <h3 className="w-fit my-4">MAGAZZINI PREMIERE</h3>
+              <h3 className="flex text-lg page-subtitle mb-4">MAGAZZINI PREMIERE</h3>
               {magazines &&
                 Array.isArray(magazines) &&
                 addTuttiOption(magazines)?.map((magazine, index) => {

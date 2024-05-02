@@ -2,7 +2,7 @@ import ImagePlaceholder from "../../../assets/ImagePlaceholder.png";
 
 const FilesViewer = ({ files, limit = 2 }) => {
   return (
-    <div className="grid grid-cols-2 gap-2">
+    <div className="flex flex-row gap-2">
       {Array.isArray(files) &&
         new Array(limit).fill(undefined).map((_, index) => (
           <div

@@ -30,7 +30,7 @@ const NewBancale = ({
 
   return (
     <div className="mb-20">
-      <h2 className="text-lg font-bold">Nuovo Bancale</h2>
+      <h2 className="text-lg page-subtitle mb-4 font-bold">Nuovo Bancale</h2>
       <FilesInput onFilesChange={handleFilesChanges} />
 
       <div className="flex flex-col gap-4 min-w-[300px]">
