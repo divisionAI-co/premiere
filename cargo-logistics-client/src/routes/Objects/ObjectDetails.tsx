@@ -1,4 +1,4 @@
-import { ObjectTable } from './../../components/ObjectTable/objectTable';
+import { ObjectTable } from "./../../components/ObjectTable/objectTable";
 import { useNavigate, useParams } from "react-router-dom";
 import BarcodeImage from "../../assets/Barcode ON.svg";
 import Barcode from "react-jsbarcode";
@@ -129,7 +129,7 @@ const ObjectDetails = () => {
                 }}
               />
             </div>
-            <div className='flex items-start text-start'>
+            <div className="flex items-start text-start">
               {showBarCode.typeBarcode && (
                 <div ref={barcode1}>
                   <Barcode
@@ -224,7 +224,8 @@ const ObjectDetails = () => {
                 storageObjects={typeDetails?.storageObjects}
                 selectedObject={selectedObject}
                 setSelectedObject={setSelectedObject}
-                storeObjectFlag={storeObjectFlag}/>
+                storeObjectFlag={storeObjectFlag}
+              />
             </div>
           </div>
           <div className="basis-1/3">
@@ -241,10 +242,8 @@ const ObjectDetails = () => {
                   }));
                 }}
               />
-              {
-              showBarCode.objectBarcode &&
-                typeDetails?.storageObjects?.[selectedObject.index]
-                  ?.id && (
+              {showBarCode.objectBarcode &&
+                typeDetails?.storageObjects?.[selectedObject.index]?.id && (
                   <div ref={barcode2}>
                     <Barcode
                       className="flex w-full justify-center"
