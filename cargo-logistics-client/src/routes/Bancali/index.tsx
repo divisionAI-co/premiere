@@ -377,8 +377,21 @@ const Bancali = () => {
               !showEdit &&
               selectedRow?.toString() &&
               pallets[selectedRow] && (
-                <div className="flex flex-col justify-end">
-                  {showBarCode ? (
+              <div className="flex flex-col justify-end">
+                <div className="flex flex-row page-subtitle mb-4">
+                  <h2 className="text-lg">
+                    {pallets[selectedRow]?.code}
+                  </h2>
+                  <img
+                      src={BarcodeImage}
+                      alt="barcode-icon"
+                      className="h-[30px] cursor-pointer"
+                      onClick={() => {
+                        setShowBarCode((prev) => !prev);
+                      }}
+                    />
+                </div>
+                  {showBarCode && (
                     <Barcode
                       className="flex w-full justify-center"
                       value={pallets[selectedRow].code}
@@ -386,18 +399,6 @@ const Bancali = () => {
                       // @ts-expect-error-err
                       renderer="svg"
                     />
-                  ) : (
-                    <div className="flex flex-row gap-2">
-                      {pallets[selectedRow]?.code}
-                      <img
-                        src={BarcodeImage}
-                        alt="barcode-icon"
-                        className="h-[33px] cursor-pointer"
-                        onClick={() => {
-                          setShowBarCode((prev) => !prev);
-                        }}
-                      />
-                    </div>
                   )}
                   <FilesViewer files={pallets[selectedRow]?.images} />
                   <div className="flex flex-row text-start">

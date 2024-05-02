@@ -133,6 +133,8 @@ const ObjectDetails = () => {
                   }));
                 }}
               />
+            </div>
+            <div className='flex items-start text-start'>
               {showBarCode.typeBarcode && (
                 <Barcode
                   className="flex w-full justify-center"
@@ -242,7 +244,8 @@ const ObjectDetails = () => {
                   }));
                 }}
               />
-
+            </div>
+            <div>
               {showBarCode.objectBarcode &&
                 typeDetails?.storageObjects?.[selectedObject.index]
                   ?.eanCode && (
@@ -256,9 +259,7 @@ const ObjectDetails = () => {
                     // @ts-expect-error-err
                     renderer="svg"
                   />
-                )}
-            </div>
-            <div>
+              )}
               {showSeparate && selectedObject.quantity > 1 && (
                 <div className="mb-8">
                   {separateFields?.map((field) => {
