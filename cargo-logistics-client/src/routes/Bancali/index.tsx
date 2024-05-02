@@ -1,4 +1,8 @@
-import { useContext, useMemo, useState } from "react";
+import { createRef, useContext, useEffect, useState } from "react";
+import html2canvas from "html2canvas";
+import jsPDF from "jspdf";
+import FlagSmall from "../../assets/FlagSmall.png";
+import FlagSelected from "../../assets/FlagIconSelected.png";
 import NewBancale from "./NewBancale";
 import { useNavigate } from "react-router-dom";
 import QuickActions from "../../components/QuickActions";
@@ -32,6 +36,25 @@ const Bancali = () => {
   const [showAddNew, setShowAddNew] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
   const [showBarCode, setShowBarCode] = useState(false);
+  const bancaleBarcodeRef = createRef();
+
+  useEffect(() => {
+    if (!bancaleBarcodeRef.current) return;
+
+    html2canvas(bancaleBarcodeRef.current as HTMLElement, { scale: 2 }).then(
+      (a) => {
+        const imgData = a.toDataURL("image/png");
+        const pdf = new jsPDF({
+          unit: "mm",
+          orientation: "landscape",
+          format: [100, 150], // Set custom PDF size (width, height)
+        });
+        pdf.addImage(imgData, "PNG", 30, 25, 90, 45);
+        pdf.save("bancale-barcode.pdf");
+      }
+    );
+  }),
+    [bancaleBarcodeRef.current];
 
   const {
     data: magazines,
@@ -133,7 +156,7 @@ const Bancali = () => {
 
   const getFlagedBancals = useMemo(() => {
     return pallets?.filter((item) => item.flag) ?? [];
-  }, [pallets])
+  }, [pallets]);
 
   const getUnflagedBancals = useMemo(() => {
     return pallets?.filter((item) => !item.flag) ?? [];
@@ -155,7 +178,7 @@ const Bancali = () => {
     }
   }, [isFlaggedClicked, pallets]);
 
-    const actions = [
+  const actions = [
     {
       label: "Nuovo",
       onClick: () => {
@@ -166,7 +189,8 @@ const Bancali = () => {
     {
       label: "Visualizza selezionato",
       onClick: () => {
-        selectedRow?.toString() && navigate(`${getObjectArray[selectedRow].id}`);
+        selectedRow?.toString() &&
+          navigate(`${getObjectArray[selectedRow].id}`);
       },
     },
     {
@@ -258,19 +282,19 @@ const Bancali = () => {
           <div className="basis-2/3">
             {/* MAGAZZINI PREMIERE */}
             <div className="w-full justify-start">
-              <h3 className="flex text-lg page-subtitle mb-4">MAGAZZINI PREMIERE</h3>
+              <h3 className="flex text-lg page-subtitle mb-4">
+                MAGAZZINI PREMIERE
+              </h3>
               <div className="flex flex-row">
                 {magazines &&
                   Array.isArray(magazines) &&
                   addTuttiOption(magazines)?.map((magazine, index) => {
                     return (
-                      <div
-                        key={magazine?.id ?? index}
-                        className="basis-1/3"
-                      >
+                      <div key={magazine?.id ?? index} className="basis-1/3">
                         <CheckBox
                           isChecked={selectedRadioInput?.id == magazine?.id}
-                          label={magazine?.label} onClick={() => {
+                          label={magazine?.label}
+                          onClick={() => {
                             setSelectedRadioInput({
                               id: magazine.id,
                               label: !(selectedRadioInput?.id === magazine?.id),
@@ -287,28 +311,30 @@ const Bancali = () => {
             <div className="mt-10">
               <BancaliTable
                 pallets={getFlagedBancals}
-                showSelection={isFlaggedClicked && selectedRow >=0}
+                showSelection={isFlaggedClicked && selectedRow >= 0}
                 onRowClick={(index) => {
                   setSelectedRow(index);
                   setShowBarCode(false);
                   setShowEdit(false);
-                  setIsFlaggedClicked(true)
+                  setIsFlaggedClicked(true);
                 }}
                 selectedRow={selectedRow}
-                onFlagClick={(id, flag) => storePalletFlag(id, flag)} />
+                onFlagClick={(id, flag) => storePalletFlag(id, flag)}
+              />
             </div>
             <div className="mt-10">
               <BancaliTable
                 pallets={getUnflagedBancals}
-                showSelection={!isFlaggedClicked && selectedRow >=0}
+                showSelection={!isFlaggedClicked && selectedRow >= 0}
                 onRowClick={(index) => {
                   setSelectedRow(index);
                   setShowBarCode(false);
                   setShowEdit(false);
-                  setIsFlaggedClicked(false)
+                  setIsFlaggedClicked(false);
                 }}
                 selectedRow={selectedRow}
-                onFlagClick={(id, flag) => storePalletFlag(id, flag)} />
+                onFlagClick={(id, flag) => storePalletFlag(id, flag)}
+              />
             </div>
           </div>
 
@@ -331,29 +357,32 @@ const Bancali = () => {
             {!showAddNew &&
               !showEdit &&
               selectedRow?.toString() &&
-              getObjectArray[selectedRow] && (
-              <div className="flex flex-col justify-end">
-                <div className="flex flex-row page-subtitle mb-4 justify-center">
-                  <h2 className="text-lg">
-                    {getObjectArray[selectedRow]?.code}
-                  </h2>
-                  <img
-                      src={BarcodeImage}
-                      alt="barcode-icon"
-                      className="h-[30px] cursor-pointer"
-                      onClick={() => {
-                        setShowBarCode((prev) => !prev);
-                      }}
-                    />
-                </div>
-                  {showBarCode && (
-                    <Barcode
-                      className="flex w-full justify-center"
-                      value={getObjectArray[selectedRow].code}
-                      options={{ format: "code128" }}
-                      // @ts-expect-error-err
-                      renderer="svg"
-                    />
+              pallets[selectedRow] && (
+                <div className="flex flex-col justify-end">
+                  {showBarCode ? (
+                    <>
+                      <div ref={bancaleBarcodeRef}>
+                        <Barcode
+                          className="flex w-full justify-center"
+                          value={getObjectArray[selectedRow].code}
+                          options={{ format: "code128" }}
+                          // @ts-expect-error-err
+                          renderer="svg"
+                        />
+                      </div>
+                    </>
+                  ) : (
+                    <div className="flex flex-row gap-2">
+                      {pallets[selectedRow]?.code}
+                      <img
+                        src={BarcodeImage}
+                        alt="barcode-icon"
+                        className="h-[33px] cursor-pointer"
+                        onClick={() => {
+                          setShowBarCode((prev) => !prev);
+                        }}
+                      />
+                    </div>
                   )}
                   <FilesViewer files={getObjectArray[selectedRow]?.images} />
                   <div className="flex flex-row text-start">
