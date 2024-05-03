@@ -1,8 +1,7 @@
 import { createRef, useContext, useEffect, useMemo, useState } from "react";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
-import FlagSmall from "../../assets/FlagSmall.png";
-import FlagSelected from "../../assets/FlagIconSelected.png";
+
 import NewBancale from "./NewBancale";
 import { useNavigate } from "react-router-dom";
 import QuickActions from "../../components/QuickActions";
@@ -56,8 +55,9 @@ const Bancali = () => {
         setShowBarCode(false);
       }
     );
-  }),[showBarCode];
-  
+  }),
+    [showBarCode];
+
   const {
     data: magazines,
     error: errorMagazines,
@@ -375,7 +375,10 @@ const Bancali = () => {
                   </div>
                   {showBarCode ? (
                     <>
-                      <div ref={bancaleBarcodeRef} style={{position:'absolute', top:'-500px'}}>
+                      <div
+                        ref={bancaleBarcodeRef}
+                        style={{ position: "absolute", top: "-500px" }}
+                      >
                         <Barcode
                           className="flex w-full justify-center"
                           value={getObjectArray[selectedRow].code}

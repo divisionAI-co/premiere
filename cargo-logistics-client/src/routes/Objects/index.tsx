@@ -112,7 +112,8 @@ const Objects = () => {
               {/* Separate screen */}
               <div className="flex flex-col gap-5">
                 {typesWithObjects &&
-                  Array.isArray(typesWithObjects) &&
+                Array.isArray(typesWithObjects) &&
+                typesWithObjects.length > 0 ? (
                   typesWithObjects.map((item) => {
                     return (
                       <div
@@ -122,7 +123,7 @@ const Objects = () => {
                         }}
                       >
                         <img
-                          src={item?.images?.[0] ?? ImagePlaceholder}
+                          src={item?.images?.[0]?.content ?? ImagePlaceholder}
                           alt="object_type_image"
                           className="h-[122px] w-auto border border-black"
                         />
@@ -194,9 +195,13 @@ const Objects = () => {
                                                       );
                                                     }}
                                                   />
-                                                ) : it.key === "image" ? (
+                                                ) : it.key === "images" ? (
                                                   <img
-                                                    src={row[it.key]}
+                                                    src={
+                                                      row[it.key]?.[0]
+                                                        ?.content ||
+                                                      ImagePlaceholder
+                                                    }
                                                     alt=""
                                                     className="width-6 h-6 border"
                                                   />
@@ -241,7 +246,10 @@ const Objects = () => {
                         </div>
                       </div>
                     );
-                  })}
+                  })
+                ) : (
+                  <div>There are no types present!</div>
+                )}
               </div>
             </>
           )}

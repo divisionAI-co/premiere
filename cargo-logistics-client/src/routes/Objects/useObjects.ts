@@ -4,13 +4,16 @@ import { EnqueueSnackbar } from "notistack";
 import { useEffect, useState } from "react";
 
 const useObjects = (enqueueSnackbar: EnqueueSnackbar) => {
-
   const [totalPages, setTotalPages] = useState(1);
 
-  const [pageNumber, setPageNumber] = useState(1)
-  const [articlesPerPage, setArticlesPerPage] = useState(10)
+  const [pageNumber, setPageNumber] = useState(1);
+  const [articlesPerPage, setArticlesPerPage] = useState(10);
 
-  const { data: typesWithObjects, refetch: refetchObjects, isFetching: isLoadingObjects } = useQuery({
+  const {
+    data: typesWithObjects,
+    refetch: refetchObjects,
+    isFetching: isLoadingObjects,
+  } = useQuery({
     queryKey: ["objects"],
     queryFn: async () => {
       try {
@@ -24,45 +27,69 @@ const useObjects = (enqueueSnackbar: EnqueueSnackbar) => {
           }
         );
 
-        setTotalPages(res?.data?.totalPages)
-        const mappedResponse = Array.isArray(res?.data?.data) && res?.data?.data?.map(el => {
-          return {
-            label: el?.name,
-            id: el?.id,
-            eanCode: el?.eanCode,
-            dimensions: el?.dimensions,
-            description: el?.description,
-            quantityType: el?.quantityType,
-            storageObjects: el?.storageObject?.sort((a: { name: string; }, b: { name: string; }) => a?.name > b?.name ? -1 : 1)
-          }
-        })
+        setTotalPages(res?.data?.totalPages);
+        const mappedResponse =
+          Array.isArray(res?.data?.data) &&
+          res?.data?.data?.map((el) => {
+            return {
+              images:
+                el.file?.map((it) => {
+                  return {
+                    ...it,
+                    content: `data:image/png;base64,${it.content}`,
+                  };
+                }) || [],
+              label: el?.name,
+              id: el?.id,
+              eanCode: el?.eanCode,
+              dimensions: el?.dimensions,
+              description: el?.description,
+              quantityType: el?.quantityType,
+              storageObjects: el.storageObject
+                ?.map((el) => ({
+                  ...el,
+                  images:
+                    el.file?.map((it) => {
+                      return {
+                        ...it,
+                        content: it?.content
+                          ? `data:image/png;base64,${it?.content}`
+                          : undefined,
+                      };
+                    }) || [],
+                }))
+                .sort((a: { name: string }, b: { name: string }) =>
+                  a?.name > b?.name ? -1 : 1
+                ),
+            };
+          });
 
-        return mappedResponse
+        return mappedResponse;
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
           (error?.response?.data || error?.message || "Something went wrong") +
-          ` | Trying to get objects`,
+            ` | Trying to get objects`,
           {
             variant: "error",
           }
         );
-        return error
+        return error;
       }
     },
   });
 
   const storeObjectFlag = async (id: string, flag: boolean) => {
     try {
-      await axios.patch(
-        `${process.env.REACT_URI}/api/storageObjects/${id}`, { flag }
-      );
-      refetchObjects()
+      await axios.patch(`${process.env.REACT_URI}/api/storageObjects/${id}`, {
+        flag,
+      });
+      refetchObjects();
     } catch (error) {
       enqueueSnackbar(
         // @ts-expect-error-error
         (error?.response?.data || error?.message || "Something went wrong") +
-        ` | Trying to flag object`,
+          ` | Trying to flag object`,
         {
           variant: "error",
         }
@@ -70,14 +97,10 @@ const useObjects = (enqueueSnackbar: EnqueueSnackbar) => {
     }
   };
 
-
   useEffect(() => {
-    refetchObjects()
+    refetchObjects();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    pageNumber,
-    articlesPerPage
-  ])
+  }, [pageNumber, articlesPerPage]);
 
   return {
     // Objects data
@@ -92,7 +115,7 @@ const useObjects = (enqueueSnackbar: EnqueueSnackbar) => {
 
     // Loading
     isLoadingObjects,
-    storeObjectFlag
+    storeObjectFlag,
   };
 };
 
