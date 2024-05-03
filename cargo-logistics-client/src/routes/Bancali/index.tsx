@@ -38,24 +38,9 @@ const Bancali = () => {
   const [showBarCode, setShowBarCode] = useState(false);
   const bancaleBarcodeRef = createRef();
   const [shouldPrint, setShouldPrint] = useState(false);
+
   useEffect(() => {
     if (!bancaleBarcodeRef.current || !shouldPrint) return;
-    if (!bancaleBarcodeRef.current) return;
-
-    html2canvas(bancaleBarcodeRef.current as HTMLElement, { scale: 2 }).then(
-      (a) => {
-        const imgData = a.toDataURL("image/png");
-        const pdf = new jsPDF({
-          unit: "mm",
-          orientation: "landscape",
-          format: [100, 150], // Set custom PDF size (width, height)
-        });
-        pdf.addImage(imgData, "PNG", 30, 25, 90, 45);
-        pdf.save("bancale-barcode.pdf");
-      }
-    );
-  }),
-    [bancaleBarcodeRef.current];
 
     html2canvas(bancaleBarcodeRef.current as HTMLElement, { scale: 2 }).then(
       (a) => {
@@ -377,31 +362,17 @@ const Bancali = () => {
               pallets[selectedRow] && (
                 <div className="flex flex-col justify-end">
                   <div className="flex flex-row gap-2">
-                  {showBarCode ? (
-                    <>
-                      <div ref={bancaleBarcodeRef}>
-                        <Barcode
-                          className="flex w-full justify-center"
-                          value={getObjectArray[selectedRow].code}
-                          options={{ format: "code128" }}
-                          // @ts-expect-error-err
-                          renderer="svg"
-                        />
-                      </div>
-                    </>
-                  ) : (
-                    <div className="flex flex-row gap-2">
-                      {pallets[selectedRow]?.code}
-                      <img
-                        src={BarcodeImage}
-                        alt="barcode-icon"
-                        className="h-[33px] cursor-pointer"
-                        onClick={() => {
-                          setShowBarCode(true);
-                          setShouldPrint(true);
-                        }}
-                      />
-                    </div>
+                    {pallets[selectedRow]?.code}
+                    <img
+                      src={BarcodeImage}
+                      alt="barcode-icon"
+                      className="h-[33px] cursor-pointer"
+                      onClick={() => {
+                        setShowBarCode(true);
+                        setShouldPrint(true);
+                      }}
+                    />
+                  </div>
                   {showBarCode ? (
                     <>
                       <div ref={bancaleBarcodeRef} style={{position:'absolute', top:'-500px'}}>
