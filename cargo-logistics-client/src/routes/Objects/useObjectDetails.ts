@@ -723,6 +723,7 @@ const useObjectDetails = (
   const addNewObject = () => {
     const data = {
       name: objectInputValues[objectFieldNames.name] || "",
+      eanCode: objectInputValues[objectFieldNames.id] || "",
       note: objectInputValues[objectFieldNames.note],
       description: "description",
       company: objectInputValues[objectFieldNames.company].value,
@@ -744,6 +745,7 @@ const useObjectDetails = (
   const editObject = () => {
     const data = {
       name: objectInputValues[objectFieldNames.name] || "",
+      eanCode: objectInputValues[objectFieldNames.id] || "",
       note: objectInputValues[objectFieldNames.note],
       description: "description",
       company: objectInputValues[objectFieldNames.company].value,

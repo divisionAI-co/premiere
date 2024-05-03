@@ -117,7 +117,7 @@ export async function getBase64FilesInStorageForEntity(
   }
 }
 
-export function categoriseByTypes(storageObjects: (StorageObject & { storageObjectType: StorageObjectType })[]) {
+export function categorizeByTypes(storageObjects: (StorageObject & { storageObjectType: StorageObjectType })[]) {
   const typesWithObjects: (StorageObjectType & { storageObject: StorageObject[] })[] = []
   storageObjects.forEach((storageObject) => {
     if (!typesWithObjects.find((t) => t.id === storageObject.storageObjectType.id)) {

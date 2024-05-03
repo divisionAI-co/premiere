@@ -1,91 +1,94 @@
-  const objectColumns = [
-    {
-      label: "F",
-      key: "isFlagged",
-    },
-    {
-      label: "Pz.",
-      key: "quantity",
-    },
-    {
-      label: "Codice",
-      key: "eanCode",
-    },
-    {
-      label: "Dipartimento",
-      key: "department",
-      key2: "name"
-    },
-    {
-      label: "Ricevuto Da",
-      key: "position",
-    },
-    {
-      label: "Posizione",
-      key: "position",
-    },
-    {
-      label: "Bancale",
-      key: "position",
-    },
-    {
-      label: "Stato",
-      key: "state",
-    },
-  ]
-  const columns = [
-    {
-      label: "F",
-      key: "isFlagged",
-    },
-    {
-      label: "Im",
-      key: "image",
-    },
-    {
-      label: "N",
-      key: "note",
-    },
-    {
-      label: "Pz.",
-      key: "quantity",
-    },
-    {
-      label: "Codice",
-      key: "eanCode",
-    },
-    {
-      label: "Data",
-      key: "entryDate",
-    },
-    {
-      label: "Cliente",
-      key: "department",
-      key2: "clientCompany",
-      key3: "name"
-    },
-    {
-      label: "Dipartimento",
-      key: "department",
-      key2: "name"
-    },
-    {
-      label: "Ricevuto Da",
-      key: "position",
-    },
-    {
-      label: "Posizione",
-      key: "position",
-    },
-    {
-      label: "Bancale",
-      key: "position",
-    },
-    {
-      label: "Stato",
-      key: "state",
-    },
-  ];
+const objectColumns = [
+  {
+    label: "F",
+    key: "isFlagged",
+  },
+  {
+    label: "Pz.",
+    key: "quantity",
+  },
+  {
+    label: "Codice",
+    key: "name",
+  },
+  {
+    label: "Dipartimento",
+    key: "department",
+    key2: "name",
+  },
+  {
+    label: "Ricevuto Da",
+    key: "position",
+  },
+  {
+    label: "Posizione",
+    key: "position",
+  },
+  {
+    label: "Bancale",
+    key: "position",
+  },
+  {
+    label: "Stato",
+    key: "state",
+  },
+];
+const columns = [
+  {
+    label: "F",
+    key: "isFlagged",
+  },
+  {
+    label: "Im",
+    key: "image",
+  },
+  {
+    label: "N",
+    key: "note",
+  },
+  {
+    label: "Pz.",
+    key: "quantity",
+  },
+  {
+    label: "Codice",
+    key: "name",
+  },
+  {
+    label: "Data",
+    key: "entryDate",
+  },
+  {
+    label: "Cliente",
+    key: "department",
+    key2: "clientCompany",
+    key3: "name",
+  },
+  {
+    label: "Dipartimento",
+    key: "department",
+    key2: "name",
+  },
+  {
+    label: "Ricevuto Da",
+    key: "position",
+  },
+  {
+    label: "Posizione",
+    key: "pallet",
+    key2: "location",
+    key3: "coordinates",
+  },
+  {
+    label: "Bancale",
+    key: "pallet",
+    key2: "code",
+  },
+  {
+    label: "Stato",
+    key: "state",
+  },
+];
 
 const bancaliColumns = [
   {
@@ -116,10 +119,6 @@ const bancaliColumns = [
     label: "Campata",
     key: "position",
   },
-]
+];
 
-export {
-  columns as objectTypeColumns,
-  objectColumns,
-  bancaliColumns
-}
+export { columns as objectTypeColumns, objectColumns, bancaliColumns };

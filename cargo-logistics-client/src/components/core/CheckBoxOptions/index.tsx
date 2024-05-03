@@ -22,7 +22,6 @@ const CheckboxOptions: React.FC<CheckBoxOptionsProps> = ({
   const handleCheckboxChange = (option: OptionType) => {
     switch (type) {
       case "CHECKBOX": {
-        debugger;
         let updatedCheckedItems = [...selectedValues];
 
         const foundIndex = updatedCheckedItems.findIndex(

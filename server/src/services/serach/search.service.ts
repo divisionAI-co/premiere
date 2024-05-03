@@ -1,7 +1,7 @@
 import prismaClient from '../../../prisma/client'
 import { Role, User } from '@prisma/client'
 
-import { categoriseByTypes } from '@/utils'
+import { categorizeByTypes } from '@/utils'
 
 export async function search(
   userFromToken: User,
@@ -97,11 +97,36 @@ export async function search(
     take,
     where: whereFilter,
     include: {
-      storageObjectType: true
+      storageObjectType: true,
+      department: {
+        select: {
+          name: true,
+          clientCompany: {
+            select: {
+              name: true
+            }
+          }
+        }
+      },
+      pallet: {
+        select: {
+          code: true,
+          location: {
+            select: {
+              coordinates: true,
+              warehouse: {
+                select: {
+                  name: true
+                }
+              }
+            }
+          }
+        }
+      }
     }
   })
 
   const totalCount = await prismaClient.storageObject.count({ where: whereFilter })
   const totalPages = Math.ceil(totalCount / pagination.pageSize)
-  return { totalPages, currentPage: pagination.page, data: categoriseByTypes(storageObjects) }
+  return { totalPages, currentPage: pagination.page, data: categorizeByTypes(storageObjects) }
 }

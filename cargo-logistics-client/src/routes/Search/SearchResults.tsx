@@ -12,6 +12,7 @@ import Select from "../../components/core/Select";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
+import useSearchResults from "./useSearchResults";
 
 const SearchResults = ({
   searchResults,
@@ -37,6 +38,7 @@ const SearchResults = ({
   // }[];
 }) => {
   const navigate = useNavigate();
+  const { generateExcel } = useSearchResults();
 
   const [magazineInput, setMagazineInput] = useState({
     label: "",
@@ -76,6 +78,7 @@ const SearchResults = ({
           ...prev,
           shouldShow: false,
         }));
+        generateExcel(searchResults);
       },
     },
   ];
@@ -167,7 +170,7 @@ const SearchResults = ({
 
   const { mutate } = useMutation({
     mutationKey: ["changeLocation"],
-    mutationFn: async () => {
+    mutationFn: async ({ type }) => {
       const objects: string[] = [];
 
       Array.isArray(searchResults) &&
@@ -182,7 +185,7 @@ const SearchResults = ({
         {
           objects,
           magazineId: magazineInput.value,
-          type: CHANGE_LOCATION_TYPES.RECEIVE,
+          type,
         }
       );
 
@@ -193,11 +196,11 @@ const SearchResults = ({
   });
 
   const spedisci = () => {
-    alert("spedisci");
+    mutate({ type: CHANGE_LOCATION_TYPES.MOVE_OUT });
   };
 
   const ricevi = () => {
-    mutate();
+    mutate({ type: CHANGE_LOCATION_TYPES.RECEIVE });
   };
 
   if (clientsError || clientsMagazinesError) {

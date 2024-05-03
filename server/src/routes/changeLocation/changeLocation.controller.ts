@@ -40,6 +40,29 @@ changeLocationRouter.post('/changeLocation', async (req: Request, res: Response,
 
         break
       }
+      case CHANGE_LOCATION_TYPES.MOVE_OUT: {
+        // We are receiving objects so we should move them inside the 00-000-000 pallet of the magazine
+
+        const jollyLocationId = await prismaClient.location.findFirst({
+          where: {
+            warehouseId: magazineId
+          }
+        })
+
+        const palletId = await prismaClient.pallet.findFirst({
+          where: {
+            locationId: jollyLocationId?.id
+          }
+        })
+
+        await Promise.all(
+          objects.map(async (element: string) => {
+            await prismaClient.storageObject.update({ where: { id: element }, data: { palletId: palletId?.id } })
+          })
+        )
+
+        break
+      }
     }
 
     return res.status(200).json('Password created')

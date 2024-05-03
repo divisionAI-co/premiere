@@ -1,7 +1,7 @@
 import prismaClient from '../../../prisma/client'
 import { Role, User } from '@prisma/client'
 import {
-  categoriseByTypes,
+  categorizeByTypes,
   deleteFilesInStorageForEntity,
   getBase64FilesInStorageForEntity,
   removeUndefined,
@@ -109,7 +109,7 @@ async function findAllPallets(
         file: (await getBase64FilesInStorageForEntity('pallet', others.id)) || [],
         warehouse: location.warehouse.name,
         warehouseDetails: location.warehouse,
-        storageObjectType: categoriseByTypes(storageObject)
+        storageObjectType: categorizeByTypes(storageObject)
       }))
     )
   }
