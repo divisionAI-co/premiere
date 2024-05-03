@@ -131,7 +131,10 @@ const ObjectDetails = () => {
             </div>
             <div className="flex items-start text-start">
               {showBarCode.typeBarcode && (
-                <div ref={barcode1} style={{position:'absolute', top:'-500px'}}>
+                <div
+                  ref={barcode1}
+                  style={{ position: "absolute", top: "-500px" }}
+                >
                   <Barcode
                     className="flex w-full justify-center"
                     value={typeDetails?.eanCode}
@@ -244,7 +247,10 @@ const ObjectDetails = () => {
               />
               {showBarCode.objectBarcode &&
                 typeDetails?.storageObjects?.[selectedObject.index]?.id && (
-                  <div ref={barcode2} style={{position:'absolute', top:'-500px'}}>
+                  <div
+                    ref={barcode2}
+                    style={{ position: "absolute", top: "-500px" }}
+                  >
                     <Barcode
                       className="flex w-full justify-center"
                       value={
@@ -336,6 +342,7 @@ const ObjectDetails = () => {
                   {Object.keys(
                     typeDetails?.storageObjects?.[selectedObject.index] || {}
                   ).map((item) => {
+                    console.log(item, "itemos");
                     if (item == "id") {
                       return (
                         <div className="flex items-start">
@@ -370,19 +377,53 @@ const ObjectDetails = () => {
                         </div>
                       );
                     }
-                    if (item == "flag") {
+                    if (item == "department") return;
+                    if (item == "flag") return;
+                    if (item == "company") {
                       return (
                         <div className="flex items-start">
                           <div className="basis-1/2 flex justify-start font-bold">
                             {item.toUpperCase()} :
                           </div>
                           <div className="basis-1/2 flex justify-start">
-                            {selectedObject.flag ? "true" : "false"}
+                            {
+                              typeDetails?.storageObjects[selectedObject.index]
+                                ?.department?.clientCompany?.name
+                            }
                           </div>
                         </div>
                       );
                     }
-                    if (item == "department") return;
+                    if (item == "updatedAt") {
+                      return (
+                        <div className="flex items-start">
+                          <div className="basis-1/2 flex justify-start font-bold">
+                            {"UPDATED AT"} :
+                          </div>
+                          <div className="basis-1/2 flex justify-start">
+                            {
+                              typeDetails?.storageObjects[selectedObject.index]
+                                ?.updatedAt
+                            }
+                          </div>
+                        </div>
+                      );
+                    }
+                    if (item == "entryDate") {
+                      return (
+                        <div className="flex items-start">
+                          <div className="basis-1/2 flex justify-start font-bold">
+                            {"ENTRY DATE"} :
+                          </div>
+                          <div className="basis-1/2 flex justify-start">
+                            {
+                              typeDetails?.storageObjects[selectedObject.index]
+                                ?.entryDate
+                            }
+                          </div>
+                        </div>
+                      );
+                    }
                     return (
                       <div className="flex items-start">
                         <div className="basis-1/2 flex justify-start font-bold">

@@ -2,6 +2,7 @@ import { bancaliColumns } from "../../routes/Objects/constants";
 import noteImg from "../../assets/noteIcon.png";
 import FlagSmall from "../../assets/FlagSmall.png";
 import FlagSelected from "../../assets/FlagIconSelected.png";
+import ImagePlaceholder from "../../assets/ImagePlaceholder.png";
 
 type BancaliTableType = {
   pallets: any;
@@ -65,10 +66,12 @@ export const BancaliTable = ({
                                   onFlagClick(row.id, !row.flag);
                                 }}
                               />
-                            ) : it.key === "image" ? (
+                            ) : it.key === "images" ? (
                               <img
-                                src={row[it.key]}
-                                alt=""
+                                src={
+                                  row[it.key]?.[0]?.content || ImagePlaceholder
+                                }
+                                alt="pallet_image"
                                 className="width-6 h-6 border"
                               />
                             ) : it.key === "note" ? (

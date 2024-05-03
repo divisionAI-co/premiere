@@ -39,7 +39,6 @@ async function findPalletById(
   const { data } = pallet
 
   const promises = data.map(async (el) => {
-    // @ts-expect-error-err
     el['file'] = (await getBase64FilesInStorageForEntity('storageObjectType', el.id)) || []
   })
 

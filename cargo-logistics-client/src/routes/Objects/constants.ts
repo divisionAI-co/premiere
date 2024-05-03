@@ -40,7 +40,7 @@ const columns = [
   },
   {
     label: "Im",
-    key: "image",
+    key: "images",
   },
   {
     label: "N",
@@ -97,7 +97,7 @@ const bancaliColumns = [
   },
   {
     label: "Im",
-    key: "image",
+    key: "images",
   },
   {
     label: "N",

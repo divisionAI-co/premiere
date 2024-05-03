@@ -94,7 +94,30 @@ async function findAllStorageObjectTypes(
   })
   const totalCount = await prismaClient.storageObjectType.count({ where: whereFilter })
   const totalPages = Math.ceil(totalCount / pagination.pageSize)
-  return { totalPages, currentPage: pagination.page, data: storageObjectTypes }
+
+  const objectsWithFiles = await Promise.all(
+    storageObjectTypes.map(async (el) => {
+      const storageObjectsWithFiles = await Promise.all(
+        el.storageObject.map(async (it) => {
+          return {
+            ...it,
+            file: [(await getBase64FilesInStorageForEntity('storageObject', it.id))[0]] || []
+          }
+        })
+      )
+      return storageObjectsWithFiles
+    })
+  )
+
+  const storageObjectTypesToReturn = await Promise.all(
+    storageObjectTypes.map(async (so) => ({
+      ...so,
+      storageObject: objectsWithFiles[0],
+      file: (await getBase64FilesInStorageForEntity('storageObjectType', so.id)) || []
+    }))
+  )
+
+  return { totalPages, currentPage: pagination.page, data: storageObjectTypesToReturn }
 }
 
 async function findStorageObjectTypeById(id: string, userFromToken: User) {
