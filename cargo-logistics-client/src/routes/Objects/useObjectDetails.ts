@@ -5,8 +5,8 @@ import axios from "axios";
 import { ACTION_TYPES, QuantityType } from "../../enum";
 import { EnqueueSnackbar } from "notistack";
 import { Context } from "../../context";
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
+import html2canvas from "html2canvas";
+import jsPDF from "jspdf";
 const useObjectDetails = (
   id: string,
   enqueueSnackbar: EnqueueSnackbar,
@@ -14,7 +14,7 @@ const useObjectDetails = (
 ) => {
   const { setShowConfirmationModal } = useContext(Context);
 
-  const [selectedObject, setSelectedObject] = useState(-1);
+  const [selectedObject, setSelectedObject] = useState({});
   const [isModifyingType, setIsModifyingType] = useState(false);
   const [showSeparate, setShowSeparate] = useState(false);
 
@@ -227,67 +227,69 @@ const useObjectDetails = (
     images: [],
     description: "",
   });
-  
-  useEffect(() => {
 
-    if(barcode1.current && barcode2.current){
-      printBarcodes(barcode1.current, barcode2.current, showBarCode.objectBarcode, showBarCode.typeBarcode);
-    }
-    else if(!showBarCode.objectBarcode && barcode1.current){
-      printBarcodes(barcode1.current,null, showBarCode.objectBarcode, null);
-    }
-    else if (!showBarCode.typeBarcode && barcode2.current){
-      printBarcodes(barcode2.current,null, showBarCode.typeBarcode, null);
+  useEffect(() => {
+    if (barcode1.current && barcode2.current) {
+      printBarcodes(
+        barcode1.current,
+        barcode2.current,
+        showBarCode.objectBarcode,
+        showBarCode.typeBarcode
+      );
+    } else if (!showBarCode.objectBarcode && barcode1.current) {
+      printBarcodes(barcode1.current, null, showBarCode.objectBarcode, null);
+    } else if (!showBarCode.typeBarcode && barcode2.current) {
+      printBarcodes(barcode2.current, null, showBarCode.typeBarcode, null);
     }
   }, [showBarCode]);
 
-  const printBarcodes = (barcode1: HTMLElement, barcode2: HTMLElement|null, stateEl1: any, stateEl2: any) => {
+  const printBarcodes = (
+    barcode1: HTMLElement,
+    barcode2: HTMLElement | null,
+    stateEl1: any,
+    stateEl2: any
+  ) => {
     const pdf = new jsPDF({
       unit: "mm",
       orientation: "landscape",
       format: [100, 150], // Set custom PDF size (width, height)
     });
 
-    if(barcode1 && barcode2){
-    
-      html2canvas( barcode1, { scale: 2 })
-      .then((a1) => {
-        const img1 = a1.toDataURL('image/png');
-        pdf.text("Posizione : "+(selectedObject as any)?.position, 70, 7, {
-          align: 'center',
+    if (barcode1 && barcode2) {
+      html2canvas(barcode1, { scale: 2 }).then((a1) => {
+        const img1 = a1.toDataURL("image/png");
+        pdf.text("Posizione : " + (selectedObject as any)?.position, 70, 7, {
+          align: "center",
           lineHeightFactor: 1.2,
-          renderingMode: 'fillThenStroke'
+          renderingMode: "fillThenStroke",
         });
 
-        pdf.addImage(img1, 'PNG', 30, 8, 90, 45);
-        html2canvas( barcode2, { scale: 2 })
-        .then((a2) => {
-          const img2 = a2.toDataURL('image/png');
-          pdf.addImage(img2, 'PNG', 30, 52, 90, 45);
+        pdf.addImage(img1, "PNG", 30, 8, 90, 45);
+        html2canvas(barcode2, { scale: 2 }).then((a2) => {
+          const img2 = a2.toDataURL("image/png");
+          pdf.addImage(img2, "PNG", 30, 52, 90, 45);
           pdf.save("Objects-barcode.pdf");
           setShowBarCode({
             typeBarcode: false,
             objectBarcode: false,
-          })
-        })
-      })
-    }
-    else{
-      html2canvas(barcode1, { scale: 2 })
-      .then((a2) => {
-        const img2 = a2.toDataURL('image/png');
-        pdf.text("Posizione : "+(selectedObject as any)?.position, 70, 7, {
-          align: 'center',
-          lineHeightFactor: 1.2,
-          renderingMode: 'fillThenStroke'
+          });
         });
-        pdf.addImage(img2, 'PNG', 30, 25, 90, 45);
+      });
+    } else {
+      html2canvas(barcode1, { scale: 2 }).then((a2) => {
+        const img2 = a2.toDataURL("image/png");
+        pdf.text("Posizione : " + (selectedObject as any)?.position, 70, 7, {
+          align: "center",
+          lineHeightFactor: 1.2,
+          renderingMode: "fillThenStroke",
+        });
+        pdf.addImage(img2, "PNG", 30, 25, 90, 45);
         pdf.save("Objects-barcode.pdf");
         setShowBarCode({
           typeBarcode: false,
           objectBarcode: false,
-        })
-      })
+        });
+      });
     }
   };
 
@@ -711,7 +713,7 @@ const useObjectDetails = (
         setObjectInputValues({});
         setShowObjectInputs(false);
 
-        setSelectedObject(-1);
+        setSelectedObject({});
 
         refetchTypeObjects();
       }
@@ -942,7 +944,7 @@ const useObjectDetails = (
     return typeDetails?.quantityType?.[0].value === QuantityType.SINGLE
       ? objectActions.filter((it) => it.label != "Separa")
       : objectActions;
-  }, [typeDetails?.quantityType]);
+  }, [typeDetails?.quantityType, selectedObject]);
 
   return {
     typeDetails,
@@ -992,7 +994,7 @@ const useObjectDetails = (
     separateObject,
     storeObjectFlag,
     barcode1,
-    barcode2
+    barcode2,
   };
 };
 

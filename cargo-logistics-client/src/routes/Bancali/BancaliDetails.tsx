@@ -44,7 +44,10 @@ const BancaliDetails = () => {
 
   return (
     <div className="flex flex-col items-start justify-start mt-8 ml-xl">
-      <div onClick={() => navigate("/bancali")} className="text-blue cursor-pointer">
+      <div
+        onClick={() => navigate("/bancali")}
+        className="text-blue cursor-pointer"
+      >
         Indietro
       </div>
 
@@ -62,8 +65,7 @@ const BancaliDetails = () => {
 
       {/* Table contents */}
       <div className="flex flex-col gap-5">
-        {typesWithObjects &&
-          Array.isArray(typesWithObjects) &&
+        {typesWithObjects && Array.isArray(typesWithObjects) ? (
           typesWithObjects.map((item) => {
             return (
               <div
@@ -114,7 +116,11 @@ const BancaliDetails = () => {
                                         >
                                           {it.key === "isFlagged" ? (
                                             <img
-                                              src={row.flag ? FlagSelected : FlagSmall}
+                                              src={
+                                                row.flag
+                                                  ? FlagSelected
+                                                  : FlagSmall
+                                              }
                                               alt=""
                                               className="width-6 h-6"
                                             />
@@ -163,7 +169,10 @@ const BancaliDetails = () => {
                 </div>
               </div>
             );
-          })}
+          })
+        ) : (
+          <div>No objects in this Pallet</div>
+        )}
       </div>
     </div>
   );
