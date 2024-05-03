@@ -40,8 +40,6 @@ async function createUser(userData: {
     companyId: string
     department?: { connect: { id: string }[] }
     company?: { connect: { id: string }[] }
-    isUserActive?: boolean
-    company?: { connect: { id: string }[] },
     isUserActive: boolean,
   } = {
     username: userData.username,
@@ -263,7 +261,6 @@ async function modifyUser(
     role?: string
     departmentIds?: string[]
     clientCompanyIds?: string[]
-    password?: string
   }
 ) {
   await validateUserDataOnEditing(id, modifiedUser)

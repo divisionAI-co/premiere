@@ -65,7 +65,7 @@ userRouter.patch(
       const { username, email, password, role, departmentIds, clientCompanyIds } = req.body
       res
         .status(200)
-        .json(await modifyUser(req.params.id, { username, email, password, role, departmentIds, clientCompanyIds, password }))
+        .json(await modifyUser(req.params.id, { username, email, password, role, departmentIds, clientCompanyIds }))
     } catch (error) {
       next(error)
     }
