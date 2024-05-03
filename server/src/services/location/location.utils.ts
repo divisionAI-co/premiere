@@ -1,7 +1,7 @@
 import prismaClient from '../../../prisma/client'
 import { SPECIAL_LOCATION_COORDINATES } from '@/utils'
 
-const SOMEWHERE_SPECIAL_SYMBOL = '0'
+export const SOMEWHERE_SPECIAL_SYMBOL = '0'
 
 function isValidCoordinate(coordinate: string) {
   if (coordinate === SPECIAL_LOCATION_COORDINATES || !coordinate) {

@@ -1,4 +1,4 @@
-import { getSpecialValueCoordinates, validateLocationDetails } from './location.utils'
+import { getSpecialValueCoordinates, SOMEWHERE_SPECIAL_SYMBOL, validateLocationDetails } from './location.utils'
 import prismaClient from '../../../prisma/client'
 import { Role, User } from '@prisma/client'
 import { deleteFilesInStorageForEntity, getBase64FilesInStorageForEntity, SPECIAL_LOCATION_COORDINATES } from '@/utils'
@@ -73,7 +73,7 @@ async function findAllLocations(
     page: number
     pageSize: number
   },
-  locationDetails: { warehouseId: string; available: boolean }
+  locationDetails: { warehouseId: string; available: boolean; showJollyLocations?: string }
 ) {
   let whereFilter = {}
   const onlyAvailableLocations = locationDetails.available
@@ -129,7 +129,15 @@ async function findAllLocations(
   pagination.page = pagination.page < 0 ? 1 : pagination.page
   const skip = (pagination.page - 1) * pagination.pageSize
   const take = pagination.pageSize > 50 ? 10 : pagination.pageSize
-  const locations = await prismaClient.location.findMany({ skip, take, where: whereFilter })
+  const showJollyLocationsQuery =
+    locationDetails?.showJollyLocations !== 'true'
+      ? { coordinates: { not: { contains: SOMEWHERE_SPECIAL_SYMBOL.repeat(3) } } }
+      : {}
+  const locations = await prismaClient.location.findMany({
+    skip,
+    take,
+    where: { ...whereFilter, ...showJollyLocationsQuery }
+  })
   const totalCount = await prismaClient.location.count({ where: whereFilter })
   const totalPages = Math.ceil(totalCount / pagination.pageSize)
 

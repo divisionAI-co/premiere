@@ -15,9 +15,11 @@ locationRouter.get('/locations', async (req: ExtendedRequest, res: Response, nex
   try {
     const page = parseInt(req.query.page as string, 10) || 1
     const pageSize = parseInt(req.query.pageSize as string, 10) || 10
+    const showJollyLocations = req.query.showJollyLocations as string
     const locationDetails = {
       warehouseId: req.query.warehouseId as string,
-      available: (req.query.available as string) === 'true'
+      available: (req.query.available as string) === 'true',
+      showJollyLocations: showJollyLocations
     }
     res.status(200).json(await findAllLocations(req.userFromToken!, { page, pageSize }, locationDetails))
   } catch (error) {
