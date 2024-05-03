@@ -21,6 +21,7 @@ import ObjectDetails from "./routes/Objects/ObjectDetails";
 import { Suspense } from "react";
 import { SnackbarProvider } from "notistack";
 import Activate from "./routes/Activate";
+import FlaggedObjectsHandler from "./routes/FlaggedObjectsHandler";
 
 function App() {
   const router = createBrowserRouter([
@@ -68,6 +69,10 @@ function App() {
         {
           path: "objects/:typeId",
           element: <ObjectDetails />,
+        },
+        {
+          path: "flaggedObjects",
+          element: <FlaggedObjectsHandler />,
         },
       ],
     },

@@ -12,6 +12,7 @@ import TryAgain from "../../components/core/TryAgain";
 import FilesInput from "../../components/core/FilesInput";
 import FilesViewer from "../../components/core/FilesViewer";
 import FlagSmall from "../../assets/FlagSmall.png";
+import ImagePlaceholder from "../../assets/ImagePlaceholder.png";
 
 const MagazineDetails = () => {
   const params = useParams();
@@ -87,9 +88,7 @@ const MagazineDetails = () => {
       />
       <div className="ml-xl">
         {/* Title */}
-        <h1 className="flex page-title text-2xl my-4">
-          Magazzino {magazineName ?? ""}
-        </h1>
+        <h1 className="flex page-title text-2xl my-4">{magazineName ?? ""}</h1>
 
         {/* Separate in screen in 2 parts */}
         <div className="flex flex-row gap-4 justify-between">
@@ -111,7 +110,7 @@ const MagazineDetails = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {Array.isArray(positions) &&
+                  {Array.isArray(positions) && positions.length > 0 ? (
                     positions?.map((row, index) => {
                       return (
                         <>
@@ -138,9 +137,12 @@ const MagazineDetails = () => {
                                       alt=""
                                       className="width-6 h-6"
                                     />
-                                  ) : it.key === "image" ? (
+                                  ) : it.key === "images" ? (
                                     <img
-                                      src={row[it.key]}
+                                      src={
+                                        row[it.key]?.[0]?.content ||
+                                        ImagePlaceholder
+                                      }
                                       alt=""
                                       className="width-6 h-6 border"
                                     />
@@ -161,7 +163,10 @@ const MagazineDetails = () => {
                           </tr>
                         </>
                       );
-                    })}
+                    })
+                  ) : (
+                    <div>There are no positions yet for this Magazine</div>
+                  )}
                 </tbody>
               </table>
             </div>

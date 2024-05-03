@@ -21,9 +21,8 @@ const useMagazineDetails = (
       label: "Nuova Posizione",
       onClick: () => {
         setFormFields({});
-        setIsModifying(false)
+        setIsModifying(false);
         setShowInputs(true);
-
       },
     },
     {
@@ -36,7 +35,7 @@ const useMagazineDetails = (
             [editFields.posto]: positions[selectedRow].code.split("-")[2],
             [editFields.note]: positions[selectedRow].note,
           });
-        setIsModifying(true)
+        setIsModifying(true);
         setShowInputs(true);
       },
     },
@@ -51,15 +50,14 @@ const useMagazineDetails = (
             onContinue: () => {
               deletePosition();
             },
-            onCancel: () => {
-            },
+            onCancel: () => {},
           });
       },
     },
   ];
 
   const columns = [
-    { label: "Im", key: "image" },
+    { label: "Im", key: "images" },
     {
       label: "Codice",
       key: "code",
@@ -91,14 +89,13 @@ const useMagazineDetails = (
     note?: string;
   }>({});
 
-  const [files, setFiles] = useState([])
+  const [files, setFiles] = useState([]);
 
-  const [isModifying, setIsModifying] = useState(false)
-
+  const [isModifying, setIsModifying] = useState(false);
 
   const handleFileChanges = (files) => {
-    setFiles(files)
-  }
+    setFiles(files);
+  };
 
   const handleEditInputChange = (e: {
     target: { name: string; value: string };
@@ -124,21 +121,27 @@ const useMagazineDetails = (
           },
         });
 
-        return Array.isArray(res?.data?.data) && res?.data?.data?.map((item: { id: string; coordinates: string, note?: string }) => {
-          // Change image link below and add note field, from BE
-          return {
-            id: item.id,
-            code: item.coordinates,
-            images: item?.file?.map(it => {
+        return (
+          Array.isArray(res?.data?.data) &&
+          res?.data?.data?.map(
+            (item: { id: string; coordinates: string; note?: string }) => {
+              // Change image link below and add note field, from BE
               return {
-                ...it,
-                content: `data:image/png;base64,${it.content}`
-              }
-            }) || [],
-            image: item?.images?.[0] || "",
-            note: item.note ?? ''
-          };
-        });
+                id: item.id,
+                code: item.coordinates,
+                images:
+                  item?.file?.map((it) => {
+                    return {
+                      ...it,
+                      content: `data:image/png;base64,${it.content}`,
+                    };
+                  }) || [],
+                image: item?.images?.[0] || "",
+                note: item.note ?? "",
+              };
+            }
+          )
+        );
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
@@ -168,11 +171,10 @@ const useMagazineDetails = (
       switch (type) {
         case ACTION_TYPES.ADD: {
           try {
-
             const formData = new FormData();
 
-            files.forEach(file => {
-              formData.append('files', file);
+            files.forEach((file) => {
+              formData.append("files", file);
             });
 
             const res = await axios.post(
@@ -180,12 +182,16 @@ const useMagazineDetails = (
               data
             );
 
-            if (res.status.toString().startsWith('2')) {
-              await axios.post(`${process.env.REACT_URI}/api/upload?entity=location&id=${res.data?.id}`, formData, {
-                params: {
-                  headers: { "Content-Type": "multipart/form-data" },
-                },
-              })
+            if (res.status.toString().startsWith("2")) {
+              await axios.post(
+                `${process.env.REACT_URI}/api/upload?entity=location&id=${res.data?.id}`,
+                formData,
+                {
+                  params: {
+                    headers: { "Content-Type": "multipart/form-data" },
+                  },
+                }
+              );
             }
 
             return true;
@@ -203,34 +209,36 @@ const useMagazineDetails = (
             return error;
           } finally {
             refetchPositions();
-            setSelectedRow(undefined)
+            setSelectedRow(undefined);
             setShowInputs(false);
           }
         }
         case ACTION_TYPES.EDIT: {
           try {
-
             const formData = new FormData();
 
-            files.filter(el => !el.isPrefilled).forEach(file => {
-              formData.append('files', file);
-            });
+            files
+              .filter((el) => !el.isPrefilled)
+              .forEach((file) => {
+                formData.append("files", file);
+              });
 
             const res = await axios.patch(
               `${process.env.REACT_URI}/api/locations/${id}`,
               data
             );
 
-            if (res.status.toString().startsWith('2')) {
-              await axios.post(`${process.env.REACT_URI}/api/upload?entity=location&id=${res.data?.id}`, formData, {
-                params: {
-                  headers: { "Content-Type": "multipart/form-data" },
-                },
-              })
+            if (res.status.toString().startsWith("2")) {
+              await axios.post(
+                `${process.env.REACT_URI}/api/upload?entity=location&id=${res.data?.id}`,
+                formData,
+                {
+                  params: {
+                    headers: { "Content-Type": "multipart/form-data" },
+                  },
+                }
+              );
             }
-
-
-
 
             return true;
           } catch (error) {
@@ -285,7 +293,7 @@ const useMagazineDetails = (
       data: {
         coordinates: `${formFields.corsia}-${formFields.campata}-${formFields.posto}`,
         warehouseId: magazziniId,
-        note: formFields.note
+        note: formFields.note,
       },
     });
   };
@@ -300,7 +308,7 @@ const useMagazineDetails = (
         coordinates: `${formFields.corsia}-${formFields.campata}-${formFields.posto}`,
         warehouseId: magazziniId,
         note: formFields.note,
-        fileIds: files.filter(el => el.id).map(it => it.id)
+        fileIds: files.filter((el) => el.id).map((it) => it.id),
       },
       id: id,
     });

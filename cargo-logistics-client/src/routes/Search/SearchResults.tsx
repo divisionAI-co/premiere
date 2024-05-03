@@ -23,6 +23,7 @@ const SearchResults = ({
   setArticlesPerPage,
   storeObjectFlag,
   research,
+  showQuickActions = false,
 }: {
   searchResults: SearchResultsEnum;
   totalPages: number;
@@ -32,10 +33,7 @@ const SearchResults = ({
   setArticlesPerPage: React.Dispatch<React.SetStateAction<number>>;
   storeObjectFlag: (id: number, flag: boolean) => void;
   research: () => void;
-  // actions: {
-  //   label: string;
-  //   onClick: () => void;
-  // }[];
+  showQuickActions: boolean;
 }) => {
   const navigate = useNavigate();
   const { generateExcel } = useSearchResults();
@@ -170,7 +168,7 @@ const SearchResults = ({
 
   const { mutate } = useMutation({
     mutationKey: ["changeLocation"],
-    mutationFn: async ({ type }) => {
+    mutationFn: async ({ type }: { type: CHANGE_LOCATION_TYPES }) => {
       const objects: string[] = [];
 
       Array.isArray(searchResults) &&
@@ -191,7 +189,7 @@ const SearchResults = ({
 
       research();
 
-      console.log(res, "response");
+      return res;
     },
   });
 
@@ -209,52 +207,58 @@ const SearchResults = ({
 
   return (
     <div className="ml-xl">
-      <QuickActions actions={actions} />
+      {showQuickActions && (
+        <>
+          <QuickActions actions={actions} />
 
-      {showInputs.shouldShow &&
-        (isLoading || isLoadingClientsLocation ? (
-          <div>Loading...</div>
-        ) : (
-          <>
-            <div className="flex flex-row gap-4 w-fit">
-              {showInputs.inputs.includes("client") && (
-                <Select
-                  name="client"
-                  label="CLIENTE"
-                  options={clientsRes}
-                  selectedOption={clientInput}
-                  onOptionSelect={handleOptionSelect}
-                />
-              )}
+          {showInputs.shouldShow &&
+            (isLoading || isLoadingClientsLocation ? (
+              <div>Loading...</div>
+            ) : (
+              <>
+                <div className="flex flex-row gap-4 w-fit">
+                  {showInputs.inputs.includes("client") && (
+                    <Select
+                      name="client"
+                      label="CLIENTE"
+                      options={clientsRes}
+                      selectedOption={clientInput}
+                      onOptionSelect={handleOptionSelect}
+                    />
+                  )}
 
-              <Select
-                name="magazine"
-                label={
-                  showInputs.inputs.includes("client")
-                    ? "LOCATION CLIENTE"
-                    : "MAGAZZINI PREMIERE"
-                }
-                options={
-                  showInputs.inputs.includes("client")
-                    ? clientsMagazines
-                    : magazinesRes
-                }
-                selectedOption={magazineInput}
-                onOptionSelect={handleOptionSelect}
-              />
-            </div>
-            <div className="w-fit">
-              <SaveCancelButtons
-                onCancel={() => {
-                  setShowInputs((prev) => ({ ...prev, shouldShow: false }));
-                }}
-                onSave={() => {
-                  showInputs.inputs.includes("client") ? spedisci() : ricevi();
-                }}
-              />
-            </div>
-          </>
-        ))}
+                  <Select
+                    name="magazine"
+                    label={
+                      showInputs.inputs.includes("client")
+                        ? "LOCATION CLIENTE"
+                        : "MAGAZZINI PREMIERE"
+                    }
+                    options={
+                      showInputs.inputs.includes("client")
+                        ? clientsMagazines
+                        : magazinesRes
+                    }
+                    selectedOption={magazineInput}
+                    onOptionSelect={handleOptionSelect}
+                  />
+                </div>
+                <div className="w-fit">
+                  <SaveCancelButtons
+                    onCancel={() => {
+                      setShowInputs((prev) => ({ ...prev, shouldShow: false }));
+                    }}
+                    onSave={() => {
+                      showInputs.inputs.includes("client")
+                        ? spedisci()
+                        : ricevi();
+                    }}
+                  />
+                </div>
+              </>
+            ))}
+        </>
+      )}
 
       {/* Title */}
       <h1 className="flex page-title text-2xl my-4">Oggetti</h1>
@@ -270,7 +274,7 @@ const SearchResults = ({
 
       {/* Separate screen */}
       <div className="flex flex-col gap-5">
-        {searchResults?.length ? (
+        {Array.isArray(searchResults) && searchResults?.length > 0 ? (
           <>
             {Array.isArray(searchResults) &&
               searchResults.map((item) => {

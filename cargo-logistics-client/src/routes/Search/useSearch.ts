@@ -23,7 +23,6 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
     queryKey: ["search", pageNumber, articlesPerPage],
     queryFn: async () => {
       try {
-        console.log(searchCriteria.flag, "flagos");
 
         const res = await axios.get(`${process.env.REACT_URI}/api/search`, {
           params: {

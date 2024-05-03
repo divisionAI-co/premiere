@@ -104,7 +104,7 @@ export const rolePermissionsMap = {
   },
   [UserTypes.CLIENT]: {
     [Tabs.CLIENTS]: {
-      show: true,
+      show: false,
       canEdit: false,
       label: "Clienti",
       to: "clients",
@@ -137,39 +137,38 @@ export const rolePermissionsMap = {
 };
 
 export enum QuantityType {
-  SINGLE = 'SINGLE',
-  MULTIPLE = 'MULTIPLE'
+  SINGLE = "SINGLE",
+  MULTIPLE = "MULTIPLE",
 }
 
 export enum ObjectStates {
-  NUOVO = 'NUOVO',
-  BUONO = 'BUONO',
-  PESSIMO = 'PESSIMO'
+  NUOVO = "NUOVO",
+  BUONO = "BUONO",
+  PESSIMO = "PESSIMO",
 }
 
 export type StorageObject = {
-  "id": string,
-  "name": string,
-  "note": string,
-  "description": string,
-  "company": string,
-  "quantity": number,
-  "state": ObjectStates,
-  "entryDate": string,
-  "origin": string,
-  "updatedAt": string,
-  "storageObjectTypeId": string,
-  "palletId": string,
-  "departmentId": string,
-}
+  id: string;
+  name: string;
+  note: string;
+  description: string;
+  company: string;
+  quantity: number;
+  state: ObjectStates;
+  entryDate: string;
+  origin: string;
+  updatedAt: string;
+  storageObjectTypeId: string;
+  palletId: string;
+  departmentId: string;
+};
 
 export type SearchResults = {
-  "id": string,
-  "name": string,
-  "eanCode": string,
-  "dimensions": string,
-  "description": string,
-  "quantityType": QuantityType
-  "storageObject": StorageObject[]
-
-}
+  id: string;
+  name: string;
+  eanCode: string;
+  dimensions: string;
+  description: string;
+  quantityType: QuantityType;
+  storageObject: StorageObject[];
+};

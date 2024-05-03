@@ -90,7 +90,7 @@ const Bancali = () => {
     queryFn: async () => {
       try {
         const magazineId =
-          selectedRadioInput.id === "all" ? "" : selectedRadioInput.id;
+          selectedRadioInput.id === "all" ? "" : selectedRadioInput?.id;
 
         const res = await axios.get(`${process.env.REACT_URI}/api/pallets`, {
           params: {
@@ -210,7 +210,9 @@ const Bancali = () => {
     },
     {
       label: "Sposta Flaggati",
-      onClick: () => {},
+      onClick: () => {
+        
+      },
     },
   ];
 

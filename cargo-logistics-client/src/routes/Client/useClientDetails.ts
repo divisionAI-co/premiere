@@ -94,10 +94,10 @@ const useClientDetails = (
     },
     magazine: {
       locationName: "",
-      postCode: '',
-      locality: '',
-      province: '',
-      country: '',
+      postCode: "",
+      locality: "",
+      province: "",
+      country: "",
     },
     user: {
       userName: "",
@@ -141,15 +141,20 @@ const useClientDetails = (
           }
         );
 
-        return Array.isArray(res?.data?.data) && res?.data?.data?.map((it: { name: string; departmentName: string }) => {
-          it.departmentName = it.name;
-          return it;
-        });
+        return (
+          Array.isArray(res?.data?.data) &&
+          res?.data?.data?.map(
+            (it: { name: string; departmentName: string }) => {
+              it.departmentName = it.name;
+              return it;
+            }
+          )
+        );
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
           (error?.response?.data || error?.message || "Something went wrong") +
-          " | Trying to fetch departments",
+            " | Trying to fetch departments",
           {
             variant: "error",
           }
@@ -173,15 +178,18 @@ const useClientDetails = (
           },
         });
 
-        return Array.isArray(res?.data?.data) && res?.data?.data?.map((it: { name: string; locationName: string }) => {
-          it.locationName = it.name;
-          return it;
-        });
+        return (
+          Array.isArray(res?.data?.data) &&
+          res?.data?.data?.map((it: { name: string; locationName: string }) => {
+            it.locationName = it.name;
+            return it;
+          })
+        );
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
           (error?.response?.data || error?.message || "Something went wrong") +
-          " | Trying to fetch magazines",
+            " | Trying to fetch magazines",
           {
             variant: "error",
           }
@@ -205,18 +213,25 @@ const useClientDetails = (
           },
         });
 
-        Array.isArray(res?.data?.data) && res?.data?.data?.map((it: { name: string; locationName: string }) => {
-          it.locationName = it.name;
-          return it;
-        });
+        Array.isArray(res?.data?.data) &&
+          res?.data?.data?.map((it: { name: string; locationName: string }) => {
+            it.locationName = it.name;
+            return it;
+          });
 
         const mappedResponse = res?.data?.data?.map(
-          (user: { username: string; company: string; id: string, department: Array<any>, email: string }) => {
+          (user: {
+            username: string;
+            company: string;
+            id: string;
+            department: Array<any>;
+            email: string;
+          }) => {
             return {
               userName: user.username,
               departments: user.department,
               id: user.id,
-              email: user.email
+              email: user.email,
             };
           }
         );
@@ -226,7 +241,7 @@ const useClientDetails = (
         enqueueSnackbar(
           // @ts-expect-error-error
           (error?.response?.data || error?.message || "Something went wrong") +
-          " | Trying to fetch users",
+            " | Trying to fetch users",
           {
             variant: "error",
           }
@@ -259,7 +274,7 @@ const useClientDetails = (
         enqueueSnackbar(
           // @ts-expect-error-error
           (error?.response?.data || error?.message || "Something went wrong") +
-          " | Trying to add new magazine",
+            " | Trying to add new magazine",
           {
             variant: "error",
           }
@@ -292,7 +307,7 @@ const useClientDetails = (
         enqueueSnackbar(
           // @ts-expect-error-error
           (error?.response?.data || error?.message || "Something went wrong") +
-          ` | Trying to add edit magazine ${id}`,
+            ` | Trying to add edit magazine ${id}`,
           {
             variant: "error",
           }
@@ -317,7 +332,7 @@ const useClientDetails = (
         enqueueSnackbar(
           // @ts-expect-error-error
           (error?.response?.data || error?.message || "Something went wrong") +
-          ` | Trying to add delete magazine ${id}`,
+            ` | Trying to add delete magazine ${id}`,
           {
             variant: "error",
           }
@@ -351,7 +366,7 @@ const useClientDetails = (
         enqueueSnackbar(
           // @ts-expect-error-error
           (error?.response?.data || error?.message || "Something went wrong") +
-          ` | Trying to add add new department`,
+            ` | Trying to add add new department`,
           {
             variant: "error",
           }
@@ -379,7 +394,7 @@ const useClientDetails = (
         enqueueSnackbar(
           // @ts-expect-error-error
           (error?.response?.data || error?.message || "Something went wrong") +
-          ` | Trying to add edit department ${id}`,
+            ` | Trying to add edit department ${id}`,
           {
             variant: "error",
           }
@@ -404,7 +419,7 @@ const useClientDetails = (
         enqueueSnackbar(
           // @ts-expect-error-error
           (error?.response?.data || error?.message || "Something went wrong") +
-          ` | Trying to add delete department ${id}`,
+            ` | Trying to add delete department ${id}`,
           {
             variant: "error",
           }
@@ -427,8 +442,10 @@ const useClientDetails = (
           email: editInfo.user.email,
           password: editInfo.user.password,
           role: "CLIENT",
-          departmentIds: Array.isArray(editInfo.user.departments) ? editInfo.user.departments.map(el => (el.value)) : [],
-          companyId: clientId
+          departmentIds: Array.isArray(editInfo.user.departments)
+            ? editInfo.user.departments.map((el) => el.value)
+            : [],
+          companyId: clientId,
         });
 
         return res?.data;
@@ -436,7 +453,7 @@ const useClientDetails = (
         enqueueSnackbar(
           // @ts-expect-error-error
           (error?.response?.data || error?.message || "Something went wrong") +
-          ` | Trying to add new User`,
+            ` | Trying to add new User`,
           {
             variant: "error",
           }
@@ -459,7 +476,9 @@ const useClientDetails = (
             email: editInfo.user.email,
             password: editInfo.user.password,
             role: "CLIENT",
-            departmentIds: Array.isArray(editInfo.user.departments) ? editInfo.user.departments.map(el => (el.value)) : [],
+            departmentIds: Array.isArray(editInfo.user.departments)
+              ? editInfo.user.departments.map((el) => el.value)
+              : [],
           }
         );
 
@@ -468,7 +487,7 @@ const useClientDetails = (
         enqueueSnackbar(
           // @ts-expect-error-error
           (error?.response?.data || error?.message || "Something went wrong") +
-          ` | Trying to add edit magazine ${id}`,
+            ` | Trying to add edit magazine ${id}`,
           {
             variant: "error",
           }
@@ -493,7 +512,7 @@ const useClientDetails = (
         enqueueSnackbar(
           // @ts-expect-error-error
           (error?.response?.data || error?.message || "Something went wrong") +
-          ` | Trying to add delete magazine ${id}`,
+            ` | Trying to add delete magazine ${id}`,
           {
             variant: "error",
           }
@@ -561,6 +580,7 @@ const useClientDetails = (
       name: "password",
       label: "PASSWORD",
       type: INPUT_TYPES.INPUT,
+      inputType: "password",
     },
     {
       name: "departments",
@@ -575,27 +595,26 @@ const useClientDetails = (
     },
   ];
 
-
   const hideDepartmentInputs = () => {
     setModifyDepartment({
       status: false,
       newInput: true,
     });
-  }
+  };
 
   const hideMagazineInputs = () => {
     setModifyMagazine({
       status: false,
       newInput: true,
     });
-  }
+  };
 
   const hideUserInputs = () => {
     setModifyUser({
       status: false,
       newInput: true,
     });
-  }
+  };
 
   return {
     // QuickActions

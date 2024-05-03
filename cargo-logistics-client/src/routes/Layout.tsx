@@ -161,7 +161,12 @@ const Layout = () => {
             >
               <img src={CancelIcon} alt="" className="width-40" />
             </div>
-            <div className="cursor-pointer" onClick={() => {}}>
+            <div
+              className="cursor-pointer"
+              onClick={() => {
+                navigate("/flaggedObjects");
+              }}
+            >
               <img src={FlagIcon} alt="" className="width-40" />
             </div>
           </div>

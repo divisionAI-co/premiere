@@ -65,7 +65,9 @@ const BancaliDetails = () => {
 
       {/* Table contents */}
       <div className="flex flex-col gap-5">
-        {typesWithObjects && Array.isArray(typesWithObjects) ? (
+        {typesWithObjects &&
+        Array.isArray(typesWithObjects) &&
+        typesWithObjects.length > 0 ? (
           typesWithObjects.map((item) => {
             return (
               <div

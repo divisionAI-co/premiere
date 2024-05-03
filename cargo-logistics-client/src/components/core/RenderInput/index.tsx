@@ -1,7 +1,8 @@
 import Input from "../Input";
-import CheckboxOptions, { OptionType } from "../CheckBoxOptions";
+import CheckboxOptions from "../CheckBoxOptions";
 import Select from "../Select";
 import DatePickerComponent from "../Datepicker";
+import { OptionType } from "enum";
 
 export enum FieldTypes {
   INPUT = "INPUT",
@@ -23,6 +24,7 @@ const renderInput = ({
   isInputRadio,
   pattern,
   disabled,
+  inputType,
 }: {
   fieldName: string;
   value: string | OptionType[];
@@ -43,7 +45,8 @@ const renderInput = ({
   options: OptionType[];
   isInputRadio: boolean;
   pattern: string;
-  disabled: boolean;
+  disabled?: boolean;
+  inputType?: "number" | "text" | "password";
 }) => {
   switch (fieldType) {
     case FieldTypes.INPUT: {
@@ -51,7 +54,7 @@ const renderInput = ({
         <Input
           key={`${key}_formValues_1`}
           inputName={key}
-          type="text"
+          type={inputType || "text"}
           label={label}
           value={value as string}
           onChange={handleInputChange}
@@ -78,11 +81,7 @@ const renderInput = ({
           key={`${key}_formValues_2`}
           label={label}
           options={options}
-          selectedValues={
-            Array.isArray(value)
-              ? (value as OptionType[])
-              : []
-          }
+          selectedValues={Array.isArray(value) ? (value as OptionType[]) : []}
           type={isInputRadio ? "RADIO" : "CHECKBOX"}
           onBoxCheck={(val: OptionType) => {
             handleInputChange({

@@ -342,7 +342,6 @@ const ObjectDetails = () => {
                   {Object.keys(
                     typeDetails?.storageObjects?.[selectedObject.index] || {}
                   ).map((item) => {
-                    console.log(item, "itemos");
                     if (item == "id") {
                       return (
                         <div className="flex items-start">

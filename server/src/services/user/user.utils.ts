@@ -19,7 +19,7 @@ const getdefaultMailOptions = (token: string) => {
   return {
     from: process.env.EMAIL,
     subject: 'Your premiere account has been created',
-    text: `Your account to log in on premiers site has been created. You have 24 hours to activate your account at ${process.env.FRONTEND_URL}/activateAccount/${token}`
+    text: `Your account to log in on premiere's site has been created. You have 24 hours to activate your account at ${process.env.FRONTEND_URL}/activateAccount/${token}`
   }
 }
 

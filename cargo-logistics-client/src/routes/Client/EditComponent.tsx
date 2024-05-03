@@ -159,6 +159,7 @@ const EditComponent = ({
                         options: input.options,
                         isInputRadio: false,
                         pattern: input?.pattern,
+                        inputType: input?.inputType,
                       });
                     })}
 
@@ -195,6 +196,7 @@ const EditComponent = ({
               options: input.options,
               isInputRadio: false,
               pattern: input?.pattern,
+              inputType: input?.inputType,
             });
           })}
 
