@@ -131,7 +131,7 @@ const ObjectDetails = () => {
             </div>
             <div className="flex items-start text-start">
               {showBarCode.typeBarcode && (
-                <div ref={barcode1}>
+                <div ref={barcode1} style={{position:'absolute', top:'-500px'}}>
                   <Barcode
                     className="flex w-full justify-center"
                     value={typeDetails?.eanCode}
@@ -244,7 +244,7 @@ const ObjectDetails = () => {
               />
               {showBarCode.objectBarcode &&
                 typeDetails?.storageObjects?.[selectedObject.index]?.id && (
-                  <div ref={barcode2}>
+                  <div ref={barcode2} style={{position:'absolute', top:'-500px'}}>
                     <Barcode
                       className="flex w-full justify-center"
                       value={
