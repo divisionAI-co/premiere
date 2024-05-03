@@ -62,8 +62,10 @@ userRouter.patch(
   permissionMiddleware,
   async (req: ExtendedRequest, res: Response, next: NextFunction) => {
     try {
-      const { username, email, role, departmentIds, clientCompanyIds } = req.body
-      res.status(200).json(await modifyUser(req.params.id, { username, email, role, departmentIds, clientCompanyIds }))
+      const { username, email, password, role, departmentIds, clientCompanyIds } = req.body
+      res
+        .status(200)
+        .json(await modifyUser(req.params.id, { username, email, password, role, departmentIds, clientCompanyIds }))
     } catch (error) {
       next(error)
     }

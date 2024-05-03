@@ -40,6 +40,7 @@ async function createUser(userData: {
     companyId: string
     department?: { connect: { id: string }[] }
     company?: { connect: { id: string }[] }
+    isUserActive?: boolean
   } = {
     username: userData.username,
     email: userData.email,
@@ -51,6 +52,10 @@ async function createUser(userData: {
   if (userData.role === Role.ADMIN || userData.role === Role.COWORKER) {
     // @ts-expect-error-error
     delete userCreateData.password
+  }
+
+  if (userData.role === Role.CLIENT) {
+    userCreateData.isUserActive = true
   }
 
   if (userData.departmentIds) {
@@ -247,6 +252,7 @@ async function modifyUser(
   modifiedUser: {
     username?: string
     email?: string
+    password?: string
     role?: string
     departmentIds?: string[]
     clientCompanyIds?: string[]
@@ -263,6 +269,10 @@ async function modifyUser(
     username: modifiedUser.username,
     email: modifiedUser.email,
     role: Role[modifiedUser.role as Role]
+  }
+
+  if (Role[modifiedUser.role as Role] === Role.ADMIN || Role[modifiedUser.role as Role] === Role.COWORKER) {
+    delete modifiedUser.password
   }
   if (modifiedUser.departmentIds) {
     userUpdateData.department = {

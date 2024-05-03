@@ -332,54 +332,73 @@ const ObjectDetails = () => {
                   />
                 </>
               ) : (
-                Object.keys(
-                  typeDetails?.storageObjects?.[selectedObject.index] || {}
-                ).map((item) => {
-                  if (item == "images" || item == "file") return;
-                  if (item == "pallet") {
-                    return (
-                      <div className="flex items-start">
-                        <div className="basis-1/2 flex justify-start font-bold">
-                          {"Code".toUpperCase()} :
+                <div className="text-start">
+                  {Object.keys(
+                    typeDetails?.storageObjects?.[selectedObject.index] || {}
+                  ).map((item) => {
+                    if (item == "id") {
+                      return (
+                        <div className="flex items-start">
+                          <div className="basis-1/2 flex justify-start font-bold">
+                            {item.toUpperCase()} :
+                          </div>
+                          <div className="basis-1/2 flex justify-start">
+                            {
+                              typeDetails?.storageObjects[selectedObject.index][
+                                "name"
+                              ]
+                            }
+                          </div>
                         </div>
-                        <div className="basis-1/2 flex justify-start">
-                          {
-                            typeDetails?.storageObjects[selectedObject.index][
-                              item
-                            ].code
-                          }
+                      );
+                    }
+                    if (item == "name") return;
+                    if (item == "images" || item == "file") return;
+                    if (item == "pallet") {
+                      return (
+                        <div className="flex items-start">
+                          <div className="basis-1/2 flex justify-start font-bold">
+                            {"Code".toUpperCase()} :
+                          </div>
+                          <div className="basis-1/2 flex justify-start">
+                            {
+                              typeDetails?.storageObjects[selectedObject.index][
+                                item
+                              ].code
+                            }
+                          </div>
                         </div>
-                      </div>
-                    );
-                  }
-                  if (item == "flag") {
+                      );
+                    }
+                    if (item == "flag") {
+                      return (
+                        <div className="flex items-start">
+                          <div className="basis-1/2 flex justify-start font-bold">
+                            {item.toUpperCase()} :
+                          </div>
+                          <div className="basis-1/2 flex justify-start">
+                            {selectedObject.flag ? "true" : "false"}
+                          </div>
+                        </div>
+                      );
+                    }
+                    if (item == "department") return;
                     return (
                       <div className="flex items-start">
                         <div className="basis-1/2 flex justify-start font-bold">
                           {item.toUpperCase()} :
                         </div>
                         <div className="basis-1/2 flex justify-start">
-                          {selectedObject.flag ? "true" : "false"}
+                          {
+                            typeDetails?.storageObjects[selectedObject.index][
+                              item
+                            ]
+                          }
                         </div>
                       </div>
                     );
-                  }
-                  if (item == "department") return;
-                  return (
-                    <div className="flex items-start">
-                      <div className="basis-1/2 flex justify-start font-bold">
-                        {item.toUpperCase()} :
-                      </div>
-                      <div className="basis-1/2 flex justify-start">
-                        {
-                          typeDetails?.storageObjects[selectedObject.index][
-                            item
-                          ]
-                        }
-                      </div>
-                    </div>
-                  );
-                })
+                  })}
+                </div>
               )}
             </div>
           </div>

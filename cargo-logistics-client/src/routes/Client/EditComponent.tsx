@@ -26,6 +26,7 @@ type EditComponentProps = {
   onEditSave: (id: string) => void;
   onDelete: (id: string) => void;
   orderEntity: OrderEntities;
+  noItemsMessage: string;
 };
 
 const EditComponent = ({
@@ -39,6 +40,7 @@ const EditComponent = ({
   onEditSave,
   onDelete,
   orderEntity,
+  noItemsMessage,
 }: EditComponentProps) => {
   // Department
   const [editInfo, setEditInfo] = useState({});
@@ -81,91 +83,100 @@ const EditComponent = ({
     <div>
       <h2 className="text-xl page-subtitle mb-4">{label}</h2>
       <div className="flex flex-col mx-xl">
-        {list.map((item, ind) => {
-          return (
-            <div
-              key={`edit_component_${ind}`}
-              className="w-fit"
-              draggable
-              onDragStart={(e) => handleDragStart(e, ind)}
-            >
-              <BulletListItem >
-                <div className="flex flex-row">
-                  {showModify.status && !showModify.newInput && (
-                    <div className="flex flex-row gap-2 mr-2">
-                      <img
-                        draggable={false}
-                        onDragOver={handleDragOver}
-                        onDrop={handleDrop}
-                        data-index={ind}
-                        src={HandleIcon}
-                        alt="Handle Icon"
-                        className="w-[21px] cursor-pointer"
-                      />
-                      <img
-                        src={EditIcon}
-                        alt="Edit Icon"
-                        className="w-[21px] cursor-pointer"
-                        onClick={() => {
-                          inputs.forEach((element) => {
-                            setEditInfo((prev) => ({
-                              ...prev,
-                              [element.name]: item[element.name],
-                            }));
-                          });
+        {list.length > 0 ? (
+          list.map((item, ind) => {
+            return (
+              <div
+                key={`edit_component_${ind}`}
+                className="w-fit"
+                draggable
+                onDragStart={(e) => handleDragStart(e, ind)}
+              >
+                <BulletListItem>
+                  <div className="flex flex-row">
+                    {showModify.status && !showModify.newInput && (
+                      <div className="flex flex-row gap-2 mr-2">
+                        <img
+                          draggable={false}
+                          onDragOver={handleDragOver}
+                          onDrop={handleDrop}
+                          data-index={ind}
+                          src={HandleIcon}
+                          alt="Handle Icon"
+                          className="w-[21px] cursor-pointer"
+                        />
+                        <img
+                          src={EditIcon}
+                          alt="Edit Icon"
+                          className="w-[21px] cursor-pointer"
+                          onClick={() => {
+                            inputs.forEach((element) => {
+                              setEditInfo((prev) => ({
+                                ...prev,
+                                [element.name]: item[element.name],
+                              }));
+                            });
 
-                          setShowEditRow({ status: true, row: ind });
-                        }}
-                      />
-                      <img
-                        src={MinusIcon}
-                        alt="Minus Icon"
-                        className="w-[21px] cursor-pointer"
-                        onClick={() => {
-                          onDelete(item.id);
-                        }}
-                      />
+                            setShowEditRow({ status: true, row: ind });
+                          }}
+                        />
+                        <img
+                          src={MinusIcon}
+                          alt="Minus Icon"
+                          className="w-[21px] cursor-pointer"
+                          onClick={() => {
+                            onDelete(item.id);
+                          }}
+                        />
+                      </div>
+                    )}
+
+                    <div className="flex flex-col items-start">
+                      <p>{item[inputs[0]?.name]}</p>
+                      <p>
+                        {" "}
+                        {item?.departments
+                          ?.map((item) => item.label)
+                          .join(", ")}
+                      </p>
                     </div>
-                  )}
-
-                  <div className="flex flex-col items-start">
-                    <p>{item[inputs[0]?.name]}</p>
-                    <p> {item?.departments?.map(item => item.label).join(', ')}</p>
                   </div>
-                </div>
-              </BulletListItem>
-              {showEditRow.status && showEditRow.row === ind && (
-                <div className="flex flex-col my-4">
-                  {inputs?.map((input) => {
-                    return renderInput({
-                      fieldName: input.name,
-                      value: editInfo[input.name],
-                      label: input.label,
-                      fieldType: input.type,
-                      handleInputChange: (e) => {
-                        setEditInfo((prev) => ({
-                          ...prev,
-                          [input.name]: e.target.value,
-                        }));
-                      },
-                      options: input.options,
-                      isInputRadio: false,
-                      pattern: input?.pattern,
-                    });
-                  })}
+                </BulletListItem>
+                {showEditRow.status && showEditRow.row === ind && (
+                  <div className="flex flex-col my-4">
+                    {inputs?.map((input) => {
+                      return renderInput({
+                        fieldName: input.name,
+                        value: editInfo[input.name],
+                        label: input.label,
+                        fieldType: input.type,
+                        handleInputChange: (e) => {
+                          setEditInfo((prev) => ({
+                            ...prev,
+                            [input.name]: e.target.value,
+                          }));
+                        },
+                        options: input.options,
+                        isInputRadio: false,
+                        pattern: input?.pattern,
+                      });
+                    })}
 
-                  {/* Buttons */}
-                  <SaveCancelButtons
-                    onCancel={onCancel}
-                    onSave={() => {
-                      onEditSave(item.id);
-                    }}
-                  />
-                </div>
-              )}
-            </div>
-          );
-        })}
+                    {/* Buttons */}
+                    <SaveCancelButtons
+                      onCancel={onCancel}
+                      onSave={() => {
+                        onEditSave(item.id);
+                      }}
+                    />
+                  </div>
+                )}
+              </div>
+            );
+          })
+        ) : (
+          <div>{noItemsMessage}</div>
+        )}
       </div>
       {showModify?.status && showModify?.newInput && (
         <div className="my-8">

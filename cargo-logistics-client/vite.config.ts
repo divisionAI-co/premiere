@@ -12,6 +12,7 @@ export default defineConfig({
   define: {
     "process.env.REACT_URI": JSON.stringify(URI_ENV),
   },
+  assetsInclude: ["**/*.svg"],
   server: {
     port: process.env.PORT || 5147,
   },
