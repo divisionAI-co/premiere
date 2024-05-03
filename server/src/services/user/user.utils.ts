@@ -19,7 +19,7 @@ const getdefaultMailOptions = (token: string) => {
   return {
     from: process.env.EMAIL,
     subject: 'Your premiere account has been created',
-    text: `Your account to log in on premiers site has been created. You have 24 hours to activate your account at http://localhost:5147/activateAccount/${token}`
+    text: `Your account to log in on premiers site has been created. You have 24 hours to activate your account at ${process.env.FRONTEND_URL}/activateAccount/${token}`
   }
 }
 
@@ -84,9 +84,11 @@ export async function validateUserDataOnEditing(
     email?: string
     role?: string
     departmentIds?: string[]
-    clientCompanyIds?: string[]
+    clientCompanyIds?: string[],
+    password?: string,
   }
 ) {
+  if(userData.password) validatePassword(userData.password)
   const user = await prismaClient.user.findUnique({ where: { id } })
   if (!user) {
     throw { statusCode: 400, message: 'User with this id does not exist!' }
@@ -196,7 +198,7 @@ function validateEmail(email: string) {
   }
 }
 
-function validatePassword(password: string) {
+export function validatePassword(password: string) {
   if (!isStrongPassword(password)) {
     throw {
       statusCode: 400,

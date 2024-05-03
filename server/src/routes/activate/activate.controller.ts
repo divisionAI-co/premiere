@@ -2,7 +2,7 @@ import { NextFunction, Request, Response, Router } from 'express'
 import { hashPassword, isValidPassword } from '../../utils'
 import prismaClient from '../../../prisma/client'
 import { isActivationTokenExpired } from '../../services/activate/activate.service'
-
+import { validatePassword } from '@/services/user/user.utils'
 const activateRouter = Router()
 
 activateRouter.post('/activate', async (req: Request, res: Response, next: NextFunction) => {
@@ -10,13 +10,10 @@ activateRouter.post('/activate', async (req: Request, res: Response, next: NextF
   if (!confirmationToken) {
     return res.status(400).json('Something went wrong!')
   }
-
-  if (!isValidPassword(password)) {
-    return res.status(400).json('Password is incorrect')
-  }
+  
   try {
     const userConfirmation = await prismaClient.accountConfirmation.findFirst({ where: { token: confirmationToken } })
-
+    validatePassword(password);
     const whereFilter = { id: userConfirmation?.userId }
 
     if (isActivationTokenExpired(userConfirmation?.expiryDate)) {

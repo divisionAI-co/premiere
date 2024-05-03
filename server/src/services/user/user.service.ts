@@ -39,13 +39,15 @@ async function createUser(userData: {
     role: Role
     companyId: string
     department?: { connect: { id: string }[] }
-    company?: { connect: { id: string }[] }
+    company?: { connect: { id: string }[] },
+    isUserActive: boolean,
   } = {
     username: userData.username,
     email: userData.email,
     password: await hashPassword(userData.password),
     companyId: userData.companyId ? userData.companyId : 'premiere',
-    role: Role[userData.role as Role]
+    role: Role[userData.role as Role],
+    isUserActive: false
   }
 
   if (userData.role === Role.ADMIN || userData.role === Role.COWORKER) {
@@ -62,10 +64,14 @@ async function createUser(userData: {
       connect: userData.clientCompanyIds.map((id) => ({ id }))
     }
   }
+  if(userData.role === Role.CLIENT) {
+    userCreateData.isUserActive = true
+  }
   removeUndefined(userCreateData)
   const user = await prismaClient.user.create({
     data: userCreateData
   })
+ 
 
   if (userData.role === Role.ADMIN || userData.role === Role.COWORKER) {
     // Create token and send in email
@@ -250,6 +256,7 @@ async function modifyUser(
     role?: string
     departmentIds?: string[]
     clientCompanyIds?: string[]
+    password?: string
   }
 ) {
   await validateUserDataOnEditing(id, modifiedUser)
@@ -259,10 +266,15 @@ async function modifyUser(
     role?: Role
     department?: { set: []; connect: { id: string }[] }
     company?: { set: []; connect: { id: string }[] }
+    password?: string
   } = {
     username: modifiedUser.username,
     email: modifiedUser.email,
     role: Role[modifiedUser.role as Role]
+  }
+
+  if(modifiedUser.password) {
+    userUpdateData.password = await hashPassword(modifiedUser.password)
   }
   if (modifiedUser.departmentIds) {
     userUpdateData.department = {
