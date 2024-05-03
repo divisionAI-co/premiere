@@ -66,7 +66,7 @@ async function deleteClientCompany(id: string) {
       message: 'Can not delete client company which has departments in it. Please, delete all departments first.'
     }
   }
-  return prismaClient.clientCompany.delete({ where: { id } })
+  await prismaClient.clientCompany.delete({ where: { id } })
 }
 
 async function modifyClientCompany(id: string, modifiedClientCompany: { name?: string; code?: string }) {

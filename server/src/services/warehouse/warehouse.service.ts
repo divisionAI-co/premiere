@@ -10,16 +10,27 @@ async function findAllWarehouses(
     pageSize: number
   },
   clientCompanyId?: string,
-  orderBy?: string
+  orderBy?: string,
+  withPremiereMagazines?: string
 ) {
-  const getClientCompanyOwnWarehouses = clientCompanyId ? { clientCompanyId } : { clientCompanyId: { equals: null } }
+  let warehousesToIncludeQuery
+  if (clientCompanyId) {
+    warehousesToIncludeQuery = { clientCompanyId }
+    if (withPremiereMagazines === 'true') {
+      warehousesToIncludeQuery = {
+        OR: [{ clientCompanyId }, { clientCompanyId: { equals: null } }]
+      }
+    }
+  } else {
+    warehousesToIncludeQuery = { clientCompanyId: { equals: null } }
+  }
   let whereFilter
   if (userFromToken.role === Role.ADMIN) {
-    whereFilter = { ...getClientCompanyOwnWarehouses }
+    whereFilter = { ...warehousesToIncludeQuery }
   }
   if (userFromToken.role === Role.COWORKER) {
     whereFilter = {
-      ...getClientCompanyOwnWarehouses,
+      ...warehousesToIncludeQuery,
       location: {
         some: {
           pallet: {
@@ -35,7 +46,7 @@ async function findAllWarehouses(
   }
   if (userFromToken.role === Role.CLIENT) {
     whereFilter = {
-      ...getClientCompanyOwnWarehouses,
+      ...warehousesToIncludeQuery,
       location: {
         some: {
           pallet: {

@@ -73,7 +73,7 @@ async function deleteStorageObjectById(id: string) {
   return prismaClient.$transaction(async () => {
     await deleteFilesInStorageForEntity('storageObject', id)
     try {
-      return prismaClient.storageObject.delete({ where: { id } })
+      await prismaClient.storageObject.delete({ where: { id } })
     } catch (error) {
       console.error(error)
       throw { statusCode: 400, message: 'Could not delete storage object' }
