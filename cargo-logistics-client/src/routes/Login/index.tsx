@@ -17,50 +17,44 @@ const Login = ({
     name: "",
     password: "",
   });
-  const [errorMessage, setErrorMessage] = useState("");
 
   const { changeUserData } = useContext(Context);
 
   const navigate = useNavigate();
 
-  const { mutate } = useMutation({
-    mutationFn: (userLoginDetails) => {
-      axios
-        .post(
-          `${process.env.REACT_URI}/api/authenticate`,
-          {
-            ...userLoginDetails,
+  const { mutate, error } = useMutation({
+    mutationFn: async (userLoginDetails) => {
+      const res = await axios.post(
+        `${process.env.REACT_URI}/api/authenticate`,
+        {
+          ...userLoginDetails,
+        },
+        {
+          headers: {
+            bypass_token: true,
           },
-          {
-            headers: {
-              bypass_token: true,
-            },
-          }
-        )
-        .then((res) => {
-          const { userName, userRole, userId } = jwtDecode<{
-            userName: string;
-            userRole: string;
-            userId: string;
-          }>(res.data.token);
+        }
+      );
 
-          changeUserData({
-            name: userName,
-            role: userRole,
-            id: userId,
-            token: res.data.token,
-          });
+      const { userName, userRole, userId } = jwtDecode<{
+        userName: string;
+        userRole: string;
+        userId: string;
+      }>(res.data.token);
 
-          localStorage.setItem("access_token", res.data.token);
+      changeUserData({
+        name: userName,
+        role: userRole,
+        id: userId,
+        token: res.data.token,
+      });
 
-          setIsAuthenticated(true);
+      localStorage.setItem("access_token", res.data.token);
 
-          navigate("/magazzini");
-          return res.data.token;
-        })
-        .catch((e) => {
-          setErrorMessage(e.message);
-        });
+      setIsAuthenticated(true);
+
+      navigate("/magazzini");
+      return res.data.token;
     },
   });
 
@@ -117,7 +111,7 @@ const Login = ({
           />
         </div>
       </div>
-      {errorMessage}
+      <p className="text-red-500">{error?.response?.data}</p>
     </div>
   );
 };
