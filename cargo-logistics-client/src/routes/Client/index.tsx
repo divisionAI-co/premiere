@@ -107,7 +107,7 @@ const Clients = () => {
       return (
         <div className="w-full flex flex-col items-start justify-start my-8">
           Something went wrong!
-          <button onClick={() => refetchClients()}>Retry</button>
+          <button className="cursor-pointer" onClick={() => refetchClients()}>Retry</button>
         </div>
       );
     } else {

@@ -1,7 +1,7 @@
 import prismaClient from '../../../prisma/client'
 import { Role, User } from '@prisma/client'
 
-import { categoriseByTypes } from '@/utils'
+import { categorizeByTypes } from '@/utils'
 
 export async function search(
   userFromToken: User,
@@ -51,9 +51,19 @@ export async function search(
   }
   let flagQuery = {}
   if (searchDetails.flag !== undefined) {
-    flagQuery = {
-      flag: JSON.parse(searchDetails.flag)
-    }
+    flagQuery = Array.isArray(searchDetails.flag)
+      ? {
+          OR: searchDetails.flag.map((value) => ({
+            flag: value === 'true' // Convert string to boolean
+          }))
+        }
+      : {
+          flag: searchDetails.flag === 'true' // Convert string to boolean
+        }
+
+    // flagQuery = {
+    //   flag: JSON.parse(searchDetails.flag)
+    // }
   }
   let permissionConstraint = {}
   if (userFromToken.role === Role.COWORKER) {
@@ -87,11 +97,36 @@ export async function search(
     take,
     where: whereFilter,
     include: {
-      storageObjectType: true
+      storageObjectType: true,
+      department: {
+        select: {
+          name: true,
+          clientCompany: {
+            select: {
+              name: true
+            }
+          }
+        }
+      },
+      pallet: {
+        select: {
+          code: true,
+          location: {
+            select: {
+              coordinates: true,
+              warehouse: {
+                select: {
+                  name: true
+                }
+              }
+            }
+          }
+        }
+      }
     }
   })
 
   const totalCount = await prismaClient.storageObject.count({ where: whereFilter })
   const totalPages = Math.ceil(totalCount / pagination.pageSize)
-  return { totalPages, currentPage: pagination.page, data: categoriseByTypes(storageObjects) }
+  return { totalPages, currentPage: pagination.page, data: categorizeByTypes(storageObjects) }
 }

@@ -117,7 +117,7 @@ const MagazineDetails = () => {
                         <>
                           <tr
                             key={index}
-                            className={`mx-8  w-full ${
+                            className={`mx-8 w-full cursor-pointer ${
                               selectedRow === index && "bg-gray-200"
                             }`}
                             onClick={() => {
@@ -171,8 +171,8 @@ const MagazineDetails = () => {
             {/* Right Side */}
             {(selectedRow?.toString() || showInputs) && (
               <div>
-                <h2 className="text-xl page-subtitle mb-8">
-                  {showInputs
+                <h2 className="text-xl page-subtitle mb-4">
+                  {showInputs && !isModifying
                     ? "Nuove Posizione"
                     : positions[selectedRow]?.code
                     ? positions[selectedRow]?.code
@@ -202,7 +202,7 @@ const MagazineDetails = () => {
                 </div>
 
                 {showInputs ? (
-                  <div>
+                  <div className="flex flex-col">
                     {/* Input types */}
                     {Object.keys(editFields).map((key, ind) => {
                       return (
@@ -231,9 +231,9 @@ const MagazineDetails = () => {
                         if (selectedRow?.toString() && isModifying) {
                           editPosition(positions[selectedRow!]?.id);
                           return;
+                        } else {
+                          addNewPosition();
                         }
-
-                        addNewPosition();
                       }}
                     />
                   </div>

@@ -20,7 +20,7 @@ const Search = () => {
     setArticlesPerPage,
     setSearchCriteria,
     searchInputs,
-
+    storeObjectFlag,
     search,
   } = useSearch(enqueueSnackbar);
 
@@ -41,6 +41,8 @@ const Search = () => {
         articlesPerPage={articlesPerPage}
         setPageNumber={setPageNumber}
         setArticlesPerPage={setArticlesPerPage}
+        storeObjectFlag={(id, flag) => storeObjectFlag(id, flag)}
+        research={search}
       />
     );
   }
@@ -48,7 +50,7 @@ const Search = () => {
   return (
     <div className="ml-xl mt-8">
       <h1 className="flex page-title text-2xl my-4">Ricerca</h1>
-      <div className="flex flex-row gap-4 mx-xl">
+      <div className="flex flex-row gap-4 mx-xl my-8">
         <input
           type="text"
           className="w-full px-4 border-2 border-blue rounded-full"
@@ -65,13 +67,14 @@ const Search = () => {
           }}
         />
       </div>
-      <div className="mx-xl px-2">
+      <div className="flex flex-col mx-xl px-2 my-8">
         {searchInputs?.map((criteria) => {
           return (
-            <div className="mt-2">
+            <div className="mb-4">
               <h2 className="flex border-b-2">{criteria.tile}</h2>
               <CheckboxOptions
                 label={""}
+                isRow={true}
                 options={criteria.options}
                 onBoxCheck={(value) => {
                   setSearchCriteria((prev) => ({

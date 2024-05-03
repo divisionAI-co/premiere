@@ -1,4 +1,3 @@
-import React from "react";
 import ReloadIcon from "../../../assets/Reload.svg";
 
 const TryAgain = ({ retryFn }: { retryFn: () => void }) => {
@@ -10,7 +9,7 @@ const TryAgain = ({ retryFn }: { retryFn: () => void }) => {
           onClick={() => {
             retryFn();
           }}
-          className="text-[#ec2323]"
+          className="text-[#ec2323] cursor-pointer"
         >
           Retry
         </button>

@@ -20,14 +20,16 @@ type ObjectTableType = {
     storageObjects?: any;
     selectedObject: number;
     setSelectedObject: (storedObject: any) => void;
-    storeObjectFlag: (id: string, flag: string) => void;
+    storeObjectFlag: (id: string, flag: boolean) => void;
+    errorMessage?: string;
 }
 
 export const ObjectTable = ({
     storageObjects,
     selectedObject,
     setSelectedObject,
-    storeObjectFlag
+    storeObjectFlag,
+    errorMessage = 'Non sono presenti istanze associate a questo tipo.'
 }: ObjectTableType) => {
     return (
         <>
@@ -63,7 +65,7 @@ export const ObjectTable = ({
 
                             return (
                                 <>
-                                <tr key={index} className={`mx-8`}>
+                                <tr key={index} className={`mx-8 cursor-pointer`}>
                                     {objectTypeColumns.map((it, ind) => {
                                     return (
                                         <td
@@ -123,7 +125,7 @@ export const ObjectTable = ({
                     )}
                     </> :
                      <div className="flex">
-                        Non sono presenti istanze associate a questo tipo.
+                        {errorMessage}
                     </div>
             }
         </>

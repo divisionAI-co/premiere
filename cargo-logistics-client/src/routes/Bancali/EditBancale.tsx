@@ -33,7 +33,7 @@ const EditBancale = ({
 
   return (
     <div className="mb-20">
-      <h2 className="text-lg font-bold">
+      <h2 className="text-lg page-subtitle mb-4 font-bold">
         {pallet?.eanCode ?? "Modifica Bancale"}
       </h2>
 

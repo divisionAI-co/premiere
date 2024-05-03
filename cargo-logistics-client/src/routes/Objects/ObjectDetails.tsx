@@ -1,4 +1,4 @@
-import { ObjectTable } from './../../components/ObjectTable/objectTable';
+import { ObjectTable } from "./../../components/ObjectTable/objectTable";
 import { useNavigate, useParams } from "react-router-dom";
 import BarcodeImage from "../../assets/Barcode ON.svg";
 import Barcode from "react-jsbarcode";
@@ -6,7 +6,7 @@ import QuickActions from "../../components/QuickActions";
 import renderInput from "../../components/core/RenderInput";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
 import useObjectDetails from "./useObjectDetails";
-import { useContext } from "react";
+import { useContext, useMemo } from "react";
 import { Context } from "../../context";
 import { Tabs } from "../../enum";
 import { enqueueSnackbar } from "notistack";
@@ -128,6 +128,8 @@ const ObjectDetails = () => {
                   }));
                 }}
               />
+            </div>
+            <div className="flex items-start text-start">
               {showBarCode.typeBarcode && (
                 <div ref={barcode1} style={{position:'absolute', top:'-500px'}}>
                   <Barcode
@@ -222,7 +224,8 @@ const ObjectDetails = () => {
                 storageObjects={typeDetails?.storageObjects}
                 selectedObject={selectedObject}
                 setSelectedObject={setSelectedObject}
-                storeObjectFlag={storeObjectFlag} />
+                storeObjectFlag={storeObjectFlag}
+              />
             </div>
           </div>
           <div className="basis-1/3">

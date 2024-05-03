@@ -38,20 +38,20 @@ const FilesInput = ({ limit = 2, preFilledFiles = [], onFilesChange }) => {
   }, [files]);
 
   return (
-    <div className="flex flex-row gap-4">
+    <div className="flex flex-row gap-2">
       {files.map((file, index) => (
         <div key={index} style={{ position: "relative", marginBottom: "10px" }}>
           {file.type.startsWith("image") ? (
             <img
               src={file.isPrefilled ? file.content : URL.createObjectURL(file)}
               alt={file.name}
-              className="w-[122px]"
+              className="w-[100px] h-[100px]"
             />
           ) : (
             <iframe
               src={URL.createObjectURL(file)}
               title={file.name}
-              className="w-[122px]"
+              className="w-[100px] h-[100px]"
             />
           )}
           {/* <span>{file.name}</span> */}

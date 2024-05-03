@@ -79,8 +79,8 @@ const EditComponent = ({
 
   return (
     <div>
-      <h2 className="text-xl page-subtitle">{label}</h2>
-      <div className="flex flex-col">
+      <h2 className="text-xl page-subtitle mb-4">{label}</h2>
+      <div className="flex flex-col mx-xl">
         {list.map((item, ind) => {
           return (
             <div
@@ -128,14 +128,14 @@ const EditComponent = ({
                     </div>
                   )}
 
-                  <div className="flex flex-col items-start text-blue">
+                  <div className="flex flex-col items-start">
                     <p>{item[inputs[0]?.name]}</p>
                     <p> {item?.departments?.map(item => item.label).join(', ')}</p>
                   </div>
                 </div>
               </BulletListItem>
               {showEditRow.status && showEditRow.row === ind && (
-                <div className="my-8">
+                <div className="flex flex-col my-4">
                   {inputs?.map((input) => {
                     return renderInput({
                       fieldName: input.name,
