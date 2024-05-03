@@ -690,8 +690,11 @@ const useObjectDetails = (
           }
 
           case ACTION_TYPES.DELETE: {
+            if (!selectedObject.id) {
+              return;
+            }
             const res = await axios.delete(
-              `${process.env.REACT_URI}/api/storageObjects/${id}`
+              `${process.env.REACT_URI}/api/storageObjects/${selectedObject?.id}`
             );
 
             refetchTypeObjects();
