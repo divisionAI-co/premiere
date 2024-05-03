@@ -1,4 +1,4 @@
-import { getSpecialValueCoordinates, validateLocationDetails } from './location.utils'
+import { DOUBLE_SPECIAL_SYMBOL, TRIPLE_SPECIAL_SYMBOL, getSpecialValueCoordinates, validateLocationDetails } from './location.utils'
 import prismaClient from '../../../prisma/client'
 import { Role, User } from '@prisma/client'
 import { deleteFilesInStorageForEntity, getBase64FilesInStorageForEntity, SPECIAL_LOCATION_COORDINATES } from '@/utils'
@@ -168,6 +168,11 @@ async function deleteLocation(id: string) {
   if (!location) {
     throw { statusCode: 404, message: 'Location not found.' }
   }
+  const [first, second, third] = location.coordinates.split('-')
+
+  if(first.includes(DOUBLE_SPECIAL_SYMBOL) || second.includes(TRIPLE_SPECIAL_SYMBOL) || third.includes(TRIPLE_SPECIAL_SYMBOL)) {
+    throw { statusCode: 400, message: 'Can not delete this location!' }
+  }
   const storageObjectsCount = await prismaClient.storageObject.count({ where: { pallet: { locationId: location.id } } })
   if (storageObjectsCount) {
     throw {
@@ -177,7 +182,6 @@ async function deleteLocation(id: string) {
     }
   }
   if (location.coordinates === SPECIAL_LOCATION_COORDINATES) {
-    throw { statusCode: 400, message: 'Can not delete this location!' }
   }
   await prismaClient.$transaction(async () => {
     await deleteFilesInStorageForEntity('location', id)
@@ -187,6 +191,68 @@ async function deleteLocation(id: string) {
           id: location.id
         }
       })
+      const secondLevelsiblingLocations = await prismaClient.location.findMany({
+        where: {
+          id: { not: location.id},
+          warehouseId: location.warehouseId,
+          NOT: {
+            coordinates: {
+              startsWith: `${first}-${second}-${TRIPLE_SPECIAL_SYMBOL}`,
+              mode: 'insensitive'
+            }
+          },
+          coordinates:  {
+            startsWith: `${first}-${second}-`,
+            mode: 'insensitive',
+          }
+        }
+      })
+      const secondLevelParent = await prismaClient.location.findFirst({
+        where: {
+          coordinates: `${first}-${second}-${TRIPLE_SPECIAL_SYMBOL}`,
+          warehouseId: location.warehouseId
+        }
+      })
+
+      let storageObjectsCount = await prismaClient.storageObject.count({ where: { pallet: { locationId: secondLevelParent?.id } } })
+ 
+      if(secondLevelParent && secondLevelsiblingLocations.length === 0 && storageObjectsCount === 0){
+        await prismaClient.location.delete({
+          where: {
+            id: secondLevelParent.id
+          }
+        })
+      }
+
+      const firstLevelsiblingLocations = await prismaClient.location.findMany({
+        where: {
+          id: { not: location.id},
+          warehouseId: location.warehouseId,
+          NOT: {
+            coordinates: {
+              startsWith: `${first}-${TRIPLE_SPECIAL_SYMBOL}-${TRIPLE_SPECIAL_SYMBOL}`,
+              mode: 'insensitive'
+            }
+          },
+          coordinates:  {
+            startsWith: `${first}-`,
+            mode: 'insensitive',
+          }
+        }
+      })
+
+      const firstLevelParent = await prismaClient.location.findFirst({
+        where: {
+          coordinates: `${first}-${TRIPLE_SPECIAL_SYMBOL}-${TRIPLE_SPECIAL_SYMBOL}`,
+          warehouseId: location.warehouseId
+        }
+      })
+
+      storageObjectsCount = await prismaClient.storageObject.count({ where: { pallet: { locationId: firstLevelParent?.id } } })
+ 
+      if(firstLevelParent && firstLevelsiblingLocations.length === 0 && storageObjectsCount === 0){
+        await prismaClient.location.delete({ where: { id: firstLevelParent.id } })
+      }
     } catch (error) {
       console.error(error)
       throw { statusCode: 400, message: 'Could not delete this location!' }
@@ -206,19 +272,68 @@ async function modifyLocation(
   if (!location) {
     throw { statusCode: 400, message: 'Location not found.' }
   }
+  const [firstOld, secondOld, thirdOld] = location.coordinates.split('-');
 
-  if (location.coordinates === SPECIAL_LOCATION_COORDINATES) {
-    throw { statusCode: 400, message: 'Can not modify this location!' }
-  }
 
-  if (locationDetails.coordinates) {
-    await validateLocationDetails({
-      existingLocationId: id,
-      coordinates: locationDetails.coordinates,
-      warehouseId: location.warehouseId
-    })
-  }
   return prismaClient.$transaction(async () => {
+    if(locationDetails.coordinates) {
+      const [first, second, third] = locationDetails?.coordinates.split('-');
+ 
+     if(first.includes(DOUBLE_SPECIAL_SYMBOL) || second.includes(TRIPLE_SPECIAL_SYMBOL) || third.includes(TRIPLE_SPECIAL_SYMBOL)) {
+       throw { statusCode: 400, message: 'Can not modify this location!' }
+     }
+ 
+ 
+     //If parent have changed
+     if(firstOld !== first){
+       const locationCount = await prismaClient.location.count({
+         where: {
+           warehouseId: location.warehouseId,
+           coordinates: `${first}-${TRIPLE_SPECIAL_SYMBOL}-${TRIPLE_SPECIAL_SYMBOL}`
+         }
+       })
+
+       if(locationCount === 0){
+          await prismaClient.location.create({
+            data: {
+              warehouseId: location.warehouseId,
+              coordinates: `${first}-${TRIPLE_SPECIAL_SYMBOL}-${TRIPLE_SPECIAL_SYMBOL}`
+            }
+          })
+       }
+     }
+
+     //If grandparent changed
+     if(secondOld !== second){
+       const locationCount = await prismaClient.location.count({
+         where: {
+           warehouseId: location.warehouseId,
+           coordinates: `${first}-${second}-${TRIPLE_SPECIAL_SYMBOL}`
+         }
+       })
+
+       if(locationCount === 0){
+          await prismaClient.location.create({
+            data: {
+              warehouseId: location.warehouseId,
+              coordinates: `${first}-${second}-${TRIPLE_SPECIAL_SYMBOL}`
+            }
+          })
+       }
+     }
+ 
+   }
+ 
+ 
+ 
+ 
+   if (locationDetails.coordinates) {
+     await validateLocationDetails({
+       existingLocationId: id,
+       coordinates: locationDetails.coordinates,
+       warehouseId: location.warehouseId
+     })
+   }
     let fileQuery = {}
     if (locationDetails.fileIds) {
       fileQuery = {
