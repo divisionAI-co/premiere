@@ -269,20 +269,13 @@ const useObjectDetails = (
           setShowBarCode({
             typeBarcode: false,
             objectBarcode: false,
-          })
-        })
-      })
-    }
-    else{
-      html2canvas(barcode1, { scale: 2 })
-      .then((a2) => {
-        const img2 = a2.toDataURL('image/png');
-        pdf.text("Posizione : "+(selectedObject as any)?.position, 70, 7, {
-          align: 'center',
-          lineHeightFactor: 1.2,
-          renderingMode: 'fillThenStroke'
+          });
         });
-        pdf.addImage(img2, 'PNG', 30, 25, 90, 45);
+      });
+    } else {
+      html2canvas(barcode1, { scale: 2 }).then((a2) => {
+        const img2 = a2.toDataURL("image/png");
+        pdf.addImage(img2, "PNG", 30, 25, 90, 45);
         pdf.save("Objects-barcode.pdf");
         setShowBarCode({
           typeBarcode: false,
