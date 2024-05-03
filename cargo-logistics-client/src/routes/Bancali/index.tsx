@@ -37,9 +37,10 @@ const Bancali = () => {
   const [showEdit, setShowEdit] = useState(false);
   const [showBarCode, setShowBarCode] = useState(false);
   const bancaleBarcodeRef = createRef();
+  const [shouldPrint, setShouldPrint] = useState(false);
 
   useEffect(() => {
-    if (!bancaleBarcodeRef.current) return;
+    if (!bancaleBarcodeRef.current || !shouldPrint) return;
 
     html2canvas(bancaleBarcodeRef.current as HTMLElement, { scale: 2 }).then(
       (a) => {
@@ -51,11 +52,12 @@ const Bancali = () => {
         });
         pdf.addImage(imgData, "PNG", 30, 25, 90, 45);
         pdf.save("bancale-barcode.pdf");
+        setShouldPrint(false);
+        setShowBarCode(false);
       }
     );
-  }),
-    [bancaleBarcodeRef.current];
-
+  }),[showBarCode];
+  
   const {
     data: magazines,
     error: errorMagazines,
@@ -359,9 +361,21 @@ const Bancali = () => {
               selectedRow?.toString() &&
               pallets[selectedRow] && (
                 <div className="flex flex-col justify-end">
+                  <div className="flex flex-row gap-2">
+                    {pallets[selectedRow]?.code}
+                    <img
+                      src={BarcodeImage}
+                      alt="barcode-icon"
+                      className="h-[33px] cursor-pointer"
+                      onClick={() => {
+                        setShowBarCode(true);
+                        setShouldPrint(true);
+                      }}
+                    />
+                  </div>
                   {showBarCode ? (
                     <>
-                      <div ref={bancaleBarcodeRef}>
+                      <div ref={bancaleBarcodeRef} style={{position:'absolute', top:'-500px'}}>
                         <Barcode
                           className="flex w-full justify-center"
                           value={getObjectArray[selectedRow].code}
@@ -372,17 +386,7 @@ const Bancali = () => {
                       </div>
                     </>
                   ) : (
-                    <div className="flex flex-row gap-2">
-                      {pallets[selectedRow]?.code}
-                      <img
-                        src={BarcodeImage}
-                        alt="barcode-icon"
-                        className="h-[33px] cursor-pointer"
-                        onClick={() => {
-                          setShowBarCode((prev) => !prev);
-                        }}
-                      />
-                    </div>
+                    <></>
                   )}
                   <FilesViewer files={getObjectArray[selectedRow]?.images} />
                   <div className="flex flex-row text-start">

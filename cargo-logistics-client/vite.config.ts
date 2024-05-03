@@ -4,7 +4,7 @@ import react from "@vitejs/plugin-react";
 
 const URI_ENV = process.env.REACT_URI
   ? process.env.REACT_URI
-  : "http://localhost:3000";
+  : "http://77.237.242.100";
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -12,6 +12,7 @@ export default defineConfig({
   define: {
     "process.env.REACT_URI": JSON.stringify(URI_ENV),
   },
+  assetsInclude: ["**/*.svg"],
   server: {
     port: process.env.PORT || 5147,
   },
