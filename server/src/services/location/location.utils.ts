@@ -1,6 +1,7 @@
 import prismaClient from '../../../prisma/client'
 import { SPECIAL_LOCATION_COORDINATES } from '@/utils'
 
+
 export const DOUBLE_SPECIAL_SYMBOL = '00'
 export const TRIPLE_SPECIAL_SYMBOL = '000'
 
