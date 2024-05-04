@@ -25,7 +25,7 @@ const useSearchResults = () => {
     const header = [
       "Quantity",
       "ID",
-      "StorageObjectID",
+      "Instance",
       "Description",
       "Warehouse",
       "Position",

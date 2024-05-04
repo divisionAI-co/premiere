@@ -40,7 +40,7 @@ async function createUser(userData: {
     companyId: string
     department?: { connect: { id: string }[] }
     company?: { connect: { id: string }[] }
-    isUserActive: boolean,
+    isUserActive: boolean
   } = {
     username: userData.username,
     email: userData.email,
@@ -68,14 +68,13 @@ async function createUser(userData: {
       connect: userData.clientCompanyIds.map((id) => ({ id }))
     }
   }
-  if(userData.role === Role.CLIENT) {
+  if (userData.role === Role.CLIENT) {
     userCreateData.isUserActive = true
   }
   removeUndefined(userCreateData)
   const user = await prismaClient.user.create({
     data: userCreateData
   })
- 
 
   if (userData.role === Role.ADMIN || userData.role === Role.COWORKER) {
     // Create token and send in email
@@ -103,6 +102,13 @@ async function deleteUserById(id: string) {
   }
   if (user.username === HARDCODED_PERMANENT_ADMIN_USERNAME) {
     throw { statusCode: 400, message: 'You can not delete this user!' }
+  }
+  const accountConfirmation = await prismaClient.accountConfirmation.findFirst({
+    where: { userId: id }
+  })
+
+  if (accountConfirmation) {
+    await prismaClient.accountConfirmation.delete({ where: { id: accountConfirmation?.id } })
   }
   await prismaClient.user.delete({ where: { id } })
 }
@@ -277,7 +283,7 @@ async function modifyUser(
     role: Role[modifiedUser.role as Role]
   }
 
-  if(modifiedUser.password) {
+  if (modifiedUser.password) {
     userUpdateData.password = await hashPassword(modifiedUser.password)
   }
   if (modifiedUser.departmentIds) {
