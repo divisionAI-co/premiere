@@ -34,7 +34,10 @@ changeLocationRouter.post('/changeLocation', async (req: Request, res: Response,
 
         await Promise.all(
           objects.map(async (element: string) => {
-            await prismaClient.storageObject.update({ where: { id: element }, data: { palletId: palletId?.id } })
+            await prismaClient.storageObject.update({
+              where: { id: element },
+              data: { palletId: palletId?.id, flag: false }
+            })
           })
         )
 
@@ -42,6 +45,10 @@ changeLocationRouter.post('/changeLocation', async (req: Request, res: Response,
       }
       case CHANGE_LOCATION_TYPES.MOVE_OUT: {
         // We are receiving objects so we should move them inside the 00-000-000 pallet of the magazine
+
+        if (!clientId || !magazineId) {
+          throw { status: 400, message: 'Please provide cliend and magazine id' }
+        }
 
         const jollyLocationId = await prismaClient.location.findFirst({
           where: {
@@ -55,9 +62,34 @@ changeLocationRouter.post('/changeLocation', async (req: Request, res: Response,
           }
         })
 
+        const objectsOfThisClient: {
+          id: string
+        }[] = []
+
         await Promise.all(
-          objects.map(async (element: string) => {
-            await prismaClient.storageObject.update({ where: { id: element }, data: { palletId: palletId?.id } })
+          objects.map(async (id: string) => {
+            const foundObject = await prismaClient.storageObject.findUnique({
+              where: {
+                id: id,
+                AND: [
+                  { company: clientId }
+                  // Add additional conditions if needed
+                ]
+              }
+            })
+
+            if (foundObject) {
+              objectsOfThisClient.push(foundObject)
+            }
+          })
+        )
+
+        await Promise.all(
+          objectsOfThisClient.map(async (element) => {
+            await prismaClient.storageObject.update({
+              where: { id: element.id },
+              data: { palletId: palletId?.id, flag: false }
+            })
           })
         )
 
@@ -65,7 +97,7 @@ changeLocationRouter.post('/changeLocation', async (req: Request, res: Response,
       }
     }
 
-    return res.status(200).json('Password created')
+    return res.status(200).json('Objects moved')
   } catch (err) {
     return next(err)
   }

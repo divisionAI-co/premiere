@@ -184,6 +184,7 @@ const SearchResults = ({
           objects,
           magazineId: magazineInput.value,
           type,
+          clientId: clientInput?.value,
         }
       );
 
