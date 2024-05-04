@@ -65,8 +65,7 @@ const FlaggedObjectsHandler = () => {
       articlesPerPage={articlesPerPage}
       setPageNumber={setPageNumber}
       setArticlesPerPage={setArticlesPerPage}
-      // @ts-expect-error-err
-      storeObjectFlag={(id, flag) => storeObjectFlag(id, flag)}
+      storeObjectFlag={(id, flag) => storeObjectFlag(id.toString(), flag)}
       research={search}
       showQuickActions
     />

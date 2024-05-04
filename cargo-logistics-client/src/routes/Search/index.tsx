@@ -35,13 +35,13 @@ const Search = () => {
   if (searchResults && Array.isArray(searchResults) && !searchCriteria.reset) {
     return (
       <SearchResults
-        searchResults={searchResults as SearchResultsEnum}
+        searchResults={searchResults as unknown as SearchResultsEnum}
         totalPages={totalPages}
         pageNumber={pageNumber}
         articlesPerPage={articlesPerPage}
         setPageNumber={setPageNumber}
         setArticlesPerPage={setArticlesPerPage}
-        storeObjectFlag={(id, flag) => storeObjectFlag(id, flag)}
+        storeObjectFlag={(id, flag) => storeObjectFlag(id.toString(), flag)}
         research={search}
       />
     );

@@ -117,6 +117,7 @@ const Objects = () => {
                   typesWithObjects.map((item) => {
                     return (
                       <div
+                        key={item.id}
                         className="flex flex-row items-start gap-4 cursor-pointer"
                         onClick={() => {
                           navigate(`/objects/${item.id}`);
@@ -153,6 +154,7 @@ const Objects = () => {
                                 </thead>
                                 <tbody>
                                   {item?.storageObjects?.map((row, index) => {
+                                    console.log(row, "roooooowww");
                                     row.entryDate = row.entryDate.includes(".")
                                       ? moment(row.entryDate).format(
                                           "DD/MM/YYYY"
@@ -170,16 +172,19 @@ const Objects = () => {
 
                                     return (
                                       <>
-                                        <tr key={index} className={`mx-8`}>
+                                        <tr
+                                          key={`${index}_${row.id}`}
+                                          className={`mx-8`}
+                                        >
                                           {objectTypeColumns.map((it, ind) => {
+                                            console.log(row.flag, "lalalal");
                                             return (
                                               <td
                                                 className="pr-2 text-left text-xs"
-                                                key={`row_${ind}_cell`}
+                                                key={`row_${ind}_cell_${row.id}`}
                                               >
                                                 {it.key === "isFlagged" ? (
                                                   <img
-                                                    // src={FlagSmall}
                                                     src={
                                                       row.flag
                                                         ? FlagSelected

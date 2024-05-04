@@ -60,10 +60,6 @@ export async function search(
       : {
           flag: searchDetails.flag === 'true' // Convert string to boolean
         }
-
-    // flagQuery = {
-    //   flag: JSON.parse(searchDetails.flag)
-    // }
   }
   let permissionConstraint = {}
   if (userFromToken.role === Role.COWORKER) {

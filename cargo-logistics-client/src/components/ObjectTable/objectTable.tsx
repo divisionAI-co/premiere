@@ -65,7 +65,10 @@ export const ObjectTable = ({
 
                   return (
                     <>
-                      <tr key={index} className={`mx-8 cursor-pointer`}>
+                      <tr
+                        key={index + row.id}
+                        className={`mx-8 cursor-pointer`}
+                      >
                         {objectTypeColumns.map((it, ind) => {
                           return (
                             <td

@@ -13,6 +13,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
 import useSearchResults from "./useSearchResults";
+import TryAgain from "../../components/core/TryAgain";
 
 const SearchResults = ({
   searchResults,
@@ -33,7 +34,7 @@ const SearchResults = ({
   setArticlesPerPage: React.Dispatch<React.SetStateAction<number>>;
   storeObjectFlag: (id: number, flag: boolean) => void;
   research: () => void;
-  showQuickActions: boolean;
+  showQuickActions?: boolean;
 }) => {
   const navigate = useNavigate();
   const { generateExcel } = useSearchResults();
@@ -203,7 +204,7 @@ const SearchResults = ({
   };
 
   if (clientsError || clientsMagazinesError) {
-    return <div>Error!</div>;
+    return <TryAgain retryFn={research} />;
   }
 
   return (
@@ -335,12 +336,13 @@ const SearchResults = ({
                                                   }
                                                   alt=""
                                                   className="width-6 h-6"
-                                                  onClick={(event) => {
+                                                  onClick={async (event) => {
                                                     event.stopPropagation();
-                                                    storeObjectFlag(
+                                                    await storeObjectFlag(
                                                       row.id,
                                                       !row.flag
                                                     );
+                                                    await research();
                                                   }}
                                                 />
                                               ) : it.key === "image" ? (

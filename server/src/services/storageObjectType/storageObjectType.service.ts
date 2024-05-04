@@ -110,9 +110,9 @@ async function findAllStorageObjectTypes(
   )
 
   const storageObjectTypesToReturn = await Promise.all(
-    storageObjectTypes.map(async (so) => ({
+    storageObjectTypes.map(async (so, ind) => ({
       ...so,
-      storageObject: objectsWithFiles[0],
+      storageObject: objectsWithFiles[ind],
       file: (await getBase64FilesInStorageForEntity('storageObjectType', so.id)) || []
     }))
   )

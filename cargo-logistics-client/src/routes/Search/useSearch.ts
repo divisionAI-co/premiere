@@ -23,7 +23,6 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
     queryKey: ["search", pageNumber, articlesPerPage],
     queryFn: async () => {
       try {
-
         const res = await axios.get(`${process.env.REACT_URI}/api/search`, {
           params: {
             // Page size
@@ -77,7 +76,6 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
       await axios.patch(`${process.env.REACT_URI}/api/storageObjects/${id}`, {
         flag,
       });
-      search();
     } catch (error) {
       enqueueSnackbar(
         // @ts-expect-error-error
