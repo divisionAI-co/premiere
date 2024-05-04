@@ -46,7 +46,7 @@ const FlaggedObjectsHandler = () => {
         return error;
       }
     },
-    enabled: false,
+    enabled: true,
   });
 
   if (isSearching) {
