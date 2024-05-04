@@ -126,7 +126,7 @@ const Objects = () => {
                         <img
                           src={item?.images?.[0]?.content ?? ImagePlaceholder}
                           alt="object_type_image"
-                          className="h-[122px] w-auto border border-black"
+                          className="h-[122px]  w-[122px] object-contain border border-black"
                         />
                         <div className="flex flex-col justify-start">
                           <h3 className="flex font-bold">
@@ -154,7 +154,6 @@ const Objects = () => {
                                 </thead>
                                 <tbody>
                                   {item?.storageObjects?.map((row, index) => {
-                                    console.log(row, "roooooowww");
                                     row.entryDate = row.entryDate.includes(".")
                                       ? moment(row.entryDate).format(
                                           "DD/MM/YYYY"
@@ -177,7 +176,6 @@ const Objects = () => {
                                           className={`mx-8`}
                                         >
                                           {objectTypeColumns.map((it, ind) => {
-                                            console.log(row.flag, "lalalal");
                                             return (
                                               <td
                                                 className="pr-2 text-left text-xs"

@@ -79,7 +79,7 @@ const BancaliDetails = () => {
                 <img
                   src={item?.image ?? ImagePlaceholder}
                   alt="object_type_image"
-                  className="h-[122px] w-auto border border-black"
+                  className="h-[122px] w-[122px] object-contain border border-black"
                 />
                 <div>
                   <h3 className="flex font-bold">
