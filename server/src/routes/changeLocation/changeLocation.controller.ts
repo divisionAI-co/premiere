@@ -32,11 +32,37 @@ changeLocationRouter.post('/changeLocation', async (req: Request, res: Response,
           }
         })
 
-        await Promise.all(
+        // Get information for the objects we are trying to move
+        const currentObjects = await Promise.all(
           objects.map(async (element: string) => {
+            return await prismaClient.storageObject.findUnique({
+              where: { id: element },
+              include: {
+                pallet: {
+                  include: {
+                    location: {
+                      include: {
+                        warehouse: {
+                          select: {
+                            name: true
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            })
+          })
+        )
+
+        console.log(JSON.stringify(currentObjects), 'objectos')
+
+        await Promise.all(
+          objects.map(async (element: string, ind: number) => {
             await prismaClient.storageObject.update({
               where: { id: element },
-              data: { palletId: palletId?.id, flag: false }
+              data: { palletId: palletId?.id, flag: false, origin: currentObjects[ind].pallet.location.warehouse.name }
             })
           })
         )
@@ -64,6 +90,13 @@ changeLocationRouter.post('/changeLocation', async (req: Request, res: Response,
 
         const objectsOfThisClient: {
           id: string
+          pallet: {
+            location: {
+              warehouse: {
+                name: string
+              }
+            }
+          }
         }[] = []
 
         await Promise.all(
@@ -75,6 +108,21 @@ changeLocationRouter.post('/changeLocation', async (req: Request, res: Response,
                   { company: clientId }
                   // Add additional conditions if needed
                 ]
+              },
+              include: {
+                pallet: {
+                  include: {
+                    location: {
+                      include: {
+                        warehouse: {
+                          select: {
+                            name: true
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
               }
             })
 
@@ -88,7 +136,7 @@ changeLocationRouter.post('/changeLocation', async (req: Request, res: Response,
           objectsOfThisClient.map(async (element) => {
             await prismaClient.storageObject.update({
               where: { id: element.id },
-              data: { palletId: palletId?.id, flag: false }
+              data: { palletId: palletId?.id, flag: false, origin: element.pallet.location.warehouse.name }
             })
           })
         )

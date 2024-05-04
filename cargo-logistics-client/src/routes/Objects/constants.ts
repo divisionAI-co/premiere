@@ -18,7 +18,7 @@ const objectColumns = [
   },
   {
     label: "Ricevuto Da",
-    key: "position",
+    key: "origin",
   },
   {
     label: "Posizione",
@@ -71,7 +71,7 @@ const columns = [
   },
   {
     label: "Ricevuto Da",
-    key: "position",
+    key: "origin",
   },
   {
     label: "Posizione",
