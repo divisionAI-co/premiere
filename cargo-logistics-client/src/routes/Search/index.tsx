@@ -1,4 +1,4 @@
-import SearchIcon from "../../assets/Loupe.svg";
+import SearchIcon from "../../assets/Loupe.png";
 import CheckboxOptions from "../../components/core/CheckBoxOptions";
 import SearchResults from "./SearchResults";
 import { SearchResults as SearchResultsEnum } from "../../enum";
