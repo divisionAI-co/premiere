@@ -176,6 +176,7 @@ const useObjectDetails = (
         setShowObjectInputs(true);
         setIsModifyingObject(true);
       },
+      isDependentOnRowSelect: true,
     },
     {
       label: "Nuovo",
@@ -197,6 +198,7 @@ const useObjectDetails = (
             onCancel: () => {},
           });
       },
+      isDependentOnRowSelect: true,
     },
     {
       label: "Separa",
@@ -206,6 +208,7 @@ const useObjectDetails = (
         setIsModifyingType(false);
         setShowSeparate(true);
       },
+      isDependentOnRowSelect: true,
     },
   ];
 

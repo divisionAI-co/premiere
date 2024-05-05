@@ -3,7 +3,7 @@ import Input from "../../components/core/Input";
 import QuickActions from "../../components/QuickActions";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
 import useMagazineDetails from "./useMagazineDetails";
-import { useContext } from "react";
+import { useContext, useMemo } from "react";
 import { Context } from "../../context";
 import { Tabs } from "../../enum";
 import { enqueueSnackbar } from "notistack";
@@ -60,6 +60,19 @@ const MagazineDetails = () => {
   const queryParams = new URLSearchParams(location.search);
   const magazineName = queryParams.get("magazineName");
 
+
+  const actionsToShow = useMemo(() => {
+    if (!tabs || !Array.isArray(tabs)) {
+      return [actions?.[0]];
+    }
+    // @ts-expect-error-err
+    return tabs?.find((item) => item.tabName === Tabs.MAGAZINES)?.canEdit
+      ? selectedRow?.toString()
+        ? actions
+        : actions.filter((it) => !it.isDependentOnRowSelect)
+      : [actions?.[0]];
+  }, [selectedRow]);
+
   if (isLoadingDetails) {
     return <MagazineDetailsShimmering />;
   }
@@ -76,16 +89,7 @@ const MagazineDetails = () => {
 
   return (
     <div>
-      <QuickActions
-        actions={
-          tabs &&
-          Array.isArray(tabs) &&
-          // @ts-expect-error-err
-          tabs?.find((item) => item.tabName === Tabs.MAGAZINES)?.canEdit
-            ? actions
-            : [actions?.[0]]
-        }
-      />
+      <QuickActions actions={actionsToShow} />
       <div className="ml-xl">
         {/* Title */}
         <h1 className="flex page-title text-2xl my-4">{magazineName ?? ""}</h1>

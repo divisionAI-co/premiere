@@ -24,6 +24,7 @@ const useMagazineDetails = (
         setIsModifying(false);
         setShowInputs(true);
       },
+      isDependentOnRowSelect: false,
     },
     {
       label: "Modifica Selezionata",
@@ -38,6 +39,7 @@ const useMagazineDetails = (
         setIsModifying(true);
         setShowInputs(true);
       },
+      isDependentOnRowSelect: true,
     },
     {
       label: "Elimina Selezionata",
@@ -53,6 +55,7 @@ const useMagazineDetails = (
             onCancel: () => {},
           });
       },
+      isDependentOnRowSelect: true,
     },
   ];
 

@@ -32,7 +32,7 @@ const Bancali = () => {
     label: "Tutti",
   });
 
-  const [selectedRow, setSelectedRow] = useState<number>(-1);
+  const [selectedRow, setSelectedRow] = useState<number>(undefined);
   const [isFlaggedClicked, setIsFlaggedClicked] = useState<boolean>(false);
   const [showAddNew, setShowAddNew] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
@@ -193,6 +193,7 @@ const Bancali = () => {
         selectedRow?.toString() &&
           navigate(`${getObjectArray[selectedRow].id}`);
       },
+      isDependentOnRowSelect: true,
     },
     {
       label: "Modifica selezionato",
@@ -200,12 +201,14 @@ const Bancali = () => {
         setShowEdit((prev) => !prev);
         setShowAddNew(false);
       },
+      isDependentOnRowSelect: true,
     },
     {
       label: "Elimina selezionato",
       onClick: () => {
         deletePallet();
       },
+      isDependentOnRowSelect: true,
     },
     {
       label: "Sposta Flaggati",
@@ -272,6 +275,19 @@ const Bancali = () => {
     },
   });
 
+  const actionsToShow = useMemo(() => {
+    if (!tabs || !Array.isArray(tabs)) {
+      return undefined;
+    }
+    // @ts-expect-error-err
+    return tabs?.find((item) => item.tabName === Tabs.PALLETS)?.canEdit
+      ? selectedRow?.toString()
+        ? actions
+        : actions.filter((it) => !it.isDependentOnRowSelect)
+      : undefined;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedRow]);
+
   if (errorMagazines) {
     return (
       <div className="w-full my-8 flex items-center justify-center">
@@ -295,16 +311,7 @@ const Bancali = () => {
   return (
     <div>
       {/* Actions */}
-      <QuickActions
-        actions={
-          tabs &&
-          Array.isArray(tabs) &&
-          // @ts-expect-error-err
-          tabs?.find((item) => item.tabName === Tabs.PALLETS)?.canEdit
-            ? actions
-            : undefined
-        }
-      />
+      <QuickActions actions={actionsToShow} />
 
       {/* Title */}
       <h1 className="flex page-title text-2xl my-8 ml-4">Bancali</h1>

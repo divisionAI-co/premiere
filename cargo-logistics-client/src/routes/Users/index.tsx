@@ -8,6 +8,7 @@ import UsersShimmering from "./UsersShimmering";
 import useUsers from "./useUsers";
 import TryAgain from "../../components/core/TryAgain";
 import BulletListItem from "../../components/core/BulletListItem";
+import { useMemo } from "react";
 
 const Users = () => {
   const {
@@ -46,6 +47,13 @@ const Users = () => {
     refetchUsers,
   } = useUsers(enqueueSnackbar);
 
+  const actionsToShow = useMemo(() => {
+    return selectedUserId
+      ? actions
+      : actions.filter((it) => !it.isDependentOnRowSelect);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedUserId]);
+
   if (isLoadingUsers) {
     return <UsersShimmering />;
   }
@@ -57,7 +65,7 @@ const Users = () => {
   return (
     <div>
       {/* Actions */}
-      <QuickActions actions={actions} />
+      <QuickActions actions={actionsToShow} />
 
       <div className="ml-xl">
         {/* Title */}
@@ -67,53 +75,67 @@ const Users = () => {
           <div className="basis-1/3">
             <h2 className="text-xl page-subtitle">Admministratori</h2>
             <div className="mx-xl">
-              {users
-                ?.filter((item) => item.role == UserTypes.ADMINISTRATOR)
-                .map((el) => {
-                  return (
-                    <BulletListItem>
-                      <div
-                        key={el.id}
-                        onClick={() => {
-                          setSelectedUserId(el.id);
-                          setShowUtilsColumn({
-                            status: true,
-                            state: "VISUALIZE"
-                          });
-                        }}
-                        className={`text-blue cursor-pointer ${el.id == selectedUserId ? 'bg-gray-300' : ''}`}
-                      >
-                        {el.name}
-                      </div>
-                    </BulletListItem>
-                  );
-                })}
+              {users?.filter((item) => item.role == UserTypes.ADMINISTRATOR)
+                .length > 0 ? (
+                users
+                  ?.filter((item) => item.role == UserTypes.ADMINISTRATOR)
+                  .map((el) => {
+                    return (
+                      <BulletListItem>
+                        <div
+                          key={el.id}
+                          onClick={() => {
+                            setSelectedUserId(el.id);
+                            setShowUtilsColumn({
+                              status: true,
+                              state: "VISUALIZE",
+                            });
+                          }}
+                          className={`text-blue cursor-pointer ${
+                            el.id == selectedUserId ? "bg-gray-300" : ""
+                          }`}
+                        >
+                          {el.name}
+                        </div>
+                      </BulletListItem>
+                    );
+                  })
+              ) : (
+                <div>There are no user admins at the moment.</div>
+              )}
             </div>
           </div>
           <div className="basis-1/3">
             <h2 className="text-xl page-subtitle">Coworker</h2>
             <div className="mx-xl">
-              {users
-                ?.filter((item) => item.role == UserTypes.COWORKER)
-                .map((el) => {
-                  return (
-                    <BulletListItem>
-                      <div
-                        key={el.id}
-                        onClick={() => {
-                          setSelectedUserId(el.id);
-                          setShowUtilsColumn({
-                            status: true,
-                            state: "VISUALIZE"
-                          });
-                        }}
-                        className={`text-blue cursor-pointer ${el.id == selectedUserId ? 'bg-gray-300' : ''}`}
-                      >
-                        {el.name}
-                      </div>
-                    </BulletListItem>
-                  );
-                })}
+              {users?.filter((item) => item.role == UserTypes.COWORKER).length >
+              0 ? (
+                users
+                  ?.filter((item) => item.role == UserTypes.COWORKER)
+                  .map((el) => {
+                    return (
+                      <BulletListItem>
+                        <div
+                          key={el.id}
+                          onClick={() => {
+                            setSelectedUserId(el.id);
+                            setShowUtilsColumn({
+                              status: true,
+                              state: "VISUALIZE",
+                            });
+                          }}
+                          className={`text-blue cursor-pointer ${
+                            el.id == selectedUserId ? "bg-gray-300" : ""
+                          }`}
+                        >
+                          {el.name}
+                        </div>
+                      </BulletListItem>
+                    );
+                  })
+              ) : (
+                <div>There are no coworker users at the moment</div>
+              )}
             </div>
           </div>
           <div className="basis-1/3">
@@ -159,49 +181,43 @@ const Users = () => {
                 )}
 
                 {showUtilsColumn.state === "VISUALIZE" && (
-                    <>
-                      {users
-                        .filter((it) => it.id == selectedUserId)
-                        .map((el) => {
-                          return (
-                            <>
-                              <h2 className="text-xl page-subtitle">
-                                {el.name}
-                              </h2>
-                              <div>
+                  <>
+                    {users
+                      .filter((it) => it.id == selectedUserId)
+                      .map((el) => {
+                        return (
+                          <>
+                            <h2 className="text-xl page-subtitle">{el.name}</h2>
+                            <div>
+                              <div className="flex flex-row text-start mx-4">
+                                <div className="basis-1/2 font-bold">
+                                  Email:
+                                </div>
+                                <div className="basis-1/2">{el.email}</div>
+                              </div>
+                              <div className="flex flex-row text-start mx-4">
+                                <div className="basis-1/2 font-bold">
+                                  Tipo Utente:
+                                </div>
+                                <div className="basis-1/2">{el.role}</div>
+                              </div>
+                              {el?.company.length > 0 && (
                                 <div className="flex flex-row text-start mx-4">
                                   <div className="basis-1/2 font-bold">
-                                    Email:
+                                    Clienti:
                                   </div>
-                                   <div className="basis-1/2">
-                                    {el.email}
-                                  </div>
-                                </div>
-                                <div className="flex flex-row text-start mx-4">
-                                  <div className="basis-1/2 font-bold">
-                                    Tipo Utente:
-                                  </div>
-                                   <div className="basis-1/2">
-                                    {el.role}
-                                  </div>
-                                </div>
-                                {el?.company.length > 0 && (
-                                  <div className="flex flex-row text-start mx-4">
-                                    <div className="basis-1/2 font-bold">
-                                      Clienti:
-                                    </div>
-                                    <div className="basis-1/2">
-                                     {el?.company
+                                  <div className="basis-1/2">
+                                    {el?.company
                                       .map((_: { label: string }) => _.label)
                                       .join(", ")}
-                                    </div>
                                   </div>
-                                )}
-                              </div>
-                            </>
-                          );
-                        })}
-                    </>
+                                </div>
+                              )}
+                            </div>
+                          </>
+                        );
+                      })}
+                  </>
                 )}
               </>
             )}

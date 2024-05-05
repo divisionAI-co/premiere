@@ -72,6 +72,19 @@ const ObjectDetails = () => {
     barcode2,
   } = useObjectDetails(typeId ?? "", enqueueSnackbar, navigate);
 
+  const objectActionsToShow = useMemo(() => {
+    if (!tabs || !Array.isArray(tabs)) {
+      return undefined;
+    }
+    // @ts-expect-error-err
+    return tabs?.find((item) => item.tabName === Tabs.OBJECTS)?.canEdit
+      ? selectedObject.id
+        ? objectActions
+        : objectActions.filter((it) => !it.isDependentOnRowSelect)
+      : undefined;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedObject]);
+
   if (isLoadingTypeDetails) {
     return <ObjectDetailsShimmering />;
   }
@@ -97,17 +110,7 @@ const ObjectDetails = () => {
           />
           <div className="h-2 w-2 rounded-full bg-black"></div>
           <div>Istanza: </div>
-          <QuickActions
-            hasBorderBottom={false}
-            actions={
-              tabs &&
-              Array.isArray(tabs) &&
-              // @ts-expect-error-err
-              tabs?.find((item) => item.tabName === Tabs.OBJECTS)?.canEdit
-                ? objectActions
-                : undefined
-            }
-          />
+          <QuickActions hasBorderBottom={false} actions={objectActionsToShow} />
         </div>
       </div>
 

@@ -61,7 +61,7 @@ const useUsers = (enqueueSnackbar: EnqueueSnackbar) => {
         enqueueSnackbar(
           // @ts-expect-error-error
           (error?.response?.data || error?.message || "Something went wrong") +
-          " | Trying to fetch clients",
+            " | Trying to fetch clients",
           {
             variant: "error",
           }
@@ -99,9 +99,9 @@ const useUsers = (enqueueSnackbar: EnqueueSnackbar) => {
         { label: "Tutti", value: "all", shouldSelectAll: true },
         ...(Array.isArray(clients) && clients
           ? clients.map((it: { name: string; id: string }) => ({
-            label: it.name,
-            value: it.id,
-          }))
+              label: it.name,
+              value: it.id,
+            }))
           : []),
       ],
     },
@@ -118,15 +118,18 @@ const useUsers = (enqueueSnackbar: EnqueueSnackbar) => {
       try {
         const res = await axios.get(`${process.env.REACT_URI}/api/users`);
 
-        return Array.isArray(res?.data?.data) && res?.data?.data?.map((item: { name: string; username: string }) => ({
-          ...item,
-          name: item.username,
-        }));
+        return (
+          Array.isArray(res?.data?.data) &&
+          res?.data?.data?.map((item: { name: string; username: string }) => ({
+            ...item,
+            name: item.username,
+          }))
+        );
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
           (error?.response?.data || error?.message || "Something went wrong") +
-          " | Trying to fetch users",
+            " | Trying to fetch users",
           {
             variant: "error",
           }
@@ -237,14 +240,14 @@ const useUsers = (enqueueSnackbar: EnqueueSnackbar) => {
       clientCompanyIds: isClientsArrayEmpty
         ? null
         : ((formValues?.clients || [])
-          // @ts-expect-error-err
-          .map(({ value }) => {
-            if (value === 'all') {
-              return undefined;
-            }
-            return value;
-          })
-          .filter(Boolean)) as string[],
+            // @ts-expect-error-err
+            .map(({ value }) => {
+              if (value === "all") {
+                return undefined;
+              }
+              return value;
+            })
+            .filter(Boolean) as string[]),
     };
     mutate({ type: ACTION_TYPES.ADD, data });
   };
@@ -255,15 +258,15 @@ const useUsers = (enqueueSnackbar: EnqueueSnackbar) => {
       // @ts-expect-error-err
       role: formValues?.userType[0]?.value,
       email: formValues.email,
-      clientCompanyIds: ((formValues?.clients || [])
+      clientCompanyIds: (formValues?.clients || [])
         // @ts-expect-error-err
         .map(({ value }) => {
-          if (value === 'all') {
+          if (value === "all") {
             return undefined;
           }
           return value;
         })
-        .filter(Boolean)) as string[],
+        .filter(Boolean) as string[],
     };
     mutate({ type: ACTION_TYPES.EDIT, id, data });
   };
@@ -290,13 +293,13 @@ const useUsers = (enqueueSnackbar: EnqueueSnackbar) => {
       status: true,
       state: "EDIT",
     }));
-  }
+  };
 
   useEffect(() => {
     if (selectedUserId && showUtilsColumn.state === "EDIT") {
       showEditForm();
     }
-  }, [selectedUserId])
+  }, [selectedUserId]);
 
   const actions = [
     {
@@ -316,10 +319,10 @@ const useUsers = (enqueueSnackbar: EnqueueSnackbar) => {
               label: "Tutti",
               value: "all",
             },
-            ...(clients.map((it: { name: string; id: string }) => ({
+            ...clients.map((it: { name: string; id: string }) => ({
               label: it.name,
               value: it.id,
-            }))),
+            })),
           ],
         });
         setShowUtilsColumn(() => ({
@@ -332,9 +335,10 @@ const useUsers = (enqueueSnackbar: EnqueueSnackbar) => {
       label: "Modifica selezionato",
       onClick: () => {
         if (selectedUserId) {
-          showEditForm()
+          showEditForm();
         }
       },
+      isDependentOnRowSelect: true,
     },
     {
       label: "Elimina selezionato",
@@ -345,13 +349,14 @@ const useUsers = (enqueueSnackbar: EnqueueSnackbar) => {
           text: `Non puoi cancellare utenti ${
             // @ts-expect-error-err
             users.find((user) => user.id == selectedUserId).name
-            }?`,
+          }?`,
           onContinue: () => {
             deleteUser();
           },
-          onCancel: () => { },
+          onCancel: () => {},
         });
       },
+      isDependentOnRowSelect: true,
     },
   ];
 
