@@ -10,7 +10,7 @@ import axios from "axios";
 import { Context } from "../../context";
 import { Tabs } from "../../enum";
 import Barcode from "react-jsbarcode";
-import BarcodeImage from "../../assets/Barcode ON.svg";
+import BarcodeImage from "../../assets/BarcodeON.svg";
 import { addTuttiOption, formatDate } from "../../helpers";
 import TryAgain from "../../components/core/TryAgain";
 import BancaliShimmering from "./BancaliShimmering";
