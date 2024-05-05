@@ -113,7 +113,7 @@ export const BancaliTable = ({
           </tbody>
         </table>
       ) : (
-        <div>There are no objects in this pallet</div>
+        <div>There are no pallets in this magazine</div>
       )}
     </>
   );

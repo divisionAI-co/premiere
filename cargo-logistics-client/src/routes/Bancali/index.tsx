@@ -19,6 +19,8 @@ import EditBancale from "./EditBancale";
 import FilesViewer from "../../components/core/FilesViewer";
 import { BancaliTable } from "../../components/BancaliTable";
 import CheckBox from "../../components/core/Checkbox";
+import Select from "../../components/core/Select";
+import SaveCancelButtons from "../../components/SaveCancelButtons";
 
 const Bancali = () => {
   const navigate = useNavigate();
@@ -37,6 +39,11 @@ const Bancali = () => {
   const [showBarCode, setShowBarCode] = useState(false);
   const bancaleBarcodeRef = createRef();
   const [shouldPrint, setShouldPrint] = useState(false);
+  const [showMovePallets, setShowMovePallets] = useState(false);
+  const [selectedMagazineToMove, setSelectedMagazineToMove] = useState({
+    label: "",
+    value: "",
+  });
 
   useEffect(() => {
     if (!bancaleBarcodeRef.current || !shouldPrint) return;
@@ -156,27 +163,19 @@ const Bancali = () => {
     }
   };
 
-  const getFlagedBancals = useMemo(() => {
+  const getFlaggedBancals = useMemo(() => {
     return pallets?.filter((item) => item.flag) ?? [];
   }, [pallets]);
 
-  const getUnflagedBancals = useMemo(() => {
+  const getUnflaggedBancals = useMemo(() => {
     return pallets?.filter((item) => !item.flag) ?? [];
   }, [pallets]);
 
-  // const getSelectedObjectData = useMemo(() => {
-  //   if (isFlaggedClicked) {
-  //     return getFlagedBancals?.filter((item) => item.id === selectedRow);
-  //   }
-
-  //   return getUnflagedBancals?.filter((item) => item.id === selectedRow);
-  // }, [])
-
   const getObjectArray = useMemo(() => {
     if (isFlaggedClicked) {
-      return getFlagedBancals;
+      return getFlaggedBancals;
     } else {
-      return getUnflagedBancals;
+      return getUnflaggedBancals;
     }
   }, [isFlaggedClicked, pallets]);
 
@@ -198,7 +197,7 @@ const Bancali = () => {
     {
       label: "Modifica selezionato",
       onClick: () => {
-        setShowEdit(true);
+        setShowEdit((prev) => !prev);
         setShowAddNew(false);
       },
     },
@@ -211,7 +210,7 @@ const Bancali = () => {
     {
       label: "Sposta Flaggati",
       onClick: () => {
-        
+        setShowMovePallets((prev) => !prev);
       },
     },
   ];
@@ -238,6 +237,37 @@ const Bancali = () => {
       } finally {
         refetchPallets();
         setSelectedRow(undefined);
+      }
+    },
+  });
+
+  const { mutate: moveFlaggedPallets } = useMutation({
+    mutationKey: ["movepallets"],
+    mutationFn: async () => {
+      try {
+        if (getFlaggedBancals.length <= 0) return;
+        const res = await axios.post(
+          `${process.env.REACT_URI}/api/changeLocation`,
+          {
+            pallets: getFlaggedBancals.map((it: { id: string }) => it.id),
+            magazineId: selectedMagazineToMove.value,
+            type: "MOVE_FLAGGED_PALLETS",
+          }
+        );
+
+        return res;
+      } catch (error) {
+        enqueueSnackbar(
+          // @ts-expect-error-error
+          (error?.response?.data || error?.message || "Something went wrong") +
+            ` | Trying to displace pallets}`,
+          {
+            variant: "error",
+          }
+        );
+      } finally {
+        refetchPallets();
+        setShowMovePallets(false);
       }
     },
   });
@@ -303,6 +333,7 @@ const Bancali = () => {
                               id: magazine.id,
                               label: !(selectedRadioInput?.id === magazine?.id),
                             });
+                            setShowMovePallets(false);
                           }}
                         />
                       </div>
@@ -314,7 +345,7 @@ const Bancali = () => {
             {/* Table */}
             <div className="mt-10">
               <BancaliTable
-                pallets={getFlagedBancals}
+                pallets={getFlaggedBancals}
                 showSelection={isFlaggedClicked && selectedRow >= 0}
                 onRowClick={(index) => {
                   setSelectedRow(index);
@@ -325,10 +356,32 @@ const Bancali = () => {
                 selectedRow={selectedRow}
                 onFlagClick={(id, flag) => storePalletFlag(id, flag)}
               />
+              {showMovePallets && getFlaggedBancals.length > 0 && (
+                <div>
+                  <Select
+                    name="Magazine"
+                    label="Magazine"
+                    options={magazines.map(
+                      (it: { name: string; label: string; id: string }) => ({
+                        label: it?.name || it?.label,
+                        value: it?.id,
+                      })
+                    )}
+                    selectedOption={selectedMagazineToMove}
+                    onOptionSelect={(e) => {
+                      setSelectedMagazineToMove(e.target.value);
+                    }}
+                  />
+                  <SaveCancelButtons
+                    onCancel={() => setShowMovePallets(false)}
+                    onSave={moveFlaggedPallets}
+                  />
+                </div>
+              )}
             </div>
             <div className="mt-10">
               <BancaliTable
-                pallets={getUnflagedBancals}
+                pallets={getUnflaggedBancals}
                 showSelection={!isFlaggedClicked && selectedRow >= 0}
                 onRowClick={(index) => {
                   setSelectedRow(index);
@@ -448,7 +501,6 @@ const Bancali = () => {
                   )}
                 </div>
               )}
-
             {showEdit && selectedRow?.toString() && (
               <EditBancale
                 magazines={magazines}

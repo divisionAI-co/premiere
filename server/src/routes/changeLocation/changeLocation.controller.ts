@@ -1,20 +1,17 @@
 import { NextFunction, Request, Response, Router } from 'express'
 import prismaClient from '../../../prisma/client'
-// import { hashPassword, isValidPassword } from '../../utils'
-// import prismaClient from '../../../prisma/client'
-// import { isActivationTokenExpired } from '../../services/activate/activate.service'
 
 enum CHANGE_LOCATION_TYPES {
   RECEIVE = 'RECEIVE',
-  MOVE_OUT = 'MOVE_OUT'
+  MOVE_OUT = 'MOVE_OUT',
+  MOVE_FLAGGED_PALLETS = 'MOVE_FLAGGED_PALLETS'
 }
 
 const changeLocationRouter = Router()
 
 changeLocationRouter.post('/changeLocation', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { objects, type, magazineId, clientId } = req.body
+    const { objects, type, magazineId, clientId, pallets } = req.body
 
     switch (type) {
       case CHANGE_LOCATION_TYPES.RECEIVE: {
@@ -44,7 +41,8 @@ changeLocationRouter.post('/changeLocation', async (req: Request, res: Response,
                       include: {
                         warehouse: {
                           select: {
-                            name: true
+                            name: true,
+                            clientCompanyId: true
                           }
                         }
                       }
@@ -56,12 +54,13 @@ changeLocationRouter.post('/changeLocation', async (req: Request, res: Response,
           })
         )
 
-        console.log(JSON.stringify(currentObjects), 'objectos')
-
         await Promise.all(
-          objects.map(async (element: string, ind: number) => {
+          currentObjects.map(async (element: { id: string }, ind: number) => {
+            // If client companyId of the warehouse is null means that the object is inside a premiere warehouse
+            // @ts-expect-error-error
+            if (element.pallet.location.warehouse.clientCompanyId == null) return
             await prismaClient.storageObject.update({
-              where: { id: element },
+              where: { id: element.id },
               data: { palletId: palletId?.id, flag: false, origin: currentObjects[ind].pallet.location.warehouse.name }
             })
           })
@@ -104,10 +103,7 @@ changeLocationRouter.post('/changeLocation', async (req: Request, res: Response,
             const foundObject = await prismaClient.storageObject.findUnique({
               where: {
                 id: id,
-                AND: [
-                  { company: clientId }
-                  // Add additional conditions if needed
-                ]
+                AND: [{ company: clientId }]
               },
               include: {
                 pallet: {
@@ -116,6 +112,7 @@ changeLocationRouter.post('/changeLocation', async (req: Request, res: Response,
                       include: {
                         warehouse: {
                           select: {
+                            clientCompanyId: true,
                             name: true
                           }
                         }
@@ -132,8 +129,14 @@ changeLocationRouter.post('/changeLocation', async (req: Request, res: Response,
           })
         )
 
+        // Do not move object if it is already at client's location
+
         await Promise.all(
           objectsOfThisClient.map(async (element) => {
+            console.log(element.pallet.location.warehouse, 'lalal')
+            // If client companyId of the warehouse is not null means that the object is inside a client's magazine
+            // @ts-expect-error-err
+            if (element.pallet.location.warehouse.clientCompanyId != null) return
             await prismaClient.storageObject.update({
               where: { id: element.id },
               data: { palletId: palletId?.id, flag: false, origin: element.pallet.location.warehouse.name }
@@ -142,6 +145,24 @@ changeLocationRouter.post('/changeLocation', async (req: Request, res: Response,
         )
 
         break
+      }
+      case CHANGE_LOCATION_TYPES.MOVE_FLAGGED_PALLETS: {
+        if (!pallets || !magazineId) return
+
+        const jollyLocationId = await prismaClient.location.findFirst({
+          where: {
+            warehouseId: magazineId
+          }
+        })
+
+        await Promise.all(
+          pallets.map(async (id: string) => {
+            await prismaClient.pallet.update({
+              where: { id },
+              data: { locationId: jollyLocationId?.id }
+            })
+          })
+        )
       }
     }
 

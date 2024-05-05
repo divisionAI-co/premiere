@@ -166,8 +166,11 @@ const Objects = () => {
                                       : row.updatedAt;
                                     row["magazine"] =
                                       row.pallet.location.warehouse.name;
-                                    row["position"] =
-                                      row.pallet.location.coordinates;
+                                    row[
+                                      "position"
+                                    ] = `${row.pallet.location.coordinates},${row.pallet.location.warehouse.name}`;
+
+                                    console.log(row, "rowww");
 
                                     return (
                                       <>

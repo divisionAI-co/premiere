@@ -34,7 +34,7 @@ export const ObjectTable = ({
 }: ObjectTableType) => {
   return (
     <>
-      {storageObjects?.length ? (
+      {storageObjects?.length > 0 ? (
         <>
           {Array.isArray(storageObjects) && (
             <table className="min-w-full leading-normal">
@@ -62,7 +62,7 @@ export const ObjectTable = ({
                   row.updatedAt = row.updatedAt.includes(".")
                     ? moment(row.updatedAt).format("DD/MM/YYYY")
                     : row.updatedAt;
-
+                  row.position = `${row.position}, ${row.pallet.location.warehouse.name}`;
                   return (
                     <>
                       <tr

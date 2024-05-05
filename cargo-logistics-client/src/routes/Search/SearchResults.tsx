@@ -318,6 +318,7 @@ const SearchResults = ({
                             {Array.isArray(item.storageObject) &&
                               item?.storageObject?.map(
                                 (row: StorageObject, index: number) => {
+                                  row.position = `${row.pallet.location.coordinates}, ${row.pallet.location.warehouse.name}`;
                                   return (
                                     <>
                                       <tr key={index} className={`mx-8`}>

@@ -75,9 +75,7 @@ const columns = [
   },
   {
     label: "Posizione",
-    key: "pallet",
-    key2: "location",
-    key3: "coordinates",
+    key: "position",
   },
   {
     label: "Bancale",
