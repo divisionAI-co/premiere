@@ -1,6 +1,6 @@
 import { ObjectTable } from "./../../components/ObjectTable/objectTable";
 import { useNavigate, useParams } from "react-router-dom";
-import BarcodeImage from "../../assets/BarcodeON.svg";
+import BarcodeImage from "../../assets/Barcode.png";
 import Barcode from "react-jsbarcode";
 import QuickActions from "../../components/QuickActions";
 import renderInput from "../../components/core/RenderInput";
