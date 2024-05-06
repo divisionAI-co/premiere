@@ -229,7 +229,10 @@ const ObjectDetails = () => {
               <ObjectTable
                 storageObjects={typeDetails?.storageObjects}
                 selectedObject={selectedObject}
-                setSelectedObject={setSelectedObject}
+                setSelectedObject={(e) => {
+                  setSelectedObject(e);
+                  setShowObjectInputs(false);
+                }}
                 storeObjectFlag={storeObjectFlag}
               />
             </div>

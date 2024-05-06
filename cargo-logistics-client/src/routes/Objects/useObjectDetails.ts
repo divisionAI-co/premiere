@@ -9,7 +9,6 @@ import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import { addExternalSupplier } from "../../helpers";
 
-
 const useObjectDetails = (
   id: string,
   enqueueSnackbar: EnqueueSnackbar,
@@ -166,6 +165,10 @@ const useObjectDetails = (
           company: {
             label: selectedObject?.department?.clientCompany?.name,
             value: selectedObject?.department?.clientCompany?.id,
+          },
+          origin: {
+            label: selectedObject?.origin,
+            value: selectedObject?.origin,
           },
           state: {
             label: selectedObject?.state,

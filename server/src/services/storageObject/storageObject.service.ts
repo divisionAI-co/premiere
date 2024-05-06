@@ -93,6 +93,7 @@ async function modifyStorageObject(
     company?: string
     palletId?: string
     storageObjectTypeId?: string
+    departmentId?: string
     flag?: boolean
     fileIds?: string[]
   }
