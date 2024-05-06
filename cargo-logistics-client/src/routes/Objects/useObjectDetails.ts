@@ -910,10 +910,14 @@ const useObjectDetails = (
       fieldName: typeFieldNames.quantityType,
       label: "",
       fieldType: FieldTypes.CHECKBOX,
-      options: [
-        { label: "Multiplo", value: "MULTIPLE" },
-        { label: "Singolo", value: "SINGLE" },
-      ],
+      options:
+        isModifyingType &&
+        typeInputValues.quantityType?.[0]?.value == QuantityType.MULTIPLE
+          ? [{ label: "Multiplo", value: "MULTIPLE" }]
+          : [
+              { label: "Multiplo", value: "MULTIPLE" },
+              { label: "Singolo", value: "SINGLE" },
+            ],
       isInputRadio: true,
     },
   ];
