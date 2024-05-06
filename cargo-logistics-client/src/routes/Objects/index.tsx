@@ -75,7 +75,6 @@ const Objects = () => {
             <div className="flex flex-col justify-center">
               <FilesInput limit={4} onFilesChange={handleTypeFilesChange} />
               {typeFields?.map((field) => {
-                console.log(typeInputValues["quantityType"], "lalall");
                 return renderInput({
                   fieldName: field.fieldName,
                   value: typeInputValues[field.fieldName],
@@ -170,8 +169,6 @@ const Objects = () => {
                                     row[
                                       "position"
                                     ] = `${row.pallet.location.coordinates},${row.pallet.location.warehouse.name}`;
-
-                                    console.log(row, "rowww");
 
                                     return (
                                       <>

@@ -133,7 +133,6 @@ changeLocationRouter.post('/changeLocation', async (req: Request, res: Response,
 
         await Promise.all(
           objectsOfThisClient.map(async (element) => {
-            console.log(element.pallet.location.warehouse, 'lalal')
             // If client companyId of the warehouse is not null means that the object is inside a client's magazine
             // @ts-expect-error-err
             if (element.pallet.location.warehouse.clientCompanyId != null) return

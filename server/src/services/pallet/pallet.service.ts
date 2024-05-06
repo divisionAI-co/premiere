@@ -103,8 +103,6 @@ async function findAllPallets(
   const totalCount = await prismaClient.pallet.count({ where: whereFilter })
   const totalPages = Math.ceil(totalCount / pagination.pageSize)
 
-  console.log(pallets, 'palletss')
-
   const dataToReturn = await Promise.all(
     pallets?.map(async ({ location, storageObject, ...others }) => ({
       ...others,
@@ -116,8 +114,6 @@ async function findAllPallets(
       storageObjectType: categorizeByTypes(storageObject)
     }))
   )
-
-  console.log(dataToReturn, 'lala')
 
   return {
     totalPages,
