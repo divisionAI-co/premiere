@@ -92,7 +92,7 @@ export const BancaliTable = ({
                               <>{row[it.key]}</>
                             ) : it.key === "position" ? (
                               <div>
-                                {`${row?.aisle}-${row?.post}-${row?.position}`}
+                                {`${row?.aisle}-${row?.position}-${row?.post}`}
                               </div>
                             ) : (
                               <>

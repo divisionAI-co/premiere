@@ -15,7 +15,9 @@ palletRouter.get('/pallets', async (req: ExtendedRequest, res: Response, next: N
   try {
     const page = parseInt(req.query.page as string, 10) || 1
     const pageSize = parseInt(req.query.pageSize as string, 10) || 10
-    res.status(200).json(await findAllPallets(req.userFromToken!, { page, pageSize }, req.query.warehouseId as string))
+    res
+      .status(200)
+      .json(await findAllPallets(req.userFromToken!, { page, pageSize }, req.query.warehouseId as string | string[]))
   } catch (error) {
     next(error)
   }

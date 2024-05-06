@@ -15,14 +15,13 @@ const useEditBancale = ({
   magazines,
   pallet,
   onSave,
-  enqueueSnackbar
+  enqueueSnackbar,
 }: {
   magazines: MagazineType[];
   pallet: any;
   onSave: () => void;
-  enqueueSnackbar: EnqueueSnackbar
+  enqueueSnackbar: EnqueueSnackbar;
 }) => {
-
   const [formValues, setFormValues] = useState({
     id: pallet?.id || "",
     code: pallet?.code || "",
@@ -43,13 +42,16 @@ const useEditBancale = ({
       label: pallet?.post || "",
       value: pallet?.post || "",
     },
-    dimension: (pallet?.dimension == "2") ? {
-      label: "Standard",
-      value: "STANDARD",
-    } : {
-      label: "Fuori Misura",
-      value: "FUORI_MISURA",
-    },
+    dimension:
+      pallet?.dimension == "2"
+        ? {
+            label: "Standard",
+            value: "STANDARD",
+          }
+        : {
+            label: "Fuori Misura",
+            value: "FUORI_MISURA",
+          },
     mq: pallet?.dimension || "",
     note: pallet?.note || "",
   });
@@ -67,10 +69,9 @@ const useEditBancale = ({
     note: "note",
   };
 
-
   const handleFilesChanges = (e: Blob[]) => {
-    setFiles(e)
-  }
+    setFiles(e);
+  };
 
   const { data: locations, refetch: refetchLocations } = useQuery({
     queryKey: ["locations"],
@@ -82,7 +83,8 @@ const useEditBancale = ({
         const res = await axios.get(`${process.env.REACT_URI}/api/locations`, {
           params: {
             warehouseId: formValues.magazine.value,
-            available: true,
+            // available: true,
+            showJollyLocations: true,
           },
         });
         return res?.data?.data;
@@ -90,7 +92,7 @@ const useEditBancale = ({
         enqueueSnackbar(
           // @ts-expect-error-error
           (error?.response?.data || error?.message || "Something went wrong") +
-          " | Trying to get available positions",
+            " | Trying to get available positions",
           {
             variant: "error",
           }
@@ -134,10 +136,15 @@ const useEditBancale = ({
       locations?.forEach((el: { coordinates: string }) => {
         arrayOfCoordinates.push(el.coordinates);
       });
-    arrayOfCoordinates.push(formValues.aisle.value + "-" + formValues.position.value + "-" + formValues.post.value);
-    setCoordinates(createTreeFromLocations(arrayOfCoordinates))
+    arrayOfCoordinates.push(
+      formValues.aisle.value +
+        "-" +
+        formValues.position.value +
+        "-" +
+        formValues.post.value
+    );
+    setCoordinates(createTreeFromLocations(arrayOfCoordinates));
   }, [locations]);
-
 
   const fields = [
     {
@@ -226,6 +233,23 @@ const useEditBancale = ({
     },
   ];
 
+  const dimensionIndex = fields.findIndex(
+    (it) => it.name == fieldNames.dimension
+  );
+
+  useEffect(() => {
+    setFormValues((prev) => ({
+      ...prev,
+      [fieldNames.mq]:
+        formValues[fieldNames.dimension].value == "STANDARD"
+          ? "2"
+          : formValues[fieldNames.dimension].value == "FUORI_MISURA"
+          ? "4"
+          : "",
+    }));
+    // Everytime the dimension changes
+  }, [fields[dimensionIndex]]);
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormValues((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
@@ -245,20 +269,27 @@ const useEditBancale = ({
           try {
             const formData = new FormData();
 
-            files.forEach(file => {
-              formData.append('files', file);
+            files.forEach((file) => {
+              formData.append("files", file);
             });
 
-            const res = await axios.post(`${process.env.REACT_URI}/api/pallets/add`, {
-              ...data,
-            });
+            const res = await axios.post(
+              `${process.env.REACT_URI}/api/pallets/add`,
+              {
+                ...data,
+              }
+            );
 
-            if (res.status.toString().startsWith('2')) {
-              await axios.post(`${process.env.REACT_URI}/api/upload?entity=pallet&id=${res.data?.id}`, formData, {
-                params: {
-                  headers: { "Content-Type": "multipart/form-data" },
-                },
-              })
+            if (res.status.toString().startsWith("2")) {
+              await axios.post(
+                `${process.env.REACT_URI}/api/upload?entity=pallet&id=${res.data?.id}`,
+                formData,
+                {
+                  params: {
+                    headers: { "Content-Type": "multipart/form-data" },
+                  },
+                }
+              );
             }
 
             onSave();
@@ -267,8 +298,9 @@ const useEditBancale = ({
           } catch (error) {
             enqueueSnackbar(
               // @ts-expect-error-error
-              (error?.response?.data || error?.message || "Something went wrong") +
-              " | Trying to add pallet",
+              (error?.response?.data ||
+                error?.message ||
+                "Something went wrong") + " | Trying to add pallet",
               {
                 variant: "error",
               }
@@ -278,23 +310,31 @@ const useEditBancale = ({
         }
         case ACTION_TYPES.EDIT: {
           try {
-            
             const formData = new FormData();
 
-            files.filter(el => !el.isPrefilled).forEach(file => {
-              formData.append('files', file);
-            });
+            files
+              .filter((el) => !el.isPrefilled)
+              .forEach((file) => {
+                formData.append("files", file);
+              });
 
-            const res = await axios.patch(`${process.env.REACT_URI}/api/pallets/${data.id}`, {
-              ...data.modifiedPallet,
-            });
+            const res = await axios.patch(
+              `${process.env.REACT_URI}/api/pallets/${data.id}`,
+              {
+                ...data.modifiedPallet,
+              }
+            );
 
-            if (res.status.toString().startsWith('2')) {
-              await axios.post(`${process.env.REACT_URI}/api/upload?entity=pallet&id=${res.data?.id}`, formData, {
-                params: {
-                  headers: { "Content-Type": "multipart/form-data" },
-                },
-              })
+            if (res.status.toString().startsWith("2")) {
+              await axios.post(
+                `${process.env.REACT_URI}/api/upload?entity=pallet&id=${res.data?.id}`,
+                formData,
+                {
+                  params: {
+                    headers: { "Content-Type": "multipart/form-data" },
+                  },
+                }
+              );
             }
 
             onSave();
@@ -303,8 +343,9 @@ const useEditBancale = ({
           } catch (error) {
             enqueueSnackbar(
               // @ts-expect-error-error
-              (error?.response?.data || error?.message || "Something went wrong") +
-              " | Trying to edit pallet",
+              (error?.response?.data ||
+                error?.message ||
+                "Something went wrong") + " | Trying to edit pallet",
               {
                 variant: "error",
               }
@@ -327,14 +368,16 @@ const useEditBancale = ({
       id: formValues.id,
       modifiedPallet: {
         locationId: locationId[0]?.id,
-        dimension: formValues.dimension.value == "STANDARD" ? "2" : formValues.mq,
-        isOccupiedBySingleObject: formValues.dimension.value == "STANDARD" ? true : false,
+        dimension:
+          formValues.dimension.value == "STANDARD" ? "2" : formValues.mq,
+        isOccupiedBySingleObject:
+          formValues.dimension.value == "STANDARD" ? true : false,
         code: formValues.code ? formValues.code : "",
         createdAt: formValues.date ? formValues.date : "",
         note: formValues.note ? formValues.note : "",
-        fileIds: files.filter(el => el.id).map(it => it.id)
-      }
-    }
+        fileIds: files.filter((el) => el.id).map((it) => it.id),
+      },
+    };
     mutate({
       type: ACTION_TYPES.EDIT,
       data,
@@ -361,18 +404,21 @@ const useEditBancale = ({
         label: pallet?.post || "",
         value: pallet?.post || "",
       },
-      dimension: (pallet?.dimension == "2") ? {
-        label: "Standard",
-        value: "STANDARD",
-      } : {
-        label: "Fuori Misura",
-        value: "FUORI_MISURA",
-      },
+      dimension:
+        pallet?.dimension == "2"
+          ? {
+              label: "Standard",
+              value: "STANDARD",
+            }
+          : {
+              label: "Fuori Misura",
+              value: "FUORI_MISURA",
+            },
       mq: pallet?.dimension || "",
       note: pallet?.note || "",
     });
     refetchLocations();
-  }
+  };
   return {
     fields,
     formValues,
@@ -380,7 +426,7 @@ const useEditBancale = ({
     editPallet,
     onCancel,
     handleInputChange,
-    handleFilesChanges
+    handleFilesChanges,
   };
 };
 

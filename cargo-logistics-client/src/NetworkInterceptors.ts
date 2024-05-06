@@ -25,6 +25,10 @@ axios.interceptors.response.use(
       localStorage.removeItem("access_token");
       window.location.href = "/login";
     }
+
+    if (response.status === 413) {
+      response.data = "Error: File is too large!";
+    }
     return response;
   },
   function (error) {

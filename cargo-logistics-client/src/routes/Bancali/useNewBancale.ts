@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ACTION_TYPES } from "../Magazines/useMagazines";
 import axios from "axios";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MagazineType } from "../Magazines";
 import { EnqueueSnackbar } from "notistack";
 export enum Types {
@@ -61,7 +61,8 @@ const useNewBancale = ({
         const res = await axios.get(`${process.env.REACT_URI}/api/locations`, {
           params: {
             warehouseId: formValues.magazine.value,
-            available: true,
+            // available: true,
+            showJollyLocations: true,
           },
         });
         return res?.data?.data;
@@ -118,97 +119,124 @@ const useNewBancale = ({
     setCoordinates(createTreeFromLocations(arrayOfCoordinates));
   }, [locations]);
 
-  const fields = [
-    {
-      label: "CODICE",
-      name: fieldNames.code,
-      value: formValues[fieldNames.code],
-      type: Types.TEXT,
-      pattern: "^[A-Za-z0-9]{0,8}$",
-    },
-    {
-      label: "DATA CREAZIONE",
-      name: fieldNames.date,
-      value: formValues[fieldNames.date],
-      type: Types.DATE,
-      pattern: "^[0-9]{0,2}/?[0-9]{0,2}/?[0-9]{0,4}$",
-    },
-    {
-      label: "MAGAZZINO",
-      name: fieldNames.magazine,
-      value: formValues[fieldNames.magazine],
-      type: Types.SELECTION,
-      options:
-        Array.isArray(magazines) &&
-        magazines?.map((el: { label: string; name: string; id: string }) => {
-          return {
-            label: el.name,
-            value: el.id,
-          };
-        }),
-    },
-    {
-      label: "CORSIA",
-      name: fieldNames.aisle,
-      value: formValues[fieldNames.aisle],
-      type: Types.SELECTION,
-      options:
-        Object.keys(coordinates)?.map((it) => ({ label: it, value: it })) ?? [],
-      dependsOn: fieldNames.magazine,
-    },
-    {
-      label: "CAMPATA",
-      name: fieldNames.position,
-      value: formValues[fieldNames.position],
-      type: Types.SELECTION,
-      options: Object.keys(coordinates[formValues.aisle.value] || {})?.map(
-        (it) => ({
-          label: it,
-          value: it,
-        })
-      ),
-      dependsOn: fieldNames.aisle,
-    },
-    {
-      label: "POSTO",
-      name: fieldNames.post,
-      value: formValues[fieldNames.post],
-      type: Types.SELECTION,
-      options:
-        coordinates[formValues.aisle.value]?.[formValues.position.value]?.map(
-          (it) => ({ label: it, value: it })
-        ) ?? [],
-      dependsOn: fieldNames.position,
-    },
-    {
-      label: "DIMENSIONE",
-      name: fieldNames.dimension,
-      value: formValues[fieldNames.dimension],
-      type: Types.SELECTION,
-      options: [
-        {
-          label: "Standard",
-          value: "STANDARD",
-        },
-        {
-          label: "Fuori Misura",
-          value: "FUORI_MISURA",
-        },
-      ],
-    },
-    {
-      label: "MQ",
-      name: fieldNames.mq,
-      value: formValues[fieldNames.mq],
-      type: Types.TEXT,
-    },
-    {
-      label: "NOTE",
-      name: fieldNames.note,
-      value: formValues[fieldNames.note],
-      type: Types.TEXT,
-    },
-  ];
+  const fields = useMemo(
+    () => [
+      {
+        label: "CODICE",
+        name: fieldNames.code,
+        value: formValues[fieldNames.code],
+        type: Types.TEXT,
+        pattern: "^[A-Za-z0-9]{0,8}$",
+      },
+      {
+        label: "DATA CREAZIONE",
+        name: fieldNames.date,
+        value: formValues[fieldNames.date],
+        type: Types.DATE,
+        pattern: "^[0-9]{0,2}/?[0-9]{0,2}/?[0-9]{0,4}$",
+      },
+      {
+        label: "MAGAZZINO",
+        name: fieldNames.magazine,
+        value: formValues[fieldNames.magazine],
+        type: Types.SELECTION,
+        options:
+          Array.isArray(magazines) &&
+          magazines?.map((el: { label: string; name: string; id: string }) => {
+            return {
+              label: el.name,
+              value: el.id,
+            };
+          }),
+      },
+      {
+        label: "CORSIA",
+        name: fieldNames.aisle,
+        value: formValues[fieldNames.aisle],
+        type: Types.SELECTION,
+        options:
+          Object.keys(coordinates)?.map((it) => ({ label: it, value: it })) ??
+          [],
+        dependsOn: fieldNames.magazine,
+      },
+      {
+        label: "CAMPATA",
+        name: fieldNames.position,
+        value: formValues[fieldNames.position],
+        type: Types.SELECTION,
+        options: Object.keys(coordinates[formValues.aisle.value] || {})?.map(
+          (it) => ({
+            label: it,
+            value: it,
+          })
+        ),
+        dependsOn: fieldNames.aisle,
+      },
+      {
+        label: "POSTO",
+        name: fieldNames.post,
+        value: formValues[fieldNames.post],
+        type: Types.SELECTION,
+        options:
+          coordinates[formValues.aisle.value]?.[formValues.position.value]?.map(
+            (it) => ({ label: it, value: it })
+          ) ?? [],
+        dependsOn: fieldNames.position,
+      },
+      {
+        label: "DIMENSIONE",
+        name: fieldNames.dimension,
+        value: formValues[fieldNames.dimension],
+        type: Types.SELECTION,
+        options: [
+          {
+            label: "Standard",
+            value: "STANDARD",
+          },
+          {
+            label: "Fuori Misura",
+            value: "FUORI_MISURA",
+          },
+        ],
+      },
+      {
+        label: "MQ",
+        name: fieldNames.mq,
+        value: formValues[fieldNames.mq],
+        type: Types.TEXT,
+      },
+      {
+        label: "NOTE",
+        name: fieldNames.note,
+        value: formValues[fieldNames.note],
+        type: Types.TEXT,
+      },
+    ],
+    [
+      magazines,
+      coordinates,
+      formValues.aisle.value,
+      formValues.position.value,
+      formValues[fieldNames.dimension],
+    ]
+  );
+
+  const dimensionIndex = fields.findIndex(
+    (it) => it.name == fieldNames.dimension
+  );
+
+  useEffect(() => {
+    setFormValues((prev) => ({
+      ...prev,
+      [fieldNames.mq]:
+        formValues[fieldNames.dimension].value == "STANDARD"
+          ? "2"
+          : formValues[fieldNames.dimension].value == "FUORI_MISURA"
+          ? "4"
+          : "",
+    }));
+    // Everytime the dimension changes
+  }, [fields[dimensionIndex]]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormValues((prev) => ({ ...prev, [e.target?.name]: e.target.value }));

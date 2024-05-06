@@ -114,7 +114,7 @@ const bancaliColumns = [
     key: "warehouseName",
   },
   {
-    label: "Campata",
+    label: "Posizione",
     key: "position",
   },
 ];

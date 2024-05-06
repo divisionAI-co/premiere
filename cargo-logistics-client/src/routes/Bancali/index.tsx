@@ -11,26 +11,28 @@ import { Context } from "../../context";
 import { Tabs } from "../../enum";
 import Barcode from "react-jsbarcode";
 import BarcodeImage from "../../assets/Barcode.png";
-import { addTuttiOption, formatDate } from "../../helpers";
+import { addTuttiOption, formatDate, removeTuttiOption } from "../../helpers";
 import TryAgain from "../../components/core/TryAgain";
 import BancaliShimmering from "./BancaliShimmering";
 import { enqueueSnackbar } from "notistack";
 import EditBancale from "./EditBancale";
 import FilesViewer from "../../components/core/FilesViewer";
 import { BancaliTable } from "../../components/BancaliTable";
-import CheckBox from "../../components/core/Checkbox";
 import Select from "../../components/core/Select";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
+import CheckboxOptions from "../../components/core/CheckBoxOptions";
 
 const Bancali = () => {
   const navigate = useNavigate();
 
   const { tabs } = useContext(Context);
 
-  const [selectedRadioInput, setSelectedRadioInput] = useState({
-    value: "all",
-    label: "Tutti",
-  });
+  const [selectedRadioInput, setSelectedRadioInput] = useState([
+    {
+      value: "all",
+      label: "Tutti",
+    },
+  ]);
 
   const [selectedRow, setSelectedRow] = useState<number>(undefined);
   const [isFlaggedClicked, setIsFlaggedClicked] = useState<boolean>(false);
@@ -77,13 +79,16 @@ const Bancali = () => {
       const dt = res.data.data.map(
         (item: { name: string; label: string; clientCompanyId: string }) => {
           item.label = item.name;
+          item.value = item.id;
           return item;
         }
       );
-      return dt.filter(
+      const filteredMagazines = dt.filter(
         (item: { name: string; label: string; clientCompanyId: string }) =>
           !item.clientCompanyId
       );
+      setSelectedRadioInput(addTuttiOption(filteredMagazines));
+      return filteredMagazines;
     },
   });
 
@@ -96,8 +101,9 @@ const Bancali = () => {
     queryKey: ["pallets", selectedRadioInput],
     queryFn: async () => {
       try {
-        const magazineId =
-          selectedRadioInput.id === "all" ? "" : selectedRadioInput?.id;
+        const magazineId = removeTuttiOption(selectedRadioInput).map(
+          (it) => it.value
+        );
 
         const res = await axios.get(`${process.env.REACT_URI}/api/pallets`, {
           params: {
@@ -327,25 +333,17 @@ const Bancali = () => {
                 MAGAZZINI PREMIERE
               </h3>
               <div className="flex flex-row">
-                {magazines &&
-                  Array.isArray(magazines) &&
-                  addTuttiOption(magazines)?.map((magazine, index) => {
-                    return (
-                      <div key={magazine?.id ?? index} className="basis-1/3">
-                        <CheckBox
-                          isChecked={selectedRadioInput?.id == magazine?.id}
-                          label={magazine?.label}
-                          onClick={() => {
-                            setSelectedRadioInput({
-                              id: magazine.id,
-                              label: !(selectedRadioInput?.id === magazine?.id),
-                            });
-                            setShowMovePallets(false);
-                          }}
-                        />
-                      </div>
-                    );
-                  })}
+                <CheckboxOptions
+                  isRow
+                  label=""
+                  options={addTuttiOption(magazines)}
+                  selectedValues={selectedRadioInput}
+                  type={"CHECKBOX"}
+                  onBoxCheck={(values) => {
+                    setSelectedRadioInput(values);
+                    setShowMovePallets(false);
+                  }}
+                />
               </div>
             </div>
 

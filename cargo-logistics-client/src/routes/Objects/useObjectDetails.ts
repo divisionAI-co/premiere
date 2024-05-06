@@ -193,7 +193,7 @@ const useObjectDetails = (
           setShowConfirmationModal?.({
             status: true,
             type: "warning",
-            text: `Sicuro di voler cancellare il oggeto ${selectedObject?.id}?`,
+            text: `Sei sicuro di voler cancellare l’istanza ${selectedObject?.name} del tipo di oggeto ${selectedObject.description}?`,
             onContinue: deleteObject,
             onCancel: () => {},
           });

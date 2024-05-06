@@ -19,7 +19,6 @@ const includes = {
       note: true
     }
   },
-  // note: true,
   storageObject: { include: { storageObjectType: true } }
 }
 
@@ -53,10 +52,15 @@ async function findAllPallets(
     page: number
     pageSize: number
   },
-  warehouseId?: string
+  warehouseId?: string | string[]
 ) {
   let whereFilter = {}
-  const location = warehouseId ? { warehouseId } : { warehouse: { clientCompanyId: { equals: null } } }
+  let location
+  if (Array.isArray(warehouseId)) {
+    location = warehouseId ? { warehouseId: { in: warehouseId } } : { warehouse: { clientCompanyId: { equals: null } } }
+  } else {
+    location = warehouseId ? { warehouseId } : { warehouse: { clientCompanyId: { equals: null } } }
+  }
   if (Role.ADMIN === userFromToken.role) {
     whereFilter = { location }
   }
@@ -98,19 +102,27 @@ async function findAllPallets(
   const pallets = await prismaClient.pallet.findMany({ skip, take, where: whereFilter, include: includes })
   const totalCount = await prismaClient.pallet.count({ where: whereFilter })
   const totalPages = Math.ceil(totalCount / pagination.pageSize)
+
+  console.log(pallets, 'palletss')
+
+  const dataToReturn = await Promise.all(
+    pallets?.map(async ({ location, storageObject, ...others }) => ({
+      ...others,
+      ...location,
+      note: others.note,
+      file: (await getBase64FilesInStorageForEntity('pallet', others.id)) || [],
+      warehouse: location.warehouse.name,
+      warehouseDetails: location.warehouse,
+      storageObjectType: categorizeByTypes(storageObject)
+    }))
+  )
+
+  console.log(dataToReturn, 'lala')
+
   return {
     totalPages,
     currentPage: pagination.page,
-    data: await Promise.all(
-      pallets?.map(async ({ location, storageObject, ...others }) => ({
-        ...others,
-        ...location,
-        file: (await getBase64FilesInStorageForEntity('pallet', others.id)) || [],
-        warehouse: location.warehouse.name,
-        warehouseDetails: location.warehouse,
-        storageObjectType: categorizeByTypes(storageObject)
-      }))
-    )
+    data: dataToReturn
   }
 }
 
@@ -129,9 +141,9 @@ async function createPallet(palletDetails: {
   if (!location) {
     throw { statusCode: 404, message: 'Location not found!' }
   }
-  if (location && location.pallet.length && location.coordinates !== SPECIAL_LOCATION_COORDINATES) {
-    throw { statusCode: 400, message: 'Location coordinates are already used in this warehouse' }
-  }
+  // if (location && location.pallet.length && location.coordinates !== SPECIAL_LOCATION_COORDINATES) {
+  //   throw { statusCode: 400, message: 'Location coordinates are already used in this warehouse' }
+  // }
   if (isNaN(Number(palletDetails.dimension))) throw { statusCode: 400, message: 'Invalid dimension' }
   // validateDimensions(palletDetails.dimension)
   if (!palletDetails.code) {
