@@ -130,7 +130,10 @@ const Objects = () => {
                         />
                         <div className="flex flex-col justify-start">
                           <h3 className="flex font-bold">
-                            {item?.storageObjects?.length || ""} x {item.label}
+                            {item?.storageObjects?.length
+                              ? `${item?.storageObjects?.length} x `
+                              : ""}
+                            {item.label}
                             {` [${item.eanCode}]`}
                           </h3>
                           {/* Table */}
