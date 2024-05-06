@@ -29,8 +29,8 @@ const Select = ({
         value: "",
       },
     ];
-    if (options) {
-      modifiedOptions.push(...options);
+    if (options && Array.isArray(options)) {
+      modifiedOptions?.push(...options);
     }
     setInternalOptions(modifiedOptions);
   }, [options]);

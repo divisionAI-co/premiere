@@ -7,6 +7,9 @@ import { EnqueueSnackbar } from "notistack";
 import { Context } from "../../context";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
+import { addExternalSupplier } from "../../helpers";
+
+
 const useObjectDetails = (
   id: string,
   enqueueSnackbar: EnqueueSnackbar,
@@ -115,16 +118,19 @@ const useObjectDetails = (
       label: "Modifica",
       id: "modify",
       onClick: () => {
+        setShowObjectInputs(false);
         setTypeInputValues(typeDetails);
         setShowTypeInputs(true);
         setIsModifyingType(true);
       },
     },
     {
-      label: "Nuovo",
+      label: "Nuovo Tipo",
       id: "nuovo",
       onClick: () => {
-        setTypeInputValues({});
+        setShowObjectInputs(false);
+        setTypeFiles([]);
+        setTypeInputValues(initialTypeInputValues);
         setShowTypeInputs(true);
         setIsModifyingType(false);
       },
@@ -148,6 +154,7 @@ const useObjectDetails = (
     {
       label: "Modifica",
       onClick: () => {
+        setShowTypeInputs(false);
         setObjectInputValues({
           ...selectedObject,
           entryDate: new Date(selectedObject?.entryDate).getDate(),
@@ -179,8 +186,9 @@ const useObjectDetails = (
       isDependentOnRowSelect: true,
     },
     {
-      label: "Nuovo",
+      label: "Nuovo Oggeti",
       onClick: () => {
+        setShowTypeInputs(false);
         setObjectInputValues({});
         setShowObjectInputs(true);
         setIsModifyingObject(false);
@@ -217,12 +225,21 @@ const useObjectDetails = (
     objectBarcode: false,
   });
 
-  const [showTypeInputs, setShowTypeInputs] = useState(false);
-  const [typeInputValues, setTypeInputValues] = useState({
-    dimensions: [],
+  const initialTypeInputValues = {
+    dimensions: "",
     description: "",
-    quantityType: "",
-  });
+    quantityType: [
+      {
+        label: "Singolo",
+        value: QuantityType.SINGLE,
+      },
+    ],
+  };
+
+  const [showTypeInputs, setShowTypeInputs] = useState(false);
+  const [typeInputValues, setTypeInputValues] = useState(
+    initialTypeInputValues
+  );
 
   const [showObjectInputs, setShowObjectInputs] = useState(false);
   const [objectInputValues, setObjectInputValues] = useState({
@@ -367,10 +384,19 @@ const useObjectDetails = (
   });
 
   const { data: magazines } = useQuery({
-    queryKey: ["magazines"],
+    queryKey: ["magazines", objectInputValues.company],
     queryFn: async () => {
+      const params = objectInputValues?.[objectFieldNames.company].value
+        ? {
+            clientCompanyId:
+              objectInputValues?.[objectFieldNames.company].value,
+            withPremiereMagazines: true,
+          }
+        : {};
       try {
-        const res = await axios.get(`${process.env.REACT_URI}/api/warehouses`);
+        const res = await axios.get(`${process.env.REACT_URI}/api/warehouses`, {
+          params,
+        });
 
         return (
           Array.isArray(res?.data?.data) &&
@@ -598,6 +624,16 @@ const useObjectDetails = (
   };
 
   const addNewType = () => {
+    if (!typeInputValues.dimensions) {
+      enqueueSnackbar("I valori dimensione sono obbligatori", {
+        variant: "error",
+      });
+      const dimensionsInput = document.querySelector('input[id="dimensions"]');
+      if (dimensionsInput) {
+        dimensionsInput.focus();
+      }
+      return;
+    }
     const data = {
       name: typeInputValues.label || typeInputValues.name,
       eanCode: typeInputValues.id ?? typeInputValues.eanCode,
@@ -612,6 +648,16 @@ const useObjectDetails = (
   };
 
   const editType = () => {
+    if (!typeInputValues.dimensions) {
+      enqueueSnackbar("I valori dimensione sono obbligatori", {
+        variant: "error",
+      });
+      const dimensionsInput = document.querySelector('input[id="dimensions"]');
+      if (dimensionsInput) {
+        dimensionsInput.focus();
+      }
+      return;
+    }
     const data = {
       name: typeInputValues.label || typeInputValues.name,
       eanCode: typeInputValues.eanCode,
@@ -739,7 +785,7 @@ const useObjectDetails = (
         ? parseInt(objectInputValues[objectFieldNames.quantity])
         : 1,
       state: objectInputValues[objectFieldNames.state].value,
-      origin: objectInputValues[objectFieldNames.origin],
+      origin: objectInputValues[objectFieldNames.origin].value,
       storageObjectTypeId: id,
       palletId: objectInputValues[objectFieldNames.pallet].value,
       departmentId: objectInputValues[objectFieldNames.department]?.value,
@@ -757,7 +803,7 @@ const useObjectDetails = (
       company: objectInputValues[objectFieldNames.company].value,
       quantity: parseInt(objectInputValues[objectFieldNames.quantity]),
       state: objectInputValues[objectFieldNames.state].value,
-      origin: objectInputValues[objectFieldNames.origin],
+      origin: objectInputValues[objectFieldNames.origin].value,
       storageObjectTypeId: id,
       palletId: objectInputValues[objectFieldNames.pallet].value,
       departmentId: objectInputValues[objectFieldNames.department]?.value,
@@ -911,7 +957,16 @@ const useObjectDetails = (
     {
       fieldName: objectFieldNames.origin,
       label: "PROVENIEZA",
-      fieldType: FieldTypes.INPUT,
+      fieldType: FieldTypes.SELECTION,
+      options:
+        Array.isArray(magazines) && magazines.length > 0
+          ? addExternalSupplier(
+              magazines.map((it: { label: string; value: string }) => ({
+                label: it.label,
+                value: it.label,
+              }))
+            )
+          : [],
     },
     {
       fieldName: objectFieldNames.entryDate,

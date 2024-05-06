@@ -75,6 +75,7 @@ const Objects = () => {
             <div className="flex flex-col justify-center">
               <FilesInput limit={4} onFilesChange={handleTypeFilesChange} />
               {typeFields?.map((field) => {
+                console.log(typeInputValues["quantityType"], "lalall");
                 return renderInput({
                   fieldName: field.fieldName,
                   value: typeInputValues[field.fieldName],
@@ -130,7 +131,7 @@ const Objects = () => {
                         />
                         <div className="flex flex-col justify-start">
                           <h3 className="flex font-bold">
-                            {item.label}
+                            {item?.storageObjects?.length || ""} x {item.label}
                             {` [${item.eanCode}]`}
                           </h3>
                           {/* Table */}

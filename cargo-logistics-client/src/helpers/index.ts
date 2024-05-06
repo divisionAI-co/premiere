@@ -41,25 +41,52 @@ export const formatDate = (inputDate: Date | string) => {
   return `${day}/${month}/${year}`;
 };
 
+export const removeTuttiOption = (
+  optionsArray: { label: string; value: string; id?: string }[]
+) => {
+  return optionsArray.filter((item) => item.value !== "all");
+};
 
-export const removeTuttiOption = (optionsArray: { label: string, value: string, id?: string }[]) => {
-  return optionsArray.filter(item => item.value !== "all")
-}
-
-export const addTuttiOption = (optionsArray: { label: string, value: string, id?: string, shouldSelectAll?: boolean }[]) => {
+export const addTuttiOption = (
+  optionsArray: {
+    label: string;
+    value: string;
+    id?: string;
+    shouldSelectAll?: boolean;
+  }[]
+) => {
   if (!Array.isArray(optionsArray)) {
-    return
+    return;
   }
-  const a = [...optionsArray]
+  const a = [...optionsArray];
 
-  if (!Array.isArray(a) || a.findIndex(it => it?.value == 'all') != -1) {
-    return
+  if (!Array.isArray(a) || a.findIndex((it) => it?.value == "all") != -1) {
+    return;
   }
   a.unshift({
-    label: 'Tutti',
-    value: 'all',
+    label: "Tutti",
+    value: "all",
     shouldSelectAll: true,
-  })
+  });
 
-  return a
-}
+  return a;
+};
+
+export const addExternalSupplier = (
+  optionsArray: { label: string; value: string; id?: string }[]
+) => {
+  if (!Array.isArray(optionsArray)) {
+    return;
+  }
+  const a = [...optionsArray];
+
+  if (!Array.isArray(a) || a.findIndex((it) => it?.value == "all") != -1) {
+    return;
+  }
+  a.unshift({
+    label: "Fornitore Esterno",
+    value: "Fornitore Esterno",
+  });
+
+  return a;
+};
