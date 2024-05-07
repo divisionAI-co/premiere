@@ -152,12 +152,14 @@ const useEditBancale = ({
       name: fieldNames.code,
       value: formValues[fieldNames.code],
       type: Types.TEXT,
+      pattern: "^[A-Za-z0-9]{0,8}$",
     },
     {
       label: "DATA CREAZIONE",
       name: fieldNames.date,
       value: formValues[fieldNames.date],
       type: Types.DATE,
+      pattern: "^[0-9]{0,2}/?[0-9]{0,2}/?[0-9]{0,4}$",
     },
     {
       label: "MAGAZZINO",

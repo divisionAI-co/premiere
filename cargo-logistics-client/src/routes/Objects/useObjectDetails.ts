@@ -894,7 +894,7 @@ const useObjectDetails = (
       fieldName: typeFieldNames.id,
       label: "ID",
       fieldType: FieldTypes.INPUT,
-      pattern: "^[A-Z0-9]{0,13}$",
+      pattern: "^[A-Za-z0-9]{0,13}$",
     },
     {
       fieldName: typeFieldNames.dimensions,
@@ -927,7 +927,7 @@ const useObjectDetails = (
       fieldName: objectSeperateFieldNames.id,
       label: "NEW ID",
       fieldType: FieldTypes.NUMBER,
-      pattern: "^[A-Z0-9]{0,5}$",
+      pattern: "^[A-Za-z0-9]{0,5}$",
     },
     {
       fieldName: objectSeperateFieldNames.quantity,
@@ -941,7 +941,7 @@ const useObjectDetails = (
       fieldName: objectFieldNames.name,
       label: "ID",
       fieldType: FieldTypes.INPUT,
-      pattern: "^[A-Z0-9]{0,5}$",
+      pattern: "^[A-Za-z0-9]{0,5}$",
     },
     {
       fieldName: objectFieldNames.quantity,
