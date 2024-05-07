@@ -36,7 +36,7 @@ const useObjects = (enqueueSnackbar: EnqueueSnackbar) => {
                 el.file?.map((it) => {
                   return {
                     ...it,
-                    content: `data:image/png;base64,${it.content}`,
+                    content: `${process.env.REACT_URI}/uploads/${it.path}`,
                   };
                 }) || [],
               label: el?.name,
@@ -52,8 +52,8 @@ const useObjects = (enqueueSnackbar: EnqueueSnackbar) => {
                     el.file?.map((it) => {
                       return {
                         ...it,
-                        content: it?.content
-                          ? `data:image/png;base64,${it?.content}`
+                        content: it?.path
+                          ? `${process.env.REACT_URI}/uploads/${it.path}`
                           : undefined,
                       };
                     }) || [],

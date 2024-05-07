@@ -102,12 +102,12 @@ export async function getBase64FilesInStorageForEntity(
   try {
     return await Promise.all(
       files.map(async (file) => {
-        const fileContent = await fs.readFile(file.path, 'base64')
+        // const fileContent = await fs.readFile(, 'base64')
         const fileName = path.basename(file.path).split(filenameSplitter).pop()
         return {
           id: file.id,
           name: fileName,
-          content: fileContent
+          path: file.path.split('/uploads/')[1]
         }
       })
     )
