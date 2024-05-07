@@ -70,13 +70,24 @@ async function findAllStorageObjectTypes(
       }
     }
   }
+  const user = await prismaClient.user.findUnique({
+    where: { id: userFromToken.id },
+    select: {
+      department: {
+        select: {
+          id: true
+        }
+      }
+    }
+  })
   if (Role.CLIENT === userFromToken.role) {
+    const departments = user?.department.map((it) => it.id)
+    console.log(departments)
+
     whereFilter = {
       storageObject: {
         some: {
-          department: {
-            clients: { some: { id: { equals: userFromToken.id } } }
-          }
+          departmentId: { in: departments }
         }
       }
     }
@@ -97,6 +108,11 @@ async function findAllStorageObjectTypes(
 
   const objectsWithFiles = await Promise.all(
     storageObjectTypes.map(async (el) => {
+      if (Role.CLIENT === userFromToken.role) {
+        el.storageObject = el.storageObject.filter((it) =>
+          user?.department.map((it) => it.id).includes(it.department.id)
+        )
+      }
       const storageObjectsWithFiles = await Promise.all(
         el.storageObject.map(async (it) => {
           return {
@@ -140,15 +156,25 @@ async function findStorageObjectTypeById(id: string, userFromToken: User) {
       include: includes
     })
   }
+  const user = await prismaClient.user.findUnique({
+    where: { id: userFromToken.id },
+    select: {
+      department: {
+        select: {
+          id: true
+        }
+      }
+    }
+  })
   if (Role.CLIENT === userFromToken.role) {
+    const departments = user?.department.map((it) => it.id)
+
     storageObjectType = await prismaClient.storageObjectType.findUnique({
       where: {
         id,
         storageObject: {
           some: {
-            department: {
-              clients: { some: { id: { equals: userFromToken.id } } }
-            }
+            departmentId: { in: departments }
           }
         }
       },
@@ -158,7 +184,15 @@ async function findStorageObjectTypeById(id: string, userFromToken: User) {
   if (!storageObjectType) {
     return null
   }
+
+  if (Role.CLIENT === userFromToken.role) {
+    storageObjectType.storageObject = storageObjectType.storageObject.filter((it) =>
+      user?.department.map((it) => it.id).includes(it.department.id)
+    )
+  }
+
   const { storageObject, ...rest } = storageObjectType
+
   const newStorageObject = await Promise.all(
     storageObject.map(async (so) => ({
       ...so,
