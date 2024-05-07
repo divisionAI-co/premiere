@@ -5,7 +5,7 @@ import fs from 'node:fs/promises'
 import prismaClient from '../../../prisma/client'
 
 const allowedEntities = ['storageObject', 'storageObjectType', 'pallet', 'location']
-export const filenameSplitter = '__#__'
+export const filenameSplitter = '__'
 const storage = multer.diskStorage({
   // Do not specify a destination option.
   // Multer saves files as soon as they are received by the server.
