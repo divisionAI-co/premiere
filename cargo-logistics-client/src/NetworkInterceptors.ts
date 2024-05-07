@@ -36,6 +36,10 @@ axios.interceptors.response.use(
       localStorage.removeItem("access_token");
       window.location.href = "/login";
     }
+
+    if (error.response.status === 413) {
+      return Promise.reject({ message: "File is too large!" });
+    }
     // Do something with response error
     return Promise.reject(error);
   }
