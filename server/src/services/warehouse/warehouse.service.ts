@@ -144,6 +144,20 @@ async function deleteWarehouse(warehouseId: string) {
         'Warehouse still has objects left. Please, make sure you delete all of them before deleting the warehouse!'
     }
   }
+
+  const numberOfLocations = await prismaClient.location.count({
+    where: {
+      warehouseId: warehouseId
+    }
+  })
+
+  if (numberOfLocations > 1) {
+    throw {
+      statusCode: 400,
+      message: 'There are other locations apart from jolly location'
+    }
+  }
+
   try {
     await prismaClient.warehouse.delete({ where: { id: warehouseId } })
   } catch (error) {
@@ -186,7 +200,7 @@ async function createWarehouse(warehouseDetails: WarehouseType) {
           warehouseId: warehouse.id
         }
       })
-      await createPallet({ locationId: location.id, dimension: '2', code: SPECIAL_LOCATION_COORDINATES })
+      await createPallet({ locationId: location.id, dimension: '2' })
       return warehouse
     })
   } catch (error) {

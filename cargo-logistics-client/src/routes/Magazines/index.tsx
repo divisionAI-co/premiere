@@ -166,8 +166,8 @@ const Magazines = () => {
                                 onClick={() => {
                                   setShowConfirmationModal?.({
                                     status: true,
-                                    type: "error",
-                                    text: `Non puoi cancellare ${magazine.label}?`,
+                                    type: "warning",
+                                    text: `Sicuro di voler cancellare il magazzino ${magazine.label}?`,
                                     onContinue: () => {
                                       deleteMagazine(magazine.id.toString());
                                     },

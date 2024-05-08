@@ -2,6 +2,7 @@ import { Role, State, User } from '@prisma/client'
 import prismaClient from '../../../prisma/client'
 import { deleteFilesInStorageForEntity, getBase64FilesInStorageForEntity, removeUndefined } from '@/utils'
 import fs from 'fs/promises'
+import { generateEanCodeAndSave } from '../storageObjectType/storageObjectType.utils'
 
 async function findAllStorageObjects(
   userFromToken: User,
@@ -151,7 +152,6 @@ async function createStorageObject(storageObject: {
   storageObjectTypeId: string
 }) {
   if (
-    !storageObject.name ||
     !storageObject.quantity ||
     !storageObject.state ||
     !storageObject.palletId ||
