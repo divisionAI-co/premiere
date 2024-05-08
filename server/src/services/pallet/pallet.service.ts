@@ -180,9 +180,9 @@ async function deletePallet(id: string) {
         'Cannot delete the pallet. It is occupied by storage objects. Please first delete the storage objects then the pallet.'
     }
   }
-  if (pallet.code === SPECIAL_LOCATION_COORDINATES) {
-    throw { statusCode: 400, message: 'Can not delete this pallet!' }
-  }
+//  if (pallet.code === SPECIAL_LOCATION_COORDINATES) {
+//   throw { statusCode: 400, message: 'Can not delete this pallet!' }
+//  }
   return prismaClient.$transaction(async () => {
     await deleteFilesInStorageForEntity('pallet', id)
     try {
