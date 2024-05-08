@@ -117,10 +117,20 @@ async function modifyStorageObject(
         }
       }
       delete modifiedStorageObject.fileIds
-      return await prismaClient.storageObject.update({
-        where: { id },
-        data: { ...modifiedStorageObject, ...fileQuery }
-      })
+      if (modifiedStorageObject.name) {
+        return await prismaClient.storageObject.update({
+          where: { id },
+          data: { ...modifiedStorageObject, ...fileQuery }
+        })
+      } else {
+        // @ts-expect-error-error
+        return generateEanCodeAndSave(5, { ...modifiedStorageObject, ...fileQuery }, 'name', async (object) => {
+          return await prismaClient.storageObject.update({
+            where: { id },
+            data: { ...object }
+          })
+        })
+      }
     } catch (error) {
       console.error(error)
       throw { statusCode: 400, message: 'Could not modify Storage Object' }
@@ -140,10 +150,6 @@ async function createStorageObject(storageObject: {
   departmentId: string
   storageObjectTypeId: string
 }) {
-  if (!storageObject.name) {
-    let randomNumber = Math.floor(Math.random() * 100000)
-    storageObject.name = String('00000' + randomNumber).slice(-5)
-  }
   if (
     !storageObject.name ||
     !storageObject.quantity ||
@@ -173,7 +179,14 @@ async function createStorageObject(storageObject: {
   }
   try {
     removeUndefined(storageObject)
-    return await prismaClient.storageObject.create({ data: { ...storageObject } })
+    if (storageObject.name) {
+      return await prismaClient.storageObject.create({ data: { ...storageObject } })
+    } else {
+      // @ts-expect-error-error
+      return generateEanCodeAndSave(5, storageObject, 'name', async (object) => {
+        return await prismaClient.storageObject.create({ data: { ...object } })
+      })
+    }
   } catch (error) {
     console.error(error)
     throw { statusCode: 400, message: 'Could not create Storage Object' }

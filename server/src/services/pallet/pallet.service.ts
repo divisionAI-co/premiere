@@ -7,7 +7,7 @@ import {
   removeUndefined,
   SPECIAL_LOCATION_COORDINATES
 } from '@/utils'
-import { generateEanCode } from '@services/storageObjectType/storageObjectType.utils'
+import { generateEanCode, generateEanCodeAndSave } from '@services/storageObjectType/storageObjectType.utils'
 import { findAllStorageObjectTypes } from '@services/storageObjectType/storageObjectType.service'
 import fs from 'fs/promises'
 
@@ -142,9 +142,7 @@ async function createPallet(palletDetails: {
   // }
   if (isNaN(Number(palletDetails.dimension))) throw { statusCode: 400, message: 'Invalid dimension' }
   // validateDimensions(palletDetails.dimension)
-  if (!palletDetails.code) {
-    palletDetails.code = generateEanCode()
-  }
+
   //TODO: do not overwrite createdAt and code if they're sent
   if (palletDetails.createdAt) {
     if (isNaN(new Date(palletDetails.createdAt).getTime())) {
@@ -154,7 +152,15 @@ async function createPallet(palletDetails: {
     palletDetails.createdAt = new Date(palletDetails.createdAt).toISOString()
   }
   removeUndefined(palletDetails)
-  return prismaClient.pallet.create({ data: { ...palletDetails } })
+
+  if (palletDetails.code) {
+    return prismaClient.pallet.create({ data: { ...palletDetails } })
+  } else {
+    // @ts-expect-error-error
+    return generateEanCodeAndSave(8, palletDetails, 'code', (object) => {
+      return prismaClient.pallet.create({ data: { ...object } })
+    })
+  }
 }
 
 async function deletePallet(id: string) {
@@ -251,10 +257,20 @@ async function modifyPallet(
     }
     try {
       delete modifiedPallet.fileIds
-      return await prismaClient.pallet.update({
-        where: { id },
-        data: { ...modifiedPallet, ...fileQuery }
-      })
+      if (modifiedPallet.code) {
+        return await prismaClient.pallet.update({
+          where: { id },
+          data: { ...modifiedPallet, ...fileQuery }
+        })
+      } else {
+        // @ts-expect-error-error
+        return generateEanCodeAndSave(8, { ...modifiedPallet, ...fileQuery }, 'code', async (object) => {
+          return await prismaClient.pallet.update({
+            where: { id },
+            data: object
+          })
+        })
+      }
     } catch (error) {
       console.error(error)
       throw { statusCode: 400, message: 'Could not modify pallet' }
