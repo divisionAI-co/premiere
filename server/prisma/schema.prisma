@@ -74,7 +74,7 @@ model Warehouse {
 model Pallet {
   id                       String          @id @default(uuid())
   note                     String?
-  code                     String?
+  code                     String?         @unique
   dimension                String
   isOccupiedBySingleObject Boolean         @default(false)
   location                 Location        @relation(fields: [locationId], references: [id], onDelete: Cascade)
@@ -103,7 +103,7 @@ enum QuantityType {
 model StorageObjectType {
   id            String          @id @default(uuid())
   name          String
-  eanCode       String
+  eanCode       String          @unique
   dimensions    String
   description   String?
   quantityType  QuantityType
@@ -132,7 +132,7 @@ enum State {
 
 model StorageObject {
   id                  String            @id @default(uuid())
-  name                String
+  name                String            @unique //this is the id of the object
   note                String?
   description         String?
   company             String?

@@ -6,7 +6,7 @@ import {
   removeUndefined,
   validateDimensions
 } from '@/utils'
-import { generateEanCode } from '@services/storageObjectType/storageObjectType.utils'
+import { generateEanCodeAndSave } from '@services/storageObjectType/storageObjectType.utils'
 import fs from 'fs/promises'
 
 const includes = {
@@ -260,11 +260,23 @@ async function modifyStorageObjectType(
       }
       removeUndefined(modifiedStorageObjectType)
       delete modifiedStorageObjectType.fileIds
-      return await prismaClient.storageObjectType.update({
-        where: { id },
-        data: { ...modifiedStorageObjectType, ...fileQuery },
-        include: { storageObject: true }
-      })
+      if (modifiedStorageObjectType.eanCode) {
+        return await prismaClient.storageObjectType.update({
+          where: { id },
+          data: { ...modifiedStorageObjectType, ...fileQuery },
+          include: { storageObject: true }
+        })
+      } else {
+        // @ts-expect-error-error
+        return generateEanCodeAndSave(13, { ...modifiedStorageObjectType, ...fileQuery }, 'eanCode', (object) => {
+          const res = prismaClient.storageObjectType.update({
+            where: { id },
+            data: { ...object },
+            include: { storageObject: true }
+          })
+          return res
+        })
+      }
     } catch (error) {
       console.error(error)
       throw { statusCode: 400, message: 'Could not modify Storage Object Type' }
@@ -287,19 +299,42 @@ async function createStorageObjectType(storageObjectType: {
   ) {
     throw { statusCode: 400, message: 'Wrong quantity type' }
   }
-  if (!storageObjectType.eanCode) {
-    storageObjectType.eanCode = generateEanCode()
-  }
   validateDimensions(storageObjectType.dimensions)
-  return prismaClient.storageObjectType.create({
-    data: {
-      description: storageObjectType.description,
-      dimensions: storageObjectType.dimensions,
-      eanCode: storageObjectType.eanCode,
-      quantityType: storageObjectType.quantityType,
-      name: storageObjectType.name
+
+  if (storageObjectType.eanCode) {
+    try {
+      const res = prismaClient.storageObjectType.create({
+        data: {
+          description: storageObjectType.description,
+          dimensions: storageObjectType.dimensions,
+          eanCode: storageObjectType.eanCode,
+          quantityType: storageObjectType.quantityType,
+          name: storageObjectType.name
+        }
+      })
+      return res
+    } catch (error) {
+      console.log(error, 'error')
+      // @ts-expect-error-err
+      if (error.code == 'P2002') {
+        throw { statusCode: 400, message: 'Object type with this ID already exists' }
+      }
     }
-  })
+  } else {
+    // @ts-expect-error-error
+    return generateEanCodeAndSave(13, storageObjectType, 'eanCode', (object) => {
+      const res = prismaClient.storageObjectType.create({
+        data: {
+          description: object.description,
+          dimensions: object.dimensions,
+          eanCode: object.eanCode,
+          quantityType: object.quantityType,
+          name: object.name
+        }
+      })
+      return res
+    })
+  }
 }
 
 export {
