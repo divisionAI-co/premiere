@@ -69,7 +69,7 @@ const useObjectDetails = (
             res?.data?.file?.map((it) => {
               return {
                 ...it,
-                content: `data:image/png;base64,${it.content}`,
+                content: `${process.env.REACT_URI}/uploads/${it.path}`,
               };
             }) || [],
           dimensions: res?.data?.dimensions,
@@ -88,7 +88,9 @@ const useObjectDetails = (
                 el.file?.map((it) => {
                   return {
                     ...it,
-                    content: `data:image/png;base64,${it.content}`,
+                    content: it?.path
+                    ? `${process.env.REACT_URI}/uploads/${it.path}`
+                    : undefined,
                   };
                 }) || [],
             }))

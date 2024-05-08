@@ -1,10 +1,8 @@
 import prismaClient from '../../../prisma/client'
 import { SPECIAL_LOCATION_COORDINATES } from '@/utils'
 
-
 export const DOUBLE_SPECIAL_SYMBOL = '00'
 export const TRIPLE_SPECIAL_SYMBOL = '000'
-
 
 function isValidCoordinate(coordinate: string) {
   if (coordinate === SPECIAL_LOCATION_COORDINATES || !coordinate) {
@@ -17,8 +15,12 @@ function isValidCoordinate(coordinate: string) {
 
   const [first, second, third] = coordinate.split('-')
 
-  if(first.includes(DOUBLE_SPECIAL_SYMBOL) || second.includes(TRIPLE_SPECIAL_SYMBOL) || third.includes(TRIPLE_SPECIAL_SYMBOL)) {
-    return false;
+  if (
+    first.includes(DOUBLE_SPECIAL_SYMBOL) ||
+    second.includes(TRIPLE_SPECIAL_SYMBOL) ||
+    third.includes(TRIPLE_SPECIAL_SYMBOL)
+  ) {
+    return false
   }
 
   if (first.includes(DOUBLE_SPECIAL_SYMBOL) && !second.includes(TRIPLE_SPECIAL_SYMBOL)) {
@@ -51,7 +53,7 @@ export async function validateLocationDetails(locationDetails: {
     }
   })
   if (numberOfLocations) {
-    throw { statusCode: 400, message: 'Location coordinates are already used in this warehouse' }
+    throw { statusCode: 400, message: `Posizione ${locationDetails.coordinates} già definita.` }
   }
 }
 

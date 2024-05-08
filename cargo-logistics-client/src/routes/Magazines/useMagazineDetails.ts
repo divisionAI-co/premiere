@@ -136,7 +136,7 @@ const useMagazineDetails = (
                   item?.file?.map((it) => {
                     return {
                       ...it,
-                      content: `data:image/png;base64,${it.content}`,
+                      content: `${process.env.REACT_URI}/uploads/${it.path}`,
                     };
                   }) || [],
                 image: item?.images?.[0] || "",

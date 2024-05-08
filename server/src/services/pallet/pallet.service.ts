@@ -217,13 +217,13 @@ async function modifyPallet(
     throw { statusCode: 400, message: 'Can not modify this pallet!' }
   }
   if (modifiedPallet.locationId) {
-    const location = await prismaClient.location.findUnique({
-      where: { id: modifiedPallet.locationId as string },
-      include: { pallet: true }
-    })
-    if (location && location.pallet.length && location.coordinates !== SPECIAL_LOCATION_COORDINATES) {
-      throw { statusCode: 400, message: 'Location coordinates are already used in this warehouse' }
-    }
+    // const location = await prismaClient.location.findUnique({
+    //   where: { id: modifiedPallet.locationId as string },
+    //   include: { pallet: true }
+    // })
+    // if (location && location.pallet.length && location.coordinates !== SPECIAL_LOCATION_COORDINATES) {
+    //   throw { statusCode: 400, message: 'Location coordinates are already used in this warehouse' }
+    // }
     modifiedPallet.locationId = { set: modifiedPallet.locationId } as { set: string }
   }
   if (!modifiedPallet.code) {
