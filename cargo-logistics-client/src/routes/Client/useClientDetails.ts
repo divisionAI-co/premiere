@@ -573,7 +573,7 @@ const useClientDetails = (
     },
     {
       name: "email",
-      label: "LOGIN",
+      label: "EMAIL",
       type: INPUT_TYPES.INPUT,
     },
     {
