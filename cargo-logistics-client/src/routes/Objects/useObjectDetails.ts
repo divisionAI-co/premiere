@@ -259,36 +259,32 @@ const useObjectDetails = (
       printBarcodes(
         barcode1.current,
         barcode2.current,
-        showBarCode.objectBarcode,
-        showBarCode.typeBarcode
       );
     } else if (!showBarCode.objectBarcode && barcode1.current) {
-      printBarcodes(barcode1.current, null, showBarCode.objectBarcode, null);
+      printBarcodes(barcode1.current, null);
     } else if (!showBarCode.typeBarcode && barcode2.current) {
-      printBarcodes(barcode2.current, null, showBarCode.typeBarcode, null);
+      printBarcodes(barcode2.current, null);
     }
   }, [showBarCode]);
 
   const printBarcodes = (
     barcode1: HTMLElement,
     barcode2: HTMLElement | null,
-    stateEl1: any,
-    stateEl2: any
   ) => {
     const pdf = new jsPDF({
       unit: "mm",
       orientation: "landscape",
       format: [100, 150], // Set custom PDF size (width, height)
     });
-
     if (barcode1 && barcode2) {
       html2canvas(barcode1, { scale: 2 }).then((a1) => {
         const img1 = a1.toDataURL("image/png");
-        pdf.text("Posizione : " + (selectedObject as any)?.position, 70, 7, {
+        (selectedObject as any)?.position ?
+        pdf.text("Posizione : " + (selectedObject as any)?.position.split(',')[0], 70, 7, {
           align: "center",
           lineHeightFactor: 1.2,
           renderingMode: "fillThenStroke",
-        });
+        }) : null;
 
         pdf.addImage(img1, "PNG", 30, 8, 90, 45);
         html2canvas(barcode2, { scale: 2 }).then((a2) => {
@@ -304,11 +300,12 @@ const useObjectDetails = (
     } else {
       html2canvas(barcode1, { scale: 2 }).then((a2) => {
         const img2 = a2.toDataURL("image/png");
-        pdf.text("Posizione : " + (selectedObject as any)?.position, 70, 7, {
+        (selectedObject as any)?.position ? 
+        pdf.text("Posizione : " + (selectedObject as any)?.position.split(',')[0], 70, 7, {
           align: "center",
           lineHeightFactor: 1.2,
           renderingMode: "fillThenStroke",
-        });
+        }) : null;
         pdf.addImage(img2, "PNG", 30, 25, 90, 45);
         pdf.save("Objects-barcode.pdf");
         setShowBarCode({

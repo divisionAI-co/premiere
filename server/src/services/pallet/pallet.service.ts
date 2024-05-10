@@ -231,6 +231,10 @@ async function modifyPallet(
   if (!modifiedPallet.code) {
     modifiedPallet.code = generateEanCode()
   }
+  else{
+    //Check if the code is unique
+    if(await prismaClient.pallet.findFirst({ where: { code: modifiedPallet.code } })) throw { statusCode: 400, message: 'Pallet with this code already exists' } 
+  }
   if (modifiedPallet.createdAt) {
     const [year, month, day] = modifiedPallet.createdAt.split('-')
     const date = new Date(`${year}-${month}-${day}`)

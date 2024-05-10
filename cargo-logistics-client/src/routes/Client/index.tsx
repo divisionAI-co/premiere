@@ -174,8 +174,9 @@ const Clients = () => {
 
           {/* List of clients */}
           <div className="flex flex-col">
+            {Array.isArray(list) &&  list.length === 0 && !showNewClientInputs && (<p>No Cliente</p>)}
             {Array.isArray(list) &&
-              list?.map((client: ClientType, ind: number) => (
+               list?.map((client: ClientType, ind: number) => (
                 <div
                   key={`unique_clients_${ind}`}
                   className="w-fit"

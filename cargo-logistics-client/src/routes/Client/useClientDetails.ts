@@ -573,7 +573,7 @@ const useClientDetails = (
     },
     {
       name: "email",
-      label: "LOGIN",
+      label: "EMAIL",
       type: INPUT_TYPES.INPUT,
     },
     {
@@ -584,7 +584,7 @@ const useClientDetails = (
     },
     {
       name: "departments",
-      label: "DEPARTAMENTI",
+      label: "DIPARTIMENTI ABILITATI",
       type: INPUT_TYPES.CHECK_BOX,
       options: departments?.map(
         (item: { departmentName: string; id: string }) => ({
