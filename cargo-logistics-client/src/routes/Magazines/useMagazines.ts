@@ -82,7 +82,7 @@ const useMagazines = (enqueueSnackbar: EnqueueSnackbar) => {
             });
 
             await refetchMagazines();
-            setShowNewMagazineForm(false);
+            setShowEditMagazine({ status: false, row: 0 });
             setNewMagazineInfo("");
             return true;
           } catch (error) {
