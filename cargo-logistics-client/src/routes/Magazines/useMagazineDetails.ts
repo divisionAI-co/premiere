@@ -290,11 +290,40 @@ const useMagazineDetails = (
     },
   });
 
+  const checkPositionFormat = (corsia: string|undefined, campata: string|undefined, posto: string|undefined) => {
+    if (!corsia || !campata || !posto) {
+      return false;
+    }
+    if(corsia.length === 1) {
+      corsia = `0${corsia}`;
+    }
+    if(campata.length === 1) {
+      campata = `00${campata}`;
+    }
+    if(posto.length === 1) {
+      posto = `00${posto}`;
+    }
+    if(campata.length === 2) {
+      campata = `0${campata}`;
+    }
+    if(posto.length === 2) {
+      posto = `0${posto}`;
+    }
+    return `${corsia}-${campata}-${posto}`;
+  }
+
   const addNewPosition = () => {
+    const coordinates = checkPositionFormat(formFields.corsia,formFields.campata,formFields.posto);
+    if (!coordinates) {
+      enqueueSnackbar("Formato posizione non valido", {
+        variant: "error",
+      });
+      return;
+    }
     mutate({
       type: ACTION_TYPES.ADD,
       data: {
-        coordinates: `${formFields.corsia}-${formFields.campata}-${formFields.posto}`,
+        coordinates: coordinates,
         warehouseId: magazziniId,
         note: formFields.note,
       },
@@ -305,10 +334,17 @@ const useMagazineDetails = (
     if (!id) {
       return;
     }
+    const coordinates = checkPositionFormat(formFields.corsia,formFields.campata,formFields.posto);
+    if (!coordinates) {
+      enqueueSnackbar("Formato posizione non valido", {
+        variant: "error",
+      });
+      return;
+    }
     mutate({
       type: ACTION_TYPES.EDIT,
       data: {
-        coordinates: `${formFields.corsia}-${formFields.campata}-${formFields.posto}`,
+        coordinates: coordinates,
         warehouseId: magazziniId,
         note: formFields.note,
         fileIds: files.filter((el) => el.id).map((it) => it.id),
