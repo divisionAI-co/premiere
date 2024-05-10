@@ -75,11 +75,13 @@ const useUsers = (enqueueSnackbar: EnqueueSnackbar) => {
       fieldName: fieldNames.name,
       label: "Nome Utente",
       fieldType: FieldTypes.INPUT,
+      required: true,
     },
     {
       fieldName: fieldNames.email,
       label: "EMAIL",
       fieldType: FieldTypes.INPUT,
+      required: true,
     },
     {
       fieldName: fieldNames.userType,
@@ -154,7 +156,9 @@ const useUsers = (enqueueSnackbar: EnqueueSnackbar) => {
                 ...data,
               }
             );
-
+            refetchUsers();
+            setShowUtilsColumn((prev) => ({ ...prev, status: false }));
+            setFormValues({});
             return res.data;
           } catch (error) {
             enqueueSnackbar(
@@ -168,10 +172,6 @@ const useUsers = (enqueueSnackbar: EnqueueSnackbar) => {
               }
             );
             return;
-          } finally {
-            refetchUsers();
-            setShowUtilsColumn((prev) => ({ ...prev, status: false }));
-            setFormValues({});
           }
         }
         case ACTION_TYPES.EDIT: {
@@ -183,6 +183,9 @@ const useUsers = (enqueueSnackbar: EnqueueSnackbar) => {
               }
             );
             refetchUsers();
+            refetchUsers();
+            setShowUtilsColumn((prev) => ({ ...prev, status: false }));
+            setFormValues({});
             return res.data;
           } catch (error) {
             enqueueSnackbar(
@@ -196,10 +199,6 @@ const useUsers = (enqueueSnackbar: EnqueueSnackbar) => {
               }
             );
             return;
-          } finally {
-            refetchUsers();
-            setShowUtilsColumn((prev) => ({ ...prev, status: false }));
-            setFormValues({});
           }
         }
         case ACTION_TYPES.DELETE: {

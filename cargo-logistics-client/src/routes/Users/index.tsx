@@ -8,7 +8,7 @@ import UsersShimmering from "./UsersShimmering";
 import useUsers from "./useUsers";
 import TryAgain from "../../components/core/TryAgain";
 import BulletListItem from "../../components/core/BulletListItem";
-import { useMemo } from "react";
+import { createRef, useMemo } from "react";
 
 const Users = () => {
   const {
@@ -46,7 +46,7 @@ const Users = () => {
     // Retry
     refetchUsers,
   } = useUsers(enqueueSnackbar);
-
+  const formRef = createRef<HTMLFormElement>();
   const actionsToShow = useMemo(() => {
     return selectedUserId
       ? actions
@@ -150,32 +150,37 @@ const Users = () => {
                         : "Nuovo Utente"}{" "}
                     </h2>
                     <div>
-                      {userInputs?.map((field) => {
-                        return renderInput({
-                          fieldName: field.fieldName,
-                          value: formValues[field.fieldName],
-                          label: field.label,
-                          fieldType: field.fieldType,
-                          options: field.options,
-                          handleInputChange,
-                          isInputRadio: field.isInputRadio,
-                        });
-                      })}
-                      <SaveCancelButtons
-                        onCancel={() => {
-                          // @ts-expect-error-err
-                          setShowUtilsColumn((prev: object) => ({
-                            ...prev,
-                            status: false,
-                          }));
-                          setFormValues({});
-                        }}
-                        onSave={() => {
-                          showUtilsColumn.state === "EDIT"
-                            ? editUser(selectedUserId)
-                            : saveUser();
-                        }}
-                      />
+                      <form action="#" ref={formRef} onSubmit={event => event.preventDefault() }>
+                          {userInputs?.map((field) => {
+                            return renderInput({
+                              fieldName: field.fieldName,
+                              value: formValues[field.fieldName],
+                              label: field.label,
+                              fieldType: field.fieldType,
+                              options: field.options,
+                              handleInputChange,
+                              isInputRadio: field.isInputRadio,
+                              required: field.required,
+                            });
+                          })}
+                          <SaveCancelButtons
+                            onCancel={() => {
+                              // @ts-expect-error-err
+                              setShowUtilsColumn((prev: object) => ({
+                                ...prev,
+                                status: false,
+                              }));
+                              setFormValues({});
+                            }}
+                            onSave={() => {
+                              if(formRef.current?.checkValidity()){
+                                showUtilsColumn.state === "EDIT"
+                                  ? editUser(selectedUserId)
+                                  : saveUser();
+                              }
+                            }}
+                          />
+                      </form>
                     </div>
                   </div>
                 )}
