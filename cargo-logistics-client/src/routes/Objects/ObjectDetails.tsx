@@ -120,17 +120,20 @@ const ObjectDetails = () => {
           <div className="basis-2/3">
             <div className="border-b-2 border-gray mb-4 flex flex-row justify-center items-center h-[35px]">
               <h2>TIPO</h2>
-              <img
-                src={BarcodeImage}
-                alt="barcode-icon"
-                className="h-[33px] cursor-pointer"
-                onClick={() => {
-                  setShowBarCode((prev) => ({
-                    ...prev,
-                    typeBarcode: true,
-                  }));
-                }}
-              />
+              {
+                !showTypeInputs && 
+                <img
+                  src={BarcodeImage}
+                  alt="barcode-icon"
+                  className="h-[33px] cursor-pointer"
+                  onClick={() => {
+                    setShowBarCode((prev) => ({
+                      ...prev,
+                      typeBarcode: true,
+                    }));
+                  }}
+                />
+              }
             </div>
             <div className="flex items-start text-start">
               {showBarCode.typeBarcode && (
