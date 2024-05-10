@@ -448,6 +448,8 @@ const useClientDetails = (
           companyId: clientId,
         });
 
+        setModifyUser({ newInput: true, status: false });
+        refetchUsers();
         return res?.data;
       } catch (error) {
         enqueueSnackbar(
@@ -458,10 +460,7 @@ const useClientDetails = (
             variant: "error",
           }
         );
-      } finally {
-        setModifyUser({ newInput: true, status: false });
-        refetchUsers();
-      }
+      } 
     },
   });
 
@@ -570,17 +569,21 @@ const useClientDetails = (
       name: "userName",
       label: "NOME UTENTE",
       type: INPUT_TYPES.INPUT,
+      required: true,
     },
     {
       name: "email",
       label: "EMAIL",
       type: INPUT_TYPES.INPUT,
+      inputType: "email",
+      required: true,
     },
     {
       name: "password",
       label: "PASSWORD",
       type: INPUT_TYPES.INPUT,
       inputType: "password",
+      required: true,
     },
     {
       name: "departments",

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { createRef, useEffect, useState } from "react";
 import EditIcon from "../../assets/Edit.svg";
 import MinusIcon from "../../assets/Minus.svg";
 import HandleIcon from "../../assets/Handle.svg";
@@ -43,6 +43,7 @@ const EditComponent = ({
   noItemsMessage,
 }: EditComponentProps) => {
   // Department
+  const formRef = createRef<HTMLFormElement>();
   const [editInfo, setEditInfo] = useState({});
   const [showEditRow, setShowEditRow] = useState({
     status: false,
@@ -181,6 +182,7 @@ const EditComponent = ({
       </div>
       {showModify?.status && showModify?.newInput && (
         <div className="my-8">
+          <form action="#" ref={formRef} onSubmit={event => event.preventDefault() }>
           {inputs?.map((input) => {
             return renderInput({
               fieldName: input.name,
@@ -197,6 +199,7 @@ const EditComponent = ({
               isInputRadio: false,
               pattern: input?.pattern,
               inputType: input?.inputType,
+              required: input?.required,
             });
           })}
 
@@ -204,9 +207,10 @@ const EditComponent = ({
           <SaveCancelButtons
             onCancel={onCancel}
             onSave={() => {
-              onSave?.();
+             if(formRef.current?.checkValidity()) onSave?.();
             }}
           />
+          </form>
         </div>
       )}
     </div>

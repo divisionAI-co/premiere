@@ -7,6 +7,7 @@ type InputProps = {
   value: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   pattern?: string;
+  required?: boolean;
 };
 
 const Input = ({
