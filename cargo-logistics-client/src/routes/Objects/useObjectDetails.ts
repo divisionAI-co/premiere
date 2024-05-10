@@ -144,7 +144,7 @@ const useObjectDetails = (
           setShowConfirmationModal?.({
             status: true,
             type: "warning",
-            text: `Sicuro di voler cancellare il tipo ${id}?`,
+            text: `Sei sicuto di voler cancellate il tipo di oggetto con ID ${id}?`,
             onContinue: deleteType,
             onCancel: () => {},
           });
@@ -207,7 +207,7 @@ const useObjectDetails = (
           setShowConfirmationModal?.({
             status: true,
             type: "warning",
-            text: `Sei sicuro di voler cancellare l’istanza ${selectedObject?.name} del tipo di oggeto ${selectedObject.description}?`,
+            text: `sei sicuro di voler cancellate l’istanza ${selectedObject?.name} del tipo di oggetto ${selectedObject.description}?`,
             onContinue: deleteObject,
             onCancel: () => {},
           });
