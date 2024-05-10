@@ -170,13 +170,13 @@ const Bancali = () => {
   };
 
   const getFlaggedBancals = useMemo(() => {
-    if (!pallets) return [];
+    if (!pallets?.length) return [];
   
     return pallets?.filter((item) => item.flag) ?? [];
   }, [pallets]);
 
   const getUnflaggedBancals = useMemo(() => {
-    if (!pallets) return [];
+    if (!pallets || !pallets?.length) return [];
 
     return pallets?.filter((item) => !item.flag) ?? [];
   }, [pallets]);
@@ -366,7 +366,7 @@ const Bancali = () => {
             </div>
 
             {/* Table */}
-            <div className="mt-10">
+            <div>
               <BancaliTable
                 pallets={getFlaggedBancals}
                 showSelection={isFlaggedClicked && selectedRow >= 0}
@@ -377,6 +377,7 @@ const Bancali = () => {
                   setIsFlaggedClicked(true);
                 }}
                 selectedRow={selectedRow}
+                emptyText={getUnflaggedBancals?.length < 1? '': "Non sono presenti pallet flaggati in questa magazzini."}
                 onFlagClick={(id, flag) => storePalletFlag(id, flag)}
               />
               {showMovePallets && getFlaggedBancals.length > 0 && (
@@ -402,7 +403,7 @@ const Bancali = () => {
                 </div>
               )}
             </div>
-            <div className="mt-10">
+            <div>
               <BancaliTable
                 pallets={getUnflaggedBancals}
                 showSelection={!isFlaggedClicked && selectedRow >= 0}
@@ -412,6 +413,7 @@ const Bancali = () => {
                   setShowEdit(false);
                   setIsFlaggedClicked(false);
                 }}
+                emptyText={getFlaggedBancals?.length > 0? '': 'Non sono presenti pallet in questa magazzini.'}
                 selectedRow={selectedRow}
                 onFlagClick={(id, flag) => storePalletFlag(id, flag)}
               />

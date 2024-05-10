@@ -10,6 +10,7 @@ type BancaliTableType = {
   selectedRow?: number;
   onFlagClick: (id: string, flag: boolean) => void;
   showSelection: boolean;
+  emptyText?: string;
 };
 
 export const BancaliTable = ({
@@ -18,11 +19,12 @@ export const BancaliTable = ({
   selectedRow,
   onFlagClick,
   showSelection,
+  emptyText = 'There are no pallets in this magazine'
 }: BancaliTableType) => {
   return (
-    <>
+    <div>
       {pallets?.length > 0 ? (
-        <table className="min-w-full leading-normal">
+        <table className="min-w-full leading-normal mt-10">
           <thead className="border-b-2 border-gray">
             <tr>
               {bancaliColumns?.map((item) => {
@@ -110,8 +112,8 @@ export const BancaliTable = ({
           </tbody>
         </table>
       ) : (
-        <div>There are no pallets in this magazine</div>
+          <div className="flex mt-10">{emptyText}</div>
       )}
-    </>
+    </div>
   );
 };
