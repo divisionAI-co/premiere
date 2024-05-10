@@ -480,7 +480,8 @@ const useClientDetails = (
               : [],
           }
         );
-
+        setModifyUser(() => ({ newInput: true, status: false }));
+        refetchUsers();
         return res?.data;
       } catch (error) {
         enqueueSnackbar(
@@ -491,9 +492,6 @@ const useClientDetails = (
             variant: "error",
           }
         );
-      } finally {
-        setModifyUser(() => ({ newInput: true, status: false }));
-        refetchUsers();
       }
     },
   });

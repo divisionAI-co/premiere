@@ -145,6 +145,7 @@ const EditComponent = ({
                 </BulletListItem>
                 {showEditRow.status && showEditRow.row === ind && (
                   <div className="flex flex-col my-4">
+                    <form action="#" ref={formRef} onSubmit={event => event.preventDefault() }>
                     {inputs?.map((input) => {
                       return renderInput({
                         fieldName: input.name,
@@ -161,6 +162,7 @@ const EditComponent = ({
                         isInputRadio: false,
                         pattern: input?.pattern,
                         inputType: input?.inputType,
+                        required: input?.required,
                       });
                     })}
 
@@ -168,9 +170,10 @@ const EditComponent = ({
                     <SaveCancelButtons
                       onCancel={onCancel}
                       onSave={() => {
-                        onEditSave(item.id);
+                        if(formRef.current?.checkValidity()) onEditSave(item.id);
                       }}
                     />
+                    </form>
                   </div>
                 )}
               </div>
