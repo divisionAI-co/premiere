@@ -197,7 +197,11 @@ const Bancali = () => {
       label: "Visualizza selezionato",
       onClick: () => {
         selectedRow?.toString() &&
-          navigate(`${getObjectArray[selectedRow].id}`);
+          navigate(`${getObjectArray[selectedRow].id}`, {
+            state: {
+              bancaliCode: getObjectArray[selectedRow].code ?? ''
+            }
+          });
       },
       isDependentOnRowSelect: true,
     },
