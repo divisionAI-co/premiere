@@ -34,8 +34,8 @@ const CheckboxOptions: React.FC<CheckBoxOptionsProps> = ({
           } else {
             updatedCheckedItems.push(option);
             if (
-              updatedCheckedItems.length == options.length ||
-              updatedCheckedItems.length == options.length - 1
+              (updatedCheckedItems.length == options.length ||
+              (updatedCheckedItems.length == options.length - 1 && options.find((item) => item.shouldSelectAll)))
             ) {
               const ind = updatedCheckedItems.findIndex(
                 (item) => item.shouldSelectAll
