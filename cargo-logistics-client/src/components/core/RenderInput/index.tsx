@@ -75,6 +75,7 @@ const renderInput = ({
           value={value as string}
           onChange={handleInputChange}
           pattern={pattern}
+          required={required}
         />
       );
     }

@@ -160,6 +160,14 @@ async function createStorageObject(storageObject: {
   ) {
     throw { statusCode: 400, message: 'Missing required fields' }
   }
+
+  //Find if another object exists with the same name in the same storageTye  storageObjectTypeId
+  const storageObjectWithSameName = await prismaClient.storageObject.findFirst({
+    where: { name: storageObject.name, storageObjectTypeId: storageObject.storageObjectTypeId }
+  })
+  if (storageObjectWithSameName) {
+    throw { statusCode: 400, message: 'Storage Object with this name already exists!' }
+  }
   const department = await prismaClient.department.findUnique({ where: { id: storageObject.departmentId } })
   if (!department) {
     throw { statusCode: 404, message: 'Department with this id does not exists!' }

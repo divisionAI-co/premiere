@@ -13,6 +13,7 @@ export enum ACTION_TYPES {
   ADD = "ADD",
   DELETE = "DELETE",
   EDIT = "EDIT",
+  SEPARA = "SEPARA",
 }
 
 export enum UserTypes {

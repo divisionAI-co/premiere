@@ -6,7 +6,7 @@ import QuickActions from "../../components/QuickActions";
 import renderInput from "../../components/core/RenderInput";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
 import useObjectDetails from "./useObjectDetails";
-import { useContext, useMemo } from "react";
+import { createRef, useContext, useMemo } from "react";
 import { Context } from "../../context";
 import { Tabs } from "../../enum";
 import { enqueueSnackbar } from "notistack";
@@ -71,6 +71,7 @@ const ObjectDetails = () => {
     barcode1,
     barcode2,
   } = useObjectDetails(typeId ?? "", enqueueSnackbar, navigate);
+  const formRef = createRef<HTMLFormElement>();
 
   const objectActionsToShow = useMemo(() => {
     if (!tabs || !Array.isArray(tabs)) {
@@ -279,29 +280,34 @@ const ObjectDetails = () => {
             <div>
               {showSeparate && selectedObject.quantity > 1 && (
                 <div className="mb-8">
-                  {separateFields?.map((field) => {
-                    return renderInput({
-                      fieldName: field.fieldName,
-                      value: objectInputValues[field.fieldName],
-                      label: field.label,
-                      fieldType: field.fieldType,
-                      options: field.options,
-                      handleInputChange: (e, key) => {
-                        handleInputChange(e, key, true);
-                      },
-                      isInputRadio: field.isInputRadio,
-                      pattern: field.pattern,
-                    });
-                  })}
-                  <SaveCancelButtons
-                    onCancel={() => {
-                      setShowTypeInputs(false);
-                      setTypeInputValues({});
-                      setIsModifyingType(false);
-                      setShowSeparate(false);
-                    }}
-                    onSave={separateObject}
-                  />
+                  <form action="#" ref={formRef} onSubmit={event => event.preventDefault() }>
+                      {separateFields?.map((field) => {
+                        return renderInput({
+                          fieldName: field.fieldName,
+                          value: objectInputValues[field.fieldName],
+                          label: field.label,
+                          fieldType: field.fieldType,
+                          options: field.options,
+                          handleInputChange: (e, key) => {
+                            handleInputChange(e, key, true);
+                          },
+                          isInputRadio: field.isInputRadio,
+                          required: field.required,
+                          pattern: field.pattern,
+                        });
+                      })}
+                      <SaveCancelButtons
+                        onCancel={() => {
+                          setShowTypeInputs(false);
+                          setTypeInputValues({});
+                          setIsModifyingType(false);
+                          setShowSeparate(false);
+                        }}
+                        onSave={() => {
+                          if(formRef.current?.checkValidity()) separateObject()
+                        }}
+                      />
+                  </form>
                 </div>
               )}
 

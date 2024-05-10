@@ -685,6 +685,13 @@ const useObjectDetails = (
       id: string;
     }) => {
       try {
+
+        const success = () => {
+          setObjectInputValues({});
+          setShowObjectInputs(false);
+          setSelectedObject({});
+          refetchTypeObjects();
+        }
         switch (action) {
           case ACTION_TYPES.ADD: {
             const formData = new FormData();
@@ -709,7 +716,7 @@ const useObjectDetails = (
                 }
               );
             }
-
+            success()
             return res?.data;
           }
           case ACTION_TYPES.EDIT: {
@@ -737,7 +744,22 @@ const useObjectDetails = (
                 }
               );
             }
+            success()
+            return res?.data;
+          }
+          case ACTION_TYPES.SEPARA: { 
+           const res = await axios.post(
+              `${process.env.REACT_URI}/api/storageObjects/add`,
+              data.newData
+            );
 
+            if (res.status.toString().startsWith("2")) {
+              const res2 = await axios.patch(
+                `${process.env.REACT_URI}/api/storageObjects/${id}`,
+                data.editData
+              );
+              success()
+            }
             return res?.data;
           }
 
@@ -764,14 +786,7 @@ const useObjectDetails = (
           }
         );
         return error;
-      } finally {
-        setObjectInputValues({});
-        setShowObjectInputs(false);
-
-        setSelectedObject({});
-
-        refetchTypeObjects();
-      }
+      } 
     },
   });
 
@@ -837,7 +852,6 @@ const useObjectDetails = (
       quantity: oldQuantity - newQuantity,
       state: selectedObject[objectFieldNames.state],
     };
-    objectMutate({ action: ACTION_TYPES.EDIT, data, id: selectedObject.id });
 
     const newData = {
       name: objectInputValues[objectFieldNames.id] || "",
@@ -852,9 +866,9 @@ const useObjectDetails = (
       departmentId: selectedObject[objectFieldNames.department].id,
     };
 
-    objectMutate({ action: ACTION_TYPES.ADD, data: newData });
+    objectMutate({ action: ACTION_TYPES.SEPARA, data: {editData: data, newData}, id: selectedObject.id });
 
-    setShowSeparate(false);
+    // setShowSeparate(false);
   };
 
   const typeFieldNames = {
@@ -928,11 +942,13 @@ const useObjectDetails = (
       label: "NEW ID",
       fieldType: FieldTypes.NUMBER,
       pattern: "^[A-Za-z0-9]{0,5}$",
+      required: true,
     },
     {
       fieldName: objectSeperateFieldNames.quantity,
       label: "PEZZI DA PRENDERE",
       fieldType: FieldTypes.NUMBER,
+      required: true,
     },
   ];
 

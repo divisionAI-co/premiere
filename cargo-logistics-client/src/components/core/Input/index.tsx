@@ -35,7 +35,6 @@ const Input = ({
       });
     }
   }, [value]);
-
   return (
     <div className="w-full flex flex-col justify-center items-center mt-4">
       <div className="flex flex-col items-start w-full">
