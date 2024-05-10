@@ -21,6 +21,11 @@ export enum UserTypes {
   CLIENT = "CLIENT",
 }
 
+export const userTypeOptions = [
+  { label: "Amministratore", value: UserTypes.ADMINISTRATOR },
+  { label: "Coworker", value: UserTypes.COWORKER }
+]
+
 export interface OptionType {
   label: string;
   value: string;

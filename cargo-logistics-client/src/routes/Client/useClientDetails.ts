@@ -226,12 +226,14 @@ const useClientDetails = (
             id: string;
             department: Array<any>;
             email: string;
+            role: string
           }) => {
             return {
               userName: user.username,
               departments: user.department,
               id: user.id,
               email: user.email,
+              userType: user.role
             };
           }
         );

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { OptionType } from "../../../enum";
 import CheckBox from "../Checkbox";
 
@@ -19,6 +19,12 @@ const CheckboxOptions: React.FC<CheckBoxOptionsProps> = ({
   selectedValues = [],
   isRow,
 }) => {
+  useEffect(() => {
+    if (options?.[0].value === 'all') {
+      onBoxCheck(options);
+    }
+  }, []);
+
   const handleCheckboxChange = (option: OptionType) => {
     switch (type) {
       case "CHECKBOX": {

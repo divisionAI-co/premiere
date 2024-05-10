@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useState } from "react";
-import { ACTION_TYPES, OptionType, UserTypes } from "../../enum";
+import { ACTION_TYPES, OptionType, UserTypes, userTypeOptions } from "../../enum";
 import { Context } from "../../context";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import axios from "axios";
@@ -86,10 +86,7 @@ const useUsers = (enqueueSnackbar: EnqueueSnackbar) => {
       label: "TIPO UTENTE",
       fieldType: FieldTypes.CHECKBOX,
       isInputRadio: true,
-      options: [
-        { label: "Amministratore", value: UserTypes.ADMINISTRATOR },
-        { label: "Coworker", value: UserTypes.COWORKER },
-      ],
+      options: userTypeOptions,
     },
     {
       fieldName: fieldNames.clients,
@@ -281,10 +278,12 @@ const useUsers = (enqueueSnackbar: EnqueueSnackbar) => {
     const filteredUser = users?.find(
       (item: { id: string }) => item.id === selectedUserId
     );
+    
+    const selectedOption = userTypeOptions?.filter((item) => item.value === filteredUser.role) 
 
-    filteredUser.userType = {
-      label: filteredUser.role,
-      value: filteredUser.role,
+    filteredUser.userType = selectedOption ?? {
+      label: '',
+      value: ''
     };
 
     filteredUser.clients = filteredUser.company;

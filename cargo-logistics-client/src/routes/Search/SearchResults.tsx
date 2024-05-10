@@ -350,7 +350,7 @@ const SearchResults = ({
                                                 <img
                                                   src={row[it.key]}
                                                   alt=""
-                                                  className="width-6 h-6 border"
+                                                  className="w-5 h-5 border"
                                                 />
                                               ) : it.key === "note" ? (
                                                 <img

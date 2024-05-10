@@ -239,21 +239,25 @@ const useEditBancale = ({
     (it) => it.name == fieldNames.dimension
   );
 
-  useEffect(() => {
-    setFormValues((prev) => ({
-      ...prev,
-      [fieldNames.mq]:
-        formValues[fieldNames.dimension].value == "STANDARD"
-          ? "2"
-          : formValues[fieldNames.dimension].value == "FUORI_MISURA"
-          ? "4"
-          : "",
-    }));
-    // Everytime the dimension changes
-  }, [fields[dimensionIndex]]);
-
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormValues((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+
+    if(e.target.name == fieldNames.dimension) {
+
+      setFormValues((prev) => ({
+        ...prev,
+        [e.target.name]: e.target.value,
+        [fieldNames.mq]:
+            e.target.value.value== "STANDARD"
+            ? "2"
+            : e.target.value.value == "FUORI_MISURA"
+            ? "4"
+            : "",
+      }));
+    }
+    else{
+
+      setFormValues((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    }
   };
 
   const { mutate } = useMutation({
