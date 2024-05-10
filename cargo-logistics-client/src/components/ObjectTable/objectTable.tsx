@@ -84,7 +84,7 @@ export const ObjectTable = ({
                                 <img
                                   src={row.flag ? FlagSelected : FlagSmall}
                                   alt=""
-                                  className="width-6 h-6 border"
+                                  className="w-5 h-5 border"
                                   onClick={(event) => {
                                     event.stopPropagation();
                                     storeObjectFlag(row.id, !row.flag);
@@ -97,7 +97,7 @@ export const ObjectTable = ({
                                     ImagePlaceholder
                                   }
                                   alt=""
-                                  className="width-6 h-6 border"
+                                  className="w-5 h-5 border"
                                 />
                               ) : it.key === "note" ? (
                                 <img

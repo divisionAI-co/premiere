@@ -25,7 +25,7 @@ import CheckboxOptions from "../../components/core/CheckBoxOptions";
 const Bancali = () => {
   const navigate = useNavigate();
 
-  const { tabs } = useContext(Context);
+  const { tabs, setShowConfirmationModal } = useContext(Context);
 
   const [selectedRadioInput, setSelectedRadioInput] = useState([
     {
@@ -220,7 +220,17 @@ const Bancali = () => {
     {
       label: "Elimina selezionato",
       onClick: () => {
-        deletePallet();
+        setShowConfirmationModal?.({
+          status: true,
+          type: "warning",
+          text: `Sicuro di voler cancellare la bancale ${
+            pallets[selectedRow].code
+          }?`,
+          onContinue: () => {
+            deletePallet();
+          },
+          onCancel: () => {},
+          });
       },
       isDependentOnRowSelect: true,
     },
