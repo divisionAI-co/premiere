@@ -233,7 +233,7 @@ async function modifyPallet(
   }
   else{
     //Check if the code is unique
-    if(await prismaClient.pallet.findFirst({ where: { code: modifiedPallet.code } })) throw { statusCode: 400, message: 'Pallet with this code already exists' } 
+    if(await prismaClient.pallet.findFirst({ where: { code: modifiedPallet.code, id: {not: id}}})) throw { statusCode: 400, message: 'Pallet with this code already exists' } 
   }
   if (modifiedPallet.createdAt) {
     const [year, month, day] = modifiedPallet.createdAt.split('-')
