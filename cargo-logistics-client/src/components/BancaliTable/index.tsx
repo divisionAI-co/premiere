@@ -74,16 +74,17 @@ export const BancaliTable = ({
                                 alt="pallet_image"
                                 className="w-5 h-5 border"
                               />
-                            ) : it.key === "note" ? (
-                                <img
-                                  src={noteImg}
-                                  alt=""
-                                  width={15}
-                                  height={15}
-                                  className="w-5 h-5 border"
-                                  data-tip={row[it.key]}
-                                  title={row[it.key]}
-                                />
+                              ) : it.key === "note" ? (
+                                  row.note ? 
+                                  (<img
+                                    src={noteImg}
+                                    alt=""
+                                    width={15}
+                                    height={15}
+                                    className="w-5 h-5 border"
+                                    data-tip={row[it.key]}
+                                    title={row[it.key]}
+                                  />) : <div></div>
                             ) : it.key === "entryDate" ? (
                               <>{row[it.key]}</>
                             ) : it.key === "position" ? (
