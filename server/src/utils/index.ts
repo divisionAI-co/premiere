@@ -54,6 +54,7 @@ export function removeUndefined(obj: any) {
 
 export const SPECIAL_LOCATION_COORDINATES = '00-000-000'
 export const HARDCODED_PERMANENT_ADMIN_USERNAME = process.env.HARDCODED_PERMANENT_ADMIN_USERNAME as string
+export const HARDCODED_PERMANENT_ADMIN_EMAIL = process.env.HARDCODED_PERMANENT_ADMIN_EMAIL as string
 export const HARDCODED_PERMANENT_ADMIN_PASSWORD = process.env.HARDCODED_PERMANENT_ADMIN_PASSWORD as string
 
 export async function createPermanentAdmin() {
@@ -69,6 +70,7 @@ export async function createPermanentAdmin() {
     await prismaClient.user.create({
       data: {
         username: HARDCODED_PERMANENT_ADMIN_USERNAME,
+        email: HARDCODED_PERMANENT_ADMIN_EMAIL,
         password: await hashPassword(HARDCODED_PERMANENT_ADMIN_PASSWORD),
         role: Role.ADMIN,
         companyId: 'premiere',

@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response, Router } from 'express'
 import { createJwtToken, isValidPassword } from '../../utils'
-import { findUserByUsername } from '../../services/user/user.service'
+import { findUserByEmail, findUserByUsername } from '../../services/user/user.service'
 
 const authRouter = Router()
 
@@ -10,7 +10,7 @@ authRouter.post('/authenticate', async (req: Request, res: Response, next: NextF
     return res.status(401).json('Username and password are required!')
   }
   try {
-    const user = await findUserByUsername(username)
+    const user = await findUserByEmail(username)
     if (!user) {
       return res.status(400).json(`Either the username or password is not correct!`)
     }
