@@ -118,7 +118,7 @@ const ObjectDetails = () => {
         <h1 className="flex page-title text-2xl my-4 ">{typeDetails?.label}</h1>
         <div className="flex flex-row gap-2">
           <div className="basis-2/3">
-            <div className="border-b-2 border-gray mb-4 flex flex-row justify-center items-center">
+            <div className="border-b-2 border-gray mb-4 flex flex-row justify-center items-center h-[35px]">
               <h2>TIPO</h2>
               <img
                 src={BarcodeImage}
@@ -238,19 +238,22 @@ const ObjectDetails = () => {
             </div>
           </div>
           <div className="basis-1/3">
-            <div className="border-b-2 border-gray mb-4 flex flex-row justify-center items-center">
+            <div className="border-b-2 border-gray mb-4 flex flex-row justify-center items-center h-[35px]">
               <h2>ISTANZA</h2>
-              <img
-                src={BarcodeImage}
-                alt="barcode-icon"
-                className="h-[33px] cursor-pointer"
-                onClick={() => {
-                  setShowBarCode((prev) => ({
-                    typeBarcode: true,
-                    objectBarcode: true,
-                  }));
-                }}
-              />
+              {
+                selectedObject?.pallet?.code ?
+                <img
+                  src={BarcodeImage}
+                  alt="barcode-icon"
+                  className="h-[33px] cursor-pointer"
+                  onClick={() => {
+                    setShowBarCode((prev) => ({
+                      typeBarcode: true,
+                      objectBarcode: true,
+                    }));
+                  }}
+                /> : null
+              }
               {showBarCode.objectBarcode &&
                 typeDetails?.storageObjects?.[selectedObject.index]?.id && (
                   <div

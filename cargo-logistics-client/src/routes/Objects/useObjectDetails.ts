@@ -197,6 +197,7 @@ const useObjectDetails = (
         setObjectInputValues({});
         setShowObjectInputs(true);
         setIsModifyingObject(false);
+        setSelectedObject({});
       },
     },
     {
