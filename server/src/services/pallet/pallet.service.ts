@@ -154,6 +154,8 @@ async function createPallet(palletDetails: {
   removeUndefined(palletDetails)
 
   if (palletDetails.code) {
+    //Check if the code is unique
+    if(await prismaClient.pallet.findFirst({ where: { code: palletDetails.code } })) throw { statusCode: 400, message: 'Pallet with this code already exists' } 
     return prismaClient.pallet.create({ data: { ...palletDetails } })
   } else {
     // @ts-expect-error-error
