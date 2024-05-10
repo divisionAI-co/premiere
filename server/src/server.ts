@@ -12,6 +12,10 @@ const app = express()
 app.use(helmet())
 app.use(cors())
 app.use(express.json())
+app.use((req, res, next) => {
+  res.setHeader('Cross-Origin-Resource-Policy', 'same-site');
+  next();
+});
 app.use('/uploads', express.static('uploads'));
 app.get('/', (req: Request, res: Response) => {
   res.json({ status: 'API is running on /api' })

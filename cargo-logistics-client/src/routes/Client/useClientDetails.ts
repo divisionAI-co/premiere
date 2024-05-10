@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import axios from "axios";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { INPUT_TYPES } from "../../enum";
 import { EnqueueSnackbar } from "notistack";
@@ -268,7 +268,8 @@ const useClientDetails = (
             country: editInfo.magazine.country,
           }
         );
-
+        setModifyMagazine(() => ({ newInput: true, status: false }));
+        refetchMagazines();
         return res;
       } catch (error) {
         enqueueSnackbar(
@@ -279,9 +280,6 @@ const useClientDetails = (
             variant: "error",
           }
         );
-      } finally {
-        setModifyMagazine(() => ({ newInput: true, status: false }));
-        refetchMagazines();
       }
     },
   });
@@ -301,7 +299,8 @@ const useClientDetails = (
             country: editInfo.magazine.country,
           }
         );
-
+        setModifyMagazine(() => ({ newInput: true, status: false }));
+        refetchMagazines();
         return res;
       } catch (error) {
         enqueueSnackbar(
@@ -312,9 +311,6 @@ const useClientDetails = (
             variant: "error",
           }
         );
-      } finally {
-        setModifyMagazine(() => ({ newInput: true, status: false }));
-        refetchMagazines();
       }
     },
   });
@@ -360,7 +356,8 @@ const useClientDetails = (
 
         refetchDepartments();
         setModifyDepartment((prev) => ({ ...prev, status: false }));
-
+        setModifyDepartment({ newInput: true, status: false });
+        refetchDepartments();
         return res;
       } catch (error) {
         enqueueSnackbar(
@@ -371,9 +368,6 @@ const useClientDetails = (
             variant: "error",
           }
         );
-      } finally {
-        setModifyDepartment({ newInput: true, status: false });
-        refetchDepartments();
       }
     },
   });
@@ -388,7 +382,8 @@ const useClientDetails = (
             name: editInfo.department.departmentName,
           }
         );
-
+        setModifyDepartment({ newInput: true, status: false });
+        refetchDepartments();
         return res;
       } catch (error) {
         enqueueSnackbar(
@@ -399,9 +394,6 @@ const useClientDetails = (
             variant: "error",
           }
         );
-      } finally {
-        setModifyDepartment({ newInput: true, status: false });
-        refetchDepartments();
       }
     },
   });
@@ -480,7 +472,8 @@ const useClientDetails = (
               : [],
           }
         );
-
+        setModifyUser(() => ({ newInput: true, status: false }));
+        refetchUsers();
         return res?.data;
       } catch (error) {
         enqueueSnackbar(
@@ -491,9 +484,6 @@ const useClientDetails = (
             variant: "error",
           }
         );
-      } finally {
-        setModifyUser(() => ({ newInput: true, status: false }));
-        refetchUsers();
       }
     },
   });
@@ -528,6 +518,7 @@ const useClientDetails = (
       name: "departmentName",
       label: "NOME DIPARTIMENTO",
       type: INPUT_TYPES.INPUT,
+      required: true,
     },
   ];
 
@@ -536,31 +527,37 @@ const useClientDetails = (
       name: "locationName",
       label: "NOME LOCATION",
       type: INPUT_TYPES.INPUT,
+      required: true,
     },
     {
       name: "streetName",
       label: "VIA",
       type: INPUT_TYPES.INPUT,
+      required: true,
     },
     {
       name: "postCode",
       label: "CAP",
       type: INPUT_TYPES.INPUT,
+      required: true,
     },
     {
       name: "locality",
       label: "LOCALITA",
       type: INPUT_TYPES.INPUT,
+      required: true,
     },
     {
       name: "province",
       label: "PROVINCIA",
       type: INPUT_TYPES.INPUT,
+      required: true,
     },
     {
       name: "country",
       label: "NAZIONE",
       type: INPUT_TYPES.INPUT,
+      required: true,
     },
   ];
 
