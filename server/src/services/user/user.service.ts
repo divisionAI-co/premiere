@@ -19,6 +19,10 @@ function findUserById(userId: string) {
   return prismaClient.user.findUnique({ where: { id: userId } })
 }
 
+function findUserByEmail(email: string) {
+  return prismaClient.user.findUnique({ where: { email } })
+}
+
 async function createUser(userData: {
   username: string
   email: string
@@ -50,11 +54,8 @@ async function createUser(userData: {
     isUserActive: false
   }
 
-  if (userData.role === Role.ADMIN || userData.role === Role.COWORKER) {
-    // @ts-expect-error-error
-    delete userCreateData.password
-  }
-
+  if(await findUserByEmail(userData.email)) throw { statusCode: 400, message: 'Email already exists!' }
+  
   if (userData.role === Role.CLIENT) {
     userCreateData.isUserActive = true
   }
@@ -270,6 +271,13 @@ async function modifyUser(
   }
 ) {
   await validateUserDataOnEditing(id, modifiedUser)
+  //Nese modifikon email dhe emaili ekziston nga nje user tjeter atehere kthe error 400 me mesazh 'Email already exists!' 
+  if (modifiedUser.email) {
+    const user = await prismaClient.user.findUnique({ where: { email: modifiedUser.email } })
+    if (user && user.id !== id) {
+      throw { statusCode: 400, message: 'Email already exists!' }
+    }
+  }
   const userUpdateData: {
     username?: string
     email?: string
@@ -312,6 +320,7 @@ async function modifyUser(
 export {
   createUser,
   deleteUserById,
+  findUserByEmail,
   findUserById,
   findAllUsersByPermission,
   findUserByUsername,
