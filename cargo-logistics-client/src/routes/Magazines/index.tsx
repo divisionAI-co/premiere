@@ -6,7 +6,7 @@ import HandleIcon from "../../assets/Handle.svg";
 import QuickActions from "../../components/QuickActions";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
 import useMagazines from "./useMagazines";
-import { useContext } from "react";
+import { createRef, useContext } from "react";
 import { Context } from "../../context";
 import { Tabs } from "../../enum";
 import { enqueueSnackbar } from "notistack";
@@ -23,6 +23,7 @@ export type MagazineType = {
 };
 
 const Magazines = () => {
+  const formRef = createRef<HTMLFormElement>();
   const { setShowConfirmationModal, tabs } = useContext(Context);
 
   const {
@@ -103,6 +104,7 @@ const Magazines = () => {
           {/* New Magazine */}
           {showNewMagazineForm && (
             <div className="my-8">
+              <form action="#" ref={formRef} onSubmit={event => event.preventDefault() }>
               <Input
                 label={"Nome Magazzino"}
                 inputName={"Nome Magazzino"}
@@ -111,19 +113,24 @@ const Magazines = () => {
                 onChange={(e) => {
                   setNewMagazineInfo(e.target.value);
                 }}
+                required
               />
               {/* Buttons */}
               <SaveCancelButtons
                 onCancel={() => {
                   setShowNewMagazineForm(false);
                 }}
-                onSave={addNewMagazine}
+                onSave={() => {
+                  if(formRef.current?.checkValidity()) addNewMagazine();
+                }}
               />
+              </form>
             </div>
           )}
 
           {/* List of magazines */}
           <div className="flex flex-col">
+            {Array.isArray(magazines) && magazines.length === 0 && !showNewMagazineForm && (<p>No magazzini</p>)}
             {Array.isArray(magazines) &&
               list?.map((magazine: MagazineType, ind: number) => {
                 return (
@@ -195,6 +202,7 @@ const Magazines = () => {
                       {showEditMagazine.status &&
                         showEditMagazine.row === ind && (
                           <div className="my-8">
+                            <form action="#" ref={formRef} onSubmit={event => event.preventDefault() }>
                             <Input
                               label={"Nome Magazzino"}
                               inputName={"Edit Magazino"}
@@ -203,6 +211,7 @@ const Magazines = () => {
                               onChange={(e) => {
                                 setEditMagazineInfo(e.target.value);
                               }}
+                              required
                             />
                             {/* Buttons */}
                             <SaveCancelButtons
@@ -211,13 +220,12 @@ const Magazines = () => {
                                 setEditMagazineInfo("");
                               }}
                               onSave={() => {
-                                editMagazine(magazine.id);
-                                setShowEditMagazine((prev) => ({
-                                  ...prev,
-                                  status: false,
-                                }));
+                                if(formRef.current?.checkValidity()){
+                                  editMagazine(magazine.id);
+                                }
                               }}
                             />
+                            </form>
                           </div>
                         )}
                     </div>

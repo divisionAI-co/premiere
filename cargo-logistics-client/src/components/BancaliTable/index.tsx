@@ -60,7 +60,7 @@ export const BancaliTable = ({
                               <img
                                 src={row.flag ? FlagSelected : FlagSmall}
                                 alt=""
-                                className="width-5 h-5"
+                                className="w-5 h-5"
                                 onClick={(event) => {
                                   event.stopPropagation();
                                   onFlagClick(row.id, !row.flag);
@@ -72,7 +72,7 @@ export const BancaliTable = ({
                                   row[it.key]?.[0]?.content || ImagePlaceholder
                                 }
                                 alt="pallet_image"
-                                className="width-5 h-5 border"
+                                className="w-5 h-5 border"
                               />
                             ) : it.key === "note" ? (
                                 <img

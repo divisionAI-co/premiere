@@ -139,7 +139,7 @@ const MagazineDetails = () => {
                                     <img
                                       src={FlagSmall}
                                       alt=""
-                                      className="width-6 h-6"
+                                      className="w-5 h-5"
                                     />
                                   ) : it.key === "images" ? (
                                     <img

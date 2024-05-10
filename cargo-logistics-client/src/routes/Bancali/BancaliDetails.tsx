@@ -130,13 +130,13 @@ const BancaliDetails = () => {
                                                     : FlagSmall
                                                 }
                                                 alt=""
-                                                className="width-6 h-6"
+                                                className="w-5 h-5"
                                               />
                                             ) : it.key === "image" ? (
                                               <img
                                                 src={row[it.key]}
                                                 alt=""
-                                                className="width-6 h-6 border"
+                                                className="w-5 h-5 border"
                                               />
                                             ) : it.key === "note" ? (
                                               <img
@@ -144,7 +144,7 @@ const BancaliDetails = () => {
                                                 alt=""
                                                 width={15}
                                                 height={15}
-                                                className="w-6 h-6 border"
+                                                className="w-5 h-5 border"
                                                 data-tip={row[it.key]}
                                                 title={row[it.key]}
                                               />

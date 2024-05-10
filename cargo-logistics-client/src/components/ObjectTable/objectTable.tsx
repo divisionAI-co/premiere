@@ -105,7 +105,7 @@ export const ObjectTable = ({
                                   alt=""
                                   width={15}
                                   height={15}
-                                  className="w-6 h-6 border"
+                                  className="w-5 h-5 border"
                                   data-tip={row[it.key]}
                                   title={row[it.key]}
                                 />
