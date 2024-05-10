@@ -92,14 +92,17 @@ const bancaliColumns = [
   {
     label: "F",
     key: "isFlagged",
+    direction: 'center'
   },
   {
     label: "Im",
     key: "images",
+    direction: 'center'
   },
   {
     label: "N",
     key: "note",
+    direction: 'center'
   },
   {
     label: "Codice",

@@ -29,7 +29,7 @@ export const BancaliTable = ({
                 return (
                   <th
                     key={`bancali_table_column_name${item.label}`}
-                    className="pr-3 py-2 text-left text-xs font-bold tracking-wider"
+                    className={`pr-3 py-2 text-xs font-bold tracking-wider text-${item?.direction ??'left'}`}
                   >
                     {item?.label}
                   </th>
@@ -60,7 +60,7 @@ export const BancaliTable = ({
                               <img
                                 src={row.flag ? FlagSelected : FlagSmall}
                                 alt=""
-                                className="width-6 h-6"
+                                className="width-5 h-5"
                                 onClick={(event) => {
                                   event.stopPropagation();
                                   onFlagClick(row.id, !row.flag);
@@ -72,22 +72,18 @@ export const BancaliTable = ({
                                   row[it.key]?.[0]?.content || ImagePlaceholder
                                 }
                                 alt="pallet_image"
-                                className="width-6 h-6 border"
+                                className="width-5 h-5 border"
                               />
                             ) : it.key === "note" ? (
-                              row.note ? (
                                 <img
                                   src={noteImg}
                                   alt=""
                                   width={15}
                                   height={15}
-                                  className="w-6 h-6 border"
+                                  className="w-5 h-5 border"
                                   data-tip={row[it.key]}
                                   title={row[it.key]}
                                 />
-                              ) : (
-                                <div></div>
-                              )
                             ) : it.key === "entryDate" ? (
                               <>{row[it.key]}</>
                             ) : it.key === "position" ? (
