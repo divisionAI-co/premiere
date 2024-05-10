@@ -170,13 +170,13 @@ const Bancali = () => {
   };
 
   const getFlaggedBancals = useMemo(() => {
-    if (!pallets) return [];
+    if (!pallets?.length) return [];
   
     return pallets?.filter((item) => item.flag) ?? [];
   }, [pallets]);
 
   const getUnflaggedBancals = useMemo(() => {
-    if (!pallets) return [];
+    if (!pallets || !pallets?.length) return [];
 
     return pallets?.filter((item) => !item.flag) ?? [];
   }, [pallets]);
@@ -347,7 +347,7 @@ const Bancali = () => {
           <div className="basis-2/3">
             {/* MAGAZZINI PREMIERE */}
             <div className="w-full justify-start">
-              <h3 className="flex text-lg page-subtitle mb-4">
+              <h3 className="border-b-2 border-gray text-lg mb-4 flex flex-row  h-[35px]">
                 MAGAZZINI PREMIERE
               </h3>
               <div className="flex flex-row">
@@ -366,7 +366,7 @@ const Bancali = () => {
             </div>
 
             {/* Table */}
-            <div className="mt-10">
+            <div>
               <BancaliTable
                 pallets={getFlaggedBancals}
                 showSelection={isFlaggedClicked && selectedRow >= 0}
@@ -377,6 +377,7 @@ const Bancali = () => {
                   setIsFlaggedClicked(true);
                 }}
                 selectedRow={selectedRow}
+                emptyText={getUnflaggedBancals?.length < 1? '': "Non sono presenti pallet flaggati in questa magazzini."}
                 onFlagClick={(id, flag) => storePalletFlag(id, flag)}
               />
               {showMovePallets && getFlaggedBancals.length > 0 && (
@@ -402,7 +403,7 @@ const Bancali = () => {
                 </div>
               )}
             </div>
-            <div className="mt-10">
+            <div>
               <BancaliTable
                 pallets={getUnflaggedBancals}
                 showSelection={!isFlaggedClicked && selectedRow >= 0}
@@ -412,6 +413,7 @@ const Bancali = () => {
                   setShowEdit(false);
                   setIsFlaggedClicked(false);
                 }}
+                emptyText={getFlaggedBancals?.length > 0? '': 'Non sono presenti pallet in questa magazzini.'}
                 selectedRow={selectedRow}
                 onFlagClick={(id, flag) => storePalletFlag(id, flag)}
               />
@@ -438,9 +440,12 @@ const Bancali = () => {
               !showEdit &&
               selectedRow?.toString() &&
               pallets[selectedRow] && (
-                <div className="flex flex-col justify-end">
-                  <div className="flex flex-row gap-2">
-                    {pallets[selectedRow]?.code}
+              <div className="flex flex-col justify-end">
+                <div className="border-b-2 border-gray mb-4 flex flex-row justify-center items-center h-[35px]">
+                  <h2>{pallets[selectedRow]?.code}</h2>
+
+                  {/* <div className="flex flex-row gap-2">
+                    {pallets[selectedRow]?.code} */}
                     <img
                       src={BarcodeImage}
                       alt="barcode-icon"
