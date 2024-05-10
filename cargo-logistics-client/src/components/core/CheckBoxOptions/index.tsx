@@ -20,7 +20,7 @@ const CheckboxOptions: React.FC<CheckBoxOptionsProps> = ({
   isRow,
 }) => {
   useEffect(() => {
-    if (options?.[0].value === 'all') {
+    if (options?.[0]?.value === 'all') {
       onBoxCheck(options);
     }
   }, []);
