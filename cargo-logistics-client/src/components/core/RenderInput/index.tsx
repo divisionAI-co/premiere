@@ -25,6 +25,7 @@ const renderInput = ({
   pattern,
   disabled,
   inputType,
+  required
 }: {
   fieldName: string;
   value: string | OptionType[];
@@ -47,6 +48,7 @@ const renderInput = ({
   pattern: string;
   disabled?: boolean;
   inputType?: "number" | "text" | "password";
+  required?: boolean;
 }) => {
   switch (fieldType) {
     case FieldTypes.INPUT: {
@@ -59,6 +61,7 @@ const renderInput = ({
           value={value as string}
           onChange={handleInputChange}
           pattern={pattern}
+          required={required}
         />
       );
     }
