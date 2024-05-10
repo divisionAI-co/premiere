@@ -170,10 +170,14 @@ const Bancali = () => {
   };
 
   const getFlaggedBancals = useMemo(() => {
+    if (!pallets) return [];
+  
     return pallets?.filter((item) => item.flag) ?? [];
   }, [pallets]);
 
   const getUnflaggedBancals = useMemo(() => {
+    if (!pallets) return [];
+
     return pallets?.filter((item) => !item.flag) ?? [];
   }, [pallets]);
 
