@@ -68,8 +68,8 @@ const useObjects = (enqueueSnackbar: EnqueueSnackbar) => {
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Something went wrong") +
-            ` | Trying to get objects`,
+          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
+            ` | Tentare di ottenere oggetti`,
           {
             variant: "error",
           }
@@ -88,8 +88,8 @@ const useObjects = (enqueueSnackbar: EnqueueSnackbar) => {
     } catch (error) {
       enqueueSnackbar(
         // @ts-expect-error-error
-        (error?.response?.data || error?.message || "Something went wrong") +
-          ` | Trying to flag object`,
+        (error?.response?.data || error?.message || "Qualcosa è andato storto") +
+          ` | Tentativo di flaggato l'oggetto`,
         {
           variant: "error",
         }

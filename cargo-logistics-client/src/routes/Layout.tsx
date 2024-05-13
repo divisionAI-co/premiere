@@ -53,131 +53,136 @@ const Layout = () => {
     }
   }, [user]);
 
-  return showConfirmationModal?.status ? (
-    <div className="w-full h-screen flex justify-center align-middle items-center">
-      <div className="border-2 border-black rounded-lg justify-center items-center flex flex-col  py-8 px-24">
-        <img
-          src={showConfirmationModal?.type == "error" ? ErrorIcon : DangerIcon}
-          alt="Iconnn"
-          className="max-w-[196px]"
-        />
-        {showConfirmationModal?.text ??
-          "Sicuro di voler cancellare la posizione?"}
-        <SaveCancelButtons
-          onSave={() => {
-            showConfirmationModal.onContinue?.();
-            setShowConfirmationModal?.({
-              status: false,
-              type: "",
-              onContinue: () => {},
-              onCancel: () => {},
-            });
-          }}
-          proceedLabel="OK"
-          isCancelShown={showConfirmationModal?.type !== 'error'}
-          onCancel={() => {
-            showConfirmationModal.onCancel?.();
-            setShowConfirmationModal?.({
-              status: false,
-              type: "",
-              onContinue: () => {},
-              onCancel: () => {},
-            });
-          }}
-        />
-      </div>
-    </div>
-  ) : (
-    <div className="container-holder">
-      <div className="flex flex-row gap-2 w-full">
-        {/* Main page */}
-        <div className="w-full mb-20">
-          <div className="w-full flex justify-center align-middle">
-            <img src={Logo} alt="" style={{ width: 307 }} />
-          </div>
-          {/* Link Bar */}
-          <div className="navigation-container flex flex-row justify-between align-middle items-end w-full items-center">
-            <div className="flex flex-row w-full items-end">
-              {links?.map((link, index) => {
-                return (
-                  <NavLink
-                    to={link.to}
-                    key={link.label}
-                    className={({ isActive }) => {
-                      return `header-navigation px-4 py-2 h-fit text-blue font-bold ${
-                        isActive && "bg-gray-200"
-                      }`;
-                    }}
-                  >
-                    {link.label}
-                  </NavLink>
-                );
-              })}
+  return (
+    <>
+      {
+        showConfirmationModal?.status ? (
+          <div className="absolute w-full h-screen flex justify-center align-middle items-center confirmation-modal">
+            <div className="modal-container border-2 border-black rounded-lg justify-center items-center flex flex-col bg-white py-8 px-24">
+              <img
+                src={showConfirmationModal?.type == "error" ? ErrorIcon : DangerIcon}
+                alt="Iconnn"
+                className="max-w-[196px]"
+              />
+              {showConfirmationModal?.text ??
+                "Sicuro di voler cancellare la posizione?"}
+              <SaveCancelButtons
+                onSave={() => {
+                  showConfirmationModal.onContinue?.();
+                  setShowConfirmationModal?.({
+                    status: false,
+                    type: "",
+                    onContinue: () => {},
+                    onCancel: () => {},
+                  });
+                }}
+                proceedLabel="OK"
+                isCancelShown={showConfirmationModal?.type !== 'error'}
+                onCancel={() => {
+                  showConfirmationModal.onCancel?.();
+                  setShowConfirmationModal?.({
+                    status: false,
+                    type: "",
+                    onContinue: () => {},
+                    onCancel: () => {},
+                  });
+                }}
+              />
             </div>
-            <div className="flex flex-row w-full items-end px-4 justify-end">
-              <div className="w-fit mr-2">Benvenuto {user?.name}</div>
-              <button
-                className="px-8 h-fit border border-blue text-blue rounded-full"
+          </div>
+      ) : null
+      }
+      <div className="container-holder">
+        <div className="flex flex-row gap-2 w-full">
+          {/* Main page */}
+          <div className="w-full mb-20">
+            <div className="w-full flex justify-center align-middle">
+              <img src={Logo} alt="" className="w-[260px] h-auto"/>
+            </div>
+            {/* Link Bar */}
+            <div className="navigation-container flex flex-row justify-between align-middle items-end w-full items-center">
+              <div className="flex flex-row w-full items-end">
+                {links?.map((link, index) => {
+                  return (
+                    <NavLink
+                      to={link.to}
+                      key={link.label}
+                      className={({ isActive }) => {
+                        return `header-navigation px-4 py-2 h-fit text-blue font-bold ${
+                          isActive && "bg-gray-200"
+                        }`;
+                      }}
+                    >
+                      {link.label}
+                    </NavLink>
+                  );
+                })}
+              </div>
+              <div className="flex flex-row w-full items-end px-4 justify-end">
+                <div className="w-fit mr-2">Benvenuto {user?.name}</div>
+                <button
+                  className="px-8 h-fit border border-blue text-blue rounded-full"
+                  onClick={() => {
+                    localStorage.removeItem("access_token");
+                    navigate("/login");
+                  }}
+                >
+                  LOGOUT
+                </button>
+              </div>
+            </div>
+            <Outlet />
+          </div>
+
+          {/* ---------------------------------------------------------------------------------------------- */}
+          {/* Side bar */}
+          <div className="sidebar-navigation min-w-[290px] pl-4">
+            {/* icons */}
+            <div className="icons-container flex flex-row gap-2 border-b-2 border-blue">
+              <div
+                className="cursor-pointer"
                 onClick={() => {
-                  localStorage.removeItem("access_token");
-                  navigate("/login");
+                  setSearchCriteria((prev) => ({
+                    ...prev,
+                    reset: true,
+                  }));
+                  navigate("/search");
                 }}
               >
-                LOGOUT
-              </button>
+                <img src={SearchIcon} alt="" className="width-40" />
+              </div>
+              <div
+                className="cursor-pointer"
+                onClick={() => {
+                  setSearchCriteria({
+                    input: "",
+                    flag: [],
+                    clients: [],
+                    departments: [],
+                    premiere_magazines: [],
+                    clients_magazines: [],
+                    reset: true,
+                  });
+                }}
+              >
+                <img src={CancelIcon} alt="" className="width-40" />
+              </div>
+              <div
+                className="cursor-pointer"
+                onClick={() => {
+                  navigate("/flaggedObjects");
+                }}
+              >
+                <img src={FlagIcon} alt="" className="width-40" />
+              </div>
             </div>
-          </div>
-          <Outlet />
-        </div>
 
-        {/* ---------------------------------------------------------------------------------------------- */}
-        {/* Side bar */}
-        <div className="sidebar-navigation min-w-[290px] pl-4">
-          {/* icons */}
-          <div className="icons-container flex flex-row gap-2 border-b-2 border-blue">
-            <div
-              className="cursor-pointer"
-              onClick={() => {
-                setSearchCriteria((prev) => ({
-                  ...prev,
-                  reset: true,
-                }));
-                navigate("/search");
-              }}
-            >
-              <img src={SearchIcon} alt="" className="width-40" />
-            </div>
-            <div
-              className="cursor-pointer"
-              onClick={() => {
-                setSearchCriteria({
-                  input: "",
-                  flag: [],
-                  clients: [],
-                  departments: [],
-                  premiere_magazines: [],
-                  clients_magazines: [],
-                  reset: true,
-                });
-              }}
-            >
-              <img src={CancelIcon} alt="" className="width-40" />
-            </div>
-            <div
-              className="cursor-pointer"
-              onClick={() => {
-                navigate("/flaggedObjects");
-              }}
-            >
-              <img src={FlagIcon} alt="" className="width-40" />
-            </div>
+            {/* Criterias */}
+            <SearchCriteriaSideBar />
           </div>
-
-          {/* Criterias */}
-          <SearchCriteriaSideBar />
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

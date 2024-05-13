@@ -91,8 +91,8 @@ const useEditBancale = ({
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Something went wrong") +
-            " | Trying to get available positions",
+          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
+            " | Tentare di ottenere posizioni disponibili",
           {
             variant: "error",
           }
@@ -306,7 +306,7 @@ const useEditBancale = ({
               // @ts-expect-error-error
               (error?.response?.data ||
                 error?.message ||
-                "Something went wrong") + " | Trying to add pallet",
+                "Qualcosa è andato storto") + " | Tentativo di aggiungere il bancalo",
               {
                 variant: "error",
               }
@@ -351,7 +351,7 @@ const useEditBancale = ({
               // @ts-expect-error-error
               (error?.response?.data ||
                 error?.message ||
-                "Something went wrong") + " | Trying to edit pallet",
+                "Qualcosa è andato storto") + " | Tentativo di modificare il bancalo",
               {
                 variant: "error",
               }

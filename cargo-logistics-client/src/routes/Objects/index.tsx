@@ -139,7 +139,7 @@ const Objects = () => {
                           {/* Table */}
                           {Array.isArray(item.storageObjects) &&
                           item.storageObjects.length > 0 ? (
-                            <div className="mt-10">
+                            <div className="mt-1">
                               <table className="min-w-full leading-normal">
                                 <thead className="border-b-2 border-gray">
                                   <tr>
@@ -147,7 +147,7 @@ const Objects = () => {
                                       return (
                                         <th
                                           key={`bancali_table_column_name${item.label}`}
-                                          className="pr-3 py-2 text-left text-xs font-bold tracking-wider"
+                                          className="pr-3 py-2 text-left text-xs tracking-wider"
                                         >
                                           {item.label}
                                         </th>

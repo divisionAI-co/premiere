@@ -1,7 +1,8 @@
 import { EnqueueSnackbar } from "notistack";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import axios from "axios";
+import { Context } from "../../context";
 
 export enum ACTION_TYPES {
   ADD = "ADD",
@@ -18,6 +19,7 @@ const useMagazines = (enqueueSnackbar: EnqueueSnackbar) => {
     row: 0,
   });
   const [editMagazineInfo, setEditMagazineInfo] = useState("");
+  const { setShowConfirmationModal } = useContext(Context);
 
   const {
     data: magazines,
@@ -37,7 +39,7 @@ const useMagazines = (enqueueSnackbar: EnqueueSnackbar) => {
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Something went wrong") +
+          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
           ` | Trying to get magazines`,
           {
             variant: "error",
@@ -66,7 +68,7 @@ const useMagazines = (enqueueSnackbar: EnqueueSnackbar) => {
               (error?.response?.data ||
                 // @ts-expect-error-error
                 error?.message ||
-                "Something went wrong") + ` | Trying to add add new magazine`,
+                "Qualcosa è andato storto") + ` | Trying to add add new magazine`,
               {
                 variant: "error",
               }
@@ -91,7 +93,7 @@ const useMagazines = (enqueueSnackbar: EnqueueSnackbar) => {
               (error?.response?.data ||
                 // @ts-expect-error-error
                 error?.message ||
-                "Something went wrong") +
+                "Qualcosa è andato storto") +
               ` | Trying to add edit magazine ${id}`,
               {
                 variant: "error",
@@ -108,17 +110,17 @@ const useMagazines = (enqueueSnackbar: EnqueueSnackbar) => {
             setShowEditingTools(false);
             return true;
           } catch (error) {
-            enqueueSnackbar(
-              // @ts-expect-error-error
-              (error?.response?.data ||
-                // @ts-expect-error-error
-                error?.message ||
-                "Something went wrong") + ` | Trying to delete magazine ${id}`,
-              {
-                variant: "error",
-              }
-            );
-            return error;
+            setShowConfirmationModal?.({
+              status: true,
+              type: "error",
+              text: `Non puoi cancellare il magazzino!`,
+              onContinue: () => {
+                setShowEditMagazine((prev) => ({
+                  ...prev,
+                  status: false,
+                }));
+              },
+            });
           }
         }
       }

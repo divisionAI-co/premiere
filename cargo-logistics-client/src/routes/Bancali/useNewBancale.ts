@@ -69,8 +69,8 @@ const useNewBancale = ({
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Something went wrong") +
-            " | Trying to get available positions",
+          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
+            " | Tentare di ottenere posizioni disponibili",
           {
             variant: "error",
           }
@@ -288,7 +288,7 @@ const useNewBancale = ({
               // @ts-expect-error-error
               (error?.response?.data ||
                 error?.message ||
-                "Something went wrong") + " | Trying to add pallet",
+                "Qualcosa è andato storto") + " | Tentativo di aggiungere bancalo",
               {
                 variant: "error",
               }

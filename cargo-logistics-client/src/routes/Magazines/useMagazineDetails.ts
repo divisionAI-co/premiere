@@ -151,7 +151,7 @@ const useMagazineDetails = (
           (error?.response?.data ||
             // @ts-expect-error-error
             error?.message ||
-            "Something went wrong") + ` | Trying to get current positions`,
+            "Qualcosa è andato storto") + ` | Trying to get current positions`,
           {
             variant: "error",
           }
@@ -204,7 +204,7 @@ const useMagazineDetails = (
               (error?.response?.data ||
                 // @ts-expect-error-error
                 error?.message ||
-                "Something went wrong") + ` | Trying to add position`,
+                "Qualcosa è andato storto") + ` | Trying to add position`,
               {
                 variant: "error",
               }
@@ -250,7 +250,7 @@ const useMagazineDetails = (
               (error?.response?.data ||
                 // @ts-expect-error-error
                 error?.message ||
-                "Something went wrong") + ` | Trying to edit position ${id}`,
+                "Qualcosa è andato storto") + ` | Trying to edit position ${id}`,
               {
                 variant: "error",
               }
@@ -276,7 +276,7 @@ const useMagazineDetails = (
               (error?.response?.data ||
                 // @ts-expect-error-error
                 error?.message ||
-                "Something went wrong") + ` | Trying to delete position ${id}`,
+                "Qualcosa è andato storto") + ` | Trying to delete position ${id}`,
               {
                 variant: "error",
               }

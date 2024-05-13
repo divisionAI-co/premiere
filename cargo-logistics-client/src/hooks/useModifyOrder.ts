@@ -38,7 +38,7 @@ const useModifyOrder = (enqueueSnackbar: EnqueueSnackbar) => {
                 return res
             } catch (error) {
                 enqueueSnackbar(
-                    "Something went wrong" + " | Trying to change order of elements",
+                    "Qualcosa è andato storto" + " | Tentare di cambiare l'ordine degli elementi",
                     {
                         variant: "error",
                     }
@@ -48,12 +48,10 @@ const useModifyOrder = (enqueueSnackbar: EnqueueSnackbar) => {
         }
     })
 
-
     return {
         changeOrder,
         isOrderLoading
     }
-
 }
 
 export default useModifyOrder

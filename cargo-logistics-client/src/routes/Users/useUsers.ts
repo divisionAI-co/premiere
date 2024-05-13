@@ -60,7 +60,7 @@ const useUsers = (enqueueSnackbar: EnqueueSnackbar) => {
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Something went wrong") +
+          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
             " | Trying to fetch clients",
           {
             variant: "error",
@@ -127,7 +127,7 @@ const useUsers = (enqueueSnackbar: EnqueueSnackbar) => {
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Something went wrong") +
+          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
             " | Trying to fetch users",
           {
             variant: "error",
@@ -166,7 +166,7 @@ const useUsers = (enqueueSnackbar: EnqueueSnackbar) => {
               (error?.response?.data ||
                 // @ts-expect-error-error
                 error?.message ||
-                "Something went wrong") + " | Trying to add new user",
+                "Qualcosa è andato storto") + " | Trying to add new user",
               {
                 variant: "error",
               }
@@ -193,7 +193,7 @@ const useUsers = (enqueueSnackbar: EnqueueSnackbar) => {
               (error?.response?.data ||
                 // @ts-expect-error-error
                 error?.message ||
-                "Something went wrong") + ` | Trying to edit user ${id}`,
+                "Qualcosa è andato storto") + ` | Trying to edit user ${id}`,
               {
                 variant: "error",
               }
@@ -213,7 +213,7 @@ const useUsers = (enqueueSnackbar: EnqueueSnackbar) => {
               (error?.response?.data ||
                 // @ts-expect-error-error
                 error?.message ||
-                "Something went wrong") + ` | Trying to delete user ${id}`,
+                "Qualcosa è andato storto") + ` | Trying to delete user ${id}`,
               {
                 variant: "error",
               }

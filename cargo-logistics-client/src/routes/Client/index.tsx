@@ -106,12 +106,12 @@ const Clients = () => {
     if (clientsError?.response?.status == 500) {
       return (
         <div className="w-full flex flex-col items-start justify-start my-8">
-          Something went wrong!
+          Qualcosa è andato storto!
           <button className="cursor-pointer" onClick={() => refetchClients()}>Retry</button>
         </div>
       );
     } else {
-      enqueueSnackbar(clientsError?.message || "Something went wrong!", {
+      enqueueSnackbar(clientsError?.message || "Qualcosa è andato storto!", {
         variant: "error",
       });
     }

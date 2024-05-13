@@ -153,7 +153,7 @@ const useClientDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Something went wrong") +
+          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
             " | Trying to fetch departments",
           {
             variant: "error",
@@ -188,7 +188,7 @@ const useClientDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Something went wrong") +
+          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
             " | Trying to fetch magazines",
           {
             variant: "error",
@@ -242,7 +242,7 @@ const useClientDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Something went wrong") +
+          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
             " | Trying to fetch users",
           {
             variant: "error",
@@ -276,7 +276,7 @@ const useClientDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Something went wrong") +
+          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
             " | Trying to add new magazine",
           {
             variant: "error",
@@ -307,7 +307,7 @@ const useClientDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Something went wrong") +
+          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
             ` | Trying to add edit magazine ${id}`,
           {
             variant: "error",
@@ -329,7 +329,7 @@ const useClientDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Something went wrong") +
+          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
             ` | Trying to add delete magazine ${id}`,
           {
             variant: "error",
@@ -364,7 +364,7 @@ const useClientDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Something went wrong") +
+          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
             ` | Trying to add add new department`,
           {
             variant: "error",
@@ -390,7 +390,7 @@ const useClientDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Something went wrong") +
+          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
             ` | Trying to add edit department ${id}`,
           {
             variant: "error",
@@ -412,7 +412,7 @@ const useClientDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Something went wrong") +
+          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
             ` | Trying to add delete department ${id}`,
           {
             variant: "error",
@@ -448,7 +448,7 @@ const useClientDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Something went wrong") +
+          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
             ` | Trying to add new User`,
           {
             variant: "error",
@@ -480,7 +480,7 @@ const useClientDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Something went wrong") +
+          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
             ` | Trying to add edit magazine ${id}`,
           {
             variant: "error",
@@ -502,7 +502,7 @@ const useClientDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Something went wrong") +
+          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
             ` | Trying to add delete magazine ${id}`,
           {
             variant: "error",

@@ -142,8 +142,8 @@ const Bancali = () => {
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Something went wrong") +
-            " | Trying to get pallets by magazine",
+          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
+            " | Tentare di ottenere pallet di magazine",
           {
             variant: "error",
           }
@@ -160,8 +160,8 @@ const Bancali = () => {
     } catch (error) {
       enqueueSnackbar(
         // @ts-expect-error-error
-        (error?.response?.data || error?.message || "Something went wrong") +
-          ` | Trying to flag object`,
+        (error?.response?.data || error?.message || "Qualcosa è andato storto") +
+          ` | Tentativo di flaggato l'oggetto`,
         {
           variant: "error",
         }
@@ -255,8 +255,8 @@ const Bancali = () => {
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Something went wrong") +
-            ` | Trying to add delete pallet}`,
+          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
+            ` | Tentativo di eliminare il bancalo}`,
           {
             variant: "error",
           }
@@ -286,8 +286,8 @@ const Bancali = () => {
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Something went wrong") +
-            ` | Trying to displace pallets}`,
+          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
+            ` | Tentare di spostare il bancalo}`,
           {
             variant: "error",
           }

@@ -57,8 +57,8 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Something went wrong") +
-            " | Trying to search",
+          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
+            " | Tentativo di ricerca",
           {
             variant: "error",
           }
@@ -79,8 +79,8 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
     } catch (error) {
       enqueueSnackbar(
         // @ts-expect-error-error
-        (error?.response?.data || error?.message || "Something went wrong") +
-          ` | Trying to flag object`,
+        (error?.response?.data || error?.message || "Qualcosa è andato storto") +
+          ` | Tentativo di flaggato l'oggetto`,
         {
           variant: "error",
         }

@@ -92,7 +92,7 @@ const BancaliDetails = () => {
                       {` [${item.eanCode}]`}
                     </h3>
                     {/* Table */}
-                    <div className="mt-10">
+                    <div>
                       {Array.isArray(item.storageObjects) ? (
                         <table className="min-w-full leading-normal">
                           <thead className="border-b-2 border-gray">
@@ -101,7 +101,7 @@ const BancaliDetails = () => {
                                 return (
                                   <th
                                     key={`bancali_table_column_name${item.label}`}
-                                    className="pr-3 py-2 text-left text-xs font-bold tracking-wider"
+                                    className="pr-3 text-left text-xs font-bold tracking-wider"
                                   >
                                     {item.label}
                                   </th>

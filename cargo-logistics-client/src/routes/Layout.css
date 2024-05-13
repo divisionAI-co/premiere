@@ -29,3 +29,12 @@
 .icons-container {
     padding-bottom: 7px;
 }
+
+.confirmation-modal {
+    backdrop-filter: blur(4px);
+    z-index: 9999;
+}
+
+.modal-container {
+    background-color: white !important;
+}

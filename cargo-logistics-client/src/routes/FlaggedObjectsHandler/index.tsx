@@ -37,8 +37,8 @@ const FlaggedObjectsHandler = () => {
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Something went wrong") +
-            " | Trying to search",
+          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
+            " | Tentare di cercare",
           {
             variant: "error",
           }

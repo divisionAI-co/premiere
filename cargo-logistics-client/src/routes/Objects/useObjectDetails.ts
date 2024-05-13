@@ -103,7 +103,7 @@ const useObjectDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Something went wrong") +
+          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
             " | Trying to get objects",
           {
             variant: "error",
@@ -335,7 +335,7 @@ const useObjectDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Something went wrong") +
+          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
             " | Trying to get clients",
           {
             variant: "error",
@@ -373,7 +373,7 @@ const useObjectDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Something went wrong") +
+          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
             ` | Trying to get departments for client ${
               objectInputValues?.[objectFieldNames.company].label
             }`,
@@ -411,7 +411,7 @@ const useObjectDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Something went wrong") +
+          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
             ` | Trying to get magazines`,
           {
             variant: "error",
@@ -445,7 +445,7 @@ const useObjectDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Something went wrong") +
+          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
             ` | Trying to get available pallets for magazine ${
               objectInputValues?.[objectFieldNames.magazine].label
             }`,
@@ -593,7 +593,7 @@ const useObjectDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Something went wrong") +
+          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
             ` | Trying to make request for type`,
           {
             variant: "error",
@@ -617,8 +617,8 @@ const useObjectDetails = (
     } catch (error) {
       enqueueSnackbar(
         // @ts-expect-error-error
-        (error?.response?.data || error?.message || "Something went wrong") +
-          ` | Trying to flag object`,
+        (error?.response?.data || error?.message || "Qualcosa è andato storto") +
+          ` | Tentativo di flaggato l'oggetto`,
         {
           variant: "error",
         }
@@ -779,7 +779,7 @@ const useObjectDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Something went wrong") +
+          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
             ` | Trying to change objects`,
           {
             variant: "error",

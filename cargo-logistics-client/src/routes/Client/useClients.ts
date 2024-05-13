@@ -129,7 +129,7 @@ const useClients = (enqueueSnackbar: EnqueueSnackbar) => {
         } else {
           enqueueSnackbar(
             // @ts-expect-error-error
-            error?.response?.data || error?.message || "Something went wrong",
+            error?.response?.data || error?.message || "Qualcosa è andato storto",
             {
               variant: "error",
             }
