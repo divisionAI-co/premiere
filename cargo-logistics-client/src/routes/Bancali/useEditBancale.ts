@@ -233,7 +233,7 @@ const useEditBancale = ({
       name: fieldNames.mq,
       value: formValues[fieldNames.dimension],
       type: Types.TEXT,
-      // required: true,
+      required: true,
     },
     {
       label: "NOTE",

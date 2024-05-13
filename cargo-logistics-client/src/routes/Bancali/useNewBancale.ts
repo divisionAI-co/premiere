@@ -211,6 +211,7 @@ const useNewBancale = ({
         name: fieldNames.mq,
         value: formValues[fieldNames.mq],
         type: Types.TEXT,
+        required: true,
       },
       {
         label: "NOTE",
