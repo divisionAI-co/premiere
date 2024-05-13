@@ -293,8 +293,11 @@ const SearchResults = ({
                       className="h-[122px] w-[122px] object-contain border border-black"
                     />
                     <div>
-                      <h3>
-                        {item.label}
+                      <h3 className="flex font-bold">
+                        {item?.storageObject?.length
+                              ? `${item?.storageObject?.length} x `
+                              : ""}
+                            {item.name}
                         {` [${item.eanCode}]`}
                       </h3>
                       {/* Table */}

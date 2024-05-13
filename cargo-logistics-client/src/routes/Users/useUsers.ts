@@ -349,7 +349,7 @@ const useUsers = (enqueueSnackbar: EnqueueSnackbar) => {
             users.find((user) => user.id == selectedUserId).name
           }?`,
           onContinue: () => {
-            deleteUser();
+            // deleteUser();
           },
           onCancel: () => {},
         });

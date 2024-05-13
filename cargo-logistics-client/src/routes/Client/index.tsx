@@ -221,14 +221,12 @@ const Clients = () => {
                                   type: "error",
                                   text: `Non puoi cancellare ${client.label}?`,
                                   onContinue: () => {
-                                    deleteClient(client.id.toString());
-                                  },
-                                  onCancel: () => {
                                     setShowEditClient((prev) => ({
                                       ...prev,
                                       status: false,
                                     }));
-                                  },
+                                    // deleteClient(client.id.toString());
+                                  }
                                 });
                               }}
                             />

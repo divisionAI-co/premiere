@@ -73,6 +73,8 @@ const Layout = () => {
               onCancel: () => {},
             });
           }}
+          proceedLabel="OK"
+          isCancelShown={showConfirmationModal?.type !== 'error'}
           onCancel={() => {
             showConfirmationModal.onCancel?.();
             setShowConfirmationModal?.({

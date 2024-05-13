@@ -15,7 +15,7 @@ type ModalType = {
   type: "warning" | "error" | "";
   text?: string;
   onContinue: () => void;
-  onCancel: () => void;
+  onCancel?: () => void;
 };
 
 type SearchCriteriaType = {
