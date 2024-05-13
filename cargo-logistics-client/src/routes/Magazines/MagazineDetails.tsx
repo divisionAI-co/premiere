@@ -101,7 +101,7 @@ const MagazineDetails = () => {
           <div className="basis-3/4">
             <h2 className="text-xl page-subtitle">Posizioni</h2>
             {/* Table */}
-            <div className="mt-10">
+            <div className="mt-5">
               <table className="min-w-full leading-normal">
                 <thead className="border-b-2 border-gray">
                   <tr>

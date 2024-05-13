@@ -302,7 +302,7 @@ const SearchResults = ({
                           {` [${item.eanCode}]`}
                         </h3>
                         {/* Table */}
-                        <div className="mt-10">
+                        <div className="mt-1">
                           <table className="min-w-full leading-normal">
                             <thead className="border-b-2 border-gray">
                               <tr>
