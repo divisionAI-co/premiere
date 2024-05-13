@@ -3,7 +3,7 @@ import Input from "../../components/core/Input";
 import QuickActions from "../../components/QuickActions";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
 import useMagazineDetails from "./useMagazineDetails";
-import { useContext, useMemo } from "react";
+import { createRef, useContext, useMemo } from "react";
 import { Context } from "../../context";
 import { Tabs } from "../../enum";
 import { enqueueSnackbar } from "notistack";
@@ -57,6 +57,7 @@ const MagazineDetails = () => {
   } = useMagazineDetails(enqueueSnackbar, magazziniId);
 
   const location = useLocation();
+  const formRef = createRef<HTMLFormElement>();
   const queryParams = new URLSearchParams(location.search);
   const magazineName = queryParams.get("magazineName");
 
@@ -212,39 +213,39 @@ const MagazineDetails = () => {
 
                 {showInputs ? (
                   <div className="flex flex-col">
-                    {/* Input types */}
-                    {Object.keys(editFields).map((key, ind) => {
-                      return (
-                        <Input
-                          key={`${key}_formFields_1`}
-                          inputName={key}
-                          type="text"
-                          label={key.toUpperCase()}
-                          value={formFields[key]}
-                          onChange={handleEditInputChange}
-                          pattern={
-                            ind == 3
-                              ? ""
-                              : ind == 0
-                              ? "^[A-Za-z0-9]{0,2}$"
-                              : "^[A-Za-z0-9]{0,3}$"
+                    <form action="#" ref={formRef} onSubmit={event => event.preventDefault() }>
+                      {/* Input types */}
+                      {Object.keys(editFields).map((key, ind) => {
+                        return (
+                          <Input
+                            key={`${key}_formFields_1`}
+                            inputName={key}
+                            type="text"
+                            label={key.toUpperCase()}
+                            value={formFields[key]}
+                            onChange={handleEditInputChange}
+                            pattern={
+                              ind == 3
+                                ? ".*"
+                                : ind == 0
+                                ? "^[A-Za-z0-9]{0,2}$"
+                                : "^[A-Za-z0-9]{0,3}$"
+                            }
+                          />
+                        );
+                      })}
+                      <SaveCancelButtons
+                        onCancel={() => {
+                          setShowInputs(false);
+                        }}
+                        onSave={() => {
+                          if(formRef.current?.checkValidity()){
+                            if (selectedRow?.toString() && isModifying) return editPosition(positions[selectedRow!]?.id);
+                            else addNewPosition();
                           }
-                        />
-                      );
-                    })}
-                    <SaveCancelButtons
-                      onCancel={() => {
-                        setShowInputs(false);
-                      }}
-                      onSave={() => {
-                        if (selectedRow?.toString() && isModifying) {
-                          editPosition(positions[selectedRow!]?.id);
-                          return;
-                        } else {
-                          addNewPosition();
-                        }
-                      }}
-                    />
+                        }}
+                      />
+                      </form>
                   </div>
                 ) : (
                   <div>
