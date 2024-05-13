@@ -337,10 +337,9 @@ const Bancali = () => {
       {/* Actions */}
       <QuickActions actions={actionsToShow} />
 
-      {/* Title */}
-      <h1 className="flex page-title text-2xl my-8 ml-4">Bancali</h1>
-
       <div className="ml-xl">
+        {/* Title */}
+        <h1 className="flex page-title text-2xl my-4">Bancali</h1>
         {/* Separate screen */}
         <div className="flex flex-row gap-3 justify-between">
           {/* Left side */}
