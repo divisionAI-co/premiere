@@ -6,6 +6,7 @@ import { MagazineType } from "../Magazines";
 import useEditBancale, { Types } from "./useEditBancale";
 import FilesInput from "../../components/core/FilesInput";
 import DatePickerComponent from "../../components/core/Datepicker";
+import { createRef } from "react";
 
 const EditBancale = ({
   magazines,
@@ -30,7 +31,8 @@ const EditBancale = ({
     onSave,
     enqueueSnackbar,
   });
-
+  const formRef = createRef<HTMLFormElement>();
+  
   return (
     <div className="mb-20">
       <h2 className="border-b-2 justify-center border-gray text-lg mb-4 flex flex-row font-bold h-[35px]">
@@ -44,6 +46,7 @@ const EditBancale = ({
       />
 
       <div className="flex flex-col gap-4 min-w-[300px]">
+      <form action="#" ref={formRef} onSubmit={event => event.preventDefault() }>
         {fields.map((field) => {
           if (field.type === Types.TEXT) {
             return (
@@ -57,6 +60,7 @@ const EditBancale = ({
                   handleInputChange(e);
                 }}
                 pattern={field.pattern}
+                required={field.required}
               />
             );
           } else if (field.type === Types.SELECTION) {
@@ -70,6 +74,7 @@ const EditBancale = ({
                 onOptionSelect={(e) => {
                   handleInputChange(e);
                 }}
+                required={field.required}
               />
             );
           } else if (field.type === Types.DATE) {
@@ -87,7 +92,10 @@ const EditBancale = ({
             );
           }
         })}
-        <SaveCancelButtons onCancel={onCancel} onSave={editPallet} />
+        <SaveCancelButtons onCancel={onCancel} onSave={() => {
+          if (formRef.current?.checkValidity()) editPallet()
+        }} />
+        </form>
       </div>
     </div>
   );

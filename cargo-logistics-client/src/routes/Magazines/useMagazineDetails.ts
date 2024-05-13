@@ -196,7 +196,9 @@ const useMagazineDetails = (
                 }
               );
             }
-
+            refetchPositions();
+            setSelectedRow(undefined);
+            setShowInputs(false);
             return true;
           } catch (error) {
             enqueueSnackbar(
@@ -210,10 +212,6 @@ const useMagazineDetails = (
               }
             );
             return error;
-          } finally {
-            refetchPositions();
-            setSelectedRow(undefined);
-            setShowInputs(false);
           }
         }
         case ACTION_TYPES.EDIT: {
@@ -242,7 +240,8 @@ const useMagazineDetails = (
                 }
               );
             }
-
+            refetchPositions();
+            setShowInputs(false);
             return true;
           } catch (error) {
             enqueueSnackbar(
@@ -256,9 +255,6 @@ const useMagazineDetails = (
               }
             );
             return error;
-          } finally {
-            refetchPositions();
-            setShowInputs(false);
           }
         }
         case ACTION_TYPES.DELETE: {
