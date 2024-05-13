@@ -52,7 +52,7 @@ const Users = () => {
       ? actions
       : actions.filter((it) => !it.isDependentOnRowSelect);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedUserId]);
+  }, [selectedUserId, actions]);
 
   if (isLoadingUsers) {
     return <UsersShimmering />;

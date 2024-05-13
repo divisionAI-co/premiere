@@ -310,7 +310,7 @@ const Bancali = () => {
         : actions.filter((it) => !it.isDependentOnRowSelect)
       : undefined;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedRow]);
+  }, [selectedRow, tabs, actions]);
 
   if (errorMagazines) {
     return (

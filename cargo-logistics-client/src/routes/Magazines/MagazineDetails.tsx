@@ -72,7 +72,7 @@ const MagazineDetails = () => {
         ? actions
         : actions.filter((it) => !it.isDependentOnRowSelect)
       : [actions?.[0]];
-  }, [selectedRow]);
+  }, [selectedRow, tabs, actions]);
 
   if (isLoadingDetails) {
     return <MagazineDetailsShimmering />;
