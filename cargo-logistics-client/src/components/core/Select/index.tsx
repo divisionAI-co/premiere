@@ -10,6 +10,7 @@ interface SelectProps {
     target: { value: { label?: string; value: string }; name: string };
   }) => void;
   disabled?: boolean;
+  required?: boolean;
 }
 
 const Select = ({
@@ -19,6 +20,7 @@ const Select = ({
   selectedOption,
   onOptionSelect,
   disabled,
+  required,
 }: SelectProps) => {
   const [internalOptions, setInternalOptions] = useState<OptionType[]>([]);
 
@@ -44,6 +46,7 @@ const Select = ({
         className="border-2 border-blue px-2 py-1 w-full"
         id="selectField"
         value={selectedOption?.value}
+        required={required}
         onChange={(e) => {
           onOptionSelect({
             target: {

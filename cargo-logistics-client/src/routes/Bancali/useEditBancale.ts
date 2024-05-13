@@ -153,6 +153,7 @@ const useEditBancale = ({
       value: formValues[fieldNames.code],
       type: Types.TEXT,
       pattern: "^[A-Za-z0-9]{0,8}$",
+      required: true,
     },
     {
       label: "DATA CREAZIONE",
@@ -160,12 +161,14 @@ const useEditBancale = ({
       value: formValues[fieldNames.date],
       type: Types.DATE,
       pattern: "^[0-9]{0,2}/?[0-9]{0,2}/?[0-9]{0,4}$",
+      required: true,
     },
     {
       label: "MAGAZZINO",
       name: fieldNames.magazine,
       value: formValues[fieldNames.magazine],
       type: Types.SELECTION,
+      required: true,
       options:
         Array.isArray(magazines) &&
         magazines?.map((el: { label: string; name: string; id: string }) => {
@@ -180,6 +183,7 @@ const useEditBancale = ({
       name: fieldNames.aisle,
       value: formValues[fieldNames.aisle],
       type: Types.SELECTION,
+      required: true,
       options:
         Object.keys(coordinates)?.map((it) => ({ label: it, value: it })) ?? [],
     },
@@ -188,6 +192,7 @@ const useEditBancale = ({
       name: fieldNames.position,
       value: formValues[fieldNames.position],
       type: Types.SELECTION,
+      required: true,
       options: Object.keys(coordinates[formValues.aisle.value] || {})?.map(
         (it) => ({
           label: it,
@@ -200,6 +205,7 @@ const useEditBancale = ({
       name: fieldNames.post,
       value: formValues[fieldNames.post],
       type: Types.SELECTION,
+      required: true,
       options:
         coordinates[formValues.aisle.value]?.[formValues.position.value]?.map(
           (it) => ({ label: it, value: it })
@@ -210,6 +216,7 @@ const useEditBancale = ({
       name: fieldNames.dimension,
       value: formValues[fieldNames.dimension],
       type: Types.SELECTION,
+      required: true,
       options: [
         {
           label: "Standard",
@@ -226,6 +233,7 @@ const useEditBancale = ({
       name: fieldNames.mq,
       value: formValues[fieldNames.dimension],
       type: Types.TEXT,
+      // required: true,
     },
     {
       label: "NOTE",
