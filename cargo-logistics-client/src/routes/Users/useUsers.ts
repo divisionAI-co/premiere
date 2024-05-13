@@ -343,13 +343,13 @@ const useUsers = (enqueueSnackbar: EnqueueSnackbar) => {
       onClick: () => {
         setShowConfirmationModal?.({
           status: true,
-          type: "error",
-          text: `Non puoi cancellare utenti ${
+          type: "warning",
+          text: `Sei sicuro di voler eliminare la utente ${
             // @ts-expect-error-err
             users.find((user) => user.id == selectedUserId).name
           }?`,
           onContinue: () => {
-            // deleteUser();
+            deleteUser();
           },
           onCancel: () => {},
         });

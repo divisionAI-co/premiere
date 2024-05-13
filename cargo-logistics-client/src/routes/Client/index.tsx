@@ -218,14 +218,16 @@ const Clients = () => {
                               onClick={() => {
                                 setShowConfirmationModal?.({
                                   status: true,
-                                  type: "error",
-                                  text: `Non puoi cancellare ${client.label}?`,
+                                  type: "warning",
+                                  text: `Sei sicuro di voler eliminare la cliente ${client.label}?`,
                                   onContinue: () => {
+                                    deleteClient(client.id.toString());
+                                  },
+                                  onCancel: () => {
                                     setShowEditClient((prev) => ({
                                       ...prev,
                                       status: false,
                                     }));
-                                    // deleteClient(client.id.toString());
                                   }
                                 });
                               }}

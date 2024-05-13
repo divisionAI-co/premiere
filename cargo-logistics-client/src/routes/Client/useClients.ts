@@ -1,8 +1,9 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import axios from "axios";
-import { useState } from "react";
+import { useState, useContext } from "react";
 import { ACTION_TYPES } from "../Magazines/useMagazines";
 import { EnqueueSnackbar } from "notistack";
+import { Context } from "../../context";
 
 const useClients = (enqueueSnackbar: EnqueueSnackbar) => {
   const actions = [
@@ -20,6 +21,7 @@ const useClients = (enqueueSnackbar: EnqueueSnackbar) => {
     },
   ];
 
+  const { setShowConfirmationModal } = useContext(Context);
   const [showNewClientInputs, setShowNewClientInputs] = useState(false);
   const [newClientInfo, setNewClientInfo] = useState({
     label: "",
@@ -112,13 +114,27 @@ const useClients = (enqueueSnackbar: EnqueueSnackbar) => {
           }
         }
       } catch (error: unknown) {
-        enqueueSnackbar(
-          // @ts-expect-error-error
-          error?.response?.data || error?.message || "Something went wrong",
-          {
-            variant: "error",
-          }
-        );
+        if (type === ACTION_TYPES.DELETE) {
+          setShowConfirmationModal?.({
+            status: true,
+            type: "error",
+            text: `Non è possibile eliminare il cliente`,
+              onContinue: () => {
+                setShowEditClient((prev) => ({
+                  ...prev,
+                  status: false,
+                }));
+              },
+          })
+        } else {
+          enqueueSnackbar(
+            // @ts-expect-error-error
+            error?.response?.data || error?.message || "Something went wrong",
+            {
+              variant: "error",
+            }
+          );
+        }
       }
     },
   });
