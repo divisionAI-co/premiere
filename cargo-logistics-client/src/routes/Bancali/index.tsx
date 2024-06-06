@@ -475,37 +475,37 @@ const Bancali = () => {
                   )}
                   <FilesViewer files={getObjectArray[selectedRow]?.images} />
                   <div className="flex flex-row text-start">
-                    <div className="basis-1/2 text-bold">Data:</div>
+                    <div className="basis-1/2 font-bold">Data:</div>
                     <div className="basis-1/2">
                       {getObjectArray[selectedRow]?.date}
                     </div>
                   </div>
                   <div className="flex flex-row text-start">
-                    <div className="basis-1/2 text-bold">Maggazzino:</div>
+                    <div className="basis-1/2 font-bold">Maggazzino:</div>
                     <div className="basis-1/2">
                       {getObjectArray[selectedRow]?.warehouseName}
                     </div>
                   </div>
                   <div className="flex flex-row text-start">
-                    <div className="basis-1/2 text-bold">Corsia:</div>
+                    <div className="basis-1/2 font-bold">Corsia:</div>
                     <div className="basis-1/2">
                       {getObjectArray[selectedRow]?.aisle}
                     </div>
                   </div>
                   <div className="flex flex-row text-start">
-                    <div className="basis-1/2 text-bold">Campata:</div>
+                    <div className="basis-1/2 font-bold">Campata:</div>
                     <div className="basis-1/2">
                       {getObjectArray[selectedRow]?.position}
                     </div>
                   </div>
                   <div className="flex flex-row text-start">
-                    <div className="basis-1/2 text-bold">Posto:</div>
+                    <div className="basis-1/2 font-bold">Posto:</div>
                     <div className="basis-1/2">
                       {getObjectArray[selectedRow]?.post}
                     </div>
                   </div>
                   <div className="flex flex-row text-start">
-                    <div className="basis-1/2 text-bold">Dimensione:</div>
+                    <div className="basis-1/2 font-bold">Dimensione:</div>
                     <div className="basis-1/2">
                       {getObjectArray[selectedRow]?.dimension == 2
                         ? "Standard"
@@ -513,14 +513,14 @@ const Bancali = () => {
                     </div>
                   </div>
                   <div className="flex flex-row text-start">
-                    <div className="basis-1/2 text-bold">Mq:</div>
+                    <div className="basis-1/2 font-bold">Mq:</div>
                     <div className="basis-1/2">
                       {getObjectArray[selectedRow]?.dimension}
                     </div>
                   </div>
                   {getObjectArray[selectedRow]?.note && (
                     <div className="flex flex-row text-start">
-                      <div className="basis-1/2 text-bold">Nota:</div>
+                      <div className="basis-1/2 font-bold">Nota:</div>
                       <div className="basis-1/2">
                         {getObjectArray[selectedRow]?.note}
                       </div>
