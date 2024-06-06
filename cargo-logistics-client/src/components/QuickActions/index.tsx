@@ -29,7 +29,7 @@ const QuickActions: React.FC<QuickActionsProps> = ({ actions, hasBorderBottom = 
                     action?.onClick();
                   }}
                   className={`${
-                    clickedActionInd === ind ? "text-gray-500" : "text-blue"
+                    clickedActionInd === ind ? "text-red-500 font-bold" : "text-blue"
                   } cursor-pointer flex items-center`}
                 >
                   {action?.label}
