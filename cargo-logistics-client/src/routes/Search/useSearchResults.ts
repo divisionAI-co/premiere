@@ -23,13 +23,13 @@ const useSearchResults = () => {
 
     // Add column headers
     const header = [
-      "Quantity",
-      "ID",
-      "Instance",
-      "Description",
-      "Warehouse",
-      "Position",
-      "Pallet",
+      "Quantità",
+      "ID Oggetto",
+      "ID Istanza",
+      "Descrizione",
+      "Magazzino",
+      "Posizione",
+      "Bancale",
     ];
 
     // Create a new workbook
