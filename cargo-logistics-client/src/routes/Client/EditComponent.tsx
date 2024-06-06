@@ -83,59 +83,58 @@ const EditComponent = ({
   return (
     <div>
       <h2 className="text-xl page-subtitle mb-4">{label}</h2>
-      <div className="flex flex-col mx-xl">
+      <div>
         {list.length > 0 ? (
           list.map((item, ind) => {
             return (
               <div
                 key={`edit_component_${ind}`}
-                className="w-fit"
                 draggable
                 onDragStart={(e) => handleDragStart(e, ind)}
               >
                 <BulletListItem>
-                  <div className="flex flex-row">
-                    {showModify.status && !showModify.newInput && (
-                      <div className="flex flex-row gap-2 mr-2">
-                        <img
-                          draggable={false}
-                          onDragOver={handleDragOver}
-                          onDrop={handleDrop}
-                          data-index={ind}
-                          src={HandleIcon}
-                          alt="Handle Icon"
-                          className="w-[21px] cursor-pointer"
-                        />
-                        <img
-                          src={EditIcon}
-                          alt="Edit Icon"
-                          className="w-[21px] cursor-pointer"
-                          onClick={() => {
-                            inputs.forEach((element) => {
-                              setEditInfo((prev) => ({
-                                ...prev,
-                                [element.name]: item[element.name],
-                              }));
-                            });
+                  <div className="flex items-center">
+                    <div className="">
+                      {showModify.status && !showModify.newInput && (
+                        <div className="flex gap-2">
+                          <img
+                            draggable={false}
+                            onDragOver={handleDragOver}
+                            onDrop={handleDrop}
+                            data-index={ind}
+                            src={HandleIcon}
+                            alt="Handle Icon"
+                            className="w-[21px] cursor-pointer"
+                          />
+                          <img
+                            src={EditIcon}
+                            alt="Edit Icon"
+                            className="w-[21px] cursor-pointer"
+                            onClick={() => {
+                              inputs.forEach((element) => {
+                                setEditInfo((prev) => ({
+                                  ...prev,
+                                  [element.name]: item[element.name],
+                                }));
+                              });
 
-                            setShowEditRow({ status: true, row: ind });
-                          }}
-                        />
-                        <img
-                          src={MinusIcon}
-                          alt="Minus Icon"
-                          className="w-[21px] cursor-pointer"
-                          onClick={() => {
-                            onDelete(item.id);
-                          }}
-                        />
-                      </div>
-                    )}
-
-                    <div className="flex flex-col items-start">
+                              setShowEditRow({ status: true, row: ind });
+                            }}
+                          />
+                          <img
+                            src={MinusIcon}
+                            alt="Minus Icon"
+                            className="w-[21px] cursor-pointer"
+                            onClick={() => {
+                              onDelete(item.id);
+                            }}
+                          />
+                        </div>
+                      )}
+                    </div>
+                    <div className="pl-2">
                       <p>{item[inputs[0]?.name]}</p>
                       <p>
-                        {" "}
                         {item?.departments
                           ?.map((item) => item.label)
                           .join(", ")}
@@ -143,36 +142,42 @@ const EditComponent = ({
                     </div>
                   </div>
                 </BulletListItem>
+
                 {showEditRow.status && showEditRow.row === ind && (
                   <div className="flex flex-col my-4">
-                    <form action="#" ref={formRef} onSubmit={event => event.preventDefault() }>
-                    {inputs?.map((input) => {
-                      return renderInput({
-                        fieldName: input.name,
-                        value: editInfo[input.name],
-                        label: input.label,
-                        fieldType: input.type,
-                        handleInputChange: (e) => {
-                          setEditInfo((prev) => ({
-                            ...prev,
-                            [input.name]: e.target.value,
-                          }));
-                        },
-                        options: input.options,
-                        isInputRadio: false,
-                        pattern: input?.pattern,
-                        inputType: input?.inputType,
-                        required: input?.required,
-                      });
-                    })}
+                    <form
+                      action="#"
+                      ref={formRef}
+                      onSubmit={(event) => event.preventDefault()}
+                    >
+                      {inputs?.map((input) => {
+                        return renderInput({
+                          fieldName: input.name,
+                          value: editInfo[input.name],
+                          label: input.label,
+                          fieldType: input.type,
+                          handleInputChange: (e) => {
+                            setEditInfo((prev) => ({
+                              ...prev,
+                              [input.name]: e.target.value,
+                            }));
+                          },
+                          options: input.options,
+                          isInputRadio: false,
+                          pattern: input?.pattern,
+                          inputType: input?.inputType,
+                          required: input?.required,
+                        });
+                      })}
 
-                    {/* Buttons */}
-                    <SaveCancelButtons
-                      onCancel={onCancel}
-                      onSave={() => {
-                        if(formRef.current?.checkValidity()) onEditSave(item.id);
-                      }}
-                    />
+                      {/* Buttons */}
+                      <SaveCancelButtons
+                        onCancel={onCancel}
+                        onSave={() => {
+                          if (formRef.current?.checkValidity())
+                            onEditSave(item.id);
+                        }}
+                      />
                     </form>
                   </div>
                 )}
@@ -185,34 +190,38 @@ const EditComponent = ({
       </div>
       {showModify?.status && showModify?.newInput && (
         <div className="my-8">
-          <form action="#" ref={formRef} onSubmit={event => event.preventDefault() }>
-          {inputs?.map((input) => {
-            return renderInput({
-              fieldName: input.name,
-              value: editInfo[input.name],
-              label: input.label,
-              fieldType: input.type,
-              handleInputChange: (e) => {
-                setEditInfo((prev) => ({
-                  ...prev,
-                  [input.name]: e.target.value,
-                }));
-              },
-              options: input.options,
-              isInputRadio: false,
-              pattern: input?.pattern,
-              inputType: input?.inputType,
-              required: input?.required,
-            });
-          })}
+          <form
+            action="#"
+            ref={formRef}
+            onSubmit={(event) => event.preventDefault()}
+          >
+            {inputs?.map((input) => {
+              return renderInput({
+                fieldName: input.name,
+                value: editInfo[input.name],
+                label: input.label,
+                fieldType: input.type,
+                handleInputChange: (e) => {
+                  setEditInfo((prev) => ({
+                    ...prev,
+                    [input.name]: e.target.value,
+                  }));
+                },
+                options: input.options,
+                isInputRadio: false,
+                pattern: input?.pattern,
+                inputType: input?.inputType,
+                required: input?.required,
+              });
+            })}
 
-          {/* Buttons */}
-          <SaveCancelButtons
-            onCancel={onCancel}
-            onSave={() => {
-             if(formRef.current?.checkValidity()) onSave?.();
-            }}
-          />
+            {/* Buttons */}
+            <SaveCancelButtons
+              onCancel={onCancel}
+              onSave={() => {
+                if (formRef.current?.checkValidity()) onSave?.();
+              }}
+            />
           </form>
         </div>
       )}

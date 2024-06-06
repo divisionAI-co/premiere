@@ -121,8 +121,7 @@ const ObjectDetails = () => {
           <div className="basis-2/3">
             <div className="border-b-2 border-gray mb-4 flex flex-row justify-center items-center h-[35px]">
               <h2>TIPO</h2>
-              {
-                !showTypeInputs && 
+              {!showTypeInputs && (
                 <img
                   src={BarcodeImage}
                   alt="barcode-icon"
@@ -134,7 +133,7 @@ const ObjectDetails = () => {
                     }));
                   }}
                 />
-              }
+              )}
             </div>
             <div className="flex items-start text-start">
               {showBarCode.typeBarcode && (
@@ -193,37 +192,23 @@ const ObjectDetails = () => {
                   </>
                 ) : (
                   <div className="ml-4">
-                    <div className="flex items-start">
-                      <div className="basis-1/4 flex justify-start font-bold">
-                        ID:
-                      </div>
-                      <div className="basis-3/4 flex justify-start">
-                        {typeDetails?.eanCode}
-                      </div>
+                    <div className="flex gap-24">
+                      <p className="font-bold">ID:</p>
+                      {typeDetails?.eanCode}
                     </div>
-                    <div className="flex items-start">
-                      <div className="basis-1/4 flex justify-start font-bold">
-                        Dimensions:
-                      </div>
-                      <div className="basis-3/4 flex justify-start">
-                        {typeDetails?.dimensions}
-                      </div>
+                    <div className="flex gap-6">
+                      <p className="font-bold">Dimensions:</p>
+                      {typeDetails?.dimensions}
                     </div>
-                    <div className="flex items-start">
-                      <div className="basis-1/4 flex justify-start font-bold">
-                        Desrizione:
-                      </div>
-                      <div className="basis-3/4 flex justify-start">
-                        {typeDetails?.description}
-                      </div>
+                    <div className="flex gap-8">
+                      <p className="font-bold">Desrizione:</p>
+                      {typeDetails?.description}
                     </div>
-                    <div className="flex items-start">
-                      <div className="basis-1/4 flex justify-start font-bold">
-                        Tipo:
-                      </div>
-                      <div className="basis-3/4 flex justify-start">
+                    <div className="flex gap-16">
+                      <p className="font-bold">Tipo:</p>
+                      <p className="pl-3">
                         {typeDetails?.quantityType?.[0]?.label}
-                      </div>
+                      </p>
                     </div>
                   </div>
                 )}
@@ -244,8 +229,7 @@ const ObjectDetails = () => {
           <div className="basis-1/3">
             <div className="border-b-2 border-gray mb-4 flex flex-row justify-center items-center h-[35px]">
               <h2>ISTANZA</h2>
-              {
-                selectedObject?.pallet?.code ?
+              {selectedObject?.pallet?.code ? (
                 <img
                   src={BarcodeImage}
                   alt="barcode-icon"
@@ -256,8 +240,8 @@ const ObjectDetails = () => {
                       objectBarcode: true,
                     }));
                   }}
-                /> : null
-              }
+                />
+              ) : null}
               {showBarCode.objectBarcode &&
                 typeDetails?.storageObjects?.[selectedObject.index]?.id && (
                   <div
@@ -280,33 +264,37 @@ const ObjectDetails = () => {
             <div>
               {showSeparate && selectedObject.quantity > 1 && (
                 <div className="mb-8">
-                  <form action="#" ref={formRef} onSubmit={event => event.preventDefault() }>
-                      {separateFields?.map((field) => {
-                        return renderInput({
-                          fieldName: field.fieldName,
-                          value: objectInputValues[field.fieldName],
-                          label: field.label,
-                          fieldType: field.fieldType,
-                          options: field.options,
-                          handleInputChange: (e, key) => {
-                            handleInputChange(e, key, true);
-                          },
-                          isInputRadio: field.isInputRadio,
-                          required: field.required,
-                          pattern: field.pattern,
-                        });
-                      })}
-                      <SaveCancelButtons
-                        onCancel={() => {
-                          setShowTypeInputs(false);
-                          setTypeInputValues({});
-                          setIsModifyingType(false);
-                          setShowSeparate(false);
-                        }}
-                        onSave={() => {
-                          if(formRef.current?.checkValidity()) separateObject()
-                        }}
-                      />
+                  <form
+                    action="#"
+                    ref={formRef}
+                    onSubmit={(event) => event.preventDefault()}
+                  >
+                    {separateFields?.map((field) => {
+                      return renderInput({
+                        fieldName: field.fieldName,
+                        value: objectInputValues[field.fieldName],
+                        label: field.label,
+                        fieldType: field.fieldType,
+                        options: field.options,
+                        handleInputChange: (e, key) => {
+                          handleInputChange(e, key, true);
+                        },
+                        isInputRadio: field.isInputRadio,
+                        required: field.required,
+                        pattern: field.pattern,
+                      });
+                    })}
+                    <SaveCancelButtons
+                      onCancel={() => {
+                        setShowTypeInputs(false);
+                        setTypeInputValues({});
+                        setIsModifyingType(false);
+                        setShowSeparate(false);
+                      }}
+                      onSave={() => {
+                        if (formRef.current?.checkValidity()) separateObject();
+                      }}
+                    />
                   </form>
                 </div>
               )}
@@ -356,107 +344,144 @@ const ObjectDetails = () => {
                   />
                 </>
               ) : (
-                <div className="text-start">
-                  {Object.keys(
-                    typeDetails?.storageObjects?.[selectedObject.index] || {}
-                  ).map((item) => {
-                    if (item == "id") {
-                      return (
-                        <div className="flex items-start">
-                          <div className="basis-1/2 flex justify-start font-bold">
-                            {item.toUpperCase()} :
-                          </div>
-                          <div className="basis-1/2 flex justify-start">
-                            {
-                              typeDetails?.storageObjects[selectedObject.index][
-                                "name"
-                              ]
-                            }
-                          </div>
-                        </div>
-                      );
-                    }
-                    if (item == "name") return;
-                    if (item == "images" || item == "file") return;
-                    if (item == "pallet") {
-                      return (
-                        <div className="flex items-start">
-                          <div className="basis-1/2 flex justify-start font-bold">
-                            {"Code".toUpperCase()} :
-                          </div>
-                          <div className="basis-1/2 flex justify-start">
-                            {
-                              typeDetails?.storageObjects[selectedObject.index][
-                                item
-                              ].code
-                            }
-                          </div>
-                        </div>
-                      );
-                    }
-                    if (item == "department") return;
-                    if (item == "flag") return;
-                    if (item == "company") {
-                      return (
-                        <div className="flex items-start">
-                          <div className="basis-1/2 flex justify-start font-bold">
-                            {item.toUpperCase()} :
-                          </div>
-                          <div className="basis-1/2 flex justify-start">
-                            {
-                              typeDetails?.storageObjects[selectedObject.index]
-                                ?.department?.clientCompany?.name
-                            }
-                          </div>
-                        </div>
-                      );
-                    }
-                    if (item == "updatedAt") {
-                      return (
-                        <div className="flex items-start">
-                          <div className="basis-1/2 flex justify-start font-bold">
-                            {"UPDATED AT"} :
-                          </div>
-                          <div className="basis-1/2 flex justify-start">
-                            {
-                              typeDetails?.storageObjects[selectedObject.index]
-                                ?.updatedAt
-                            }
-                          </div>
-                        </div>
-                      );
-                    }
-                    if (item == "entryDate") {
-                      return (
-                        <div className="flex items-start">
-                          <div className="basis-1/2 flex justify-start font-bold">
-                            {"ENTRY DATE"} :
-                          </div>
-                          <div className="basis-1/2 flex justify-start">
-                            {
-                              typeDetails?.storageObjects[selectedObject.index]
-                                ?.entryDate
-                            }
-                          </div>
-                        </div>
-                      );
-                    }
-                    return (
+                <>
+                  {typeDetails?.storageObjects[selectedObject.index]?.name ? (
+                    <div className="text-start">
                       <div className="flex items-start">
-                        <div className="basis-1/2 flex justify-start font-bold">
-                          {item.toUpperCase()} :
+                        <div className="basis-1/2 flex justify-start font-bold uppercase">
+                          {"ID"} :
                         </div>
                         <div className="basis-1/2 flex justify-start">
                           {
-                            typeDetails?.storageObjects[selectedObject.index][
-                              item
-                            ]
+                            typeDetails?.storageObjects[selectedObject.index]
+                              ?.name
                           }
                         </div>
                       </div>
-                    );
-                  })}
-                </div>
+                      <div className="flex items-start">
+                        <div className="basis-1/2 flex justify-start font-bold uppercase">
+                          {"Note"} :
+                        </div>
+                        <div className="basis-1/2 flex justify-start">
+                          {
+                            typeDetails?.storageObjects[selectedObject.index]
+                              ?.note
+                          }
+                        </div>
+                      </div>
+                      <div className="flex items-start">
+                        <div className="basis-1/2 flex justify-start font-bold uppercase">
+                          {"Descrizione"} :
+                        </div>
+                        <div className="basis-1/2 flex justify-start">
+                          {
+                            typeDetails?.storageObjects[selectedObject.index]
+                              ?.description
+                          }
+                        </div>
+                      </div>
+                      <div className="flex items-start">
+                        <div className="basis-1/2 flex justify-start font-bold uppercase">
+                          {"Ditta"} :
+                        </div>
+                        <div className="basis-1/2 flex justify-start">
+                          {
+                            typeDetails?.storageObjects[selectedObject.index]
+                              ?.department?.clientCompany?.name
+                          }
+                        </div>
+                      </div>
+                      <div className="flex items-start">
+                        <div className="basis-1/2 flex justify-start font-bold uppercase">
+                          {"Quantità"} :
+                        </div>
+                        <div className="basis-1/2 flex justify-start">
+                          {
+                            typeDetails?.storageObjects[selectedObject.index]
+                              ?.quantity
+                          }
+                        </div>
+                      </div>
+                      <div className="flex items-start">
+                        <div className="basis-1/2 flex justify-start font-bold uppercase">
+                          {"Stato"} :
+                        </div>
+                        <div className="basis-1/2 flex justify-start">
+                          {
+                            typeDetails?.storageObjects[selectedObject.index]
+                              ?.state
+                          }
+                        </div>
+                      </div>
+                      <div className="flex items-start">
+                        <div className="basis-1/2 flex justify-start font-bold uppercase">
+                          {"Data ingresso"} :
+                        </div>
+                        <div className="basis-1/2 flex justify-start">
+                          {
+                            typeDetails?.storageObjects[selectedObject.index]
+                              ?.entryDate
+                          }
+                        </div>
+                      </div>
+                      <div className="flex items-start">
+                        <div className="basis-1/2 flex justify-start font-bold uppercase">
+                          {"Origine"} :
+                        </div>
+                        <div className="basis-1/2 flex justify-start">
+                          {
+                            typeDetails?.storageObjects[selectedObject.index]
+                              ?.origin
+                          }
+                        </div>
+                      </div>
+                      <div className="flex items-start">
+                        <div className="basis-1/2 flex justify-start font-bold uppercase">
+                          {"Ultimo aggiornamento"} :
+                        </div>
+                        <div className="basis-1/2 flex justify-start">
+                          {
+                            typeDetails?.storageObjects[selectedObject.index]
+                              ?.updatedAt
+                          }
+                        </div>
+                      </div>
+                      <div className="flex items-start">
+                        <div className="basis-1/2 flex justify-start font-bold uppercase">
+                          {"Bancale"} :
+                        </div>
+                        <div className="basis-1/2 flex justify-start">
+                          {
+                            typeDetails?.storageObjects[selectedObject.index]
+                              ?.pallet?.code
+                          }
+                        </div>
+                      </div>
+                      <div className="flex items-start">
+                        <div className="basis-1/2 flex justify-start font-bold uppercase">
+                          {"Magazzino"} :
+                        </div>
+                        <div className="basis-1/2 flex justify-start">
+                          {
+                            typeDetails?.storageObjects[selectedObject.index]
+                              ?.magazine
+                          }
+                        </div>
+                      </div>
+                      <div className="flex items-start">
+                        <div className="basis-1/2 flex justify-start font-bold uppercase">
+                          {"Posizione"} :
+                        </div>
+                        <div className="basis-1/2 flex justify-start">
+                          {
+                            typeDetails?.storageObjects[selectedObject.index]
+                              ?.position
+                          }
+                        </div>
+                      </div>
+                    </div>
+                  ) : null}
+                </>
               )}
             </div>
           </div>

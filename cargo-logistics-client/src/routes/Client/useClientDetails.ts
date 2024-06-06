@@ -37,7 +37,7 @@ const useClientDetails = (
       },
     },
     {
-      label: "Nuovo Magazzino",
+      label: "Nuova Destinazione",
       onClick: () => {
         setModifyMagazine({
           status: true,
@@ -46,7 +46,7 @@ const useClientDetails = (
       },
     },
     {
-      label: "Modifica Magazzini",
+      label: "Modifica Destinazioni",
       onClick: () => {
         setModifyMagazine({
           status: true,
@@ -94,6 +94,7 @@ const useClientDetails = (
     },
     magazine: {
       locationName: "",
+      streetName: "",
       postCode: "",
       locality: "",
       province: "",
@@ -263,7 +264,7 @@ const useClientDetails = (
           {
             name: editInfo.magazine.locationName,
             clientCompanyId: clientId,
-            streetName: editInfo.magazine.locationName,
+            streetName: editInfo.magazine.streetName,
             postCode: editInfo.magazine.postCode,
             locality: editInfo.magazine.locality,
             province: editInfo.magazine.province,
@@ -294,7 +295,7 @@ const useClientDetails = (
           `${process.env.REACT_URI}/api/warehouses/${id}`,
           {
             name: editInfo.magazine.locationName,
-            streetName: editInfo.magazine.locationName,
+            streetName: editInfo.magazine.streetName,
             postCode: editInfo.magazine.postCode,
             locality: editInfo.magazine.locality,
             province: editInfo.magazine.province,
@@ -535,31 +536,31 @@ const useClientDetails = (
       name: "streetName",
       label: "VIA",
       type: INPUT_TYPES.INPUT,
-      required: true,
+      required: false,
     },
     {
       name: "postCode",
       label: "CAP",
       type: INPUT_TYPES.INPUT,
-      required: true,
+      required: false,
     },
     {
       name: "locality",
-      label: "LOCALITA",
+      label: "LOCALITA'",
       type: INPUT_TYPES.INPUT,
-      required: true,
+      required: false,
     },
     {
       name: "province",
       label: "PROVINCIA",
       type: INPUT_TYPES.INPUT,
-      required: true,
+      required: false,
     },
     {
       name: "country",
       label: "NAZIONE",
       type: INPUT_TYPES.INPUT,
-      required: true,
+      required: false,
     },
   ];
 

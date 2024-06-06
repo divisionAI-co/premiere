@@ -136,7 +136,7 @@ const ClientDetails = () => {
                 onEditSave={editDepartment}
                 onDelete={deleteDepartment}
                 orderEntity={OrderEntities.DEPARTMENT}
-                noItemsMessage={"There is no departments yet for this client"}
+                noItemsMessage={"Non esistono Dipartimenti per questo cliente"}
               />
             )}
           </div>
@@ -149,7 +149,7 @@ const ClientDetails = () => {
               </div>
             ) : (
               <EditComponent
-                label={"LOCATION CLIENTE"}
+                label={"DESTINAZIONI"}
                 items={magazines}
                 showModify={modifyMagazine}
                 inputs={magazineInputs}
@@ -165,7 +165,7 @@ const ClientDetails = () => {
                 onEditSave={editMagazine}
                 onDelete={deleteMagazine}
                 orderEntity={OrderEntities.MAGAZINE}
-                noItemsMessage={"There is no magazines yet for this client"}
+                noItemsMessage={"Non esistono Destinazioni per questo cliente"}
               />
             )}
           </div>
@@ -200,7 +200,7 @@ const ClientDetails = () => {
                 onEditSave={editUser}
                 onDelete={deleteUser}
                 orderEntity={OrderEntities.USER}
-                noItemsMessage={"There is no users yet for this client"}
+                noItemsMessage={"Non esistono Utenti per questo cliente"}
               />
             )}
           </div>
