@@ -885,6 +885,7 @@ const useObjectDetails = (
     quantity: "quantity",
     company: "company",
     department: "department",
+    cdc: "cdc",
     origin: "origin",
     entryDate: "entryDate",
     magazine: "magazine",
@@ -976,6 +977,11 @@ const useObjectDetails = (
       fieldType: FieldTypes.SELECTION,
       options: departments || [],
       dependsOn: objectFieldNames.company,
+    },
+    {
+      fieldName: objectFieldNames.cdc,
+      label: "CDC",
+      fieldType: FieldTypes.INPUT,
     },
     {
       fieldName: objectFieldNames.origin,
