@@ -83,7 +83,7 @@ const CheckboxOptions: React.FC<CheckBoxOptionsProps> = ({
   };
 
   return (
-    <div className={`${isRow ? "w-full" : "w-full flex flex-col items-start"}`}>
+    <div className={`${isRow ? "w-full" : "w-full flex flex-col items-start mt-2"}`}>
       <h2 className="font-semibold flex">{label}</h2>
       <div
         className={`${

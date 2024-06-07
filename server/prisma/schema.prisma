@@ -137,6 +137,7 @@ model StorageObject {
   description         String?
   company             String?
   quantity            Int
+  cdc                 String?
   state               State
   files               File[]
   flag                Boolean           @default(false)

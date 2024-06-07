@@ -167,6 +167,7 @@ export type StorageObject = {
   storageObjectTypeId: string;
   palletId: string;
   departmentId: string;
+  cdc: string;
 };
 
 export type SearchResults = {

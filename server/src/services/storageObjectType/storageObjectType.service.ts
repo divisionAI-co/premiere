@@ -23,6 +23,7 @@ const includes = {
       origin: true,
       updatedAt: true,
       flag: true,
+      cdc: true,
       pallet: {
         select: {
           location: {

@@ -36,7 +36,7 @@ const Input = ({
     }
   }, [value]);
   return (
-    <div className="w-full flex flex-col justify-center items-center mt-4">
+    <div className="w-full flex flex-col justify-center items-center mt-2">
       <div className="flex flex-col items-start w-full">
         <label className="text-base" htmlFor={inputName}>
           {label ?? inputName}

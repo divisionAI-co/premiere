@@ -39,7 +39,7 @@ const DatePickerComponent = ({ onDateChange, label, value }) => {
   useEffect(() => {onDateChange(date)}, []);
 
   return (
-    <div className="flex flex-col items-start w-full">
+    <div className="flex flex-col items-start w-full mt-2">
       <label className="text-base" htmlFor="date">{label}</label>
       <input 
         className='border-2 border-blue px-2 py-1 w-full'

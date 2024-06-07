@@ -97,6 +97,7 @@ async function modifyStorageObject(
     departmentId?: string
     flag?: boolean
     fileIds?: string[]
+    cdc?: string;
   }
 ) {
   removeUndefined(modifiedStorageObject)
@@ -150,6 +151,7 @@ async function createStorageObject(storageObject: {
   palletId: string
   departmentId: string
   storageObjectTypeId: string
+  cdc?: string
 }) {
   if (
     !storageObject.quantity ||

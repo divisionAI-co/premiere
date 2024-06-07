@@ -53,6 +53,7 @@ storageObjectRouter.patch(
   async (req: ExtendedRequest, res: Response, next: NextFunction) => {
     try {
       const {
+        cdc,
         name,
         note,
         description,
@@ -72,6 +73,7 @@ storageObjectRouter.patch(
       res.status(200).json(
         await modifyStorageObject(req.params.id, {
           name,
+          cdc,
           note,
           description,
           company,

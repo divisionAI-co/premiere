@@ -396,10 +396,9 @@ const ObjectDetails = () => {
                           {"cdc"} :
                         </div>
                         <div className="basis-1/2 flex justify-start">
-                          {/* {
-                            typeDetails?.storageObjects[selectedObject.index]
-                              ?.department?.clientCompany?.name
-                          } */}
+                          {
+                            typeDetails?.storageObjects[selectedObject.index]?.cdc
+                          }
                         </div>
                       </div>
                       <div className="flex items-start">

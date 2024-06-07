@@ -506,6 +506,7 @@ const useObjectDetails = (
       }));
       return;
     }
+
     setTypeInputValues((prev) => ({
       ...prev,
       [e.target.name]: e.target.value,
@@ -804,6 +805,7 @@ const useObjectDetails = (
         : 1,
       state: objectInputValues[objectFieldNames.state].value,
       origin: objectInputValues[objectFieldNames.origin].value,
+      cdc: objectInputValues[objectFieldNames.cdc] || "",
       storageObjectTypeId: id,
       palletId: objectInputValues[objectFieldNames.pallet].value,
       departmentId: objectInputValues[objectFieldNames.department]?.value,
@@ -822,6 +824,7 @@ const useObjectDetails = (
       quantity: parseInt(objectInputValues[objectFieldNames.quantity]),
       state: objectInputValues[objectFieldNames.state].value,
       origin: objectInputValues[objectFieldNames.origin].value,
+      cdc: objectInputValues[objectFieldNames.cdc] || "",
       storageObjectTypeId: id,
       palletId: objectInputValues[objectFieldNames.pallet].value,
       departmentId: objectInputValues[objectFieldNames.department]?.value,
@@ -862,6 +865,7 @@ const useObjectDetails = (
       state: selectedObject[objectFieldNames.state],
       origin: selectedObject[objectFieldNames.origin],
       storageObjectTypeId: id,
+      cdc: objectInputValues[objectFieldNames.cdc].value || "",
       palletId: selectedObject[objectFieldNames.pallet].id,
       departmentId: selectedObject[objectFieldNames.department].id,
     };
@@ -982,6 +986,7 @@ const useObjectDetails = (
       fieldName: objectFieldNames.cdc,
       label: "CDC",
       fieldType: FieldTypes.INPUT,
+      pattern: "^[A-Za-z0-9]{0,12}$",
     },
     {
       fieldName: objectFieldNames.origin,
