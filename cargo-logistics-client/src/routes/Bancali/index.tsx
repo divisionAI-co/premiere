@@ -133,7 +133,7 @@ const Bancali = () => {
                 item.file?.map((it) => {
                   return {
                     ...it,
-                    content: `${process.env.REACT_URI}/uploads/${it.path}`,
+                    content: it.path ? `${process.env.REACT_URI}/uploads/${it.path}` : null,
                   };
                 }) || [],
             };
@@ -331,7 +331,6 @@ const Bancali = () => {
   if (isLoadingMagazines || isLoadingPallets) {
     return <BancaliShimmering />;
   }
-
   return (
     <div>
       {/* Actions */}

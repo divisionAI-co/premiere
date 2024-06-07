@@ -36,7 +36,7 @@ const useObjects = (enqueueSnackbar: EnqueueSnackbar) => {
                 el.file?.map((it) => {
                   return {
                     ...it,
-                    content: `${process.env.REACT_URI}/uploads/${it.path}`,
+                    content: it.path ? `${process.env.REACT_URI}/uploads/${it.path}` : null,
                   };
                 }) || [],
               label: el?.name,

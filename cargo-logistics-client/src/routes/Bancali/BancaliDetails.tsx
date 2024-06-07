@@ -43,7 +43,7 @@ const BancaliDetails = () => {
   if (errorFetchingObjects) {
     return <TryAgain retryFn={refetchObjects} />;
   }
-
+  
   return (
     <>
       <QuickActions

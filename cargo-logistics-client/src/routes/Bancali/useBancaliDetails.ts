@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
+import { image } from "html2canvas/dist/types/css/types/image";
 import { EnqueueSnackbar } from "notistack";
 import { useState } from "react";
 
@@ -40,7 +41,8 @@ const useBancaliDetails = (id, enqueueSnackbar: EnqueueSnackbar) => {
               description: el?.description,
               quantityType: el?.quantityType,
               storageObjects: el?.storageObject,
-              image: `data:image/png;base64,${el?.file?.[0]?.content}`,
+              // image: `data:image/png;base64,${el?.file?.[0]?.content}`,
+              image: el?.file?.[0]?.path ? `${process.env.REACT_URI}/uploads/${el?.file?.[0]?.path}` : null
             };
           }) || []
         );
