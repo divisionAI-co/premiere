@@ -127,7 +127,7 @@ const useNewBancale = ({
         value: formValues[fieldNames.code],
         type: Types.TEXT,
         pattern: "^[A-Za-z0-9]{0,8}$",
-        required: true,
+        required: false,
       },
       {
         label: "DATA CREAZIONE",
