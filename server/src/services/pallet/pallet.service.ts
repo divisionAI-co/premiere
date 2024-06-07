@@ -52,10 +52,36 @@ async function findAllPallets(
     page: number
     pageSize: number
   },
-  warehouseId?: string | string[]
+  warehouseId?: string | string[],
+  department?: string | string[],
+  company?: string | string[],
+  cdc?: string | string[],
 ) {
   let whereFilter = {}
   let location
+  let queryUniqueObjectsForPallet = {};
+
+  if (department || company || cdc) {
+    queryUniqueObjectsForPallet = {
+      OR: [
+        {
+          storageObject: {
+            some: {
+              departmentId: department,
+              company: company,
+              cdc: cdc,
+            },
+          },
+        },
+        {
+          storageObject: {
+            none: {},
+          },
+        },
+      ],
+    }
+  }
+
   if (Array.isArray(warehouseId)) {
     location = warehouseId ? { warehouseId: { in: warehouseId } } : { warehouse: { clientCompanyId: { equals: null } } }
   } else {
@@ -66,7 +92,6 @@ async function findAllPallets(
   }
   if (Role.COWORKER === userFromToken.role) {
     whereFilter = {
-      location,
       storageObject: {
         some: {
           department: {
@@ -99,7 +124,7 @@ async function findAllPallets(
   pagination.page = pagination.page < 0 ? 1 : pagination.page
   const skip = (pagination.page - 1) * pagination.pageSize
   const take = pagination.pageSize > 50 ? 10 : pagination.pageSize
-  const pallets = await prismaClient.pallet.findMany({ skip, take, where: whereFilter, include: includes })
+  const pallets = await prismaClient.pallet.findMany({ skip, take, where: {... whereFilter, ...queryUniqueObjectsForPallet}, include: includes })
   const totalCount = await prismaClient.pallet.count({ where: whereFilter })
   const totalPages = Math.ceil(totalCount / pagination.pageSize)
 

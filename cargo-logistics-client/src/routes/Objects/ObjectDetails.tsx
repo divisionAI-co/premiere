@@ -15,6 +15,18 @@ import ObjectDetailsShimmering from "./ObjectDetailsShimmering";
 import FilesInput from "../../components/core/FilesInput";
 import FilesViewer from "../../components/core/FilesViewer";
 
+const checkIfValuesArentValid = (data: string[], inputData: any) => {
+  if (data?.length < 1) return false;
+
+  for (let item of data) {
+    if (!inputData[item]?.value) {
+        return true
+    }
+  }
+
+  return false;
+}
+
 const ObjectDetails = () => {
   const { typeId } = useParams();
 
@@ -329,8 +341,9 @@ const ObjectDetails = () => {
                         isInputRadio: field.isInputRadio,
                         pattern: field.pattern,
                         disabled:
-                          field?.dependsOn &&
-                          !objectInputValues[field?.dependsOn]?.value,
+                         (field?.dependsOn &&
+                            !objectInputValues[field?.dependsOn]?.value) || 
+                          field?.dependsOnOtherFields && checkIfValuesArentValid(field?.dependsOnOtherFields, objectInputValues)
                       });
                     }
                   })}

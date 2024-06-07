@@ -423,7 +423,7 @@ const useObjectDetails = (
   });
 
   const { data: pallets } = useQuery({
-    queryKey: ["clients", objectInputValues.magazine],
+    queryKey: ["clients", objectInputValues.magazine, objectInputValues.department, objectInputValues.company, objectInputValues.cdc],
     queryFn: async () => {
       try {
         if (!objectInputValues?.[objectFieldNames.magazine].value) {
@@ -432,6 +432,9 @@ const useObjectDetails = (
         const res = await axios.get(`${process.env.REACT_URI}/api/pallets`, {
           params: {
             warehouseId: objectInputValues?.[objectFieldNames.magazine].value,
+            company: objectInputValues?.[objectFieldNames.company].value,
+            department: objectInputValues?.[objectFieldNames.department].value,
+            cdc: objectInputValues?.[objectFieldNames.cdc]
           },
         });
 
@@ -1019,6 +1022,7 @@ const useObjectDetails = (
       fieldType: FieldTypes.SELECTION,
       options: pallets ?? [],
       dependsOn: objectFieldNames.magazine,
+      dependsOnOtherFields: [objectFieldNames.company, objectFieldNames.department]
     },
     {
       fieldName: objectFieldNames.state,
