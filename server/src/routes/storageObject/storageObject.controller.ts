@@ -98,7 +98,7 @@ storageObjectRouter.post(
   permissionMiddleware,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { name, note, description, company, quantity, state, origin, storageObjectTypeId, palletId, departmentId } =
+      const { name, note, description, company, quantity, state, origin, storageObjectTypeId, palletId, departmentId, cdc } =
         req.body
       if (state && !State[state as State]) {
         return next(new Error('Invalid state'))
@@ -114,7 +114,8 @@ storageObjectRouter.post(
           origin,
           storageObjectTypeId,
           palletId,
-          departmentId
+          departmentId,
+          cdc
         })
       )
     } catch (error) {

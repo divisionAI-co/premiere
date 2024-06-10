@@ -124,8 +124,8 @@ async function findAllPallets(
   pagination.page = pagination.page < 0 ? 1 : pagination.page
   const skip = (pagination.page - 1) * pagination.pageSize
   const take = pagination.pageSize > 50 ? 10 : pagination.pageSize
-  const pallets = await prismaClient.pallet.findMany({ skip, take, where: {... whereFilter, ...queryUniqueObjectsForPallet}, include: includes })
-  const totalCount = await prismaClient.pallet.count({ where: whereFilter })
+  const pallets = await prismaClient.pallet.findMany({ skip, take, where: {AND: [whereFilter, queryUniqueObjectsForPallet] }, include: includes })
+  const totalCount = await prismaClient.pallet.count({ where: {AND: [whereFilter, queryUniqueObjectsForPallet] } })
   const totalPages = Math.ceil(totalCount / pagination.pageSize)
 
   const dataToReturn = await Promise.all(
