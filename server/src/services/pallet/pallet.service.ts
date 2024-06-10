@@ -60,7 +60,7 @@ async function findAllPallets(
   let whereFilter = {}
   let location
   let queryUniqueObjectsForPallet = {};
-
+  if(!cdc) cdc = '';
   if (department || company || cdc) {
     queryUniqueObjectsForPallet = {
       OR: [
