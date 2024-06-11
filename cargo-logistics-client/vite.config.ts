@@ -4,7 +4,7 @@ import react from "@vitejs/plugin-react";
 
 const URI_ENV = process.env.REACT_URI
   ? process.env.REACT_URI
-  : "http://77.237.242.100";
+  : "https://storage.premiereair.com";
 
 // https://vitejs.dev/config/
 export default defineConfig({
