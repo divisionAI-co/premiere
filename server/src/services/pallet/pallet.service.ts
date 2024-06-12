@@ -254,7 +254,13 @@ async function modifyPallet(
     modifiedPallet.locationId = { set: modifiedPallet.locationId } as { set: string }
   }
   if (!modifiedPallet.code) {
-    modifiedPallet.code = generateEanCode()
+    const code = await prismaClient.pallet.findUnique({ where: { id } });
+    if(code?.code){
+      modifiedPallet.code = code.code
+    }
+    else{
+      modifiedPallet.code = generateEanCode();
+    }
   }
   else{
     //Check if the code is unique
