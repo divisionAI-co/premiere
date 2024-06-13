@@ -290,20 +290,10 @@ async function modifyPallet(
     }
     try {
       delete modifiedPallet.fileIds
-      // if (modifiedPallet.code) {
-        return await prismaClient.pallet.update({
-          where: { id },
-          data: { ...modifiedPallet, ...fileQuery }
-        })
-      // } else {
-        // //  @ts-expect-error-error
-        // return generateEanCodeAndSave(8, { ...modifiedPallet, ...fileQuery }, 'code', async (object) => {
-          return await prismaClient.pallet.update({
-            where: { id },
-            data: modifiedPallet
-          })
-        // })
-      // }
+      return await prismaClient.pallet.update({
+        where: { id },
+        data: { ...modifiedPallet, ...fileQuery }
+      })
     } catch (error) {
       console.error(error)
       throw { statusCode: 400, message: 'Could not modify pallet' }
