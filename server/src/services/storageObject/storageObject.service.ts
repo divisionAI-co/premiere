@@ -119,6 +119,14 @@ async function modifyStorageObject(
         }
       }
       delete modifiedStorageObject.fileIds
+
+      if(!modifiedStorageObject.name){
+        const storageObject = await prismaClient.storageObject.findUnique({ where: { id } });
+        if(storageObject?.name){
+          modifiedStorageObject.name = storageObject.name;
+        }
+      }
+
       if (modifiedStorageObject.name) {
         return await prismaClient.storageObject.update({
           where: { id },
