@@ -253,12 +253,14 @@ async function modifyPallet(
     // }
     modifiedPallet.locationId = { set: modifiedPallet.locationId } as { set: string }
   }
-  if (!modifiedPallet.code) {
-    modifiedPallet.code = generateEanCode()
-  }
-  else{
-    //Check if the code is unique
-    if(await prismaClient.pallet.findFirst({ where: { code: modifiedPallet.code, id: {not: id}}})) throw { statusCode: 400, message: 'Pallet with this code already exists' } 
+  if (typeof modifiedPallet.code !== 'undefined') {
+    if (!modifiedPallet.code) {
+      modifiedPallet.code = generateEanCode()
+    }
+    else{
+      //Check if the code is unique
+      if(await prismaClient.pallet.findFirst({ where: { code: modifiedPallet.code, id: {not: id}}})) throw { statusCode: 400, message: 'Pallet with this code already exists' } 
+    }
   }
   if (modifiedPallet.createdAt) {
     const [year, month, day] = modifiedPallet.createdAt.split('-')
@@ -288,20 +290,20 @@ async function modifyPallet(
     }
     try {
       delete modifiedPallet.fileIds
-      if (modifiedPallet.code) {
+      // if (modifiedPallet.code) {
         return await prismaClient.pallet.update({
           where: { id },
           data: { ...modifiedPallet, ...fileQuery }
         })
-      } else {
-        // @ts-expect-error-error
-        return generateEanCodeAndSave(8, { ...modifiedPallet, ...fileQuery }, 'code', async (object) => {
+      // } else {
+        // //  @ts-expect-error-error
+        // return generateEanCodeAndSave(8, { ...modifiedPallet, ...fileQuery }, 'code', async (object) => {
           return await prismaClient.pallet.update({
             where: { id },
-            data: object
+            data: modifiedPallet
           })
-        })
-      }
+        // })
+      // }
     } catch (error) {
       console.error(error)
       throw { statusCode: 400, message: 'Could not modify pallet' }
