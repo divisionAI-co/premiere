@@ -440,7 +440,11 @@ const Bancali = () => {
               pallets[selectedRow] && (
               <div className="flex flex-col justify-end">
                 <div className="border-b-2 border-gray mb-4 flex flex-row justify-center items-center h-[35px]">
-                  <h2>{pallets[selectedRow]?.code}</h2>
+                  <h2>{
+                    isFlaggedClicked ? 
+                    pallets?.filter((item) => item.flag)[selectedRow]?.code
+                    :pallets?.filter((item) => !item.flag)[selectedRow]?.code
+                  }</h2>
 
                   {/* <div className="flex flex-row gap-2">
                     {pallets[selectedRow]?.code} */}

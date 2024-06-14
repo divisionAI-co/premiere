@@ -34,7 +34,7 @@ const BancaliDetails = () => {
 
     // Refetch
     refetchObjects,
-  } = useBancaliDetails(bancaliId, enqueueSnackbar);
+  } = useBancaliDetails(bancaliId, enqueueSnackbar, location.state?.bancaliCode);
 
   if (isLoadingObjects) {
     return <div>Loading...</div>;

@@ -47,7 +47,8 @@ async function findAllStorageObjectTypes(
   userFromToken: User,
   pagination: { page: number; pageSize: number },
   flag?: string,
-  palletId?: string
+  palletId?: string,
+  storageObjectCode?: string
 ) {
   if (palletId) {
     const pallet = await prismaClient.pallet.findUnique({ where: { id: palletId } })
@@ -113,6 +114,9 @@ async function findAllStorageObjectTypes(
         el.storageObject = el.storageObject.filter((it) =>
           user?.department.map((it) => it.id).includes(it.department.id)
         )
+      }
+      if(storageObjectCode) {
+        el.storageObject = el.storageObject.filter((it) => it.pallet.code === storageObjectCode)
       }
       const storageObjectsWithFiles = await Promise.all(
         el.storageObject.map(async (it) => {

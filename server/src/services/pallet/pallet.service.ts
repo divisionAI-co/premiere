@@ -29,9 +29,10 @@ async function findPalletById(
     pageSize: number
   },
   userFromToken: User,
-  flag?: string
+  flag?: string,
+  storageObjectCode?: string
 ) {
-  const pallet = await findAllStorageObjectTypes(userFromToken!, pagination, flag, id)
+  const pallet = await findAllStorageObjectTypes(userFromToken!, pagination, flag, id, storageObjectCode)
   if (!pallet) {
     return null
   }

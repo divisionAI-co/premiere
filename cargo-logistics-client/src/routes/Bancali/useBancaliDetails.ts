@@ -4,7 +4,7 @@ import { image } from "html2canvas/dist/types/css/types/image";
 import { EnqueueSnackbar } from "notistack";
 import { useState } from "react";
 
-const useBancaliDetails = (id, enqueueSnackbar: EnqueueSnackbar) => {
+const useBancaliDetails = (id, enqueueSnackbar: EnqueueSnackbar, storageObjectCode: string | undefined) => {
   const [totalPages, setTotalPages] = useState(1);
 
   const [pageNumber, setPageNumber] = useState(1);
@@ -25,6 +25,7 @@ const useBancaliDetails = (id, enqueueSnackbar: EnqueueSnackbar) => {
             params: {
               page: pageNumber,
               pageSize: articlesPerPage,
+              storageObjectCode: storageObjectCode,
             },
           }
         );
