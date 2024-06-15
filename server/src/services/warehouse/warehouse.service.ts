@@ -66,7 +66,7 @@ async function findAllWarehouses(
   const order = orderBy === 'desc' ? 'desc' : 'asc'
   const warehouses = await prismaClient.warehouse.findMany({
     skip,
-    take,
+    // take,
     where: whereFilter,
     orderBy: { order }
   })
