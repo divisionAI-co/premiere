@@ -191,7 +191,7 @@ const useObjectDetails = (
       isDependentOnRowSelect: true,
     },
     {
-      label: "Nuovo Oggeti",
+      label: "Nuovo Oggetto",
       onClick: () => {
         setShowTypeInputs(false);
         setObjectInputValues({});
@@ -993,7 +993,7 @@ const useObjectDetails = (
     },
     {
       fieldName: objectFieldNames.origin,
-      label: "PROVENIEZA",
+      label: "PROVENIENZA",
       fieldType: FieldTypes.SELECTION,
       options:
         Array.isArray(magazines) && magazines.length > 0

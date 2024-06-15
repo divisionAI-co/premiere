@@ -528,7 +528,7 @@ const useClientDetails = (
   const magazineInputs = [
     {
       name: "locationName",
-      label: "NOME LOCATION",
+      label: "NOME",
       type: INPUT_TYPES.INPUT,
       required: true,
     },

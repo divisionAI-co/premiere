@@ -204,23 +204,23 @@ const ObjectDetails = () => {
                   </>
                 ) : (
                   <div className="ml-4">
-                    <div className="flex gap-24">
-                      <p className="font-bold">ID:</p>
-                      {typeDetails?.eanCode}
-                    </div>
-                    <div className="flex gap-6">
-                      <p className="font-bold">Dimensions:</p>
-                      {typeDetails?.dimensions}
-                    </div>
-                    <div className="flex gap-8">
-                      <p className="font-bold">Desrizione:</p>
-                      {typeDetails?.description}
-                    </div>
-                    <div className="flex gap-16">
-                      <p className="font-bold">Tipo:</p>
-                      <p className="pl-3">
-                        {typeDetails?.quantityType?.[0]?.label}
-                      </p>
+                      <div className="grid grid-cols-2">
+                        <p className="font-bold text-left">ID:</p>
+                        <p className="text-left">{typeDetails?.eanCode}</p>
+                      </div>
+                      <div className="grid grid-cols-2">
+                        <p className="font-bold text-left">Dimensions:</p>
+                        <p className="text-left">{typeDetails?.dimensions}</p>
+                      </div>
+                      <div className="grid grid-cols-2">
+                        <p className="font-bold text-left">Desrizione:</p>
+                        <p className="text-left">{typeDetails?.description}</p>
+                      </div>
+                      <div className="grid grid-cols-2">
+                        <p className="font-bold text-left">Tipo:</p>
+                        <p className="text-left">
+                          {typeDetails?.quantityType?.[0]?.label}
+                        </p>
                     </div>
                   </div>
                 )}
