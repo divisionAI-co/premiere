@@ -93,7 +93,7 @@ const EditComponent = ({
                 onDragStart={(e) => handleDragStart(e, ind)}
               >
                 <BulletListItem>
-                  <div className="flex items-center">
+                  <div className="flex text-left">
                     <div className="">
                       {showModify.status && !showModify.newInput && (
                         <div className="flex gap-2">
