@@ -95,7 +95,15 @@ export async function search(
     take,
     where: whereFilter,
     include: {
-      storageObjectType: true,
+      storageObjectType:{
+        include:{
+          file: {
+            select: {
+              path: true
+            }
+          }
+        }
+      },
       department: {
         select: {
           name: true,
