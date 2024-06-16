@@ -44,22 +44,24 @@ export async function search(
   if (searchDetails.name) {
     nameQuery = {
       OR: [
+        { storageObjectType: { eanCode: { contains: searchDetails.name, mode: 'insensitive' } } },
         { storageObjectType: { name: { contains: searchDetails.name, mode: 'insensitive' } } },
+        { storageObjectType: { description: { contains: searchDetails.name, mode: 'insensitive' } } },
         { name: { contains: searchDetails.name, mode: 'insensitive' } }
       ]
     }
   }
   let flagQuery = {}
   if (searchDetails.flag !== undefined) {
-    flagQuery = Array.isArray(searchDetails.flag)
-      ? {
-          OR: searchDetails.flag.map((value) => ({
-            flag: value === 'true' // Convert string to boolean
-          }))
-        }
-      : {
-          flag: searchDetails.flag === 'true' // Convert string to boolean
-        }
+    if(Array.isArray(searchDetails.flag)){
+      if( searchDetails.flag.length < 2 && searchDetails.flag[0] === 'true')
+        flagQuery = {flag: true}
+      else if( searchDetails.flag.length < 2 && searchDetails.flag[0] === 'false')
+        flagQuery = {flag: false}
+    }
+    else{
+      flagQuery = {flag: searchDetails.flag === 'true'}
+    }
   }
   let permissionConstraint = {}
   if (userFromToken.role === Role.COWORKER) {
