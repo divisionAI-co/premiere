@@ -289,7 +289,7 @@ const SearchResults = ({
                       }}
                     >
                       <img
-                        src={item?.images?.[0] ?? ImagePlaceholder}
+                        src={item?.file?.[0]?.path ?? ImagePlaceholder}
                         alt="object_type_image"
                         className="h-[122px] w-[122px] object-contain border border-black"
                       />
