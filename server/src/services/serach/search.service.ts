@@ -45,6 +45,8 @@ export async function search(
     nameQuery = {
       OR: [
         { storageObjectType: { eanCode: { contains: searchDetails.name, mode: 'insensitive' } } },
+        { storageObjectType: { name: { contains: searchDetails.name, mode: 'insensitive' } } },
+        { storageObjectType: { description: { contains: searchDetails.name, mode: 'insensitive' } } },
         { name: { contains: searchDetails.name, mode: 'insensitive' } }
       ]
     }
