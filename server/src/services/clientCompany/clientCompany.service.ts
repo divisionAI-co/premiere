@@ -35,7 +35,7 @@ async function findAllClientCompanies(
   const order = orderBy === 'desc' ? 'desc' : 'asc'
   const clientCompanies = await prismaClient.clientCompany.findMany({
     skip,
-    take,
+    // take,
     where: whereFilter,
     orderBy: { order }
   })

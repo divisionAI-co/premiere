@@ -1,6 +1,6 @@
 import prismaClient from '../../../prisma/client'
 import { Role, User } from '@prisma/client'
-
+import { getBase64FilesInStorageForEntity } from '@/utils'
 import { categorizeByTypes } from '@/utils'
 
 export async function search(
@@ -95,7 +95,11 @@ export async function search(
     take,
     where: whereFilter,
     include: {
-      storageObjectType: true,
+      storageObjectType:{
+        include:{
+          file: true
+        }
+      },
       department: {
         select: {
           name: true,
@@ -123,8 +127,13 @@ export async function search(
       }
     }
   })
-
+  const storageObjectTypesToReturn = await Promise.all(
+    storageObjects.map(async (so, ind) => ({
+      ...so,
+      file: (await getBase64FilesInStorageForEntity('storageObjectType', so.storageObjectTypeId)) || []
+    }))
+  )  
   const totalCount = await prismaClient.storageObject.count({ where: whereFilter })
   const totalPages = Math.ceil(totalCount / pagination.pageSize)
-  return { totalPages, currentPage: pagination.page, data: categorizeByTypes(storageObjects) }
+  return { totalPages, currentPage: pagination.page, data: categorizeByTypes(storageObjectTypesToReturn) }
 }

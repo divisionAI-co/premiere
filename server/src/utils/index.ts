@@ -128,7 +128,8 @@ export function categorizeByTypes(storageObjects: (StorageObject & { storageObje
     const index = typesWithObjects.findIndex((t) => t.id === storageObject.storageObjectType.id)
     const { storageObjectType, ...rest } = storageObject
     if (index !== null) {
-      typesWithObjects[index].storageObject.push(rest)
+      typesWithObjects[index].storageObject.push(rest);
+      (typesWithObjects[index] as any).file = (storageObject as any).file ? (storageObject as any).file : []
     }
   })
   return typesWithObjects
