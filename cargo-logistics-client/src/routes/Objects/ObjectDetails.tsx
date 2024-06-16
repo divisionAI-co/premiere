@@ -156,7 +156,7 @@ const ObjectDetails = () => {
                   <Barcode
                     className="flex w-full justify-center"
                     value={typeDetails?.eanCode}
-                    options={{ format: "code128" }}
+                    options={{ format: "code128", displayValue: !showBarCode?.objectBarcode}}
                     // @ts-expect-error-err
                     renderer="svg"
                   />
@@ -261,14 +261,20 @@ const ObjectDetails = () => {
                     style={{ position: "absolute", top: "-500px" }}
                   >
                     <Barcode
-                      className="flex w-full justify-center"
-                      value={
-                        typeDetails?.storageObjects?.[selectedObject.index]
-                          ?.name
-                      }
-                      options={{ format: "code128" }}
+                    // className="flex w-full justify-center"
+                    value={
+                      typeDetails?.storageObjects?.[selectedObject.index]
+                        ?.name
+                    }
+                    options={{
+                      format: "code128",
+                      text: `${typeDetails?.eanCode} - ${typeDetails?.storageObjects?.[selectedObject?.index]
+                        ?.name}`,
+                      fontSize: 14,
+                      textMargin: 12
+                    }}
                       // @ts-expect-error-err
-                      renderer="svg"
+                    renderer="svg"
                     />
                   </div>
                 )}
