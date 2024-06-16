@@ -54,8 +54,8 @@ async function createUser(userData: {
     isUserActive: false
   }
 
-  if(await findUserByEmail(userData.email)) throw { statusCode: 400, message: 'Email already exists!' }
-  
+  if (await findUserByEmail(userData.email)) throw { statusCode: 400, message: 'Email already exists!' }
+
   if (userData.role === Role.CLIENT) {
     userCreateData.isUserActive = true
   }
@@ -225,7 +225,7 @@ async function findAllUsersByPermission(
   const order = orderBy === 'desc' ? 'desc' : 'asc'
   const users = await prismaClient.user.findMany({
     skip,
-    take,
+    // take,
     where: whereFilter,
     include: { company: { select: { name: true, id: true } }, department: true },
     orderBy: { order }
@@ -271,7 +271,7 @@ async function modifyUser(
   }
 ) {
   await validateUserDataOnEditing(id, modifiedUser)
-  //Nese modifikon email dhe emaili ekziston nga nje user tjeter atehere kthe error 400 me mesazh 'Email already exists!' 
+  //Nese modifikon email dhe emaili ekziston nga nje user tjeter atehere kthe error 400 me mesazh 'Email already exists!'
   if (modifiedUser.email) {
     const user = await prismaClient.user.findUnique({ where: { email: modifiedUser.email } })
     if (user && user.id !== id) {

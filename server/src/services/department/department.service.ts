@@ -51,7 +51,7 @@ async function findAllDepartments(
   const order = orderBy === 'desc' ? 'desc' : 'asc'
   const departments = await prismaClient.department.findMany({
     skip,
-    take,
+    // take,
     where: whereFilter,
     ...includeClientIds,
     orderBy: { order }
