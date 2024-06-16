@@ -300,12 +300,6 @@ const useObjectDetails = (
     } else {
       html2canvas(barcode1, { scale: 2 }).then((a2) => {
         const img2 = a2.toDataURL("image/png");
-        (selectedObject as any)?.position ? 
-        pdf.text("Posizione : " + (selectedObject as any)?.position.split(',')[0], 70, 7, {
-          align: "center",
-          lineHeightFactor: 1.2,
-          renderingMode: "fillThenStroke",
-        }) : null;
         pdf.addImage(img2, "PNG", 30, 25, 90, 45);
         pdf.save("Objects-barcode.pdf");
         setShowBarCode({
