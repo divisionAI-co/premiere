@@ -94,7 +94,6 @@ export async function search(
   const storageObjectTypes = await prismaClient.storageObjectType.findMany({
     skip,
     take,
-    where: { ...whereFilter },
     include: {
       storageObject: { 
         where: { ...whereFilter },
