@@ -130,10 +130,17 @@ export async function search(
   const storageObjectTypesToReturn = await Promise.all(
     storageObjects.map(async (so, ind) => ({
       ...so,
-      file: (await getBase64FilesInStorageForEntity('storageObjectType', so.storageObjectTypeId)) || []
+      file: (await getBase64FilesInStorageForEntity('storageObject', so.id)) || [],
+    }))
+  )  
+  const dt = categorizeByTypes(storageObjectTypesToReturn);
+  const dt2 =  await Promise.all(
+    dt.map(async (so, ind) => ({
+      ...so,
+      file: (await getBase64FilesInStorageForEntity('storageObjectType', so.id)) || [],
     }))
   )  
   const totalCount = await prismaClient.storageObject.count({ where: whereFilter })
   const totalPages = Math.ceil(totalCount / pagination.pageSize)
-  return { totalPages, currentPage: pagination.page, data: categorizeByTypes(storageObjectTypesToReturn) }
+  return { totalPages, currentPage: pagination.page, data: dt2 }
 }

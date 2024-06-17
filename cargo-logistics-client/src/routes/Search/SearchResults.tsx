@@ -350,9 +350,9 @@ const SearchResults = ({
                                                       await research();
                                                     }}
                                                   />
-                                                ) : it.key === "image" ? (
+                                                ) : it.key === "images" ? (
                                                   <img
-                                                    src={row[it.key]}
+                                                    src={row.file?.[0]?.path ? `${process.env.REACT_URI}/uploads/${row.file?.[0]?.path}` : ImagePlaceholder}
                                                     alt=""
                                                     className="w-5 h-5 border"
                                                   />
