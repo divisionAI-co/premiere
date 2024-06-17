@@ -91,95 +91,46 @@ export async function search(
       { ...flagQuery }
     ]
   }
-  const storageObjectTypes = await prismaClient.storageObjectType.findMany({
+  const storageObjects = await prismaClient.storageObject.findMany({
     skip,
     take,
+    where: whereFilter,
     include: {
-      storageObject: { 
-        where: { ...whereFilter },
-        include: {
-          storageObjectType:{
-            include:{
-              file: true
-            }
-          },
-          department: {
+      storageObjectType:{
+        include:{
+          file: true
+        }
+      },
+      department: {
+        select: {
+          name: true,
+          clientCompany: {
             select: {
-              name: true,
-              clientCompany: {
+              name: true
+            }
+          }
+        }
+      },
+      pallet: {
+        select: {
+          code: true,
+          location: {
+            select: {
+              coordinates: true,
+              warehouse: {
                 select: {
                   name: true
                 }
               }
             }
-          },
-          pallet: {
-            select: {
-              code: true,
-              location: {
-                select: {
-                  coordinates: true,
-                  warehouse: {
-                    select: {
-                      name: true
-                    }
-                  }
-                }
-              }
-            }
           }
         }
-      },
+      }
     },
-    orderBy: { name: 'asc' }
-  });
-
-  // const so = await prismaClient.storageObject.findMany({
-  //   skip,
-  //   take,
-  //   where: whereFilter,
-  //   include: {
-  //     storageObjectType:{
-  //       include:{
-  //         file: true
-  //       }
-  //     },
-  //     department: {
-  //       select: {
-  //         name: true,
-  //         clientCompany: {
-  //           select: {
-  //             name: true
-  //           }
-  //         }
-  //       }
-  //     },
-  //     pallet: {
-  //       select: {
-  //         code: true,
-  //         location: {
-  //           select: {
-  //             coordinates: true,
-  //             warehouse: {
-  //               select: {
-  //                 name: true
-  //               }
-  //             }
-  //           }
-  //         }
-  //       }
-  //     }
-  //   },
-  //   orderBy: { storageObjectTypeId: 'asc' }
-  // })
-  let storageObjects: any = [];
-  storageObjectTypes.forEach(element => {
-    element.storageObject.forEach(el => {
-      storageObjects.push(el)
-    });
-  });
+    orderBy: { storageObjectTypeId: 'asc' }
+  })
   const storageObjectTypesToReturn = await Promise.all(
-    storageObjects.map(async (so: any) => ({
+    storageObjects.map(async (so, ind) => ({
       ...so,
       file: (await getBase64FilesInStorageForEntity('storageObject', so.id)) || [],
     }))
@@ -191,7 +142,7 @@ export async function search(
       file: (await getBase64FilesInStorageForEntity('storageObjectType', so.id)) || [],
     }))
   )  
-  const totalCount = await prismaClient.storageObjectType.count({ where: whereFilter })
+  const totalCount = await prismaClient.storageObject.count({ where: whereFilter })
   const totalPages = Math.ceil(totalCount / pagination.pageSize)
   return { totalPages, currentPage: pagination.page, data: dt2 }
 }
