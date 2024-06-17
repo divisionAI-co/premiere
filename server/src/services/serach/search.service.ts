@@ -192,7 +192,7 @@ export async function search(
       file: (await getBase64FilesInStorageForEntity('storageObjectType', so.id)) || [],
     }))
   )  
-  const totalCount = await prismaClient.storageObject.count({ where: whereFilter })
+  const totalCount = await prismaClient.storageObjectType.count({ where: whereFilter })
   const totalPages = Math.ceil(totalCount / pagination.pageSize)
   return { totalPages, currentPage: pagination.page, data: dt2 }
 }
