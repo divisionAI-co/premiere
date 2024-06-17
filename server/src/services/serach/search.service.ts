@@ -44,10 +44,11 @@ export async function search(
   if (searchDetails.name) {
     nameQuery = {
       OR: [
-        { storageObjectType: { eanCode: { contains: searchDetails.name, mode: 'insensitive' } } },
-        { storageObjectType: { name: { contains: searchDetails.name, mode: 'insensitive' } } },
-        { storageObjectType: { description: { contains: searchDetails.name, mode: 'insensitive' } } },
-        { name: { contains: searchDetails.name, mode: 'insensitive' } }
+        { storageObjectType: { eanCode: { contains: searchDetails.name, mode: 'insensitive' } } }, // tipo id
+        { storageObjectType: { name: { contains: searchDetails.name, mode: 'insensitive' } } }, // tipo nome
+        { name: { contains: searchDetails.name, mode: 'insensitive' } }, // instanza id
+        { pallet: { code: { contains: searchDetails.name, mode: 'insensitive' } } }, // bancale id    
+        { storageObjectType: { description: { contains: searchDetails.name, mode: 'insensitive' } } } // tipo descrizione
       ]
     }
   }
@@ -125,7 +126,8 @@ export async function search(
           }
         }
       }
-    }
+    },
+    orderBy: { storageObjectTypeId: 'asc' }
   })
   const storageObjectTypesToReturn = await Promise.all(
     storageObjects.map(async (so, ind) => ({
