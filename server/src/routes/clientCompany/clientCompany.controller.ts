@@ -70,4 +70,17 @@ clientCompanyRouter.post(
   }
 )
 
+clientCompanyRouter.get(
+  '/clientCompanies/report',
+  permissionMiddleware,
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { name, code } = req.body
+      res.status(201).json(await createClientCompany({ name, code }))
+    } catch (error) {
+      next(error)
+    }
+  }
+)
+
 export default clientCompanyRouter

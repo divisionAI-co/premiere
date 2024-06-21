@@ -4,6 +4,7 @@ type SaveCancelButtonsProps = {
   cancelLabel?: string;
   proceedLabel?: string;
   isCancelShown?: boolean;
+  align?: 'end' | 'start'
 };
 
 const SaveCancelButtons: React.FC<SaveCancelButtonsProps> = ({
@@ -11,10 +12,11 @@ const SaveCancelButtons: React.FC<SaveCancelButtonsProps> = ({
   onSave,
   proceedLabel = 'SALVA',
   cancelLabel = 'ANNULLA',
-  isCancelShown = true
+  isCancelShown = true,
+  align = 'end'
 }) => {
   return (
-    <div className="flex flex-row gap-4 justify-end mt-4">
+    <div className={`flex flex-row gap-4 justify-${align} mt-4`}>
       {
         isCancelShown? 
         <button
