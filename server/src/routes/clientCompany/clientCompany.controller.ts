@@ -6,6 +6,7 @@ import {
   deleteClientCompany,
   findAllClientCompanies,
   findClientCompanyById,
+  getClientCompanyReport,
   modifyClientCompany
 } from '@services/clientCompany/clientCompany.service'
 
@@ -75,8 +76,8 @@ clientCompanyRouter.get(
   permissionMiddleware,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { name, code } = req.body
-      res.status(201).json(await createClientCompany({ name, code }))
+      const { companyId, startDate, endDate } = req.body
+      res.status(201).json(await getClientCompanyReport({ companyId, startDate, endDate }))
     } catch (error) {
       next(error)
     }
