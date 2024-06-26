@@ -31,6 +31,7 @@ export interface OptionType {
   label: string;
   value: string;
   shouldSelectAll?: boolean;
+  optionalLabel?: string;
 }
 
 export enum Tabs {
@@ -89,12 +90,12 @@ export const rolePermissionsMap = {
       label: "Oggetti",
       to: "objects",
     },
-    [Tabs.MAGAZINES]: {
-      show: true,
-      canEdit: false,
-      label: "Magazzini",
-      to: "magazzini",
-    },
+    // [Tabs.MAGAZINES]: {
+    //   show: false,
+    //   canEdit: false,
+    //   label: "Magazzini",
+    //   to: "magazzini",
+    // },
     [Tabs.PALLETS]: {
       show: true,
       canEdit: true,
