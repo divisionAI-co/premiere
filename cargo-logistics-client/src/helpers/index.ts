@@ -47,6 +47,12 @@ export const removeTuttiOption = (
   return optionsArray.filter((item) => item.value !== "all");
 };
 
+export const checkTuttiOption = (
+  optionsArray: { label: string; value: string; id?: string }[]
+) => {
+  return optionsArray.some((item) => item.value === "all");
+};
+
 export const addTuttiOption = (
   optionsArray: {
     label: string;
