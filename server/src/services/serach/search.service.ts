@@ -44,24 +44,22 @@ export async function search(
   if (searchDetails.name) {
     nameQuery = {
       OR: [
-        { storageObjectType: { eanCode: { contains: searchDetails.name, mode: 'insensitive' } } },
         { storageObjectType: { name: { contains: searchDetails.name, mode: 'insensitive' } } },
-        { storageObjectType: { description: { contains: searchDetails.name, mode: 'insensitive' } } },
         { name: { contains: searchDetails.name, mode: 'insensitive' } }
       ]
     }
   }
   let flagQuery = {}
   if (searchDetails.flag !== undefined) {
-    if(Array.isArray(searchDetails.flag)){
-      if( searchDetails.flag.length < 2 && searchDetails.flag[0] === 'true')
-        flagQuery = {flag: true}
-      else if( searchDetails.flag.length < 2 && searchDetails.flag[0] === 'false')
-        flagQuery = {flag: false}
-    }
-    else{
-      flagQuery = {flag: searchDetails.flag === 'true'}
-    }
+    flagQuery = Array.isArray(searchDetails.flag)
+      ? {
+          OR: searchDetails.flag.map((value) => ({
+            flag: value === 'true' 
+          }))
+        }
+      : {
+          flag: searchDetails.flag === 'true'
+        }
   }
   let permissionConstraint = {}
   if (userFromToken.role === Role.COWORKER) {
@@ -91,8 +89,6 @@ export async function search(
     ]
   }
   const storageObjects = await prismaClient.storageObject.findMany({
-    skip,
-    take,
     where: whereFilter,
     include: {
       storageObjectType: true,
@@ -123,8 +119,9 @@ export async function search(
       }
     }
   })
-
-  const totalCount = await prismaClient.storageObject.count({ where: whereFilter })
+  const categorizedObjects = categorizeByTypes(storageObjects)
+  const totalCount = categorizedObjects.length
   const totalPages = Math.ceil(totalCount / pagination.pageSize)
-  return { totalPages, currentPage: pagination.page, data: categorizeByTypes(storageObjects) }
+  const paginatedData = categorizedObjects.slice(skip, skip + take)
+  return { totalPages, currentPage: pagination.page, data: paginatedData }
 }
