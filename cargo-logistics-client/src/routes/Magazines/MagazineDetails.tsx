@@ -250,16 +250,20 @@ const MagazineDetails = () => {
                 ) : (
                   <div>
                     <div className="flex flex-row justify-between">
-                      Corsia: {positions[selectedRow]?.code.split("-")[0]}
+                      <span className="font-bold">Corsia: </span>
+                      {positions[selectedRow]?.code.split("-")[0]}
                     </div>
                     <div className="flex flex-row justify-between">
-                      Campata: {positions[selectedRow]?.code.split("-")[1]}
+                      <span className="font-bold">Campata: </span>
+                      {positions[selectedRow]?.code.split("-")[1]}
                     </div>
                     <div className="flex flex-row justify-between">
-                      Posto: {positions[selectedRow]?.code.split("-")[2]}
+                      <span className="font-bold">Posto: </span>
+                      {positions[selectedRow]?.code.split("-")[2]}
                     </div>
                     <div className="flex flex-row justify-between">
-                      Nota: {positions[selectedRow]?.note}
+                      <span className="font-bold">Nota: </span>Nota: 
+                      {positions[selectedRow]?.note}
                     </div>
                   </div>
                 )}
