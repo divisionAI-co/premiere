@@ -233,7 +233,7 @@ const SearchResults = ({
                     name="magazine"
                     label={
                       showInputs.inputs.includes("client")
-                        ? "LOCATION CLIENTE"
+                        ? "DESTINAZIONI"
                         : "MAGAZZINI PREMIERE"
                     }
                     options={
