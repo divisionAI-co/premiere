@@ -67,7 +67,7 @@ const Search = () => {
           }}
         />
       </div>
-      <div className="flex flex-col mx-xl px-2 my-8">
+      <div className="flex flex-wrap flex-col mx-xl px-2 my-8">
         {searchInputs?.map((criteria) => {
           return (
             <div className="mb-4">
