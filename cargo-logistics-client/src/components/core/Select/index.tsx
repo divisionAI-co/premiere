@@ -5,9 +5,12 @@ interface SelectProps {
   name: string;
   label: string;
   options?: { label: string; value: string }[];
-  selectedOption: { label: string; value: string };
+  selectedOption: { label: string; value: string; optionLabel?: string };
   onOptionSelect: (val: {
-    target: { value: { label?: string; value: string }; name: string };
+    target: {
+      value: { label?: string; value: string; optionLabel?: string };
+      name: string;
+    };
   }) => void;
   disabled?: boolean;
   required?: boolean;
@@ -68,7 +71,7 @@ const Select = ({
               key={`select_unique_${option.value}_${index}`}
               value={option.value}
             >
-              {option.label}
+              {option.label}&nbsp;&nbsp;&nbsp;{option.optionalLabel}
             </option>
           ))}
       </select>
