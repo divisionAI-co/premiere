@@ -90,12 +90,12 @@ export const rolePermissionsMap = {
       label: "Oggetti",
       to: "objects",
     },
-    // [Tabs.MAGAZINES]: {
-    //   show: false,
-    //   canEdit: false,
-    //   label: "Magazzini",
-    //   to: "magazzini",
-    // },
+    [Tabs.MAGAZINES]: {
+      show: false,
+      canEdit: false,
+      label: "Magazzini",
+      to: "magazzini",
+    },
     [Tabs.PALLETS]: {
       show: true,
       canEdit: true,
@@ -122,12 +122,12 @@ export const rolePermissionsMap = {
       label: "Oggetti",
       to: "objects",
     },
-    [Tabs.MAGAZINES]: {
-      show: true,
-      canEdit: false,
-      label: "Magazzini",
-      to: "magazzini",
-    },
+    // [Tabs.MAGAZINES]: {
+    //   show: false,
+    //   canEdit: false,
+    //   label: "Magazzini",
+    //   to: "magazzini",
+    // },
     [Tabs.PALLETS]: {
       show: true,
       canEdit: false,
