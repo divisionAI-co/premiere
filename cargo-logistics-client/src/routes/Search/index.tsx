@@ -46,6 +46,10 @@ const Search = () => {
       />
     );
   }
+  const handleClick = async () => {
+    await search();
+    setPageNumber(1);
+  }
 
   return (
     <div className="ml-xl mt-8">
@@ -62,9 +66,7 @@ const Search = () => {
           src={SearchIcon}
           alt="Search Icon"
           className="h-[49px] cursor-pointer"
-          onClick={() => {
-            search();
-          }}
+          onClick={handleClick}
         />
       </div>
       <div className="flex flex-wrap flex-col mx-xl px-2 my-8">
