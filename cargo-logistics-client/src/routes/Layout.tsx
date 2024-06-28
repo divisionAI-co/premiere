@@ -55,12 +55,13 @@ const Layout = () => {
 
   return (
     <>
-      {
-      showConfirmationModal?.status ? (
+      {showConfirmationModal?.status ? (
         <div className="absolute w-full h-screen flex justify-center align-middle items-center confirmation-modal">
           <div className="modal-container border-2 border-black rounded-lg justify-center items-center flex flex-col bg-white py-8 px-24">
             <img
-              src={showConfirmationModal?.type == "error" ? ErrorIcon : DangerIcon}
+              src={
+                showConfirmationModal?.type == "error" ? ErrorIcon : DangerIcon
+              }
               alt="Iconnn"
               className="max-w-[196px]"
             />
@@ -77,7 +78,7 @@ const Layout = () => {
                 });
               }}
               proceedLabel="OK"
-              isCancelShown={showConfirmationModal?.type !== 'error'}
+              isCancelShown={showConfirmationModal?.type !== "error"}
               onCancel={() => {
                 showConfirmationModal.onCancel?.();
                 setShowConfirmationModal?.({
@@ -90,8 +91,7 @@ const Layout = () => {
             />
           </div>
         </div>
-      ) : null
-      }
+      ) : null}
       <div className="container-holder gap-2 flex">
         <div className="flex gap-2 w-full">
           {/* Main page */}
@@ -177,9 +177,10 @@ const Layout = () => {
                 <img src={FlagIcon} alt="" className="width-40" />
               </div>
             </div>
-            
+            <div className="md:hidden">
               {/* Criterias */}
               <SearchCriteriaSideBar />
+            </div>
             <Outlet />
           </div>
         </div>
