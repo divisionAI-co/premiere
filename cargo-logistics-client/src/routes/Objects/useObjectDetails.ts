@@ -456,8 +456,6 @@ const useObjectDetails = (
     },
   });
 
-  console.log(pallets)
-
   const handleDimensionChange = (
     e: React.ChangeEvent<HTMLInputElement>,
     key?: number,

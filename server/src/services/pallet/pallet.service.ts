@@ -57,32 +57,47 @@ async function findAllPallets(
   department?: string | string[],
   company?: string | string[],
   cdc?: string | string[],
+  isFlagged?: boolean
 ) {
   let whereFilter = {}
   let location
-  let queryUniqueObjectsForPallet = {};
+  let queryUniqueObjectsForFlaggedPallet = {
+  };
+  let queryUniqueObjectsForPallet = {}
   if(!cdc) cdc = '';
-  if (department || company || cdc) {
-    queryUniqueObjectsForPallet = {
-      OR: [
-        {
-          storageObject: {
-            some: {
-              departmentId: department,
-              company: company,
-              cdc: cdc,
+  console.log(isFlagged)
+
+    if (department || company || cdc) {
+      queryUniqueObjectsForPallet = {
+        OR: [
+          {
+            storageObject: {
+              some: {
+                departmentId: department,
+                company: company,
+                cdc: cdc,
+                flag: isFlagged
+              },
             },
           },
-        },
-        {
-          storageObject: {
-            none: {},
+          {
+            storageObject: {
+              none: {},
+            },
           },
-        },
-      ],
+        ],
+      }
     }
-  }
 
+  queryUniqueObjectsForFlaggedPallet = 
+  {
+    storageObject: {
+      some: {
+        flag: isFlagged
+      },
+    },
+  }
+  
   if (Array.isArray(warehouseId)) {
     location = warehouseId ? { warehouseId: { in: warehouseId } } : { warehouse: { clientCompanyId: { equals: null } } }
   } else {
@@ -124,9 +139,9 @@ async function findAllPallets(
   }
   pagination.page = pagination.page < 0 ? 1 : pagination.page
   const skip = (pagination.page - 1) * pagination.pageSize
-  // const take = pagination.pageSize > 50 ? 10 : pagination.pageSize
-  const pallets = await prismaClient.pallet.findMany({ skip, where: {AND: [whereFilter, queryUniqueObjectsForPallet] }, include: includes })
-  const totalCount = await prismaClient.pallet.count({ where: {AND: [whereFilter, queryUniqueObjectsForPallet] } })
+  const take = isFlagged || pagination.pageSize > 50 ? 10 : pagination.pageSize
+  const pallets = await prismaClient.pallet.findMany({ skip, take, where: {AND: [whereFilter, queryUniqueObjectsForPallet, queryUniqueObjectsForFlaggedPallet] }, include: includes })
+  const totalCount = await prismaClient.pallet.count({ where: {AND: [whereFilter, queryUniqueObjectsForPallet, queryUniqueObjectsForFlaggedPallet] } })
   const totalPages = Math.ceil(totalCount / pagination.pageSize)
 
   const dataToReturn = await Promise.all(
