@@ -21,7 +21,6 @@ palletRouter.get('/pallets', async (req: ExtendedRequest, res: Response, next: N
         req.query.department as string | string[],
         req.query.company as string | string[],
         req.query.cdc as string | string[],
-        !!req.query.isFlagged as boolean,
       ))
   } catch (error) {
     next(error)
