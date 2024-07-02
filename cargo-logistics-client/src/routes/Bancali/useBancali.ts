@@ -9,30 +9,30 @@ type RadioOption = {
   label: string;
 };
 
-interface GetPalletesProps {
-  pageNumber?: number;
-  articlesPerPage?: number;
-  isFlagged?: string;
-  selectedRadioInput: {
-    label: string;
-    value: string;
-    id?: string | undefined;}[]
-}
+// interface GetPalletesProps {
+//   pageNumber?: number;
+//   articlesPerPage?: number;
+//   selectedRadioInput: {
+//     label: string;
+//     value: string;
+//     id?: string | undefined;
+//   }[];
+// }
 
-const getPallets = async ({pageNumber, articlesPerPage, selectedRadioInput, isFlagged}: GetPalletesProps ) => {
-  const magazineId = removeTuttiOption(selectedRadioInput).map(
-    (it) => it.value
-  );
- 
-  return await axios.get(`${process.env.REACT_URI}/api/pallets`, {
-    params: {
-      page: pageNumber,
-      pageSize: articlesPerPage,
-      warehouseId: magazineId,
-      isFlagged
-    },
-  });
-}
+// const getPallets = async ({pageNumber, articlesPerPage, selectedRadioInput}: GetPalletesProps ) => {
+//   const magazineId = removeTuttiOption(selectedRadioInput).map(
+//     (it) => it.value
+//   );
+
+//   return await axios.get(`${process.env.REACT_URI}/api/pallets`, {
+//     params: {
+//       page: pageNumber,
+//       pageSize: articlesPerPage,
+//       warehouseId: magazineId,
+//       isFlagged
+//     },
+//   });
+// }
 
 const formatPalletesData = (response: AxiosResponse) => {
   return (
@@ -65,7 +65,7 @@ const formatPalletesData = (response: AxiosResponse) => {
       };
     })
   );
-}
+};
 
 const useBancali = (selectedRadioInput: RadioOption[]) => {
   const [totalPages, setTotalPages] = useState(1);
@@ -81,7 +81,18 @@ const useBancali = (selectedRadioInput: RadioOption[]) => {
     queryKey: ["pallets", selectedRadioInput, articlesPerPage, pageNumber],
     queryFn: async () => {
       try {
-        const response = await getPallets({pageNumber, articlesPerPage, selectedRadioInput});
+        // const response = await getPallets({pageNumber, articlesPerPage, selectedRadioInput});
+        const magazineId = removeTuttiOption(selectedRadioInput).map(
+          (it) => it.value
+        );
+
+        const response = await axios.get(`${process.env.REACT_URI}/api/pallets/unflagged`, {
+          params: {
+            page: pageNumber,
+            pageSize: articlesPerPage,
+            warehouseId: magazineId,
+          },
+        });
         setTotalPages(response?.data?.totalPages);
         return formatPalletesData(response);
       } catch (error: any) {
@@ -102,13 +113,23 @@ const useBancali = (selectedRadioInput: RadioOption[]) => {
     data: flaggedpallets,
     refetch: refetchFlaggedPallets,
     isFetching: isLoadingFlaggedPallets,
-    error: errorFlaggedPallets
+    error: errorFlaggedPallets,
   } = useQuery({
-    queryKey: ["flaggedpallets", selectedRadioInput, articlesPerPage, pageNumber],
+    queryKey: ["flaggedpallets", selectedRadioInput],
     queryFn: async () => {
       try {
-        const response = await getPallets({selectedRadioInput, isFlagged: 'true'});
-        setTotalPages(response?.data?.totalPages);
+        const magazineId = removeTuttiOption(selectedRadioInput).map(
+          (it) => it.value
+        );
+
+        const response = await axios.get(
+          `${process.env.REACT_URI}/api/pallets/flagged`,
+          {
+            params: {
+              warehouseId: magazineId,
+            },
+          }
+        );
         return formatPalletesData(response);
       } catch (error: any) {
         enqueueSnackbar(
@@ -139,7 +160,7 @@ const useBancali = (selectedRadioInput: RadioOption[]) => {
     // Loading
     isLoadingPallets,
     isLoadingFlaggedPallets,
-// 
+
     // Error
     errorPallets,
     errorFlaggedPallets,

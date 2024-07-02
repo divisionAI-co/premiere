@@ -21,6 +21,8 @@ import { BancaliTable } from "../../components/BancaliTable";
 import Select from "../../components/core/Select";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
 import CheckboxOptions from "../../components/core/CheckBoxOptions";
+import useBancali from "./useBancali";
+import Pagination from "../../components/core/Pagination";
 
 const Bancali = () => {
   const navigate = useNavigate();
@@ -93,75 +95,37 @@ const Bancali = () => {
   });
 
   const {
-    data: pallets,
-    error: errorPallets,
-    isFetching: isLoadingPallets,
-    refetch: refetchPallets,
-  } = useQuery({
-    queryKey: ["pallets", selectedRadioInput],
-    queryFn: async () => {
-      try {
-        const magazineId = removeTuttiOption(selectedRadioInput).map(
-          (it) => it.value
-        );
+    pallets,
+    flaggedpallets,
+    // Pagination
+    totalPages,
+    pageNumber,
+    articlesPerPage,
+    setPageNumber,
+    setArticlesPerPage,
 
-        const res = await axios.get(`${process.env.REACT_URI}/api/pallets`, {
-          params: {
-            warehouseId: magazineId,
-          },
-        });
-
-        const mappedResponse =
-          Array.isArray(res?.data?.data) &&
-          res?.data?.data?.map((item) => {
-            return {
-              date: formatDate(item?.createdAt),
-              aisle: item?.coordinates.split("-")[0],
-              position: item?.coordinates.split("-")[1],
-              post: item?.coordinates.split("-")[2],
-              dimension: item?.dimension,
-              code: item?.code,
-              id: item?.id,
-              magazine: item?.warehouseDetails?.name,
-              warehouseName: item.warehouseDetails?.name,
-              warehouseId: item.warehouseDetails?.id,
-              note: item?.note,
-              isOccupiedBySingleObject: item?.isOccupiedBySingleObject,
-              storageObjectType: item?.storageObjectType,
-              flag: item?.flag,
-              images:
-                item.file?.map((it) => {
-                  return {
-                    ...it,
-                    content: it.path ? `${process.env.REACT_URI}/uploads/${it.path}` : null,
-                  };
-                }) || [],
-            };
-          });
-        return mappedResponse;
-      } catch (error) {
-        enqueueSnackbar(
-          // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
-            " | Tentare di ottenere pallet di magazine",
-          {
-            variant: "error",
-          }
-        );
-        return error;
-      }
-    },
-  });
+    // Loading
+    isLoadingPallets,
+    isLoadingFlaggedPallets,
+    // Error
+    errorPallets,
+    errorFlaggedPallets,
+    // Refetch
+    refetchPallets,
+    refetchFlaggedPallets,
+  } = useBancali(selectedRadioInput);
 
   const storePalletFlag = async (id: string, flag: boolean) => {
     try {
       await axios.patch(`${process.env.REACT_URI}/api/pallets/${id}`, { flag });
       refetchPallets();
+      refetchFlaggedPallets();
     } catch (error) {
       enqueueSnackbar(
         // @ts-expect-error-error
-        (error?.response?.data || error?.message || "Qualcosa è andato storto") +
-          ` | Tentativo di flaggato l'oggetto`,
+        (error?.response?.data ||
+          error?.message ||
+          "Qualcosa è andato storto") + ` | Tentativo di flaggato l'oggetto`,
         {
           variant: "error",
         }
@@ -169,23 +133,11 @@ const Bancali = () => {
     }
   };
 
-  const getFlaggedBancals = useMemo(() => {
-    if (!pallets?.length) return [];
-  
-    return pallets?.filter((item) => item.flag) ?? [];
-  }, [pallets]);
-
-  const getUnflaggedBancals = useMemo(() => {
-    if (!pallets || !pallets?.length) return [];
-
-    return pallets?.filter((item) => !item.flag) ?? [];
-  }, [pallets]);
-
   const getObjectArray = useMemo(() => {
     if (isFlaggedClicked) {
-      return getFlaggedBancals;
+      return flaggedpallets;
     } else {
-      return getUnflaggedBancals;
+      return pallets;
     }
   }, [isFlaggedClicked, pallets]);
 
@@ -203,8 +155,8 @@ const Bancali = () => {
         selectedRow?.toString() &&
           navigate(`${getObjectArray[selectedRow].id}`, {
             state: {
-              bancaliCode: getObjectArray[selectedRow].code ?? ''
-            }
+              bancaliCode: getObjectArray[selectedRow].code ?? "",
+            },
           });
       },
       isDependentOnRowSelect: true,
@@ -223,14 +175,12 @@ const Bancali = () => {
         setShowConfirmationModal?.({
           status: true,
           type: "warning",
-          text: `Sicuro di voler cancellare la bancale ${
-            pallets[selectedRow].code
-          }?`,
+          text: `Sicuro di voler cancellare la bancale ${pallets[selectedRow].code}?`,
           onContinue: () => {
             deletePallet();
           },
           onCancel: () => {},
-          });
+        });
       },
       isDependentOnRowSelect: true,
     },
@@ -255,7 +205,9 @@ const Bancali = () => {
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") +
             ` | Tentativo di eliminare il bancalo}`,
           {
             variant: "error",
@@ -263,6 +215,7 @@ const Bancali = () => {
         );
       } finally {
         refetchPallets();
+        refetchFlaggedPallets();
         setSelectedRow(undefined);
       }
     },
@@ -272,11 +225,11 @@ const Bancali = () => {
     mutationKey: ["movepallets"],
     mutationFn: async () => {
       try {
-        if (getFlaggedBancals.length <= 0) return;
+        if (flaggedpallets.length <= 0) return;
         const res = await axios.post(
           `${process.env.REACT_URI}/api/changeLocation`,
           {
-            pallets: getFlaggedBancals.map((it: { id: string }) => it.id),
+            pallets: flaggedpallets.map((it: { id: string }) => it.id),
             magazineId: selectedMagazineToMove.value,
             type: "MOVE_FLAGGED_PALLETS",
           }
@@ -286,14 +239,16 @@ const Bancali = () => {
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
-            ` | Tentare di spostare il bancalo}`,
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") + ` | Tentare di spostare il bancalo}`,
           {
             variant: "error",
           }
         );
       } finally {
         refetchPallets();
+        refetchFlaggedPallets();
         setShowMovePallets(false);
       }
     },
@@ -304,7 +259,7 @@ const Bancali = () => {
       return undefined;
     }
     // @ts-expect-error-err
-    return tabs?.find((item) => item.tabName === Tabs.PALLETS)?.canEdit
+    return tabs && tabs?.find((item) => item.tabName === Tabs.PALLETS)?.canEdit
       ? selectedRow?.toString()
         ? actions
         : actions.filter((it) => !it.isDependentOnRowSelect)
@@ -315,12 +270,17 @@ const Bancali = () => {
   if (errorMagazines) {
     return (
       <div className="w-full my-8 flex items-center justify-center">
-        <TryAgain retryFn={refetchMagazines} />
+        <TryAgain
+          retryFn={() => {
+            refetchMagazines();
+            refetchFlaggedPallets();
+          }}
+        />
       </div>
     );
   }
 
-  if (errorPallets) {
+  if (errorPallets || errorFlaggedPallets) {
     return (
       <div className="w-full my-8 flex items-center justify-center">
         <TryAgain retryFn={refetchPallets} />
@@ -328,13 +288,16 @@ const Bancali = () => {
     );
   }
 
-  if (isLoadingMagazines || isLoadingPallets) {
+  if (isLoadingMagazines || isLoadingPallets || isLoadingFlaggedPallets) {
     return <BancaliShimmering />;
   }
+
   return (
     <div>
       {/* Actions */}
-      <QuickActions actions={actionsToShow} />
+      {tabs?.find((item) => item.tabName === Tabs.PALLETS)?.canEdit && (
+        <QuickActions actions={actionsToShow} />
+      )}
 
       <div className="ml-xl">
         {/* Title */}
@@ -366,7 +329,7 @@ const Bancali = () => {
             {/* Table */}
             <div>
               <BancaliTable
-                pallets={getFlaggedBancals}
+                pallets={flaggedpallets}
                 showSelection={isFlaggedClicked && selectedRow >= 0}
                 onRowClick={(index) => {
                   setSelectedRow(index);
@@ -375,10 +338,14 @@ const Bancali = () => {
                   setIsFlaggedClicked(true);
                 }}
                 selectedRow={selectedRow}
-                emptyText={getUnflaggedBancals?.length < 1? '': "Non sono presenti pallet flaggati in questa magazzini."}
+                emptyText={
+                  pallets?.length < 1
+                    ? ""
+                    : "Non sono presenti pallet flaggati in questa magazzini."
+                }
                 onFlagClick={(id, flag) => storePalletFlag(id, flag)}
               />
-              {showMovePallets && getFlaggedBancals.length > 0 && (
+              {showMovePallets && flaggedpallets.length > 0 && (
                 <div>
                   <Select
                     name="Magazine"
@@ -403,7 +370,7 @@ const Bancali = () => {
             </div>
             <div>
               <BancaliTable
-                pallets={getUnflaggedBancals}
+                pallets={pallets}
                 showSelection={!isFlaggedClicked && selectedRow >= 0}
                 onRowClick={(index) => {
                   setSelectedRow(index);
@@ -411,9 +378,23 @@ const Bancali = () => {
                   setShowEdit(false);
                   setIsFlaggedClicked(false);
                 }}
-                emptyText={getFlaggedBancals?.length > 0? '': 'Non sono presenti pallet in questa magazzini.'}
+                emptyText={
+                  flaggedpallets?.length > 0
+                    ? ""
+                    : "Non sono presenti pallet in questa magazzini."
+                }
                 selectedRow={selectedRow}
                 onFlagClick={(id, flag) => storePalletFlag(id, flag)}
+              />
+            </div>
+            <div className="mt-12">
+              {/* Pagination */}
+              <Pagination
+                totalPages={totalPages}
+                pageNumber={pageNumber}
+                articlesPerPage={articlesPerPage}
+                setPageNumber={setPageNumber}
+                setArticlesPerPage={setArticlesPerPage}
               />
             </div>
           </div>
@@ -438,15 +419,17 @@ const Bancali = () => {
               !showEdit &&
               selectedRow?.toString() &&
               pallets[selectedRow] && (
-              <div className="flex flex-col justify-end">
-                <div className="border-b-2 border-gray mb-4 flex flex-row justify-center items-center h-[35px]">
-                  <h2>{
-                    isFlaggedClicked ? 
-                    pallets?.filter((item) => item.flag)[selectedRow]?.code
-                    :pallets?.filter((item) => !item.flag)[selectedRow]?.code
-                  }</h2>
+                <div className="flex flex-col justify-end">
+                  <div className="border-b-2 border-gray mb-4 flex flex-row justify-center items-center h-[35px]">
+                    <h2>
+                      {isFlaggedClicked
+                        ? pallets?.filter((item) => item.flag)[selectedRow]
+                            ?.code
+                        : pallets?.filter((item) => !item.flag)[selectedRow]
+                            ?.code}
+                    </h2>
 
-                  {/* <div className="flex flex-row gap-2">
+                    {/* <div className="flex flex-row gap-2">
                     {pallets[selectedRow]?.code} */}
                     <img
                       src={BarcodeImage}
