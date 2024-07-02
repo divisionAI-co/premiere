@@ -5,6 +5,8 @@ import {
   createPallet,
   deletePallet,
   findAllPallets,
+  findFlaggedPallets,
+  findNotFlaggedPallets,
   findPalletById,
   modifyPallet
 } from '@services/pallet/pallet.service'
@@ -18,6 +20,38 @@ palletRouter.get('/pallets', async (req: ExtendedRequest, res: Response, next: N
     res
       .status(200)
       .json(await findAllPallets(req.userFromToken!, { page, pageSize }, req.query.warehouseId as string | string[],
+        req.query.department as string | string[],
+        req.query.company as string | string[],
+        req.query.cdc as string | string[],
+      ))
+  } catch (error) {
+    next(error)
+  }
+})
+
+palletRouter.get('/pallets/flagged', async (req: ExtendedRequest, res: Response, next: NextFunction) => {
+  try {
+    const page = parseInt(req.query.page as string, 10) || 1
+    const pageSize = parseInt(req.query.pageSize as string, 10) || 10
+    res
+      .status(200)
+      .json(await findFlaggedPallets(req.userFromToken!, req.query.warehouseId as string | string[],
+        req.query.department as string | string[],
+        req.query.company as string | string[],
+        req.query.cdc as string | string[],
+      ))
+  } catch (error) {
+    next(error)
+  }
+})
+
+palletRouter.get('/pallets/unflagged', async (req: ExtendedRequest, res: Response, next: NextFunction) => {
+  try {
+    const page = parseInt(req.query.page as string, 10) || 1
+    const pageSize = parseInt(req.query.pageSize as string, 10) || 10
+    res
+      .status(200)
+      .json(await findNotFlaggedPallets(req.userFromToken!, { page, pageSize }, req.query.warehouseId as string | string[],
         req.query.department as string | string[],
         req.query.company as string | string[],
         req.query.cdc as string | string[],
