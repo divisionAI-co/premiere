@@ -50,10 +50,12 @@ const Login = ({
       });
 
       localStorage.setItem("access_token", res.data.token);
-
       setIsAuthenticated(true);
-
-      navigate("/magazzini");
+      if (userRole === "CLIENT") {
+        navigate("/objects");
+      } else {
+        navigate("/magazzini");
+      }
       return res.data.token;
     },
   });
