@@ -44,8 +44,11 @@ export async function search(
   if (searchDetails.name) {
     nameQuery = {
       OR: [
-        { storageObjectType: { name: { contains: searchDetails.name, mode: 'insensitive' } } },
-        { name: { contains: searchDetails.name, mode: 'insensitive' } }
+        { storageObjectType: { eanCode: { contains: searchDetails.name, mode: 'insensitive' } } }, // tipo id
+        { storageObjectType: { name: { contains: searchDetails.name, mode: 'insensitive' } } }, // tipo nome
+        { name: { contains: searchDetails.name, mode: 'insensitive' } }, // instanza id
+        { pallet: { code: { contains: searchDetails.name, mode: 'insensitive' } } }, // bancale id    
+        { storageObjectType: { description: { contains: searchDetails.name, mode: 'insensitive' } } } // tipo descrizione
       ]
     }
   }
@@ -121,19 +124,27 @@ export async function search(
           }
         }
       }
-    }
+    },
+    orderBy: { storageObjectTypeId: 'asc' }
   })
 
   const storageObjectTypesToReturn = await Promise.all(
     storageObjects.map(async (so, ind) => ({
       ...so,
-      file: (await getBase64FilesInStorageForEntity('storageObjectType', so.storageObjectTypeId)) || []
+      file: (await getBase64FilesInStorageForEntity('storageObject', so.id)) || [],
+    }))
+  )  
+  const categorizedObjects = categorizeByTypes(storageObjectTypesToReturn);
+
+  const categorizedObjectsWithImages =  await Promise.all(
+    categorizedObjects.map(async (current, ind) => ({
+      ...current,
+      file: (await getBase64FilesInStorageForEntity('storageObjectType', current.id)) || [],
     }))
   )
 
-  const categorizedObjects = categorizeByTypes(storageObjectTypesToReturn)
-  const totalCount = categorizedObjects.length
+  const totalCount = categorizedObjectsWithImages.length
   const totalPages = Math.ceil(totalCount / pagination.pageSize)
-  const paginatedData = categorizedObjects.slice(skip, skip + take)
+  const paginatedData = categorizedObjectsWithImages.slice(skip, skip + take)
   return { totalPages, currentPage: pagination.page, data: paginatedData }
 }
