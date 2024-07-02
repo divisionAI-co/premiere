@@ -437,6 +437,7 @@ const useObjectDetails = (
           res?.data?.data?.map((it) => ({
             label: it.code,
             value: it.id,
+            optionalLabel: it.coordinates,
           }))
         );
       } catch (error) {

@@ -9,6 +9,7 @@ import { objectTypeColumns } from "../Objects/constants";
 import noteImg from "../../assets/noteIcon.png";
 import FlagSelected from "../../assets/FlagIconSelected.png";
 import QuickActions from "../../components/QuickActions";
+import moment from "moment";
 
 const BancaliDetails = () => {
   const navigate = useNavigate();
@@ -113,6 +114,10 @@ const BancaliDetails = () => {
                             {Array.isArray(item.storageObjects) &&
                               item?.storageObjects?.map((row, index: number) => {
                                 row.position = `${row.pallet.location.coordinates}, ${row.pallet.location.warehouse.name}`;
+                                row.entryDate = row.entryDate.includes(".")
+                                  ? moment(row.entryDate).format("DD/MM/YYYY")
+                                  : row.entryDate;
+                                
                                 return (
                                   <>
                                     <tr key={index} className={`mx-8`}>

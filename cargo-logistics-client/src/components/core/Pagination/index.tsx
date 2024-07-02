@@ -38,6 +38,7 @@ const Pagination = ({
             value={articlesPerPage}
             onChange={(e) => {
               setArticlesPerPage(parseInt(e.target.value));
+              setPageNumber(1);
             }}
             className="border border-blue w-12 px-2"
           />

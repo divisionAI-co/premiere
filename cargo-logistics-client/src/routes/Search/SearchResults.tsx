@@ -14,6 +14,7 @@ import axios from "axios";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
 import useSearchResults from "./useSearchResults";
 import TryAgain from "../../components/core/TryAgain";
+import moment from 'moment';
 
 const SearchResults = ({
   searchResults,
@@ -233,7 +234,7 @@ const SearchResults = ({
                     name="magazine"
                     label={
                       showInputs.inputs.includes("client")
-                        ? "LOCATION CLIENTE"
+                        ? "DESTINAZIONI"
                         : "MAGAZZINI PREMIERE"
                     }
                     options={
@@ -323,6 +324,10 @@ const SearchResults = ({
                                 item?.storageObject?.map(
                                   (row: StorageObject, index: number) => {
                                     row.position = `${row.pallet.location.coordinates}, ${row.pallet.location.warehouse.name}`;
+                                    row.entryDate = row.entryDate.includes(".")
+                                      ? moment(row.entryDate).format("DD/MM/YYYY")
+                                      : row.entryDate;
+                                    
                                     return (
                                       <>
                                         <tr key={index} className={`mx-8`}>

@@ -54,20 +54,23 @@ const Objects = () => {
   if (isLoadingObjects) {
     return <ObjectShimmering />;
   }
-
   return (
     <div>
       {/* Title */}
-      <QuickActions
-        actions={
-          tabs &&
-          Array.isArray(tabs) &&
-          // @ts-expect-error-err
-          tabs?.find((item) => item.tabName === Tabs.OBJECTS)?.canEdit
-            ? typeActions.filter((item) => item.id === "nuovo")
-            : undefined
-        }
-      />
+      {
+        tabs?.find((item) => item.tabName === Tabs.OBJECTS)?.canEdit
+        && 
+        <QuickActions
+          actions={
+            tabs &&
+            Array.isArray(tabs) &&
+            // @ts-expect-error-err
+            tabs?.find((item) => item.tabName === Tabs.OBJECTS)?.canEdit
+              ? typeActions.filter((item) => item.id === "nuovo")
+              : undefined
+          }
+        />
+      }
       <div className="ml-xl">
         <h1 className="flex page-title text-2xl my-4">Oggetti</h1>
         <div className="flex flex-col">

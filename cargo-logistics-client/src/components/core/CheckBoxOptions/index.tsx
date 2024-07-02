@@ -88,7 +88,7 @@ const CheckboxOptions: React.FC<CheckBoxOptionsProps> = ({
       <h2 className="font-semibold flex">{label}</h2>
       <div
         className={`${
-          isRow ? "grid grid-cols-4 grid-flow-row flex-grow gap-4" : ""
+          isRow ? "grid grid-cols-4 grid-flow-row gap-4" : ""
         }`}
       >
         {options?.map((option) => (

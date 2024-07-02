@@ -75,16 +75,28 @@ async function findAllStorageObjectTypes(
   const user = await prismaClient.user.findUnique({
     where: { id: userFromToken.id },
     select: {
-      department: {
-        select: {
-          id: true
-        }
-      }
+      // department: true,
+      username: true,
+      companyId: true
     }
   })
+
+  // const departments = await prismaClient.clientCompany.findUnique({
+  //   where: { id: user?.companyId },
+  //   select: {
+  //     // department: {include: {id: true}},
+  //   }
+  // })
+  const dep = await prismaClient.department.findMany({
+    where: {clientCompanyId: user?.companyId},
+    select: {
+      id: true,
+      name: true,
+    }
+  });
+
   if (Role.CLIENT === userFromToken.role) {
-    const departments = user?.department.map((it) => it.id)
-    console.log(departments)
+    const departments = dep?.map((it) => it.id)
 
     whereFilter = {
       storageObject: {
@@ -112,7 +124,7 @@ async function findAllStorageObjectTypes(
     storageObjectTypes.map(async (el) => {
       if (Role.CLIENT === userFromToken.role) {
         el.storageObject = el.storageObject.filter((it) =>
-          user?.department.map((it) => it.id).includes(it.department.id)
+          dep?.map((it) => it.id).includes(it.department.id)
         )
       }
       if(storageObjectCode) {
@@ -164,15 +176,22 @@ async function findStorageObjectTypeById(id: string, userFromToken: User) {
   const user = await prismaClient.user.findUnique({
     where: { id: userFromToken.id },
     select: {
-      department: {
-        select: {
-          id: true
-        }
-      }
+      // department: true,
+      username: true,
+      companyId: true
     }
   })
+  
+  const dep = await prismaClient.department.findMany({
+    where: {clientCompanyId: user?.companyId},
+    select: {
+      id: true,
+      name: true,
+    }
+  });
+
   if (Role.CLIENT === userFromToken.role) {
-    const departments = user?.department.map((it) => it.id)
+    const departments = dep?.map((it) => it.id)
 
     storageObjectType = await prismaClient.storageObjectType.findUnique({
       where: {
@@ -192,7 +211,7 @@ async function findStorageObjectTypeById(id: string, userFromToken: User) {
 
   if (Role.CLIENT === userFromToken.role) {
     storageObjectType.storageObject = storageObjectType.storageObject.filter((it) =>
-      user?.department.map((it) => it.id).includes(it.department.id)
+      dep?.map((it) => it.id).includes(it.department.id)
     )
   }
 
