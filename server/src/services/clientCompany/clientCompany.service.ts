@@ -79,16 +79,54 @@ async function modifyClientCompany(id: string, modifiedClientCompany: { name?: s
   }
 }
 
-async function getClientCompanyReport(payload: {companyId: string, startDate: string, endDate: string}) {
+async function getClientCompanyReport(payload: {companyId?: string, startDate?: string, endDate?: string}) {
   removeUndefined(payload);
   try {
-    // TO-DO query
-    return await prismaClient.clientCompany.findUnique({
-      where: { id: payload.companyId, department: {}}
+    return await prismaClient.storageObject.findMany({
+      where: {
+        company: payload.companyId,
+        entryDate: {
+          gte: new Date(payload?.startDate ?? ''),
+          lte: new Date(payload?.endDate ?? '')
+        }
+      },
+       select: {
+        id: true,
+        department: {
+          select: {
+            name: true
+          }
+        },
+         cdc: true,
+        entryDate: true,
+        pallet: {
+          select: {
+            id: true,
+            code :true,
+            location: {
+              select: {
+                warehouse: {
+                  select: {
+                    id: true,
+                    name: true
+                  }
+                },
+                coordinates: true
+              }
+            }
+          }
+        },
+        storageObjectType: {
+          select: {
+            name: true
+          }
+        },
+        quantity: true
+      }
     })
   } catch (error) {
     console.error(error)
-    throw { statusCode: 400, message: 'Could not modify Client Company.' }
+    throw { statusCode: 400, message: 'Could not found reports.' }
   }
 }
 

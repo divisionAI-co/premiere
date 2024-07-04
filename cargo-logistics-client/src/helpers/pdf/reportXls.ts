@@ -7,18 +7,16 @@ export const generateReportExcel = (data: any) => {
     }
 
     const rows = [];
-    data.map((type) => {
-      type.storageObject.map((el) => {
-        rows.push([
-          el.code,
-          el.department,
-          el.cdc,
-          type.location.warehouse.name,
-          el.pallet.location.warehouse.name,
-          el.pallet.location.coordinates,
-          el.pallet.code,
-        ]);
-      });
+    data.map((item) => {
+      rows.push([
+        item.pallet.code,
+        item.department.name,
+        item.cdc,
+        item.pallet.location.warehouse.name,
+        item.pallet.location.coordinates,
+        item.storageObjectType.name,
+        item.quantity,
+      ]);
     });
 
     // Add column headers

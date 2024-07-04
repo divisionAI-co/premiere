@@ -72,12 +72,11 @@ clientCompanyRouter.post(
 )
 
 clientCompanyRouter.get(
-  '/clientCompanies/report',
+  '/clientCompaniesReports',
   permissionMiddleware,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { companyId, startDate, endDate } = req.body
-      res.status(201).json(await getClientCompanyReport({ companyId, startDate, endDate }))
+      res.status(201).json(await getClientCompanyReport(req.query))
     } catch (error) {
       next(error)
     }

@@ -9,7 +9,9 @@ import DatePickerComponent from "../../components/core/Datepicker";
 import { enqueueSnackbar } from "notistack";
 import useObjectDetails from "../../routes/Objects/useObjectDetails";
 import { useNavigate } from "react-router-dom";
-import { getPreviousMonth } from "../../helpers/date";
+import { getMonth } from "../../helpers/date";
+import axios from "axios";
+import { generateReportExcel } from "../../helpers/pdf/reportXls";
 
 const initialCompany = {
     label: '',
@@ -19,26 +21,45 @@ const initialCompany = {
 const Report = () => {
     const { tabs } = useContext(Context);
     const navigate = useNavigate();
+    const [hasError, setHasError] = useState(false);
+
     const [formData, setFormData] = useState({
         company: initialCompany,
-        startDate: getPreviousMonth(),
-        endDate: ''
+        startDate: getMonth(1),
+        endDate: getMonth()
     });
     const formRef = createRef<HTMLFormElement>();
 
     const actions = [{
         label: "Report fatturazione",
-        onClick: () => {}
+        onClick: () => clearData()
     }]
+    
+    const exportExcel = async () => {
+        console.log(`API URL: ${process.env.REACT_URI}/api/clientCompanies/report`);
 
-    const exportExcel = () => {
+        await axios.get(
+            `${process.env.REACT_URI}/api/clientCompaniesReports`,
+            {
+                params: { 
+                    companyId: formData.company.value,
+                    startDate: formData.startDate,
+                    endDate: formData.endDate
+                }
+            }
+        ).then((response) => {
+            setHasError(response?.data?.length < 1);
+            if (response?.data?.length > 0) {
+                generateReportExcel(response?.data)
+            }
+        }).catch((error) => console.log(error));
     }
 
     const clearData = () => {
         setFormData({
             company: initialCompany,
-            startDate: '',
-            endDate: ''
+            startDate: getMonth(1),
+            endDate: getMonth()
         })
     }
 
@@ -73,6 +94,7 @@ const Report = () => {
                                 label='DITTA'
                                 options={clients}
                                 selectedOption={formData.company}
+                                required={true}
                                 onOptionSelect={(val) => {
                                     // @ts-expect-error-err
                                     setFormData((state) => ({...state, company: val?.target?.value ?? initialCompany}))
@@ -84,7 +106,6 @@ const Report = () => {
                             <div className="report-input">
                                 <DatePickerComponent
                                     onDateChange={(date: string) => {
-                                        console.log(date);
                                         setFormData((state) => ({ ...state, startDate: date }))
                                     }}
                                     max={formData.endDate}
@@ -95,7 +116,6 @@ const Report = () => {
                             <div className="report-input">
                                 <DatePickerComponent
                                     onDateChange={(date: string) => {
-                                        console.log(date);
                                         setFormData((state) => ({ ...state, endDate: date }))}}
                                     label="FINE PERIODO"
                                     min={formData.startDate}
@@ -103,6 +123,11 @@ const Report = () => {
                                 />
                             </div>
                         </div>
+                        {   hasError &&
+                            <div className="flex flex-row text-red-600 pt-1">
+                                Questa ditta non ha in deposito nessun oggetto nella data selezionata.
+                            </div>
+                        }
                         <SaveCancelButtons onCancel={clearData}
                             proceedLabel="ESPORTA"
                             align="start"
