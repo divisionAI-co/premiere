@@ -14,6 +14,7 @@ import axios from "axios";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
 import useSearchResults from "./useSearchResults";
 import TryAgain from "../../components/core/TryAgain";
+import moment from 'moment';
 
 const SearchResults = ({
   searchResults,
@@ -289,7 +290,7 @@ const SearchResults = ({
                       }}
                     >
                       <img
-                        src={item?.images?.[0] ?? ImagePlaceholder}
+                        src={item?.file?.[0]?.path ? `${process.env.REACT_URI}/uploads/${item?.file?.[0]?.path}` : ImagePlaceholder}
                         alt="object_type_image"
                         className="h-[122px] w-[122px] object-contain border border-black"
                       />
@@ -323,6 +324,10 @@ const SearchResults = ({
                                 item?.storageObject?.map(
                                   (row: StorageObject, index: number) => {
                                     row.position = `${row.pallet.location.coordinates}, ${row.pallet.location.warehouse.name}`;
+                                    row.entryDate = row.entryDate.includes(".")
+                                      ? moment(row.entryDate).format("DD/MM/YYYY")
+                                      : row.entryDate;
+                                    
                                     return (
                                       <>
                                         <tr key={index} className={`mx-8`}>
@@ -350,9 +355,9 @@ const SearchResults = ({
                                                       await research();
                                                     }}
                                                   />
-                                                ) : it.key === "image" ? (
+                                                ) : it.key === "images" ? (
                                                   <img
-                                                    src={row[it.key]}
+                                                    src={row.file?.[0]?.path ? `${process.env.REACT_URI}/uploads/${row.file?.[0]?.path}` : ImagePlaceholder}
                                                     alt=""
                                                     className="w-5 h-5 border"
                                                   />

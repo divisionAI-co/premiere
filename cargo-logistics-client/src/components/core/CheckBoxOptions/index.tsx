@@ -21,7 +21,8 @@ const CheckboxOptions: React.FC<CheckBoxOptionsProps> = ({
 }) => {
   useEffect(() => {
     if (options?.[0]?.value === 'all') {
-      onBoxCheck(options);
+      // console.log("is it happening?")
+      // onBoxCheck(options);
     }
   }, []);
 

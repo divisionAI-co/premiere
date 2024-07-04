@@ -110,12 +110,12 @@ const useBancali = (selectedRadioInput: RadioOption[]) => {
   });
 
   const {
-    data: flaggedpallets,
+    data: flaggedPallets,
     refetch: refetchFlaggedPallets,
     isFetching: isLoadingFlaggedPallets,
     error: errorFlaggedPallets,
   } = useQuery({
-    queryKey: ["flaggedpallets", selectedRadioInput],
+    queryKey: ["flaggedPallets", selectedRadioInput],
     queryFn: async () => {
       try {
         const magazineId = removeTuttiOption(selectedRadioInput).map(
@@ -148,7 +148,7 @@ const useBancali = (selectedRadioInput: RadioOption[]) => {
   return {
     // Objects data
     pallets,
-    flaggedpallets,
+    flaggedPallets,
 
     // Pagination
     totalPages,

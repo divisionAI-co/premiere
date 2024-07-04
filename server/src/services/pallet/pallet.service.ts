@@ -10,6 +10,8 @@ import {
 import { generateEanCode, generateEanCodeAndSave } from '@services/storageObjectType/storageObjectType.utils'
 import { findAllStorageObjectTypes } from '@services/storageObjectType/storageObjectType.service'
 import fs from 'fs/promises'
+import { equals } from 'validator'
+import { json } from 'body-parser'
 
 const includes = {
   location: {
@@ -56,12 +58,12 @@ async function findAllPallets(
   warehouseId?: string | string[],
   department?: string | string[],
   company?: string | string[],
-  cdc?: string | string[],
+  cdc?: string | string[]
 ) {
   let whereFilter = {}
   let location
-  let queryUniqueObjectsForPallet = {};
-  if(!cdc) cdc = '';
+  let queryUniqueObjectsForPallet = {}
+  if (!cdc) cdc = ''
   if (department || company || cdc) {
     queryUniqueObjectsForPallet = {
       OR: [
@@ -70,16 +72,16 @@ async function findAllPallets(
             some: {
               departmentId: department,
               company: company,
-              cdc: cdc,
-            },
-          },
+              cdc: cdc
+            }
+          }
         },
         {
           storageObject: {
-            none: {},
-          },
-        },
-      ],
+            none: {}
+          }
+        }
+      ]
     }
   }
 
@@ -125,8 +127,12 @@ async function findAllPallets(
   pagination.page = pagination.page < 0 ? 1 : pagination.page
   const skip = (pagination.page - 1) * pagination.pageSize
   // const take = pagination.pageSize > 50 ? 10 : pagination.pageSize
-  const pallets = await prismaClient.pallet.findMany({ skip, where: {AND: [whereFilter, queryUniqueObjectsForPallet] }, include: includes })
-  const totalCount = await prismaClient.pallet.count({ where: {AND: [whereFilter, queryUniqueObjectsForPallet] } })
+  const pallets = await prismaClient.pallet.findMany({
+    skip,
+    where: { AND: [whereFilter, queryUniqueObjectsForPallet] },
+    include: includes
+  })
+  const totalCount = await prismaClient.pallet.count({ where: { AND: [whereFilter, queryUniqueObjectsForPallet] } })
   const totalPages = Math.ceil(totalCount / pagination.pageSize)
 
   const dataToReturn = await Promise.all(
@@ -153,12 +159,12 @@ async function findFlaggedPallets(
   warehouseId?: string | string[],
   department?: string | string[],
   company?: string | string[],
-  cdc?: string | string[],
+  cdc?: string | string[]
 ) {
   let whereFilter = {}
   let location
-  let queryUniqueObjectsForPallet = {};
-  if(!cdc) cdc = '';
+  let queryUniqueObjectsForPallet = {}
+  if (!cdc) cdc = ''
   if (department || company || cdc) {
     queryUniqueObjectsForPallet = {
       OR: [
@@ -167,16 +173,16 @@ async function findFlaggedPallets(
             some: {
               departmentId: department,
               company: company,
-              cdc: cdc,
-            },
-          },
+              cdc: cdc
+            }
+          }
         },
         {
           storageObject: {
-            none: {},
-          },
-        },
-      ],
+            none: {}
+          }
+        }
+      ]
     }
   }
 
@@ -221,12 +227,14 @@ async function findFlaggedPallets(
       }
     }
   }
-
   whereFilter = {
     ...whereFilter,
     flag: true
   }
-  const pallets = await prismaClient.pallet.findMany({ where: {AND: [whereFilter, queryUniqueObjectsForPallet] }, include: includes })
+  const pallets = await prismaClient.pallet.findMany({
+    where: { AND: [whereFilter, queryUniqueObjectsForPallet] },
+    include: includes
+  })
   const dataToReturn = await Promise.all(
     pallets?.map(async ({ location, storageObject, ...others }) => ({
       ...others,
@@ -252,12 +260,12 @@ async function findNotFlaggedPallets(
   warehouseId?: string | string[],
   department?: string | string[],
   company?: string | string[],
-  cdc?: string | string[],
+  cdc?: string | string[]
 ) {
   let whereFilter = {}
   let location
-  let queryUniqueObjectsForPallet = {};
-  if(!cdc) cdc = '';
+  let queryUniqueObjectsForPallet = {}
+  if (!cdc) cdc = ''
   if (department || company || cdc) {
     queryUniqueObjectsForPallet = {
       OR: [
@@ -266,16 +274,16 @@ async function findNotFlaggedPallets(
             some: {
               departmentId: department,
               company: company,
-              cdc: cdc,
-            },
-          },
+              cdc: cdc
+            }
+          }
         },
         {
           storageObject: {
-            none: {},
-          },
-        },
-      ],
+            none: {}
+          }
+        }
+      ]
     }
   }
 
@@ -329,8 +337,14 @@ async function findNotFlaggedPallets(
   pagination.page = pagination.page < 0 ? 1 : pagination.page
   const skip = (pagination.page - 1) * pagination.pageSize
   const take = pagination.pageSize > 50 ? 10 : pagination.pageSize
-  const pallets = await prismaClient.pallet.findMany({ skip, take, where: {AND: [whereFilter, queryUniqueObjectsForPallet] }, include: includes })
-  const totalCount = await prismaClient.pallet.count({ where: {AND: [whereFilter, queryUniqueObjectsForPallet] } })
+  const pallets = await prismaClient.pallet.findMany({
+    skip,
+    take,
+    where: { AND: [whereFilter, queryUniqueObjectsForPallet] },
+    include: includes
+  })
+
+  const totalCount = await prismaClient.pallet.count({ where: { AND: [whereFilter, queryUniqueObjectsForPallet] } })
   const totalPages = Math.ceil(totalCount / pagination.pageSize)
 
   const dataToReturn = await Promise.all(
@@ -385,7 +399,8 @@ async function createPallet(palletDetails: {
 
   if (palletDetails.code) {
     //Check if the code is unique
-    if(await prismaClient.pallet.findFirst({ where: { code: palletDetails.code } })) throw { statusCode: 400, message: 'Pallet with this code already exists' } 
+    if (await prismaClient.pallet.findFirst({ where: { code: palletDetails.code } }))
+      throw { statusCode: 400, message: 'Pallet with this code already exists' }
     return prismaClient.pallet.create({ data: { ...palletDetails } })
   } else {
     // @ts-expect-error-error
@@ -412,9 +427,9 @@ async function deletePallet(id: string) {
         'Cannot delete the pallet. It is occupied by storage objects. Please first delete the storage objects then the pallet.'
     }
   }
-//  if (pallet.code === SPECIAL_LOCATION_COORDINATES) {
-//   throw { statusCode: 400, message: 'Can not delete this pallet!' }
-//  }
+  //  if (pallet.code === SPECIAL_LOCATION_COORDINATES) {
+  //   throw { statusCode: 400, message: 'Can not delete this pallet!' }
+  //  }
   return prismaClient.$transaction(async () => {
     await deleteFilesInStorageForEntity('pallet', id)
     try {
@@ -461,10 +476,10 @@ async function modifyPallet(
   if (typeof modifiedPallet.code !== 'undefined') {
     if (!modifiedPallet.code) {
       modifiedPallet.code = generateEanCode()
-    }
-    else{
+    } else {
       //Check if the code is unique
-      if(await prismaClient.pallet.findFirst({ where: { code: modifiedPallet.code, id: {not: id}}})) throw { statusCode: 400, message: 'Pallet with this code already exists' } 
+      if (await prismaClient.pallet.findFirst({ where: { code: modifiedPallet.code, id: { not: id } } }))
+        throw { statusCode: 400, message: 'Pallet with this code already exists' }
     }
   }
   if (modifiedPallet.createdAt) {
@@ -506,4 +521,12 @@ async function modifyPallet(
   })
 }
 
-export { findPalletById, createPallet, deletePallet, findAllPallets, findFlaggedPallets, findNotFlaggedPallets, modifyPallet }
+export {
+  findPalletById,
+  createPallet,
+  deletePallet,
+  findAllPallets,
+  findFlaggedPallets,
+  findNotFlaggedPallets,
+  modifyPallet
+}

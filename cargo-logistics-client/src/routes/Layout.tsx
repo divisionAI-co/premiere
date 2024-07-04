@@ -143,10 +143,6 @@ const Layout = () => {
               <div
                 className="cursor-pointer"
                 onClick={() => {
-                  setSearchCriteria((prev) => ({
-                    ...prev,
-                    reset: true,
-                  }));
                   navigate("/search");
                 }}
               >

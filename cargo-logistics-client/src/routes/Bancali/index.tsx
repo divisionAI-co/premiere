@@ -96,7 +96,7 @@ const Bancali = () => {
 
   const {
     pallets,
-    flaggedpallets,
+    flaggedPallets,
     // Pagination
     totalPages,
     pageNumber,
@@ -135,7 +135,7 @@ const Bancali = () => {
 
   const getObjectArray = useMemo(() => {
     if (isFlaggedClicked) {
-      return flaggedpallets;
+      return flaggedPallets;
     } else {
       return pallets;
     }
@@ -225,11 +225,11 @@ const Bancali = () => {
     mutationKey: ["movepallets"],
     mutationFn: async () => {
       try {
-        if (flaggedpallets.length <= 0) return;
+        if (flaggedPallets.length <= 0) return;
         const res = await axios.post(
           `${process.env.REACT_URI}/api/changeLocation`,
           {
-            pallets: flaggedpallets.map((it: { id: string }) => it.id),
+            pallets: flaggedPallets.map((it: { id: string }) => it.id),
             magazineId: selectedMagazineToMove.value,
             type: "MOVE_FLAGGED_PALLETS",
           }
@@ -329,7 +329,7 @@ const Bancali = () => {
             {/* Table */}
             <div>
               <BancaliTable
-                pallets={flaggedpallets}
+                pallets={flaggedPallets}
                 showSelection={isFlaggedClicked && selectedRow >= 0}
                 onRowClick={(index) => {
                   setSelectedRow(index);
@@ -345,7 +345,7 @@ const Bancali = () => {
                 }
                 onFlagClick={(id, flag) => storePalletFlag(id, flag)}
               />
-              {showMovePallets && flaggedpallets.length > 0 && (
+              {showMovePallets && flaggedPallets.length > 0 && (
                 <div>
                   <Select
                     name="Magazine"
@@ -379,7 +379,7 @@ const Bancali = () => {
                   setIsFlaggedClicked(false);
                 }}
                 emptyText={
-                  flaggedpallets?.length > 0
+                  flaggedPallets?.length > 0
                     ? ""
                     : "Non sono presenti pallet in questa magazzini."
                 }
@@ -423,7 +423,7 @@ const Bancali = () => {
                   <div className="border-b-2 border-gray mb-4 flex flex-row justify-center items-center h-[35px]">
                     <h2>
                       {isFlaggedClicked
-                        ? pallets?.filter((item) => item.flag)[selectedRow]
+                        ? flaggedPallets?.filter((item) => item.flag)[selectedRow]
                             ?.code
                         : pallets?.filter((item) => !item.flag)[selectedRow]
                             ?.code}

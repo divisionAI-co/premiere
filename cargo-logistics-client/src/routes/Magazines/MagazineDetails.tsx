@@ -117,6 +117,7 @@ const MagazineDetails = () => {
                 <tbody>
                   {Array.isArray(positions) && positions.length > 0 ? (
                     positions?.map((row, index) => {
+                      
                       return (
                         <>
                           <tr

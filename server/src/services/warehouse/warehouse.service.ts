@@ -13,6 +13,7 @@ async function findAllWarehouses(
   orderBy?: string,
   withPremiereMagazines?: string
 ) {
+  // console.log(userFromToken.id, clientCompanyId, orderBy, withPremiereMagazines)
   let warehousesToIncludeQuery
   if (clientCompanyId) {
     warehousesToIncludeQuery = { clientCompanyId }

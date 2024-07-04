@@ -1,6 +1,6 @@
 import prismaClient from '../../../prisma/client'
 import { Role, User } from '@prisma/client'
-
+import { getBase64FilesInStorageForEntity } from '@/utils'
 import { categorizeByTypes } from '@/utils'
 
 export async function search(
@@ -44,9 +44,13 @@ export async function search(
   if (searchDetails.name) {
     nameQuery = {
       OR: [
-        { storageObjectType: { name: { contains: searchDetails.name, mode: 'insensitive' } } },
+        { storageObjectType: {
+          name: { contains: searchDetails.name, mode: 'insensitive' },
+          description: { contains: searchDetails.name, mode: 'insensitive' },
+          eanCode: { contains: searchDetails.name, mode: 'insensitive' }
+        }},
         { name: { contains: searchDetails.name, mode: 'insensitive' } },
-        { storageObjectType: { description: { contains: searchDetails.name, mode: 'insensitive' } } },
+        { pallet: { code: { contains: searchDetails.name, mode: 'insensitive' } } },
       ]
     }
   }
@@ -92,7 +96,11 @@ export async function search(
   const storageObjects = await prismaClient.storageObject.findMany({
     where: whereFilter,
     include: {
-      storageObjectType: true,
+      storageObjectType:{
+        include:{
+          file: true
+        }
+      },
       department: {
         select: {
           name: true,
@@ -120,9 +128,24 @@ export async function search(
       },
     }
   })
-  const categorizedObjects = categorizeByTypes(storageObjects)
-  const totalCount = categorizedObjects.length
+
+  const storageObjectTypesToReturn = await Promise.all(
+    storageObjects.map(async (so, ind) => ({
+      ...so,
+      file: (await getBase64FilesInStorageForEntity('storageObject', so.id)) || [],
+    }))
+  )  
+  const categorizedObjects = categorizeByTypes(storageObjectTypesToReturn);
+
+  const categorizedObjectsWithImages =  await Promise.all(
+    categorizedObjects.map(async (current, ind) => ({
+      ...current,
+      file: (await getBase64FilesInStorageForEntity('storageObjectType', current.id)) || [],
+    }))
+  )
+
+  const totalCount = categorizedObjectsWithImages.length
   const totalPages = Math.ceil(totalCount / pagination.pageSize)
-  const paginatedData = categorizedObjects.slice(skip, skip + take)
+  const paginatedData = categorizedObjectsWithImages.slice(skip, skip + take)
   return { totalPages, currentPage: pagination.page, data: paginatedData }
 }

@@ -13,6 +13,7 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
   const [articlesPerPage, setArticlesPerPage] = useState(10);
 
   const { searchCriteria, setSearchCriteria } = useContext(Context);
+  const {user} = useContext(Context);
 
   const {
     data: searchResults,
@@ -129,6 +130,18 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
     })),
   });
 
+  const optionsData = results[0].data?.data || [];
+
+  const filteredOptions = user.role === 'CLIENTI'
+  ? optionsData.filter(el => el.id === user.id)
+  : optionsData;
+
+const options = addTuttiOption(filteredOptions)?.map((el) => ({
+  label: el.label ?? el.name,
+  value: el.value ?? el.id,
+  shouldSelectAll: el?.shouldSelectAll,
+}));
+
   const { data: departments } = useQuery({
     queryKey: ["departments", searchCriteria.clients],
     queryFn: async () => {
@@ -224,11 +237,12 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
       tile: "CLIENTE",
       fieldName: "clients",
       options:
-        addTuttiOption(results[0].data?.data)?.map((el) => ({
-          label: el.label ?? el.name,
-          value: el.value ?? el.id,
-          shouldSelectAll: el?.shouldSelectAll,
-        })) || [],
+        // addTuttiOption(results[0].data?.data)?.map((el) => ({
+        //   label: el.label ?? el.name,
+        //   value: el.value ?? el.id,
+        //   shouldSelectAll: el?.shouldSelectAll,
+        // })) || [],
+        options?.length === 0 && user.role === 'CLIENTI' ? [{ label: user.name, value: user.id }] : options
     },
     {
       tile: "Dipartimento",

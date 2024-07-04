@@ -1,3 +1,4 @@
+import ModalImage from "react-modal-image";
 import ImagePlaceholder from "../../../assets/ImagePlaceholder.png";
 
 const FilesViewer = ({ files, limit = 2 }) => {
@@ -12,11 +13,12 @@ const FilesViewer = ({ files, limit = 2 }) => {
             >
               {files[index] ? (
                 <div>
-                  <img
-                    src={files[index].content}
-                    alt={files[index].name}
-                    className="w-[100px] h-[100px] object-contain"
-                  />
+                  <ModalImage
+                          small={files[index].content}
+                          large={files[index].content}
+                          alt={files[index].name}
+                          className="w-[100px] h-[100px] object-contain"/>
+
                 </div>
               ) : (
                 <img
