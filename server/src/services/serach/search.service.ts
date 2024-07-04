@@ -45,7 +45,8 @@ export async function search(
     nameQuery = {
       OR: [
         { storageObjectType: { name: { contains: searchDetails.name, mode: 'insensitive' } } },
-        { name: { contains: searchDetails.name, mode: 'insensitive' } }
+        { name: { contains: searchDetails.name, mode: 'insensitive' } },
+        { storageObjectType: { description: { contains: searchDetails.name, mode: 'insensitive' } } },
       ]
     }
   }
@@ -116,7 +117,7 @@ export async function search(
             }
           }
         }
-      }
+      },
     }
   })
   const categorizedObjects = categorizeByTypes(storageObjects)
