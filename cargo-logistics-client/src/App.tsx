@@ -22,6 +22,7 @@ import { Suspense } from "react";
 import { SnackbarProvider } from "notistack";
 import Activate from "./routes/Activate";
 import FlaggedObjectsHandler from "./routes/FlaggedObjectsHandler";
+import Report from "./routes/Report";
 
 function App() {
   const router = createBrowserRouter([
@@ -57,6 +58,10 @@ function App() {
         {
           path: "users",
           element: <Users />,
+        },
+        {
+          path: "report",
+          element: <Report />,
         },
         {
           path: "search",

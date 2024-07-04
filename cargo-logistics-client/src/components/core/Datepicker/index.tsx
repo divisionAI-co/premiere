@@ -3,7 +3,15 @@ import moment from 'moment';
 import { useEffect, useMemo, useState } from 'react';
 (window as any).moment = moment;
 
-const DatePickerComponent = ({ onDateChange, label, value }) => {
+type DatePickerComponentType = {
+  onDateChange: (date: string) => void;
+  label: string;
+  value: string;
+  max?: string;
+  min?: string;
+}
+
+const DatePickerComponent = ({ onDateChange, label, value, max, min }: DatePickerComponentType) => {
 
   const [dateState, setDateState] = useState(String);  
   
@@ -13,6 +21,14 @@ const DatePickerComponent = ({ onDateChange, label, value }) => {
     return formattedDate;
   }
 
+  const maxRestriction = useMemo(() => (
+    max ? { max } : {}
+  ), [max])
+
+  const minRestriction = useMemo(() => (
+    min ? { min } : {}
+  ), [min])
+
   const getCurrentDate = () => {
     const date = new Date();
     const day = String(date.getDate()).padStart(2, '0');
@@ -20,19 +36,19 @@ const DatePickerComponent = ({ onDateChange, label, value }) => {
     const year = date.getFullYear();
 
     const dateString = `${day}/${month}/${year}`;
-    return dateString;
-  }
-  const date = useMemo(() => {
-    
-    let valueToTest = value;
-    if(!valueToTest && dateState) {
-      valueToTest = dateState;
+      return dateString;
     }
+    const date = useMemo(() => {
+      
+      let valueToTest = value;
+      if(!valueToTest && dateState) {
+        valueToTest = dateState;
+      }
 
-    if(!valueToTest) return convertDate(getCurrentDate());
-    
-    if(valueToTest?.includes('/')) return convertDate(valueToTest);
-    return valueToTest;
+      if(!valueToTest) return convertDate(getCurrentDate());
+      
+      if(valueToTest?.includes('/')) return convertDate(valueToTest);
+      return valueToTest;
 
   }, [dateState, value]);
 
@@ -44,8 +60,10 @@ const DatePickerComponent = ({ onDateChange, label, value }) => {
       <input 
         className='border-2 border-blue px-2 py-1 w-full'
         type="date"   
-        value={date}     
-        onChange={(e) => 
+        value={date}
+        {...maxRestriction}
+        {...minRestriction}
+        onChange={(e) =>
           {
             onDateChange(e.target.value)
             setDateState(e.target.value)

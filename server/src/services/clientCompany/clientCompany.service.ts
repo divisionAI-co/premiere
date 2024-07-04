@@ -79,4 +79,21 @@ async function modifyClientCompany(id: string, modifiedClientCompany: { name?: s
   }
 }
 
-export { createClientCompany, findAllClientCompanies, findClientCompanyById, deleteClientCompany, modifyClientCompany }
+async function getClientCompanyReport(payload: {companyId: string, startDate: string, endDate: string}) {
+  removeUndefined(payload);
+  try {
+    // TO-DO query
+    return await prismaClient.clientCompany.findUnique({
+      where: { id: payload.companyId, department: {}}
+    })
+  } catch (error) {
+    console.error(error)
+    throw { statusCode: 400, message: 'Could not modify Client Company.' }
+  }
+}
+
+export {
+  createClientCompany, findAllClientCompanies,
+  findClientCompanyById, deleteClientCompany,
+  modifyClientCompany, getClientCompanyReport
+}

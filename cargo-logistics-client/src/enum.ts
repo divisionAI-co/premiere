@@ -39,6 +39,7 @@ export enum Tabs {
   OBJECTS = "OBJECTS",
   MAGAZINES = "MAGAZINES",
   PALLETS = "PALLETS",
+  REPORT = "REPORT",
   USERS = "USERS",
 }
 
@@ -69,6 +70,12 @@ export const rolePermissionsMap = {
       canEdit: true,
       label: "Bancali",
       to: "bancali",
+    },
+    [Tabs.REPORT]: {
+      show: true,
+      canEdit: true,
+      label: "Report",
+      to: "report",
     },
     [Tabs.USERS]: {
       show: true,
@@ -101,6 +108,12 @@ export const rolePermissionsMap = {
       canEdit: true,
       label: "Bancali",
       to: "bancali",
+    },
+    [Tabs.REPORT]: {
+      show: true,
+      canEdit: true,
+      label: "Report",
+      to: "report",
     },
     // [Tabs.USERS]: {
     //   show: false,
