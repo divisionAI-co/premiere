@@ -44,11 +44,9 @@ export async function search(
   if (searchDetails.name) {
     nameQuery = {
       OR: [
-        { storageObjectType: {
-          name: { contains: searchDetails.name, mode: 'insensitive' },
-          description: { contains: searchDetails.name, mode: 'insensitive' },
-          eanCode: { contains: searchDetails.name, mode: 'insensitive' }
-        }},
+        { storageObjectType: {name: { contains: searchDetails.name, mode: 'insensitive' }}},
+        { storageObjectType: {description: { contains: searchDetails.name, mode: 'insensitive' }}},
+        { storageObjectType: {eanCode: { contains: searchDetails.name, mode: 'insensitive' }}},
         { name: { contains: searchDetails.name, mode: 'insensitive' } },
         { pallet: { code: { contains: searchDetails.name, mode: 'insensitive' } } },
       ]
