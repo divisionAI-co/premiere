@@ -10,7 +10,7 @@ type CheckBoxType = {
 const CheckBox = ({ isChecked, label, onClick }: CheckBoxType) => {
     return (
         <div className="flex flex-wrap justify-center md:justify-start" onClick={() => onClick()}>
-            <img src={isChecked? CheckedIcon: CheckBoxIcon} alt="check-box" className="w-[16px] md:w-[22px]" />
+            <img src={isChecked? CheckedIcon: CheckBoxIcon} crossOrigin='' alt="check-box" className="w-[16px] md:w-[22px]" />
             <em className="ml-2 text-[12px] md:text-md lg:text-lg ">{label}</em>
         </div>
     )

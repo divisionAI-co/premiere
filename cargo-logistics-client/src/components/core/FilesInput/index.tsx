@@ -52,6 +52,7 @@ const FilesInput = ({ limit = 2, preFilledFiles = [], onFilesChange }) => {
                 src={
                   file.isPrefilled ? file.content : URL.createObjectURL(file)
                 }
+                crossOrigin=''
                 alt={file.name}
                 className="w-[100px] h-[100px]"
               />
@@ -67,7 +68,7 @@ const FilesInput = ({ limit = 2, preFilledFiles = [], onFilesChange }) => {
               onClick={() => handleRemove(index)}
               className="cursor-pointer"
             >
-              <img src={Bin} alt="bin-icon" className="width-6" />
+              <img src={Bin} alt="bin-icon" className="width-6" crossOrigin=''/>
             </button>
           </div>
         );

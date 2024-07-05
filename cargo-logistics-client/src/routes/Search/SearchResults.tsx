@@ -292,7 +292,8 @@ const SearchResults = ({
                       <img
                         src={item?.file?.[0]?.path ? `${process.env.REACT_URI}/uploads/${item?.file?.[0]?.path}` : ImagePlaceholder}
                         alt="object_type_image"
-                        className="h-[122px] w-[122px] object-contain border border-black"
+                        crossOrigin=''
+                        className="h-[122px] w-[122px] object-cover border border-black"
                       />
                       <div>
                         <h3 className="flex font-bold">
@@ -344,6 +345,7 @@ const SearchResults = ({
                                                         ? FlagSelected
                                                         : FlagSmall
                                                     }
+                                                    crossOrigin=''
                                                     alt=""
                                                     className="w-5 h-5"
                                                     onClick={async (event) => {
@@ -359,6 +361,7 @@ const SearchResults = ({
                                                   <img
                                                     src={row.file?.[0]?.path ? `${process.env.REACT_URI}/uploads/${row.file?.[0]?.path}` : ImagePlaceholder}
                                                     alt=""
+                                                    crossOrigin=''
                                                     className="w-5 h-5 border"
                                                   />
                                                 ) : it.key === "note" ? (

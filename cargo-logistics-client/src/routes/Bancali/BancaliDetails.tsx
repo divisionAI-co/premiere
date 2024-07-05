@@ -82,11 +82,14 @@ const BancaliDetails = () => {
                     navigate(`/objects/${item.id}`);
                   }}
                 >
-                  <img
-                    src={item?.image ?? ImagePlaceholder}
-                    alt="object_type_image"
-                    className="h-[122px] w-[122px] object-contain border border-black"
-                  />
+                  <div className="h-[122px]  w-[122px] shrink-0 min-h-[122px] min-w-[122px]"> 
+                    <img
+                      src={item?.image ?? ImagePlaceholder}
+                      crossOrigin=''
+                      alt="object_type_image"
+                      className="h-[122px] w-[122px] object-cover border border-black"
+                      />
+                  </div>
                   <div>
                     <h3 className="flex font-bold">
                       {item.label}
@@ -134,6 +137,7 @@ const BancaliDetails = () => {
                                                     ? FlagSelected
                                                     : FlagSmall
                                                 }
+                                                crossOrigin=''
                                                 alt=""
                                                 className="w-5 h-5"
                                               />
@@ -141,6 +145,7 @@ const BancaliDetails = () => {
                                               <img
                                                 src={row[it.key]}
                                                 alt=""
+                                                crossOrigin=''
                                                 className="w-5 h-5 border"
                                               />
                                             ) : it.key === "note" ? (
@@ -149,6 +154,7 @@ const BancaliDetails = () => {
                                                 alt=""
                                                 width={15}
                                                 height={15}
+                                                crossOrigin=''
                                                 className="w-5 h-5 border"
                                                 data-tip={row[it.key]}
                                                 title={row[it.key]}

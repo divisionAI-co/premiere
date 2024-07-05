@@ -62,6 +62,7 @@ export const BancaliTable = ({
                               <img
                                 src={row.flag ? FlagSelected : FlagSmall}
                                 alt=""
+                                crossOrigin=''
                                 className="w-5 h-5"
                                 onClick={(event) => {
                                   event.stopPropagation();
@@ -69,7 +70,8 @@ export const BancaliTable = ({
                                 }}
                               />
                             ) : it.key === "images" ? (
-                              <img
+                                <img
+                                crossOrigin=''
                                 src={
                                   row[it.key]?.[0]?.content || ImagePlaceholder
                                 }

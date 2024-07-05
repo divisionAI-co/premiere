@@ -13,7 +13,7 @@ const TryAgain = ({ retryFn }: { retryFn: () => void }) => {
         >
           Retry
         </button>
-        <img src={ReloadIcon} alt="" className="h-3" />
+        <img src={ReloadIcon} alt="" className="h-3" crossOrigin=''/>
       </div>
     </div>
   );

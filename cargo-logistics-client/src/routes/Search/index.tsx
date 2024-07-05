@@ -67,6 +67,7 @@ const Search = () => {
           alt="Search Icon"
           className="h-[49px] cursor-pointer"
           onClick={handleClick}
+          crossOrigin=''
         />
       </div>
       <div className="flex flex-wrap flex-col mx-xl px-2 my-8">

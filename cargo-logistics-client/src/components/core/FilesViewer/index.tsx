@@ -14,18 +14,21 @@ const FilesViewer = ({ files, limit = 2 }) => {
               {files[index] ? (
                 <div>
                   <ModalImage
-                          small={files[index].content}
-                          large={files[index].content}
-                          alt={files[index].name}
-                          className="w-[100px] h-[100px] object-contain"/>
-
+                      small={files[index].content}
+                      large={files[index].content}
+                      alt={files[index].name}
+                      crossOrigin=''
+                      className="w-[100px] h-[100px] object-cover"/>
                 </div>
               ) : (
-                <img
-                  src={ImagePlaceholder}
-                  alt="type_image"
-                  className="w-[100px] h-[100px] border border-black object-cover"
-                />
+                <div className="h-[100px]  w-[100px] shrink-0 min-h-[122px] min-w-[122px]"> 
+                    <img
+                      src={ImagePlaceholder}
+                      alt="type_image"
+                      crossOrigin=''
+                      className="w-[100px] h-[100px] border border-black object-cover"
+                      />
+                </div>
               )}
             </div>
           ))}
