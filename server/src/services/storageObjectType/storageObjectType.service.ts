@@ -84,8 +84,6 @@ async function findAllStorageObjectTypes(
   })
   if (Role.CLIENT === userFromToken.role) {
     const departments = user?.department.map((it) => it.id)
-    console.log(departments)
-
     whereFilter = {
       storageObject: {
         some: {
