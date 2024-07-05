@@ -48,7 +48,13 @@ export async function search(
         { storageObjectType: {description: { contains: searchDetails.name, mode: 'insensitive' }}},
         { storageObjectType: {eanCode: { contains: searchDetails.name, mode: 'insensitive' }}},
         { name: { contains: searchDetails.name, mode: 'insensitive' } },
-        { pallet: { code: { contains: searchDetails.name, mode: 'insensitive' } } },
+        { pallet: {
+            OR: [
+              { location: { coordinates: { contains: searchDetails.name, mode: 'insensitive' } } },
+              { code: { contains: searchDetails.name, mode: 'insensitive' } }
+            ]  
+          }
+        },
       ]
     }
   }
