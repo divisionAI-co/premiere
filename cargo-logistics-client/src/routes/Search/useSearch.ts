@@ -91,17 +91,30 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
 
   useEffect(() => {
     if (
-      (searchCriteria.input ||
+      ((searchCriteria.input ||
         searchCriteria.clients?.length > 0 ||
         searchCriteria.departments?.length > 0 ||
         searchCriteria.flag?.length > 0 ||
         searchCriteria.clients_magazines?.length > 0 ||
-        searchCriteria.premiere_magazines?.length > 0) &&
+        searchCriteria.premiere_magazines?.length > 0)) ||
       !searchCriteria.reset
     ) {
       search();
     }
   }, [pageNumber, articlesPerPage]);
+
+  // useEffect(() => {
+  //   const hasActiveCriteria =
+  //     searchCriteria.input ||
+  //     searchCriteria.clients?.length > 0 ||
+  //     searchCriteria.departments?.length > 0 ||
+  //     searchCriteria.flag?.length > 0 ||
+  //     searchCriteria.clients_magazines?.length > 0 ||
+  //     searchCriteria.premiere_magazines?.length > 0;
+  //   if (hasActiveCriteria || !searchCriteria.reset) {
+  //     search();
+  //   }
+  // }, [pageNumber, articlesPerPage]);
 
   const queryEndpoints = [
     {

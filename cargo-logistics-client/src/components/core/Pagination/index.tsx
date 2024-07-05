@@ -15,7 +15,7 @@ const Pagination = ({
   setArticlesPerPage: (val: number) => void;
 }) => {
   const checkSetPageNumber = (pageNum: number) => {
-    if (pageNum < 2) {
+    if (pageNum < 1) {
       setPageNumber(1);
       return;
     }
@@ -40,6 +40,7 @@ const Pagination = ({
               setArticlesPerPage(parseInt(e.target.value));
               setPageNumber(1);
             }}
+            min="1"
             className="border border-blue w-12 px-2"
           />
           Articoli per pagina
@@ -58,7 +59,7 @@ const Pagination = ({
           />
           <img
             src={ArrowIcon}
-            alt="forwar-arrow"
+            alt="forward-arrow"
             className="h-[17px] w-auto rotate-180 cursor-pointer"
             onClick={() => {
               checkSetPageNumber(pageNumber - 1);
