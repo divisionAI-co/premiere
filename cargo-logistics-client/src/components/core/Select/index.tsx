@@ -70,6 +70,7 @@ const Select = ({
             <option
               key={`select_unique_${option.value}_${index}`}
               value={option.value}
+              disabled = {option?.label === '----------------'}
             >
               {option.label}&nbsp;&nbsp;&nbsp;{option.optionalLabel}
             </option>
