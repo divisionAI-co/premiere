@@ -3,6 +3,7 @@ import {
   createWarehouse,
   deleteWarehouse,
   findAllWarehouses,
+  findOptionWarehouses,
   findWarehouseById,
   modifyWarehouse
 } from '@services/warehouse/warehouse.service'
@@ -30,6 +31,24 @@ warehouseRouter.get('/warehouses', async (req: ExtendedRequest, res: Response, n
         clientCompanyId,
         req.query.order as string,
         withPremiereMagazines
+      )
+    )
+  } catch (error) {
+    next(error)
+  }
+})
+
+warehouseRouter.get('/optionWarehouses', async (req: ExtendedRequest, res: Response, next: NextFunction) => {
+  try {
+    const clientCompanyId = req.query.clientCompanyId as string | undefined
+    if (!clientCompanyId) {
+      return next({ statusCode: 400, message: 'clientCompanyId should be used!' })
+    }
+    return res.status(200).json(
+      await findOptionWarehouses(
+        req.userFromToken!,
+        clientCompanyId,
+        req.query.orderBy as string
       )
     )
   } catch (error) {

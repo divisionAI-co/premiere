@@ -75,6 +75,75 @@ async function findAllWarehouses(
   return { data: warehouses, currentPage: pagination.page, totalPages }
 }
 
+async function findOptionWarehouses(
+  userFromToken: User,
+  clientCompanyId?: string,
+  orderBy?: string,
+) {
+  let whereFilter: any = {};
+
+  if (userFromToken.role === Role.ADMIN) {
+  } else if (userFromToken.role === Role.COWORKER) {
+    whereFilter = {
+      location: {
+        some: {
+          pallet: {
+            some: {
+              storageObject: {
+                some: { department: { clientCompany: { coworker: { some: { id: userFromToken.id } } } } }
+              }
+            }
+          }
+        }
+      }
+    };
+  } else if (userFromToken.role === Role.CLIENT) {
+    whereFilter = {
+      location: {
+        some: {
+          pallet: {
+            some: {
+              storageObject: {
+                some: { department: { clients: { some: { id: userFromToken.id } } } }
+              }
+            }
+          }
+        }
+      }
+    };
+  }
+
+  if (clientCompanyId) {
+    whereFilter = {
+      ...whereFilter,
+      OR: [
+        { clientCompanyId: clientCompanyId },
+        { clientCompanyId: null }
+      ]
+    };
+  } else {
+    whereFilter = {
+      ...whereFilter,
+      clientCompanyId: null 
+    };
+  }
+
+  const order = orderBy === 'desc' ? 'desc' : 'asc'
+  const warehouses = await prismaClient.warehouse.findMany({
+    where: whereFilter,
+    orderBy: { name: order }
+  });
+
+  const warehousesWithClientCompanyId = warehouses.filter(warehouse => warehouse.clientCompanyId === clientCompanyId)
+  const warehousesWithNullClientCompanyId = warehouses.filter(warehouse => warehouse.clientCompanyId === null)
+  ;
+
+  return {
+    warehousesWithClientCompanyId,
+    warehousesWithNullClientCompanyId
+  };
+}
+
 async function findWarehouseById(id: string, userFromToken: User) {
   const warehouse = await prismaClient.warehouse.findUnique({ where: { id } })
   if (!warehouse) {
@@ -209,4 +278,4 @@ async function createWarehouse(warehouseDetails: WarehouseType) {
   }
 }
 
-export { createWarehouse, findAllWarehouses, findWarehouseById, deleteWarehouse, modifyWarehouse }
+export { createWarehouse, findAllWarehouses, findOptionWarehouses, findWarehouseById, deleteWarehouse, modifyWarehouse }
