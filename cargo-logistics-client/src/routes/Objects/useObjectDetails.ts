@@ -7,7 +7,7 @@ import { EnqueueSnackbar } from "notistack";
 import { Context } from "../../context";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
-import { addExternalSupplier } from "../../helpers";
+import { addAllOptions, addExternalSupplier } from "../../helpers";
 
 const useObjectDetails = (
   id: string,
@@ -387,26 +387,48 @@ const useObjectDetails = (
         ? {
             clientCompanyId:
               objectInputValues?.[objectFieldNames.company].value,
-            withPremiereMagazines: true,
+            orderBy: 'asc'
           }
         : {};
       try {
-        const res = await axios.get(`${process.env.REACT_URI}/api/warehouses`, {
-          params,
-        });
-
-        return (
-          Array.isArray(res?.data?.data) &&
-          res?.data?.data?.map((it) => ({
-            label: it.name,
-            value: it.id,
-          }))
+        const res = await axios.get(
+          `${process.env.REACT_URI}/api/optionWarehouses`,
+          {
+            params,
+          }
         );
+
+        if (
+          Array.isArray(res?.data?.warehousesWithClientCompanyId) &&
+          Array.isArray(res?.data?.warehousesWithNullClientCompanyId)
+        ) {
+          const clientWarehouses = res.data.warehousesWithClientCompanyId.map(
+            (it) => ({
+              label: it.name,
+              value: it.id,
+            })
+          );
+
+          const warehouses = res.data.warehousesWithNullClientCompanyId.map(
+            (it) => ({
+              label: it.name,
+              value: it.id,
+            })
+          );
+
+          return {
+            clientWarehouses,
+            warehouses,
+          };        
+        } else {
+          throw new Error("Invalid response format");
+        }
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
-            ` | Trying to get magazines`,
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") + ` | Trying to get magazines`,
           {
             variant: "error",
           }
@@ -747,7 +769,7 @@ const useObjectDetails = (
             return res?.data;
           }
           case ACTION_TYPES.SEPARA: { 
-           const res = await axios.post(
+            const res = await axios.post(
               `${process.env.REACT_URI}/api/storageObjects/add`,
               data.newData
             );
@@ -990,15 +1012,21 @@ const useObjectDetails = (
       fieldName: objectFieldNames.origin,
       label: "PROVENIENZA",
       fieldType: FieldTypes.SELECTION,
-      options:
-        Array.isArray(magazines) && magazines.length > 0
-          ? addExternalSupplier(
-              magazines.map((it: { label: string; value: string }) => ({
-                label: it.label,
-                value: it.label,
-              }))
-            )
-          : [],
+      options: Array.isArray(magazines?.clientWarehouses) &&
+      Array.isArray(magazines?.warehouses) &&
+      magazines.clientWarehouses.length > 0 &&
+      magazines.warehouses.length > 0
+        ? addExternalSupplier(
+            magazines.clientWarehouses.map((it: { label: string; value: string }) => ({
+              label: it.label,
+              value: it.value,
+            })),
+            magazines.warehouses.map((it: { label: string; value: string }) => ({
+              label: it.label,
+              value: it.value,
+            }))
+          )
+        : [],
     },
     {
       fieldName: objectFieldNames.entryDate,
@@ -1009,7 +1037,21 @@ const useObjectDetails = (
       fieldName: objectFieldNames.magazine,
       label: "MAGAZZINI",
       fieldType: FieldTypes.SELECTION,
-      options: magazines ?? [],
+      options: Array.isArray(magazines?.clientWarehouses) &&
+      Array.isArray(magazines?.warehouses) &&
+      magazines.clientWarehouses.length > 0 &&
+      magazines.warehouses.length > 0
+        ? addAllOptions(
+            magazines.clientWarehouses.map((it: { label: string; value: string }) => ({
+              label: it.label,
+              value: it.value,
+            })),
+            magazines.warehouses.map((it: { label: string; value: string }) => ({
+              label: it.label,
+              value: it.value,
+            }))
+          )
+        : [],
     },
     {
       fieldName: objectFieldNames.pallet,
@@ -1017,7 +1059,10 @@ const useObjectDetails = (
       fieldType: FieldTypes.SELECTION,
       options: pallets ?? [],
       dependsOn: objectFieldNames.magazine,
-      dependsOnOtherFields: [objectFieldNames.company, objectFieldNames.department]
+      dependsOnOtherFields: [
+        objectFieldNames.company,
+        objectFieldNames.department,
+      ],
     },
     {
       fieldName: objectFieldNames.state,

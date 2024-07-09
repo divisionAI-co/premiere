@@ -79,20 +79,55 @@ export const addTuttiOption = (
 };
 
 export const addExternalSupplier = (
-  optionsArray: { label: string; value: string; id?: string }[]
+  array1: { label: string; value: string }[],
+  array2: { label: string; value: string }[]
 ) => {
-  if (!Array.isArray(optionsArray)) {
-    return;
+  if (!Array.isArray(array1) || !Array.isArray(array2)) {
+    return [];
   }
-  const a = [...optionsArray];
 
-  if (!Array.isArray(a) || a.findIndex((it) => it?.value == "all") != -1) {
-    return;
+  const resultArray1 = [...array1];
+  const resultArray2 = [...array2];
+
+  if (resultArray2.length > 0) {
+    resultArray2.unshift({
+      label: "Fornitore Esterno",
+      value: "Fornitore Esterno",
+    });
+  } else {
+    resultArray2.push({
+      label: "Fornitore Esterno",
+      value: "Fornitore Esterno",
+    });
   }
-  a.unshift({
-    label: "Fornitore Esterno",
-    value: "Fornitore Esterno",
-  });
 
-  return a;
+  if (resultArray1.length > 0) {
+    resultArray1.unshift({
+      label: "----------------",
+      value: "----------------",
+    });
+  } else {
+    resultArray1.push({
+      label: "----------------",
+      value: "----------------",
+    });
+  }
+
+  const combinedArray = [...resultArray2, ...resultArray1];
+
+  return combinedArray;
+};
+
+
+export const addAllOptions = (
+  array1: { label: string; value: string }[],
+  array2: { label: string; value: string }[]
+) => {
+  if (!Array.isArray(array1) || !Array.isArray(array2)) {
+    return [];
+  }
+
+  const combinedArray = [...array1, ...array2];
+
+  return combinedArray;
 };
