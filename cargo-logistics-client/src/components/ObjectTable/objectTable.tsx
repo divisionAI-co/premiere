@@ -82,6 +82,7 @@ export const ObjectTable = ({
                             >
                               {it.key === "isFlagged" ? (
                                 <img
+                                  crossOrigin=''
                                   src={row.flag ? FlagSelected : FlagSmall}
                                   alt=""
                                   className="w-5 h-5 border"
@@ -92,6 +93,7 @@ export const ObjectTable = ({
                                 />
                               ) : it.key === "images" ? (
                                 <img
+                                  crossOrigin=''
                                   src={
                                     row[it.key]?.[0]?.content ||
                                     ImagePlaceholder
@@ -105,6 +107,7 @@ export const ObjectTable = ({
                                   alt=""
                                   width={15}
                                   height={15}
+                                  crossOrigin=''
                                   className="w-5 h-5 border"
                                   data-tip={row[it.key]}
                                   title={row[it.key]}

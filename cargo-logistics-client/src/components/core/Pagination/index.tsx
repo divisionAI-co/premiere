@@ -53,6 +53,7 @@ const Pagination = ({
             src={ForwardArrow}
             alt="forward-arrow"
             className="h-[17px] w-auto rotate-180 cursor-pointer"
+            crossOrigin=''
             onClick={() => {
               checkSetPageNumber(1);
             }}
@@ -61,6 +62,7 @@ const Pagination = ({
             src={ArrowIcon}
             alt="forward-arrow"
             className="h-[17px] w-auto rotate-180 cursor-pointer"
+            crossOrigin=''
             onClick={() => {
               checkSetPageNumber(pageNumber - 1);
             }}
@@ -85,6 +87,7 @@ const Pagination = ({
             src={ArrowIcon}
             alt=""
             className="h-[17px] w-auto cursor-pointer"
+            crossOrigin=''
             onClick={() => {
               checkSetPageNumber(pageNumber + 1);
             }}
@@ -93,6 +96,7 @@ const Pagination = ({
             src={ForwardArrow}
             alt=""
             className="h-[17px] w-auto cursor-pointer"
+            crossOrigin=''
             onClick={() => {
               if (!totalPages) {
                 return;

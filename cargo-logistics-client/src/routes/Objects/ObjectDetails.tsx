@@ -137,6 +137,7 @@ const ObjectDetails = () => {
                 <img
                   src={BarcodeImage}
                   alt="barcode-icon"
+                  crossOrigin=''
                   className="h-[33px] cursor-pointer"
                   onClick={() => {
                     setShowBarCode((prev) => ({
@@ -245,6 +246,7 @@ const ObjectDetails = () => {
                 <img
                   src={BarcodeImage}
                   alt="barcode-icon"
+                  crossOrigin=''
                   className="h-[33px] cursor-pointer"
                   onClick={() => {
                     setShowBarCode((prev) => ({

@@ -62,6 +62,7 @@ const Layout = () => {
               src={
                 showConfirmationModal?.type == "error" ? ErrorIcon : DangerIcon
               }
+              crossOrigin=''
               alt="Iconnn"
               className="max-w-[196px]"
             />
@@ -97,7 +98,7 @@ const Layout = () => {
           {/* Main page */}
           <div className="w-full mb-20">
             <div className="flex justify-center items-center">
-              <img src={Logo} alt="" className="w-[260px] h-auto" />
+              <img src={Logo} alt="" className="w-[260px] h-auto" crossOrigin=''/>
             </div>
             {/* Link Bar */}
             <div className="navigation-container md:border-t-2 border-t-blue flex flex-col md:flex-row justify-between w-full md:w-auto">
@@ -146,7 +147,7 @@ const Layout = () => {
                   navigate("/search");
                 }}
               >
-                <img src={SearchIcon} alt="" className="width-40" />
+                <img src={SearchIcon} alt="" className="width-40" crossOrigin=''/>
               </div>
               <div
                 className="cursor-pointer"
@@ -162,7 +163,7 @@ const Layout = () => {
                   });
                 }}
               >
-                <img src={CancelIcon} alt="" className="width-40" />
+                <img src={CancelIcon} alt="" className="width-40" crossOrigin=''/>
               </div>
               <div
                 className="cursor-pointer"
@@ -170,7 +171,7 @@ const Layout = () => {
                   navigate("/flaggedObjects");
                 }}
               >
-                <img src={FlagIcon} alt="" className="width-40" />
+                <img src={FlagIcon} alt="" className="width-40" crossOrigin=''/>
               </div>
             </div>
             <div className="md:hidden">
@@ -196,7 +197,7 @@ const Layout = () => {
                 navigate("/search");
               }}
             >
-              <img src={SearchIcon} alt="" className="width-40" />
+              <img src={SearchIcon} alt="" className="width-40" crossOrigin=''/>
             </div>
             <div
               className="cursor-pointer"
