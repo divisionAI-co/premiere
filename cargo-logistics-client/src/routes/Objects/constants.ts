@@ -17,7 +17,7 @@ const objectColumns = [
     key2: "name",
   },
   {
-    label: "Ricevuto Da",
+    label: "Provenienza",
     key: "origin",
   },
   {
@@ -33,6 +33,7 @@ const objectColumns = [
     key: "state",
   },
 ];
+
 const columns = [
   {
     label: "F",
@@ -70,7 +71,7 @@ const columns = [
     key2: "name",
   },
   {
-    label: "Ricevuto Da",
+    label: "Provenienza",
     key: "origin",
   },
   {

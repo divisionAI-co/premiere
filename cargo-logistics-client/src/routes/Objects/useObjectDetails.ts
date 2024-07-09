@@ -8,6 +8,7 @@ import { Context } from "../../context";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import { addAllOptions, addExternalSupplier } from "../../helpers";
+import moment from "moment";
 
 const useObjectDetails = (
   id: string,
@@ -84,6 +85,8 @@ const useObjectDetails = (
           storageObjects: res?.data?.storageObject
             ?.map((el) => ({
               ...el,
+              entryDate: el?.entryDate ? moment(el?.entryDate).format("DD/MM/YYYY") : el?.entryDate,
+              updatedAt: el?.updatedAt ? moment(el?.updatedAt).format("DD/MM/YYYY") : el?.updatedAt,
               images:
                 el.file?.map((it) => {
                   return {

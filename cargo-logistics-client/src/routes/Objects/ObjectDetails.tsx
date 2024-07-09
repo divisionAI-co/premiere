@@ -457,7 +457,7 @@ const ObjectDetails = () => {
                       </div>
                       <div className="flex items-start">
                         <div className="basis-1/2 flex justify-start font-bold uppercase">
-                          {"Origine"} :
+                          {"Provenienza"} :
                         </div>
                         <div className="basis-1/2 flex justify-start">
                           {
