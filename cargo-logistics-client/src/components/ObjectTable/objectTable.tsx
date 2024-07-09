@@ -3,7 +3,7 @@ import { objectTypeColumns } from "../../routes/Objects/constants";
 import noteImg from "../../assets/noteIcon.png";
 import FlagSmall from "../../assets/FlagSmall.png";
 import FlagSelected from "../../assets/FlagIconSelected.png";
-import ImagePlaceholder from "../../assets/ImagePlaceholder.png";
+import {TableObjectImage} from './TableObjectImage';
 
 type StoreObject = {
   pallet: {
@@ -92,15 +92,7 @@ export const ObjectTable = ({
                                   }}
                                 />
                               ) : it.key === "images" ? (
-                                <img
-                                  crossOrigin=''
-                                  src={
-                                    row[it.key]?.[0]?.content ||
-                                    ImagePlaceholder
-                                  }
-                                  alt=""
-                                  className="w-5 h-5 border"
-                                />
+                                <TableObjectImage storageObject={row[it.key]?.[0]} /> 
                               ) : it.key === "note" ? (
                                 <img
                                   src={noteImg}

@@ -18,6 +18,7 @@ import FilesInput from "../../components/core/FilesInput";
 import { objectTypeColumns } from "./constants";
 import moment from "moment";
 import ImagePdfPlaceholder from "../../assets/ImagePdfPlaceholder.png";
+import { TableObjectImage } from '../../components/ObjectTable/TableObjectImage';
 
 const Objects = () => {
   const {
@@ -224,16 +225,7 @@ const Objects = () => {
                                                     }}
                                                   />
                                                 ) : it.key === "images" ? (
-                                                  <img
-                                                    src={
-                                                      row[it.key]?.[0]
-                                                        ?.content ||
-                                                      ImagePlaceholder
-                                                    }
-                                                    alt=""
-                                                    crossOrigin=''
-                                                    className="w-5 h-5 border"
-                                                  />
+                                                  <TableObjectImage storageObject={row[it.key]?.[0]} />
                                                 ) : it.key === "note" ? (
                                                   <img
                                                     src={noteImg}

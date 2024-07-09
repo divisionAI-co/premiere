@@ -2,7 +2,7 @@ import { bancaliColumns } from "../../routes/Objects/constants";
 import noteImg from "../../assets/noteIcon.png";
 import FlagSmall from "../../assets/FlagSmall.png";
 import FlagSelected from "../../assets/FlagIconSelected.png";
-import ImagePlaceholder from "../../assets/ImagePlaceholder.png";
+import { TableObjectImage } from "../../components/ObjectTable/TableObjectImage";
 
 type BancaliTableType = {
   pallets: any;
@@ -70,14 +70,7 @@ export const BancaliTable = ({
                                 }}
                               />
                             ) : it.key === "images" ? (
-                                <img
-                                crossOrigin=''
-                                src={
-                                  row[it.key]?.[0]?.content || ImagePlaceholder
-                                }
-                                alt="pallet_image"
-                                className="w-5 h-5 border"
-                              />
+                              <TableObjectImage storageObject={row[it.key]?.[0]} />
                               ) : it.key === "note" ? (
                                   row.note ? 
                                   (<img
