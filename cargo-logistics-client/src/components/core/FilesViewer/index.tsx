@@ -1,5 +1,6 @@
 import ModalImage from "react-modal-image";
 import ImagePlaceholder from "../../../assets/ImagePlaceholder.png";
+import ImagePdfPlaceholder from "../../../assets/ImagePdfPlaceholder.png";
 
 const FilesViewer = ({ files, limit = 2 }) => {
   return (
@@ -11,7 +12,18 @@ const FilesViewer = ({ files, limit = 2 }) => {
               key={index}
               style={{ position: "relative", marginBottom: "10px" }}
             >
-              {files[index] ? (
+              {
+                files[index]?.name?.includes(".pdf") && (
+                  <a href={files[index].content} target="_blank">
+                    <img
+                      src={ImagePdfPlaceholder}
+                      alt="type_image"
+                      className="w-[100px] h-[100px] border border-black object-cover"
+                    />
+                  </a>
+                )
+              }
+              {files[index] && !files[index]?.name?.includes(".pdf") && (
                 <div>
                   <ModalImage
                       small={files[index].content}
@@ -20,16 +32,17 @@ const FilesViewer = ({ files, limit = 2 }) => {
                       crossOrigin=''
                       className="w-[100px] h-[100px] object-cover"/>
                 </div>
-              ) : (
-                <div className="h-[100px]  w-[100px] shrink-0 min-h-[122px] min-w-[122px]"> 
-                    <img
-                      src={ImagePlaceholder}
-                      alt="type_image"
-                      crossOrigin=''
-                      className="w-[100px] h-[100px] border border-black object-cover"
-                      />
-                </div>
-              )}
+              ) }
+              {
+                !files[index] &&  (
+                  <img
+                    src={ImagePlaceholder}
+                    crossOrigin=''
+                    alt="type_image"
+                    className="w-[100px] h-[100px] border border-black object-cover"
+                  />
+                )
+              }
             </div>
           ))}
       </div>
