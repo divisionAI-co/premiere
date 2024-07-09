@@ -58,7 +58,7 @@ const FilesInput = ({ limit = 2, preFilledFiles = [], onFilesChange }) => {
               />
             ) : (
               <iframe
-                src={file?.content}
+                src={ file?.content ?? URL.createObjectURL(file)}
                 title={file.name}
                 className="w-[100px] h-[100px]"
                 allow="cross-origin"
