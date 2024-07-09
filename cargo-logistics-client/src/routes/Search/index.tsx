@@ -58,6 +58,7 @@ const Search = () => {
         <input
           type="text"
           className="w-full px-4 border-2 border-blue rounded-full"
+          placeholder="Search by name, description, ean code, pallet code or pallet location coordinates"
           onChange={(e) => {
             setSearchCriteria((prev) => ({ ...prev, input: e.target.value }));
           }}
