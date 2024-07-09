@@ -1136,6 +1136,8 @@ const useObjectDetails = (
     storeObjectFlag,
     barcode1,
     barcode2,
+
+    magazines
   };
 };
 
