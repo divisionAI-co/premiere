@@ -13,7 +13,7 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
   const [articlesPerPage, setArticlesPerPage] = useState(10);
 
   const { searchCriteria, setSearchCriteria } = useContext(Context);
-  const {user} = useContext(Context);
+  const { user } = useContext(Context);
 
   const {
     data: searchResults,
@@ -91,12 +91,12 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
 
   useEffect(() => {
     if (
-      ((searchCriteria.input ||
-        searchCriteria.clients?.length > 0 ||
-        searchCriteria.departments?.length > 0 ||
-        searchCriteria.flag?.length > 0 ||
-        searchCriteria.clients_magazines?.length > 0 ||
-        searchCriteria.premiere_magazines?.length > 0)) ||
+      searchCriteria.input ||
+      searchCriteria.clients?.length > 0 ||
+      searchCriteria.departments?.length > 0 ||
+      searchCriteria.flag?.length > 0 ||
+      searchCriteria.clients_magazines?.length > 0 ||
+      searchCriteria.premiere_magazines?.length > 0 ||
       !searchCriteria.reset
     ) {
       search();
@@ -132,15 +132,47 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
 
   const optionsData = results[0].data?.data || [];
 
-  const filteredOptions = user.role === 'CLIENTI'
-  ? optionsData.filter(el => el.id === user.id)
-  : optionsData;
+  const filteredOptions =
+    user.role === "CLIENTI"
+      ? optionsData.filter((el) => el.id === results[0].data?.data?.[0].id)
+      : optionsData;
 
-const options = addTuttiOption(filteredOptions)?.map((el) => ({
-  label: el.label ?? el.name,
-  value: el.value ?? el.id,
-  shouldSelectAll: el?.shouldSelectAll,
-}));
+  const options = addTuttiOption(filteredOptions)?.map((el) => ({
+    label: el.label ?? el.name,
+    value: el.value ?? el.id,
+    shouldSelectAll: el?.shouldSelectAll,
+  }));
+
+  const [clientDepartments, setClientDepartments] = useState();
+
+  useEffect(() => {
+    const fetchDepartments = async () => {
+      try {
+        if (user.role === 'CLIENT' && results[0]?.data?.data?.[0]?.id && results.length > 0) {
+          const res = await axios.get(
+            `${process.env.REACT_URI}/api/departments`,
+            {
+              params: {
+                clientCompanyId: results[0].data?.data?.[0]?.id,
+              },
+            }
+          );
+
+          const mapped = res.data?.data?.map((el) => ({
+            ...el,
+            label: el.name,
+            value: el.id,
+          }));
+
+          setClientDepartments(mapped)
+        }
+      } catch (error) {
+        console.error('Error fetching departments:', error);
+      }
+    };
+
+    fetchDepartments();
+  }, [user.role, results[0].data?.data?.[0]?.id]);
 
   const { data: departments } = useQuery({
     queryKey: ["departments", searchCriteria.clients],
@@ -213,6 +245,25 @@ const options = addTuttiOption(filteredOptions)?.map((el) => ({
     },
   });
 
+  const clientField =
+    user.role === "CLIENT"
+      ? { tile: null, fieldName: null, options: null }
+      : {
+          tile: "CLIENTE",
+          fieldName: "clients",
+          options:
+            // addTuttiOption(results[0].data?.data)?.map((el) => ({
+            //   label: el.label ?? el.name,
+            //   value: el.value ?? el.id,
+            //   shouldSelectAll: el?.shouldSelectAll,
+            // })) || [],
+            options?.length === 0 && user.role === "CLIENTI"
+              ? [{ label: user.name, value: user.id }]
+              : options,
+        };
+
+  const searchDepartments = user.role === 'CLIENT' ? clientDepartments : departments;
+
   const searchInputs = [
     {
       tile: "FLAG",
@@ -233,22 +284,25 @@ const options = addTuttiOption(filteredOptions)?.map((el) => ({
         },
       ],
     },
+    // {
+    //   tile: "CLIENTE",
+    //   fieldName: "clients",
+    //   options:
+    //     // addTuttiOption(results[0].data?.data)?.map((el) => ({
+    //     //   label: el.label ?? el.name,
+    //     //   value: el.value ?? el.id,
+    //     //   shouldSelectAll: el?.shouldSelectAll,
+    //     // })) || [],
+    //     options?.length === 0 && user.role === "CLIENTI"
+    //       ? [{ label: user.name, value: user.id }]
+    //       : options,
+    // },
+    clientField,
     {
-      tile: "CLIENTE",
-      fieldName: "clients",
-      options:
-        // addTuttiOption(results[0].data?.data)?.map((el) => ({
-        //   label: el.label ?? el.name,
-        //   value: el.value ?? el.id,
-        //   shouldSelectAll: el?.shouldSelectAll,
-        // })) || [],
-        options?.length === 0 && user.role === 'CLIENTI' ? [{ label: user.name, value: user.id }] : options
-    },
-    {
-      tile: "Dipartimento",
+      tile: "DIPARTIMENTO",
       fieldName: "departments",
       options:
-        addTuttiOption(departments)?.map((el) => ({
+        addTuttiOption(searchDepartments)?.map((el) => ({
           label: el.label ?? el.name,
           value: el.value ?? el.id,
           shouldSelectAll: el?.shouldSelectAll,
