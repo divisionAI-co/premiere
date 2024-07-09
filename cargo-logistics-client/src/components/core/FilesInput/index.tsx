@@ -4,7 +4,7 @@ import Bin from "../../../assets/Bin.svg";
 const FilesInput = ({ limit = 2, preFilledFiles = [], onFilesChange }) => {
   const prefilledMemoized = useMemo(() => {
     return preFilledFiles.map((el) => ({
-      type: "image",
+      type: el?.name.includes('.pdf') ? "pdf" : "image",
       name: el.name,
       content: el.content,
       id: el.id,
@@ -58,9 +58,10 @@ const FilesInput = ({ limit = 2, preFilledFiles = [], onFilesChange }) => {
               />
             ) : (
               <iframe
-                src={URL.createObjectURL(file)}
+                src={file?.content}
                 title={file.name}
                 className="w-[100px] h-[100px]"
+                allow="cross-origin"
               />
             )}
             {/* <span>{file.name}</span> */}
