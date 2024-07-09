@@ -17,6 +17,7 @@ import SaveCancelButtons from "../../components/SaveCancelButtons";
 import FilesInput from "../../components/core/FilesInput";
 import { objectTypeColumns } from "./constants";
 import moment from "moment";
+import ImagePdfPlaceholder from "../../assets/ImagePdfPlaceholder.png";
 
 const Objects = () => {
   const {
@@ -127,12 +128,25 @@ const Objects = () => {
                         }}
                       >
                         <div className="h-[122px]  w-[122px] shrink-0 min-h-[122px] min-w-[122px]"> 
-                          <img
-                            src={item?.images?.[0]?.content ?? ImagePlaceholder}
-                            crossOrigin=''
-                            alt="object_type_image"
-                            className="h-[122px]  w-[122px] object-cover border border-black"
-                          />
+                          {
+                            item?.images?.[0]?.name.includes('.pdf') ? (
+                              <a href={item?.images?.[0]?.content} target="_blank" onClick={event => event.stopPropagation()}>
+                                <img
+                                  src={ImagePdfPlaceholder}
+                                  alt="type_image"
+                                  className="w-[100px] h-[100px] border border-black object-cover"
+                                />
+                              </a>
+                            )
+                            :(
+                            <img
+                              src={item?.images?.[0]?.content ?? ImagePlaceholder}
+                              crossOrigin=''
+                              alt="object_type_image"
+                              className="h-[122px]  w-[122px] object-cover border border-black"
+                            />)
+                          }
+                        
                         </div>
                         <div className="flex flex-col justify-start">
                           <h3 className="flex font-bold">
