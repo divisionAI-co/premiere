@@ -347,10 +347,11 @@ const ObjectDetails = () => {
                         isInputRadio: field.isInputRadio,
                         pattern: field.pattern,
                         disabled:
-                         (field?.dependsOn &&
+                        (field?.dependsOn &&
                             !objectInputValues[field?.dependsOn]?.value) || 
-                          field?.dependsOnOtherFields && checkIfValuesArentValid(field?.dependsOnOtherFields, objectInputValues)
-                      });
+                          field?.dependsOnOtherFields && checkIfValuesArentValid(field?.dependsOnOtherFields, objectInputValues) ||
+                          (field.shouldDisable)
+                        });
                     }
                   })}
                   <SaveCancelButtons

@@ -478,6 +478,8 @@ const useObjectDetails = (
     },
   });
 
+  const shouldDisable =  magazines?.clientWarehouses?.filter((item) => item?.value === objectInputValues.magazine?.value)
+
   const handleDimensionChange = (
     e: React.ChangeEvent<HTMLInputElement>,
     key?: number,
@@ -1063,6 +1065,7 @@ const useObjectDetails = (
         objectFieldNames.company,
         objectFieldNames.department,
       ],
+      shouldDisable: shouldDisable && shouldDisable?.length > 0
     },
     {
       fieldName: objectFieldNames.state,
