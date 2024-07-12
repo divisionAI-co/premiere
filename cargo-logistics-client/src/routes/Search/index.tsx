@@ -73,7 +73,7 @@ const Search = () => {
         {searchInputs?.map((criteria) => {
           return (
             <div className="mb-4">
-              <h2 className="flex border-b-2">{criteria.tile}</h2>
+              {criteria.tile !== null ? <h2 className="flex border-b-2">{criteria.tile}</h2> : null}
               <CheckboxOptions
                 label={""}
                 isRow={true}

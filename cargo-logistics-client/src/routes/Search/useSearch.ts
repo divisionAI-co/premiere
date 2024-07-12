@@ -13,7 +13,7 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
   const [articlesPerPage, setArticlesPerPage] = useState(10);
 
   const { searchCriteria, setSearchCriteria } = useContext(Context);
-  const {user} = useContext(Context);
+  const { user } = useContext(Context);
 
   const {
     data: searchResults,
@@ -58,8 +58,9 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
-            " | Tentativo di ricerca",
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") + " | Tentativo di ricerca",
           {
             variant: "error",
           }
@@ -80,8 +81,9 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
     } catch (error) {
       enqueueSnackbar(
         // @ts-expect-error-error
-        (error?.response?.data || error?.message || "Qualcosa è andato storto") +
-          ` | Tentativo di flaggato l'oggetto`,
+        (error?.response?.data ||
+          error?.message ||
+          "Qualcosa è andato storto") + ` | Tentativo di flaggato l'oggetto`,
         {
           variant: "error",
         }
@@ -91,12 +93,12 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
 
   useEffect(() => {
     if (
-      ((searchCriteria.input ||
-        searchCriteria.clients?.length > 0 ||
-        searchCriteria.departments?.length > 0 ||
-        searchCriteria.flag?.length > 0 ||
-        searchCriteria.clients_magazines?.length > 0 ||
-        searchCriteria.premiere_magazines?.length > 0)) ||
+      searchCriteria.input ||
+      searchCriteria.clients?.length > 0 ||
+      searchCriteria.departments?.length > 0 ||
+      searchCriteria.flag?.length > 0 ||
+      searchCriteria.clients_magazines?.length > 0 ||
+      searchCriteria.premiere_magazines?.length > 0 ||
       !searchCriteria.reset
     ) {
       search();
@@ -132,15 +134,56 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
 
   const optionsData = results[0].data?.data || [];
 
-  const filteredOptions = user.role === 'CLIENTI'
-  ? optionsData.filter(el => el.id === user.id)
-  : optionsData;
+  const filteredOptions =
+    user.role === "CLIENTI"
+      ? optionsData.filter((el) => el.id === results[0].data?.data?.[0].id)
+      : optionsData;
 
-const options = addTuttiOption(filteredOptions)?.map((el) => ({
-  label: el.label ?? el.name,
-  value: el.value ?? el.id,
-  shouldSelectAll: el?.shouldSelectAll,
-}));
+  const options = addTuttiOption(filteredOptions)?.map((el) => ({
+    label: el.label ?? el.name,
+    value: el.value ?? el.id,
+    shouldSelectAll: el?.shouldSelectAll,
+  }));
+
+  const [clientDepartments, setClientDepartments] = useState();
+  const [clientWarehousesSearch, setClientWarehousesSearch] = useState();
+
+  useEffect(() => {
+    const fetchData = async (url, clientCompanyId) => {
+      try {
+        const res = await axios.get(`${process.env.REACT_URI}/api/${url}`, {
+          params: {
+            clientCompanyId,
+          },
+        });
+  
+        return res.data?.data?.map((el) => ({
+          ...el,
+          label: el.name,
+          value: el.id,
+        }));
+      } catch (error) {
+        console.error(`Error fetching ${url}:`, error);
+        return [];
+      }
+    };
+  
+    const fetchDepartmentsAndWarehouses = async () => {
+      if (user.role === "CLIENT" && results.length > 0 && results[0]?.data?.data?.[0]?.id) {
+        const clientCompanyId = results[0].data?.data?.[0]?.id;
+  
+        const [departments, warehouses] = await Promise.all([
+          fetchData('departments', clientCompanyId),
+          fetchData('warehouses', clientCompanyId),
+        ]);
+  
+        setClientDepartments(departments);
+        setClientWarehousesSearch(warehouses);
+      }
+    };
+  
+    fetchDepartmentsAndWarehouses();
+  }, [user.role, results[0].data?.data?.[0]?.id]);  
 
   const { data: departments } = useQuery({
     queryKey: ["departments", searchCriteria.clients],
@@ -213,6 +256,28 @@ const options = addTuttiOption(filteredOptions)?.map((el) => ({
     },
   });
 
+  const clientField =
+    user.role === "CLIENT"
+      ? { tile: null, fieldName: null, options: null }
+      : {
+          tile: "CLIENTE",
+          fieldName: "clients",
+          options:
+            // addTuttiOption(results[0].data?.data)?.map((el) => ({
+            //   label: el.label ?? el.name,
+            //   value: el.value ?? el.id,
+            //   shouldSelectAll: el?.shouldSelectAll,
+            // })) || [],
+            options?.length === 0 && user.role === "CLIENTI"
+              ? [{ label: user.name, value: user.id }]
+              : options,
+        };
+
+  const searchDepartments =
+    user.role === "CLIENT" ? clientDepartments : departments;
+  const searchClientWarehouses =
+    user.role === "CLIENT" ? clientWarehousesSearch : clientWarehouses;
+
   const searchInputs = [
     {
       tile: "FLAG",
@@ -233,22 +298,12 @@ const options = addTuttiOption(filteredOptions)?.map((el) => ({
         },
       ],
     },
+    clientField,
     {
-      tile: "CLIENTE",
-      fieldName: "clients",
-      options:
-        // addTuttiOption(results[0].data?.data)?.map((el) => ({
-        //   label: el.label ?? el.name,
-        //   value: el.value ?? el.id,
-        //   shouldSelectAll: el?.shouldSelectAll,
-        // })) || [],
-        options?.length === 0 && user.role === 'CLIENTI' ? [{ label: user.name, value: user.id }] : options
-    },
-    {
-      tile: "Dipartimento",
+      tile: "DIPARTIMENTO",
       fieldName: "departments",
       options:
-        addTuttiOption(departments)?.map((el) => ({
+        addTuttiOption(searchDepartments)?.map((el) => ({
           label: el.label ?? el.name,
           value: el.value ?? el.id,
           shouldSelectAll: el?.shouldSelectAll,
@@ -268,7 +323,7 @@ const options = addTuttiOption(filteredOptions)?.map((el) => ({
       tile: "MAGAZZINI CLIENTE",
       fieldName: "clients_magazines",
       options:
-        addTuttiOption(clientWarehouses)?.map((el) => ({
+        addTuttiOption(searchClientWarehouses)?.map((el) => ({
           label: el.label ?? el.name,
           value: el.value ?? el.id,
           shouldSelectAll: el?.shouldSelectAll,
