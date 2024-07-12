@@ -8,7 +8,29 @@ const useObjects = (enqueueSnackbar: EnqueueSnackbar) => {
 
   const [pageNumber, setPageNumber] = useState(1);
   const [articlesPerPage, setArticlesPerPage] = useState(10);
+  const createPallet = (pallet: any | null) => {
+    console.log('PALLET', pallet === null, pallet)
+    if(pallet !== null) return pallet
 
+    return {
+      "location": {
+          "coordinates": "",
+          "warehouse": {
+              "id": "",
+              "name": "",
+              "streetName": null,
+              "postCode": null,
+              "locality": null,
+              "province": null,
+              "country": "",
+              "clientCompanyId": "",
+              "order": null
+          }
+      },
+      "code": "",
+      "id": ""
+  }
+  }
   const {
     data: typesWithObjects,
     refetch: refetchObjects,
@@ -48,6 +70,7 @@ const useObjects = (enqueueSnackbar: EnqueueSnackbar) => {
               storageObjects: el.storageObject
                 ?.map((el) => ({
                   ...el,
+                  pallet: createPallet(el.pallet), 
                   images:
                     el.file?.map((it) => {
                       return {

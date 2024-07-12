@@ -49,6 +49,30 @@ const useObjectDetails = (
     });
   };
 
+  const createPallet = (pallet: any | null) => {
+    console.log('PALLET', pallet === null, pallet)
+    if(pallet !== null) return pallet
+
+    return {
+      "location": {
+          "coordinates": "",
+          "warehouse": {
+              "id": "",
+              "name": "",
+              "streetName": null,
+              "postCode": null,
+              "locality": null,
+              "province": null,
+              "country": "",
+              "clientCompanyId": "",
+              "order": null
+          }
+      },
+      "code": "",
+      "id": ""
+  }
+  }
+
   const {
     data: typeDetails,
     isFetching: isLoadingTypeDetails,
@@ -84,6 +108,7 @@ const useObjectDetails = (
           storageObjects: res?.data?.storageObject
             ?.map((el) => ({
               ...el,
+              pallet: createPallet(el.pallet),
               images:
                 el.file?.map((it) => {
                   return {
@@ -829,7 +854,7 @@ const useObjectDetails = (
       origin: objectInputValues[objectFieldNames.origin].value,
       cdc: objectInputValues[objectFieldNames.cdc] || "",
       storageObjectTypeId: id,
-      palletId: objectInputValues[objectFieldNames.pallet].value,
+      palletId: objectInputValues[objectFieldNames.pallet]?.value || null,
       departmentId: objectInputValues[objectFieldNames.department]?.value,
     };
 

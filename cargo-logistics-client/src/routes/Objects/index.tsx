@@ -174,7 +174,7 @@ const Objects = () => {
                                       row.pallet.location.warehouse.name;
                                     row[
                                       "position"
-                                    ] = `${row.pallet.location.coordinates},${row.pallet.location.warehouse.name}`;
+                                    ] = `${row.pallet.location.coordinates}${row.pallet.location.coordinates !== '' ? "," : ''}${row.pallet.location.warehouse.name}`;
 
                                     return (
                                       <>
