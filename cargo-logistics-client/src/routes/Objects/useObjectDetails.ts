@@ -8,7 +8,7 @@ import { Context } from "../../context";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import { addAllOptions, addExternalSupplier } from "../../helpers";
-import moment from "moment";
+import { createPallet } from "../../helpers/index";
 
 const useObjectDetails = (
   id: string,
@@ -87,6 +87,7 @@ const useObjectDetails = (
               ...el,
               entryDate: el?.entryDate ? moment(el?.entryDate).format("DD/MM/YYYY") : el?.entryDate,
               updatedAt: el?.updatedAt ? moment(el?.updatedAt).format("DD/MM/YYYY") : el?.updatedAt,
+              pallet: createPallet(el.pallet),
               images:
                 el.file?.map((it) => {
                   return {
@@ -101,7 +102,6 @@ const useObjectDetails = (
               a?.name > b?.name ? -1 : 1
             ),
         };
-
         return mappedResponse;
       } catch (error) {
         enqueueSnackbar(
@@ -481,6 +481,8 @@ const useObjectDetails = (
     },
   });
 
+  const shouldDisable =  magazines?.clientWarehouses?.filter((item) => item?.value === objectInputValues.magazine?.value)
+
   const handleDimensionChange = (
     e: React.ChangeEvent<HTMLInputElement>,
     key?: number,
@@ -830,7 +832,7 @@ const useObjectDetails = (
       origin: objectInputValues[objectFieldNames.origin].value,
       cdc: objectInputValues[objectFieldNames.cdc] || "",
       storageObjectTypeId: id,
-      palletId: objectInputValues[objectFieldNames.pallet].value,
+      palletId: objectInputValues[objectFieldNames.pallet]?.value || null,
       departmentId: objectInputValues[objectFieldNames.department]?.value,
     };
 
@@ -1022,11 +1024,11 @@ const useObjectDetails = (
         ? addExternalSupplier(
             magazines.clientWarehouses.map((it: { label: string; value: string }) => ({
               label: it.label,
-              value: it.value,
+              value: it.label,
             })),
             magazines.warehouses.map((it: { label: string; value: string }) => ({
               label: it.label,
-              value: it.value,
+              value: it.label,
             }))
           )
         : [],
@@ -1066,6 +1068,7 @@ const useObjectDetails = (
         objectFieldNames.company,
         objectFieldNames.department,
       ],
+      shouldDisable: shouldDisable && shouldDisable?.length > 0
     },
     {
       fieldName: objectFieldNames.state,
@@ -1139,6 +1142,8 @@ const useObjectDetails = (
     storeObjectFlag,
     barcode1,
     barcode2,
+
+    magazines
   };
 };
 

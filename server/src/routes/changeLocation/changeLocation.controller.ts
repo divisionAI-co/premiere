@@ -58,10 +58,10 @@ changeLocationRouter.post('/changeLocation', async (req: Request, res: Response,
           currentObjects.map(async (element: { id: string }, ind: number) => {
             // If client companyId of the warehouse is null means that the object is inside a premiere warehouse
             // @ts-expect-error-error
-            if (element.pallet.location.warehouse.clientCompanyId == null) return
+            if (element?.pallet?.location?.warehouse?.clientCompanyId == null) return
             await prismaClient.storageObject.update({
               where: { id: element.id },
-              data: { palletId: palletId?.id, flag: false, origin: currentObjects[ind].pallet.location.warehouse.name }
+              data: { palletId: palletId?.id, flag: false, origin: currentObjects[ind]?.pallet?.location?.warehouse.name }
             })
           })
         )
@@ -95,7 +95,7 @@ changeLocationRouter.post('/changeLocation', async (req: Request, res: Response,
                 name: string
               }
             }
-          }
+          } | null
         }[] = []
 
         await Promise.all(
@@ -135,10 +135,10 @@ changeLocationRouter.post('/changeLocation', async (req: Request, res: Response,
           objectsOfThisClient.map(async (element) => {
             // If client companyId of the warehouse is not null means that the object is inside a client's magazine
             // @ts-expect-error-err
-            if (element.pallet.location.warehouse.clientCompanyId != null) return
+            if (element?.pallet && element?.pallet?.location && element?.pallet?.location?.warehouse && element?.pallet?.location?.warehouse?.clientCompanyId != null) return
             await prismaClient.storageObject.update({
               where: { id: element.id },
-              data: { palletId: palletId?.id, flag: false, origin: element.pallet.location.warehouse.name }
+              data: { palletId: palletId?.id, flag: false, origin: element?.pallet && element?.pallet?.location?.warehouse?.name }
             })
           })
         )

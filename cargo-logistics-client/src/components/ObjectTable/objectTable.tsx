@@ -62,7 +62,7 @@ export const ObjectTable = ({
                   row.updatedAt = row.updatedAt.includes(".")
                     ? moment(row.updatedAt).format("DD/MM/YYYY")
                     : row.updatedAt;
-                  row.position = `${row.position}, ${row.pallet.location.warehouse.name}`;
+                  row.position = `${row.position}${row.pallet.location.coordinates !== '' ? "," : ''} ${row.pallet.location.warehouse.name}`;
                   return (
                     <>
                       <tr

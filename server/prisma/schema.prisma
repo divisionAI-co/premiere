@@ -146,8 +146,8 @@ model StorageObject {
   updatedAt           DateTime          @updatedAt
   storageObjectType   StorageObjectType @relation(fields: [storageObjectTypeId], references: [id])
   storageObjectTypeId String
-  pallet              Pallet            @relation(fields: [palletId], references: [id])
-  palletId            String
+  pallet              Pallet?            @relation(fields: [palletId], references: [id])
+  palletId            String?
   department          Department        @relation(fields: [departmentId], references: [id])
   departmentId        String
 }

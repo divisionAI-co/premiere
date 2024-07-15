@@ -114,7 +114,7 @@ async function findAllStorageObjectTypes(
         )
       }
       if(storageObjectCode) {
-        el.storageObject = el.storageObject.filter((it) => it.pallet.code === storageObjectCode)
+        el.storageObject = el.storageObject.filter((it) => it?.pallet?.code === storageObjectCode)
       }
       const storageObjectsWithFiles = await Promise.all(
         el.storageObject.map(async (it) => {

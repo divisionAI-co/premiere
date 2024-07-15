@@ -97,7 +97,7 @@ async function modifyStorageObject(
     departmentId?: string
     flag?: boolean
     fileIds?: string[]
-    cdc?: string;
+    cdc?: string
   }
 ) {
   removeUndefined(modifiedStorageObject)
@@ -120,10 +120,10 @@ async function modifyStorageObject(
       }
       delete modifiedStorageObject.fileIds
 
-      if(!modifiedStorageObject.name){
-        const storageObject = await prismaClient.storageObject.findUnique({ where: { id } });
-        if(storageObject?.name){
-          modifiedStorageObject.name = storageObject.name;
+      if (!modifiedStorageObject.name) {
+        const storageObject = await prismaClient.storageObject.findUnique({ where: { id } })
+        if (storageObject?.name) {
+          modifiedStorageObject.name = storageObject.name
         }
       }
 
@@ -156,7 +156,7 @@ async function createStorageObject(storageObject: {
   state: State
   origin?: string
   company?: string
-  palletId: string
+  palletId?: string
   departmentId: string
   storageObjectTypeId: string
   cdc?: string
@@ -164,7 +164,6 @@ async function createStorageObject(storageObject: {
   if (
     !storageObject.quantity ||
     !storageObject.state ||
-    !storageObject.palletId ||
     !storageObject.departmentId ||
     !storageObject.storageObjectTypeId
   ) {
@@ -188,12 +187,17 @@ async function createStorageObject(storageObject: {
   if (!storageObjectType) {
     throw { statusCode: 404, message: 'Storage ObjectType with this id does not exists!' }
   }
-  const pallet = await prismaClient.pallet.findUnique({ where: { id: storageObject.palletId } })
-  if (!pallet) {
-    throw { statusCode: 404, message: 'Pallet with this id does not exists!' }
-  }
-  if (pallet.isOccupiedBySingleObject && (await prismaClient.storageObject.count({ where: { palletId: pallet.id } }))) {
-    throw { statusCode: 400, message: 'This pallet can be used by only one storage object!' }
+  if (storageObject.palletId) {
+    const pallet = await prismaClient.pallet.findUnique({ where: { id: storageObject.palletId } })
+    if (!pallet) {
+      throw { statusCode: 404, message: 'Pallet with this id does not exists!' }
+    }
+    if (
+      pallet.isOccupiedBySingleObject &&
+      (await prismaClient.storageObject.count({ where: { palletId: pallet.id } }))
+    ) {
+      throw { statusCode: 400, message: 'This pallet can be used by only one storage object!' }
+    }
   }
   try {
     removeUndefined(storageObject)

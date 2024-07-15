@@ -131,3 +131,27 @@ export const addAllOptions = (
 
   return combinedArray;
 };
+
+export const createPallet = (pallet: any | null) => {
+  // console.log(pallet)
+  if(pallet !== null) return pallet
+
+  return {
+    "location": {
+        "coordinates": "",
+        "warehouse": {
+            "id": "-",
+            "name": "-",
+            "streetName": "-",
+            "postCode": null,
+            "locality": null,
+            "province": null,
+            "country": "",
+            "clientCompanyId": "",
+            "order": null
+        }
+    },
+    "code": "-",
+    "id": ""
+}
+}

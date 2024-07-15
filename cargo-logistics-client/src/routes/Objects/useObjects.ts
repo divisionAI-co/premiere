@@ -2,12 +2,14 @@ import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { EnqueueSnackbar } from "notistack";
 import { useEffect, useState } from "react";
+import {createPallet} from "../../helpers/index"
 
 const useObjects = (enqueueSnackbar: EnqueueSnackbar) => {
   const [totalPages, setTotalPages] = useState(1);
 
   const [pageNumber, setPageNumber] = useState(1);
   const [articlesPerPage, setArticlesPerPage] = useState(10);
+
 
   const {
     data: typesWithObjects,
@@ -48,6 +50,7 @@ const useObjects = (enqueueSnackbar: EnqueueSnackbar) => {
               storageObjects: el.storageObject
                 ?.map((el) => ({
                   ...el,
+                  pallet: createPallet(el.pallet), 
                   images:
                     el.file?.map((it) => {
                       return {
@@ -63,7 +66,6 @@ const useObjects = (enqueueSnackbar: EnqueueSnackbar) => {
                 ),
             };
           });
-
         return mappedResponse;
       } catch (error) {
         enqueueSnackbar(

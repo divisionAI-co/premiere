@@ -58,8 +58,9 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
-            " | Tentativo di ricerca",
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") + " | Tentativo di ricerca",
           {
             variant: "error",
           }
@@ -80,8 +81,9 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
     } catch (error) {
       enqueueSnackbar(
         // @ts-expect-error-error
-        (error?.response?.data || error?.message || "Qualcosa è andato storto") +
-          ` | Tentativo di flaggato l'oggetto`,
+        (error?.response?.data ||
+          error?.message ||
+          "Qualcosa è andato storto") + ` | Tentativo di flaggato l'oggetto`,
         {
           variant: "error",
         }
@@ -144,35 +146,44 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
   }));
 
   const [clientDepartments, setClientDepartments] = useState();
+  const [clientWarehousesSearch, setClientWarehousesSearch] = useState();
 
   useEffect(() => {
-    const fetchDepartments = async () => {
+    const fetchData = async (url, clientCompanyId) => {
       try {
-        if (user.role === 'CLIENT' && results[0]?.data?.data?.[0]?.id && results.length > 0) {
-          const res = await axios.get(
-            `${process.env.REACT_URI}/api/departments`,
-            {
-              params: {
-                clientCompanyId: results[0].data?.data?.[0]?.id,
-              },
-            }
-          );
-
-          const mapped = res.data?.data?.map((el) => ({
-            ...el,
-            label: el.name,
-            value: el.id,
-          }));
-
-          setClientDepartments(mapped)
-        }
+        const res = await axios.get(`${process.env.REACT_URI}/api/${url}`, {
+          params: {
+            clientCompanyId,
+          },
+        });
+  
+        return res.data?.data?.map((el) => ({
+          ...el,
+          label: el.name,
+          value: el.id,
+        }));
       } catch (error) {
-        console.error('Error fetching departments:', error);
+        console.error(`Error fetching ${url}:`, error);
+        return [];
       }
     };
-
-    fetchDepartments();
-  }, [user.role, results[0].data?.data?.[0]?.id]);
+  
+    const fetchDepartmentsAndWarehouses = async () => {
+      if (user.role === "CLIENT" && results.length > 0 && results[0]?.data?.data?.[0]?.id) {
+        const clientCompanyId = results[0].data?.data?.[0]?.id;
+  
+        const [departments, warehouses] = await Promise.all([
+          fetchData('departments', clientCompanyId),
+          fetchData('warehouses', clientCompanyId),
+        ]);
+  
+        setClientDepartments(departments);
+        setClientWarehousesSearch(warehouses);
+      }
+    };
+  
+    fetchDepartmentsAndWarehouses();
+  }, [user.role, results[0].data?.data?.[0]?.id]);  
 
   const { data: departments } = useQuery({
     queryKey: ["departments", searchCriteria.clients],
@@ -262,7 +273,10 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
               : options,
         };
 
-  const searchDepartments = user.role === 'CLIENT' ? clientDepartments : departments;
+  const searchDepartments =
+    user.role === "CLIENT" ? clientDepartments : departments;
+  const searchClientWarehouses =
+    user.role === "CLIENT" ? clientWarehousesSearch : clientWarehouses;
 
   const searchInputs = [
     {
@@ -284,19 +298,6 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
         },
       ],
     },
-    // {
-    //   tile: "CLIENTE",
-    //   fieldName: "clients",
-    //   options:
-    //     // addTuttiOption(results[0].data?.data)?.map((el) => ({
-    //     //   label: el.label ?? el.name,
-    //     //   value: el.value ?? el.id,
-    //     //   shouldSelectAll: el?.shouldSelectAll,
-    //     // })) || [],
-    //     options?.length === 0 && user.role === "CLIENTI"
-    //       ? [{ label: user.name, value: user.id }]
-    //       : options,
-    // },
     clientField,
     {
       tile: "DIPARTIMENTO",
@@ -322,7 +323,7 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
       tile: "MAGAZZINI CLIENTE",
       fieldName: "clients_magazines",
       options:
-        addTuttiOption(clientWarehouses)?.map((el) => ({
+        addTuttiOption(searchClientWarehouses)?.map((el) => ({
           label: el.label ?? el.name,
           value: el.value ?? el.id,
           shouldSelectAll: el?.shouldSelectAll,
