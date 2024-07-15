@@ -8,6 +8,7 @@ import { Context } from "../../context";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import { addAllOptions, addExternalSupplier } from "../../helpers";
+import { createPallet } from "../../helpers/index";
 
 const useObjectDetails = (
   id: string,
@@ -48,30 +49,6 @@ const useObjectDetails = (
       data: {},
     });
   };
-
-  const createPallet = (pallet: any | null) => {
-    console.log('PALLET', pallet === null, pallet)
-    if(pallet !== null) return pallet
-
-    return {
-      "location": {
-          "coordinates": "",
-          "warehouse": {
-              "id": "",
-              "name": "",
-              "streetName": null,
-              "postCode": null,
-              "locality": null,
-              "province": null,
-              "country": "",
-              "clientCompanyId": "",
-              "order": null
-          }
-      },
-      "code": "",
-      "id": ""
-  }
-  }
 
   const {
     data: typeDetails,
@@ -123,7 +100,6 @@ const useObjectDetails = (
               a?.name > b?.name ? -1 : 1
             ),
         };
-
         return mappedResponse;
       } catch (error) {
         enqueueSnackbar(
@@ -1046,11 +1022,11 @@ const useObjectDetails = (
         ? addExternalSupplier(
             magazines.clientWarehouses.map((it: { label: string; value: string }) => ({
               label: it.label,
-              value: it.value,
+              value: it.label,
             })),
             magazines.warehouses.map((it: { label: string; value: string }) => ({
               label: it.label,
-              value: it.value,
+              value: it.label,
             }))
           )
         : [],

@@ -2,35 +2,15 @@ import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { EnqueueSnackbar } from "notistack";
 import { useEffect, useState } from "react";
+import {createPallet} from "../../helpers/index"
 
 const useObjects = (enqueueSnackbar: EnqueueSnackbar) => {
   const [totalPages, setTotalPages] = useState(1);
 
   const [pageNumber, setPageNumber] = useState(1);
   const [articlesPerPage, setArticlesPerPage] = useState(10);
-  const createPallet = (pallet: any | null) => {
-    console.log('PALLET', pallet === null, pallet)
-    if(pallet !== null) return pallet
 
-    return {
-      "location": {
-          "coordinates": "",
-          "warehouse": {
-              "id": "",
-              "name": "",
-              "streetName": null,
-              "postCode": null,
-              "locality": null,
-              "province": null,
-              "country": "",
-              "clientCompanyId": "",
-              "order": null
-          }
-      },
-      "code": "",
-      "id": ""
-  }
-  }
+
   const {
     data: typesWithObjects,
     refetch: refetchObjects,
@@ -86,7 +66,6 @@ const useObjects = (enqueueSnackbar: EnqueueSnackbar) => {
                 ),
             };
           });
-
         return mappedResponse;
       } catch (error) {
         enqueueSnackbar(

@@ -330,7 +330,6 @@ const ObjectDetails = () => {
                     preFilledFiles={selectedObject?.images}
                   />
                   {objectFields?.map((field) => {
-                      const clientWarehouseLabels = magazines?.clientWarehouses && magazines?.clientWarehouses.map((it) => it.label);
                     if (
                       (typeDetails.quantityType.find(
                         (item) => item.value === "MULTIPLE"
@@ -338,9 +337,6 @@ const ObjectDetails = () => {
                         field.fieldName === "quantity") ||
                       field.fieldName !== "quantity"
                     ) {
-                      const fieldValue = objectInputValues[field.fieldName]?.label;
-                      const shouldDisable = fieldValue && clientWarehouseLabels && clientWarehouseLabels.includes(fieldValue);
-
                       return renderInput({
                         fieldName: field.fieldName,
                         value: objectInputValues[field.fieldName],
