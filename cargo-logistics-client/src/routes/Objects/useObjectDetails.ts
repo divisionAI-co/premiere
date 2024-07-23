@@ -255,9 +255,9 @@ const useObjectDetails = (
     initialTypeInputValues
   );
   const reservedObjects = [
-    { label: "Sì", value: "true" },
-    { label: "No", value: "false" },
-    { label: "Non compilato", value: "null" },
+    { label: "Sì", value: "Sì" },
+    { label: "No", value: "No" },
+    { label: "Non compilato", value: "Non compilato" },
   ];
 
   const [showObjectInputs, setShowObjectInputs] = useState(false);
