@@ -136,7 +136,9 @@ const useMagazineDetails = (
                   item?.file?.map((it) => {
                     return {
                       ...it,
-                      content: it.path ? `${process.env.REACT_URI}/uploads/${it.path}` : null,
+                      content: it.path
+                        ? `${process.env.REACT_URI}/uploads/${it.path}`
+                        : null,
                     };
                   }) || [],
                 image: item?.images?.[0] || "",
@@ -249,7 +251,8 @@ const useMagazineDetails = (
               (error?.response?.data ||
                 // @ts-expect-error-error
                 error?.message ||
-                "Qualcosa è andato storto") + ` | Trying to edit position ${id}`,
+                "Qualcosa è andato storto") +
+                ` | Trying to edit position ${id}`,
               {
                 variant: "error",
               }
@@ -272,7 +275,8 @@ const useMagazineDetails = (
               (error?.response?.data ||
                 // @ts-expect-error-error
                 error?.message ||
-                "Qualcosa è andato storto") + ` | Trying to delete position ${id}`,
+                "Qualcosa è andato storto") +
+                ` | Trying to delete position ${id}`,
               {
                 variant: "error",
               }
@@ -286,30 +290,41 @@ const useMagazineDetails = (
     },
   });
 
-  const checkPositionFormat = (corsia: string|undefined, campata: string|undefined, posto: string|undefined) => {
+  const checkPositionFormat = (
+    corsia: string | undefined,
+    campata: string | undefined,
+    posto: string | undefined
+  ) => {
     if (!corsia || !campata || !posto) {
       return false;
     }
-    if(corsia.length === 1) {
+    if (corsia.length === 1) {
       corsia = `0${corsia}`;
     }
-    if(campata.length === 1) {
-      campata = `00${campata}`;
+    if (campata.length === 1) {
+      campata = `000${campata}`;
     }
-    if(posto.length === 1) {
+    if (posto.length === 1) {
       posto = `00${posto}`;
     }
-    if(campata.length === 2) {
+    if (campata.length === 2) {
+      campata = `00${campata}`;
+    }
+    if (campata.length === 3) {
       campata = `0${campata}`;
     }
-    if(posto.length === 2) {
+    if (posto.length === 2) {
       posto = `0${posto}`;
     }
     return `${corsia}-${campata}-${posto}`;
-  }
+  };
 
   const addNewPosition = () => {
-    const coordinates = checkPositionFormat(formFields.corsia,formFields.campata,formFields.posto);
+    const coordinates = checkPositionFormat(
+      formFields.corsia,
+      formFields.campata,
+      formFields.posto
+    );
     if (!coordinates) {
       enqueueSnackbar("Formato posizione non valido", {
         variant: "error",
@@ -330,7 +345,11 @@ const useMagazineDetails = (
     if (!id) {
       return;
     }
-    const coordinates = checkPositionFormat(formFields.corsia,formFields.campata,formFields.posto);
+    const coordinates = checkPositionFormat(
+      formFields.corsia,
+      formFields.campata,
+      formFields.posto
+    );
     if (!coordinates) {
       enqueueSnackbar("Formato posizione non valido", {
         variant: "error",

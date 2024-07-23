@@ -6,7 +6,7 @@ import QuickActions from "../../components/QuickActions";
 import renderInput from "../../components/core/RenderInput";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
 import useObjectDetails from "./useObjectDetails";
-import { createRef, useContext, useMemo } from "react";
+import { createRef, useContext, useEffect, useMemo } from "react";
 import { Context } from "../../context";
 import { Tabs } from "../../enum";
 import { enqueueSnackbar } from "notistack";
@@ -20,12 +20,12 @@ const checkIfValuesArentValid = (data: string[], inputData: any) => {
 
   for (let item of data) {
     if (!inputData[item]?.value) {
-        return true
+      return true;
     }
   }
 
   return false;
-}
+};
 
 const ObjectDetails = () => {
   const { typeId } = useParams();
@@ -83,7 +83,7 @@ const ObjectDetails = () => {
     barcode1,
     barcode2,
 
-    magazines
+    magazines,
   } = useObjectDetails(typeId ?? "", enqueueSnackbar, navigate);
   const formRef = createRef<HTMLFormElement>();
 
@@ -139,7 +139,7 @@ const ObjectDetails = () => {
                 <img
                   src={BarcodeImage}
                   alt="barcode-icon"
-                  crossOrigin=''
+                  crossOrigin=""
                   className="h-[33px] cursor-pointer"
                   onClick={() => {
                     setShowBarCode((prev) => ({
@@ -159,7 +159,10 @@ const ObjectDetails = () => {
                   <Barcode
                     className="flex w-full justify-center"
                     value={typeDetails?.eanCode}
-                    options={{ format: "code128", displayValue: !showBarCode?.objectBarcode}}
+                    options={{
+                      format: "code128",
+                      displayValue: !showBarCode?.objectBarcode,
+                    }}
                     // @ts-expect-error-err
                     renderer="svg"
                   />
@@ -207,23 +210,23 @@ const ObjectDetails = () => {
                   </>
                 ) : (
                   <div className="ml-4">
-                      <div className="grid grid-cols-2">
-                        <p className="font-bold text-left">ID:</p>
-                        <p className="text-left">{typeDetails?.eanCode}</p>
-                      </div>
-                      <div className="grid grid-cols-2">
-                        <p className="font-bold text-left">Dimensions:</p>
-                        <p className="text-left">{typeDetails?.dimensions}</p>
-                      </div>
-                      <div className="grid grid-cols-2">
-                        <p className="font-bold text-left">Desrizione:</p>
-                        <p className="text-left">{typeDetails?.description}</p>
-                      </div>
-                      <div className="grid grid-cols-2">
-                        <p className="font-bold text-left">Tipo:</p>
-                        <p className="text-left">
-                          {typeDetails?.quantityType?.[0]?.label}
-                        </p>
+                    <div className="grid grid-cols-2">
+                      <p className="font-bold text-left">ID:</p>
+                      <p className="text-left">{typeDetails?.eanCode}</p>
+                    </div>
+                    <div className="grid grid-cols-2">
+                      <p className="font-bold text-left">Dimensions:</p>
+                      <p className="text-left">{typeDetails?.dimensions}</p>
+                    </div>
+                    <div className="grid grid-cols-2">
+                      <p className="font-bold text-left">Desrizione:</p>
+                      <p className="text-left">{typeDetails?.description}</p>
+                    </div>
+                    <div className="grid grid-cols-2">
+                      <p className="font-bold text-left">Tipo:</p>
+                      <p className="text-left">
+                        {typeDetails?.quantityType?.[0]?.label}
+                      </p>
                     </div>
                   </div>
                 )}
@@ -248,7 +251,7 @@ const ObjectDetails = () => {
                 <img
                   src={BarcodeImage}
                   alt="barcode-icon"
-                  crossOrigin=''
+                  crossOrigin=""
                   className="h-[33px] cursor-pointer"
                   onClick={() => {
                     setShowBarCode((prev) => ({
@@ -265,20 +268,22 @@ const ObjectDetails = () => {
                     style={{ position: "absolute", top: "-500px" }}
                   >
                     <Barcode
-                    // className="flex w-full justify-center"
-                    value={
-                      typeDetails?.storageObjects?.[selectedObject.index]
-                        ?.name
-                    }
-                    options={{
-                      format: "code128",
-                      text: `${typeDetails?.eanCode} - ${typeDetails?.storageObjects?.[selectedObject?.index]
-                        ?.name}`,
-                      fontSize: 14,
-                      textMargin: 12
-                    }}
+                      // className="flex w-full justify-center"
+                      value={
+                        typeDetails?.storageObjects?.[selectedObject.index]
+                          ?.name
+                      }
+                      options={{
+                        format: "code128",
+                        text: `${typeDetails?.eanCode} - ${
+                          typeDetails?.storageObjects?.[selectedObject?.index]
+                            ?.name
+                        }`,
+                        fontSize: 14,
+                        textMargin: 12,
+                      }}
                       // @ts-expect-error-err
-                    renderer="svg"
+                      renderer="svg"
                     />
                   </div>
                 )}
@@ -351,11 +356,15 @@ const ObjectDetails = () => {
                         isInputRadio: field.isInputRadio,
                         pattern: field.pattern,
                         disabled:
-                        (field?.dependsOn &&
-                            !objectInputValues[field?.dependsOn]?.value) || 
-                          field?.dependsOnOtherFields && checkIfValuesArentValid(field?.dependsOnOtherFields, objectInputValues) ||
-                          (field.shouldDisable)
-                        });
+                          (field?.dependsOn &&
+                            !objectInputValues[field?.dependsOn]?.value) ||
+                          (field?.dependsOnOtherFields &&
+                            checkIfValuesArentValid(
+                              field?.dependsOnOtherFields,
+                              objectInputValues
+                            )) ||
+                          field.shouldDisable,
+                      });
                     }
                   })}
                   <SaveCancelButtons
@@ -421,7 +430,8 @@ const ObjectDetails = () => {
                         </div>
                         <div className="basis-1/2 flex justify-start">
                           {
-                            typeDetails?.storageObjects[selectedObject.index]?.cdc
+                            typeDetails?.storageObjects[selectedObject.index]
+                              ?.cdc
                           }
                         </div>
                       </div>
