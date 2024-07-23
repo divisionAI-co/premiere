@@ -3,12 +3,13 @@ import { SPECIAL_LOCATION_COORDINATES } from '@/utils'
 
 export const DOUBLE_SPECIAL_SYMBOL = '00'
 export const TRIPLE_SPECIAL_SYMBOL = '000'
+export const FOUR_SPECIAL_SYMBOL = '0000'
 
 function isValidCoordinate(coordinate: string) {
   if (coordinate === SPECIAL_LOCATION_COORDINATES || !coordinate) {
     return false
   }
-  const pattern = /^[A-Za-z0-9]{2}-[A-Za-z0-9]{3}-[A-Za-z0-9]{3}$/
+  const pattern = /^[A-Za-z0-9]{2}-[A-Za-z0-9]{4}-[A-Za-z0-9]{3}$/
   if (!pattern.test(coordinate)) {
     return false
   }
@@ -17,16 +18,16 @@ function isValidCoordinate(coordinate: string) {
 
   if (
     first.includes(DOUBLE_SPECIAL_SYMBOL) ||
-    second.includes(TRIPLE_SPECIAL_SYMBOL) ||
+    second.includes(FOUR_SPECIAL_SYMBOL) ||
     third.includes(TRIPLE_SPECIAL_SYMBOL)
   ) {
     return false
   }
 
-  if (first.includes(DOUBLE_SPECIAL_SYMBOL) && !second.includes(TRIPLE_SPECIAL_SYMBOL)) {
+  if (first.includes(DOUBLE_SPECIAL_SYMBOL) && !second.includes(FOUR_SPECIAL_SYMBOL)) {
     return false
   }
-  return !(second.includes(TRIPLE_SPECIAL_SYMBOL) && !third.includes(TRIPLE_SPECIAL_SYMBOL))
+  return !(second.includes(FOUR_SPECIAL_SYMBOL) && !third.includes(TRIPLE_SPECIAL_SYMBOL))
 }
 
 export async function validateLocationDetails(locationDetails: {
@@ -35,6 +36,8 @@ export async function validateLocationDetails(locationDetails: {
   warehouseId: string
 }) {
   if (!isValidCoordinate(locationDetails.coordinates)) {
+    console.log('Invalid coordinates!9999')
+    console.log(locationDetails.coordinates, '===<')
     throw { statusCode: 400, message: 'Invalid coordinates!' }
   }
   const warehouse = await prismaClient.warehouse.findUnique({ where: { id: locationDetails.warehouseId } })
