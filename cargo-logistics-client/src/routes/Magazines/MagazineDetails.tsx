@@ -61,7 +61,6 @@ const MagazineDetails = () => {
   const queryParams = new URLSearchParams(location.search);
   const magazineName = queryParams.get("magazineName");
 
-
   const actionsToShow = useMemo(() => {
     if (!tabs || !Array.isArray(tabs)) {
       return [actions?.[0]];
@@ -87,7 +86,12 @@ const MagazineDetails = () => {
       />
     );
   }
-
+  const patterns = {
+    0: "^[A-Za-z0-9]{0,2}$",
+    1: "^[A-Za-z0-9]{0,4}$",
+    2: "^[A-Za-z0-9]{0,3}$",
+    3: ".*",
+  };
   return (
     <div>
       <QuickActions actions={actionsToShow} />
@@ -117,7 +121,6 @@ const MagazineDetails = () => {
                 <tbody>
                   {Array.isArray(positions) && positions.length > 0 ? (
                     positions?.map((row, index) => {
-                      
                       return (
                         <>
                           <tr
@@ -141,7 +144,7 @@ const MagazineDetails = () => {
                                     <img
                                       src={FlagSmall}
                                       alt=""
-                                      crossOrigin=''
+                                      crossOrigin=""
                                       className="w-5 h-5"
                                     />
                                   ) : it.key === "images" ? (
@@ -215,7 +218,11 @@ const MagazineDetails = () => {
 
                 {showInputs ? (
                   <div className="flex flex-col">
-                    <form action="#" ref={formRef} onSubmit={event => event.preventDefault() }>
+                    <form
+                      action="#"
+                      ref={formRef}
+                      onSubmit={(event) => event.preventDefault()}
+                    >
                       {/* Input types */}
                       {Object.keys(editFields).map((key, ind) => {
                         return (
@@ -226,13 +233,7 @@ const MagazineDetails = () => {
                             label={key.toUpperCase()}
                             value={formFields[key]}
                             onChange={handleEditInputChange}
-                            pattern={
-                              ind == 3
-                                ? ".*"
-                                : ind == 0
-                                ? "^[A-Za-z0-9]{0,2}$"
-                                : "^[A-Za-z0-9]{0,3}$"
-                            }
+                            pattern={patterns[ind]}
                           />
                         );
                       })}
@@ -241,13 +242,14 @@ const MagazineDetails = () => {
                           setShowInputs(false);
                         }}
                         onSave={() => {
-                          if(formRef.current?.checkValidity()){
-                            if (selectedRow?.toString() && isModifying) return editPosition(positions[selectedRow!]?.id);
+                          if (formRef.current?.checkValidity()) {
+                            if (selectedRow?.toString() && isModifying)
+                              return editPosition(positions[selectedRow!]?.id);
                             else addNewPosition();
                           }
                         }}
                       />
-                      </form>
+                    </form>
                   </div>
                 ) : (
                   <div>
@@ -264,7 +266,7 @@ const MagazineDetails = () => {
                       {positions[selectedRow]?.code.split("-")[2]}
                     </div>
                     <div className="flex flex-row justify-between">
-                      <span className="font-bold">Nota: </span>Nota: 
+                      <span className="font-bold">Nota: </span>Nota:
                       {positions[selectedRow]?.note}
                     </div>
                   </div>

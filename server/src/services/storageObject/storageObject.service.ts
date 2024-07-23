@@ -98,6 +98,9 @@ async function modifyStorageObject(
     flag?: boolean
     fileIds?: string[]
     cdc?: string
+    society?: string
+    reserved?: string
+    contactPerson?: string
   }
 ) {
   removeUndefined(modifiedStorageObject)
@@ -160,12 +163,16 @@ async function createStorageObject(storageObject: {
   departmentId: string
   storageObjectTypeId: string
   cdc?: string
+  society?: string
+  reserved?: null | string
+  contactPerson: string
 }) {
   if (
     !storageObject.quantity ||
     !storageObject.state ||
     !storageObject.departmentId ||
-    !storageObject.storageObjectTypeId
+    !storageObject.storageObjectTypeId ||
+    !storageObject.contactPerson
   ) {
     throw { statusCode: 400, message: 'Missing required fields' }
   }

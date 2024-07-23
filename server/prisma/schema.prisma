@@ -138,6 +138,9 @@ model StorageObject {
   company             String?
   quantity            Int
   cdc                 String?
+  society             String?
+  reserved            String?
+  contactPerson       String?
   state               State
   files               File[]
   flag                Boolean           @default(false)

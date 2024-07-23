@@ -85,16 +85,20 @@ const useObjectDetails = (
           storageObjects: res?.data?.storageObject
             ?.map((el) => ({
               ...el,
-              entryDate: el?.entryDate ? moment(el?.entryDate).format("DD/MM/YYYY") : el?.entryDate,
-              updatedAt: el?.updatedAt ? moment(el?.updatedAt).format("DD/MM/YYYY") : el?.updatedAt,
+              entryDate: el?.entryDate
+                ? moment(el?.entryDate).format("DD/MM/YYYY")
+                : el?.entryDate,
+              updatedAt: el?.updatedAt
+                ? moment(el?.updatedAt).format("DD/MM/YYYY")
+                : el?.updatedAt,
               pallet: createPallet(el.pallet),
               images:
                 el.file?.map((it) => {
                   return {
                     ...it,
                     content: it?.path
-                    ? `${process.env.REACT_URI}/uploads/${it.path}`
-                    : undefined,
+                      ? `${process.env.REACT_URI}/uploads/${it.path}`
+                      : undefined,
                   };
                 }) || [],
             }))
@@ -106,8 +110,9 @@ const useObjectDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
-            " | Trying to get objects",
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") + " | Trying to get objects",
           {
             variant: "error",
           }
@@ -249,20 +254,24 @@ const useObjectDetails = (
   const [typeInputValues, setTypeInputValues] = useState(
     initialTypeInputValues
   );
+  const reservedObjects = [
+    { label: "Sì", value: "true" },
+    { label: "No", value: "false" },
+    { label: "Non compilato", value: "null" },
+  ];
 
   const [showObjectInputs, setShowObjectInputs] = useState(false);
   const [objectInputValues, setObjectInputValues] = useState({
     id: "",
     images: [],
     description: "",
+    contactPerson: "-",
+    reserved: reservedObjects[2].value,
   });
 
   useEffect(() => {
     if (barcode1.current && barcode2.current) {
-      printBarcodes(
-        barcode1.current,
-        barcode2.current,
-      );
+      printBarcodes(barcode1.current, barcode2.current);
     } else if (!showBarCode.objectBarcode && barcode1.current) {
       printBarcodes(barcode1.current, null);
     } else if (!showBarCode.typeBarcode && barcode2.current) {
@@ -272,7 +281,7 @@ const useObjectDetails = (
 
   const printBarcodes = (
     barcode1: HTMLElement,
-    barcode2: HTMLElement | null,
+    barcode2: HTMLElement | null
   ) => {
     const pdf = new jsPDF({
       unit: "mm",
@@ -282,12 +291,18 @@ const useObjectDetails = (
     if (barcode1 && barcode2) {
       html2canvas(barcode1, { scale: 2 }).then((a1) => {
         const img1 = a1.toDataURL("image/png");
-        (selectedObject as any)?.position ?
-        pdf.text("Posizione : " + (selectedObject as any)?.position.split(',')[0], 70, 7, {
-          align: "center",
-          lineHeightFactor: 1.2,
-          renderingMode: "fillThenStroke",
-        }) : null;
+        (selectedObject as any)?.position
+          ? pdf.text(
+              "Posizione : " + (selectedObject as any)?.position.split(",")[0],
+              70,
+              7,
+              {
+                align: "center",
+                lineHeightFactor: 1.2,
+                renderingMode: "fillThenStroke",
+              }
+            )
+          : null;
 
         pdf.addImage(img1, "PNG", 30, 8, 90, 45);
         html2canvas(barcode2, { scale: 2 }).then((a2) => {
@@ -332,8 +347,9 @@ const useObjectDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
-            " | Trying to get clients",
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") + " | Trying to get clients",
           {
             variant: "error",
           }
@@ -370,7 +386,9 @@ const useObjectDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") +
             ` | Trying to get departments for client ${
               objectInputValues?.[objectFieldNames.company].label
             }`,
@@ -390,7 +408,7 @@ const useObjectDetails = (
         ? {
             clientCompanyId:
               objectInputValues?.[objectFieldNames.company].value,
-            orderBy: 'asc'
+            orderBy: "asc",
           }
         : {};
       try {
@@ -422,7 +440,7 @@ const useObjectDetails = (
           return {
             clientWarehouses,
             warehouses,
-          };        
+          };
         } else {
           throw new Error("Invalid response format");
         }
@@ -442,7 +460,13 @@ const useObjectDetails = (
   });
 
   const { data: pallets } = useQuery({
-    queryKey: ["clients", objectInputValues.magazine, objectInputValues.department, objectInputValues.company, objectInputValues.cdc],
+    queryKey: [
+      "clients",
+      objectInputValues.magazine,
+      objectInputValues.department,
+      objectInputValues.company,
+      objectInputValues.cdc,
+    ],
     queryFn: async () => {
       try {
         if (!objectInputValues?.[objectFieldNames.magazine].value) {
@@ -453,7 +477,7 @@ const useObjectDetails = (
             warehouseId: objectInputValues?.[objectFieldNames.magazine].value,
             company: objectInputValues?.[objectFieldNames.company].value,
             department: objectInputValues?.[objectFieldNames.department].value,
-            cdc: objectInputValues?.[objectFieldNames.cdc]
+            cdc: objectInputValues?.[objectFieldNames.cdc],
           },
         });
 
@@ -468,7 +492,9 @@ const useObjectDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") +
             ` | Trying to get available pallets for magazine ${
               objectInputValues?.[objectFieldNames.magazine].label
             }`,
@@ -481,7 +507,9 @@ const useObjectDetails = (
     },
   });
 
-  const shouldDisable =  magazines?.clientWarehouses?.filter((item) => item?.value === objectInputValues.magazine?.value)
+  const shouldDisable = magazines?.clientWarehouses?.filter(
+    (item) => item?.value === objectInputValues.magazine?.value
+  );
 
   const handleDimensionChange = (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -619,8 +647,9 @@ const useObjectDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
-            ` | Trying to make request for type`,
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") + ` | Trying to make request for type`,
           {
             variant: "error",
           }
@@ -643,8 +672,9 @@ const useObjectDetails = (
     } catch (error) {
       enqueueSnackbar(
         // @ts-expect-error-error
-        (error?.response?.data || error?.message || "Qualcosa è andato storto") +
-          ` | Tentativo di flaggato l'oggetto`,
+        (error?.response?.data ||
+          error?.message ||
+          "Qualcosa è andato storto") + ` | Tentativo di flaggato l'oggetto`,
         {
           variant: "error",
         }
@@ -711,13 +741,12 @@ const useObjectDetails = (
       id: string;
     }) => {
       try {
-
         const success = () => {
           setObjectInputValues({});
           setShowObjectInputs(false);
           setSelectedObject({});
           refetchTypeObjects();
-        }
+        };
         switch (action) {
           case ACTION_TYPES.ADD: {
             const formData = new FormData();
@@ -742,7 +771,7 @@ const useObjectDetails = (
                 }
               );
             }
-            success()
+            success();
             return res?.data;
           }
           case ACTION_TYPES.EDIT: {
@@ -770,10 +799,10 @@ const useObjectDetails = (
                 }
               );
             }
-            success()
+            success();
             return res?.data;
           }
-          case ACTION_TYPES.SEPARA: { 
+          case ACTION_TYPES.SEPARA: {
             const res = await axios.post(
               `${process.env.REACT_URI}/api/storageObjects/add`,
               data.newData
@@ -784,7 +813,7 @@ const useObjectDetails = (
                 `${process.env.REACT_URI}/api/storageObjects/${id}`,
                 data.editData
               );
-              success()
+              success();
             }
             return res?.data;
           }
@@ -805,14 +834,15 @@ const useObjectDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
-            ` | Trying to change objects`,
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") + ` | Trying to change objects`,
           {
             variant: "error",
           }
         );
         return error;
-      } 
+      }
     },
   });
 
@@ -831,6 +861,9 @@ const useObjectDetails = (
       state: objectInputValues[objectFieldNames.state].value,
       origin: objectInputValues[objectFieldNames.origin].value,
       cdc: objectInputValues[objectFieldNames.cdc] || "",
+      society: objectInputValues[objectFieldNames.society],
+      reserved: objectInputValues[objectFieldNames.reserved].value,
+      contactPerson: objectInputValues[objectFieldNames.contactPerson],
       storageObjectTypeId: id,
       palletId: objectInputValues[objectFieldNames.pallet]?.value || null,
       departmentId: objectInputValues[objectFieldNames.department]?.value,
@@ -850,6 +883,9 @@ const useObjectDetails = (
       state: objectInputValues[objectFieldNames.state].value,
       origin: objectInputValues[objectFieldNames.origin].value,
       cdc: objectInputValues[objectFieldNames.cdc] || "",
+      society: objectInputValues[objectFieldNames.society],
+      reserved: objectInputValues[objectFieldNames.reserved].value,
+      contactPerson: objectInputValues[objectFieldNames.contactPerson],
       storageObjectTypeId: id,
       palletId: objectInputValues[objectFieldNames.pallet].value,
       departmentId: objectInputValues[objectFieldNames.department]?.value,
@@ -891,11 +927,18 @@ const useObjectDetails = (
       origin: selectedObject[objectFieldNames.origin],
       storageObjectTypeId: id,
       cdc: objectInputValues[objectFieldNames.cdc].value || "",
+      society: objectInputValues[objectFieldNames.society],
+      reserved: objectInputValues[objectFieldNames.reserved].value,
+      contactPerson: objectInputValues[objectFieldNames.contactPerson],
       palletId: selectedObject[objectFieldNames.pallet].id,
       departmentId: selectedObject[objectFieldNames.department].id,
     };
 
-    objectMutate({ action: ACTION_TYPES.SEPARA, data: {editData: data, newData}, id: selectedObject.id });
+    objectMutate({
+      action: ACTION_TYPES.SEPARA,
+      data: { editData: data, newData },
+      id: selectedObject.id,
+    });
 
     // setShowSeparate(false);
   };
@@ -915,6 +958,9 @@ const useObjectDetails = (
     company: "company",
     department: "department",
     cdc: "cdc",
+    society: "society",
+    reserved: "reserved",
+    contactPerson: "contactPerson",
     origin: "origin",
     entryDate: "entryDate",
     magazine: "magazine",
@@ -1014,24 +1060,49 @@ const useObjectDetails = (
       pattern: "^[A-Za-z0-9]{0,12}$",
     },
     {
+      fieldName: objectFieldNames.society,
+      label: "SOCIETA",
+      fieldType: FieldTypes.INPUT,
+      pattern: "^[A-Za-z0-9]{0,30}$",
+    },
+    {
+      fieldName: objectFieldNames.reserved,
+      label: "RISERVATO",
+      fieldType: FieldTypes.SELECTION,
+      options: reservedObjects,
+      //defaultValue: reservedObjects[2],
+    },
+    {
+      fieldName: objectFieldNames.contactPerson,
+      label: "PERSONA DI CONTATTO",
+      fieldType: FieldTypes.INPUT,
+      pattern: "^[A-Za-z0-9]{0,30}$",
+    },
+
+    {
       fieldName: objectFieldNames.origin,
       label: "PROVENIENZA",
       fieldType: FieldTypes.SELECTION,
-      options: Array.isArray(magazines?.clientWarehouses) &&
-      Array.isArray(magazines?.warehouses) &&
-      magazines.clientWarehouses.length > 0 &&
-      magazines.warehouses.length > 0
-        ? addExternalSupplier(
-            magazines.clientWarehouses.map((it: { label: string; value: string }) => ({
-              label: it.label,
-              value: it.label,
-            })),
-            magazines.warehouses.map((it: { label: string; value: string }) => ({
-              label: it.label,
-              value: it.label,
-            }))
-          )
-        : [],
+      options:
+        Array.isArray(magazines?.clientWarehouses) &&
+        Array.isArray(magazines?.warehouses) &&
+        magazines.clientWarehouses.length > 0 &&
+        magazines.warehouses.length > 0
+          ? addExternalSupplier(
+              magazines.clientWarehouses.map(
+                (it: { label: string; value: string }) => ({
+                  label: it.label,
+                  value: it.label,
+                })
+              ),
+              magazines.warehouses.map(
+                (it: { label: string; value: string }) => ({
+                  label: it.label,
+                  value: it.label,
+                })
+              )
+            )
+          : [],
     },
     {
       fieldName: objectFieldNames.entryDate,
@@ -1042,21 +1113,26 @@ const useObjectDetails = (
       fieldName: objectFieldNames.magazine,
       label: "MAGAZZINI",
       fieldType: FieldTypes.SELECTION,
-      options: Array.isArray(magazines?.clientWarehouses) &&
-      Array.isArray(magazines?.warehouses) &&
-      magazines.clientWarehouses.length > 0 &&
-      magazines.warehouses.length > 0
-        ? addAllOptions(
-            magazines.clientWarehouses.map((it: { label: string; value: string }) => ({
-              label: it.label,
-              value: it.value,
-            })),
-            magazines.warehouses.map((it: { label: string; value: string }) => ({
-              label: it.label,
-              value: it.value,
-            }))
-          )
-        : [],
+      options:
+        Array.isArray(magazines?.clientWarehouses) &&
+        Array.isArray(magazines?.warehouses) &&
+        magazines.clientWarehouses.length > 0 &&
+        magazines.warehouses.length > 0
+          ? addAllOptions(
+              magazines.clientWarehouses.map(
+                (it: { label: string; value: string }) => ({
+                  label: it.label,
+                  value: it.value,
+                })
+              ),
+              magazines.warehouses.map(
+                (it: { label: string; value: string }) => ({
+                  label: it.label,
+                  value: it.value,
+                })
+              )
+            )
+          : [],
     },
     {
       fieldName: objectFieldNames.pallet,
@@ -1068,7 +1144,7 @@ const useObjectDetails = (
         objectFieldNames.company,
         objectFieldNames.department,
       ],
-      shouldDisable: shouldDisable && shouldDisable?.length > 0
+      shouldDisable: shouldDisable && shouldDisable?.length > 0,
     },
     {
       fieldName: objectFieldNames.state,
@@ -1143,7 +1219,7 @@ const useObjectDetails = (
     barcode1,
     barcode2,
 
-    magazines
+    magazines,
   };
 };
 

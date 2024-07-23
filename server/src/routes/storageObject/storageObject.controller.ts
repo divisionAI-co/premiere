@@ -54,6 +54,9 @@ storageObjectRouter.patch(
     try {
       const {
         cdc,
+        society,
+        reserved,
+        contactPerson,
         name,
         note,
         description,
@@ -74,6 +77,9 @@ storageObjectRouter.patch(
         await modifyStorageObject(req.params.id, {
           name,
           cdc,
+          society,
+          reserved,
+          contactPerson,
           note,
           description,
           company,
@@ -98,8 +104,22 @@ storageObjectRouter.post(
   permissionMiddleware,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { name, note, description, company, quantity, state, origin, storageObjectTypeId, palletId, departmentId, cdc } =
-        req.body
+      const {
+        name,
+        note,
+        description,
+        company,
+        quantity,
+        state,
+        origin,
+        storageObjectTypeId,
+        palletId,
+        departmentId,
+        cdc,
+        society,
+        reserved,
+        contactPerson
+      } = req.body
       if (state && !State[state as State]) {
         return next(new Error('Invalid state'))
       }
@@ -115,7 +135,10 @@ storageObjectRouter.post(
           storageObjectTypeId,
           palletId,
           departmentId,
-          cdc
+          cdc,
+          society,
+          reserved,
+          contactPerson
         })
       )
     } catch (error) {
