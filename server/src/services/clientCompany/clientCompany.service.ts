@@ -2,7 +2,7 @@ import prismaClient from '../../../prisma/client'
 import { Role, User } from '@prisma/client'
 import { removeUndefined } from '@/utils'
 
-async function createClientCompany(clientCompanyDetails: { name: string; code: string }) {
+async function createClientCompany(clientCompanyDetails: { name: string; code: string; gucciShowroom: number }) {
   try {
     return await prismaClient.clientCompany.create({ data: clientCompanyDetails })
   } catch (error) {
@@ -69,7 +69,10 @@ async function deleteClientCompany(id: string) {
   await prismaClient.clientCompany.delete({ where: { id } })
 }
 
-async function modifyClientCompany(id: string, modifiedClientCompany: { name?: string; code?: string }) {
+async function modifyClientCompany(
+  id: string,
+  modifiedClientCompany: { name?: string; code?: string; gucciShowroom?: number }
+) {
   removeUndefined(modifiedClientCompany)
   try {
     return await prismaClient.clientCompany.update({ where: { id }, data: modifiedClientCompany })
@@ -79,8 +82,8 @@ async function modifyClientCompany(id: string, modifiedClientCompany: { name?: s
   }
 }
 
-async function getClientCompanyReport(payload: {companyId?: string, startDate?: string, endDate?: string}) {
-  removeUndefined(payload);
+async function getClientCompanyReport(payload: { companyId?: string; startDate?: string; endDate?: string }) {
+  removeUndefined(payload)
   try {
     return await prismaClient.storageObject.findMany({
       where: {
@@ -90,19 +93,19 @@ async function getClientCompanyReport(payload: {companyId?: string, startDate?: 
           lte: new Date(payload?.endDate ?? '')
         }
       },
-       select: {
+      select: {
         id: true,
         department: {
           select: {
             name: true
           }
         },
-         cdc: true,
+        cdc: true,
         entryDate: true,
         pallet: {
           select: {
             id: true,
-            code :true,
+            code: true,
             location: {
               select: {
                 warehouse: {
@@ -131,7 +134,10 @@ async function getClientCompanyReport(payload: {companyId?: string, startDate?: 
 }
 
 export {
-  createClientCompany, findAllClientCompanies,
-  findClientCompanyById, deleteClientCompany,
-  modifyClientCompany, getClientCompanyReport
+  createClientCompany,
+  findAllClientCompanies,
+  findClientCompanyById,
+  deleteClientCompany,
+  modifyClientCompany,
+  getClientCompanyReport
 }

@@ -1,5 +1,6 @@
 import {
   DOUBLE_SPECIAL_SYMBOL,
+  QUADRUPLE_SPECIAL_SYMBOL,
   TRIPLE_SPECIAL_SYMBOL,
   getSpecialValueCoordinates,
   validateLocationDetails
@@ -183,7 +184,7 @@ async function deleteLocation(id: string) {
 
   if (
     first.includes(DOUBLE_SPECIAL_SYMBOL) ||
-    second.includes(TRIPLE_SPECIAL_SYMBOL) ||
+    second.includes(QUADRUPLE_SPECIAL_SYMBOL) ||
     third.includes(TRIPLE_SPECIAL_SYMBOL)
   ) {
     throw { statusCode: 400, message: 'Can not delete this location!' }
@@ -299,7 +300,7 @@ async function modifyLocation(
 
       if (
         first.includes(DOUBLE_SPECIAL_SYMBOL) ||
-        second.includes(TRIPLE_SPECIAL_SYMBOL) ||
+        second.includes(QUADRUPLE_SPECIAL_SYMBOL) ||
         third.includes(TRIPLE_SPECIAL_SYMBOL)
       ) {
         throw { statusCode: 400, message: 'Can not modify this location!' }
@@ -310,7 +311,7 @@ async function modifyLocation(
         const locationCount = await prismaClient.location.count({
           where: {
             warehouseId: location.warehouseId,
-            coordinates: `${first}-${TRIPLE_SPECIAL_SYMBOL}-${TRIPLE_SPECIAL_SYMBOL}`
+            coordinates: `${first}-${QUADRUPLE_SPECIAL_SYMBOL}-${TRIPLE_SPECIAL_SYMBOL}`
           }
         })
 

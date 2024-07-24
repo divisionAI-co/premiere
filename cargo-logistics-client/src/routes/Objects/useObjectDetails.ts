@@ -9,6 +9,7 @@ import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import { addAllOptions, addExternalSupplier } from "../../helpers";
 import { createPallet } from "../../helpers/index";
+import useClients from "routes/Client/useClients";
 
 const useObjectDetails = (
   id: string,
@@ -339,8 +340,18 @@ const useObjectDetails = (
         return (
           Array.isArray(res?.data?.data) &&
           res?.data?.data?.map(
-            (item: { id: string; code: string; name: string }) => {
-              return { code: item.code, label: item.name, value: item.id };
+            (item: {
+              id: string;
+              code: string;
+              name: string;
+              gucciShowroom: number;
+            }) => {
+              return {
+                code: item.code,
+                label: item.name,
+                gucciShowroom: item.gucciShowroom,
+                value: item.id,
+              };
             }
           )
         );
@@ -358,6 +369,8 @@ const useObjectDetails = (
       }
     },
   });
+
+  console.log(clients);
 
   const { data: departments } = useQuery({
     queryKey: ["clients", objectInputValues.company],
@@ -1061,22 +1074,21 @@ const useObjectDetails = (
     },
     {
       fieldName: objectFieldNames.society,
-      label: "SOCIETA",
+      label: "SOCIETA'",
       fieldType: FieldTypes.INPUT,
-      pattern: "^[A-Za-z0-9]{0,30}$",
+      pattern: "^[A-Za-z0-9 ]{0,30}$",
     },
     {
       fieldName: objectFieldNames.reserved,
       label: "RISERVATO",
       fieldType: FieldTypes.SELECTION,
       options: reservedObjects,
-      //defaultValue: reservedObjects[2],
     },
     {
       fieldName: objectFieldNames.contactPerson,
-      label: "PERSONA DI CONTATTO",
+      label: "RFERENTE",
       fieldType: FieldTypes.INPUT,
-      pattern: "^[A-Za-z0-9]{0,30}$",
+      pattern: "^[A-Za-z0-9 ]{0,30}$",
     },
 
     {

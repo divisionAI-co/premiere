@@ -8,7 +8,7 @@ import { Link } from "react-router-dom";
 import useClients from "./useClients";
 import { useContext } from "react";
 import { Context } from "../../context";
-import { ClientType } from "../../enum";
+import { ClientType, OptionType } from "../../enum";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import { enqueueSnackbar } from "notistack";
@@ -16,6 +16,7 @@ import { Tabs } from "../../enum";
 import useDrag from "../../components/core/DraggableList/useDrag";
 import useModifyOrder, { OrderEntities } from "../../hooks/useModifyOrder";
 import BulletListItem from "../../components/core/BulletListItem";
+import CheckboxOptions from "components/core/CheckBoxOptions";
 
 const Clients = () => {
   const { setShowConfirmationModal, tabs } = useContext(Context);
@@ -107,7 +108,9 @@ const Clients = () => {
       return (
         <div className="w-full flex flex-col items-start justify-start my-8">
           Qualcosa è andato storto!
-          <button className="cursor-pointer" onClick={() => refetchClients()}>Retry</button>
+          <button className="cursor-pointer" onClick={() => refetchClients()}>
+            Retry
+          </button>
         </div>
       );
     } else {
@@ -132,8 +135,8 @@ const Clients = () => {
       />
 
       <div className="ml-xl">
-          {/* Title */}
-          <h1 className="flex page-title text-2xl my-4">Cliente</h1>
+        {/* Title */}
+        <h1 className="flex page-title text-2xl my-4">Cliente</h1>
 
         <div className="w-fit">
           {/* New Client */}
@@ -158,14 +161,51 @@ const Clients = () => {
                 type="text"
                 pattern="^[a-zA-Z0-9]{0,5}$"
                 onChange={(e) => {
-                  setNewClientInfo((prev) => ({ ...prev, code: e.target.value }));
+                  setNewClientInfo((prev) => ({
+                    ...prev,
+                    code: e.target.value,
+                  }));
                 }}
               />
+              {/* <CheckboxOptions
+                key={`${1}_formValues_2`}
+                label={"Mostra Campi Gucci"}
+                type={"Checkbox"}
+                onBoxCheck={(val: OptionType) => {
+                  setNewClientInfo((prev) => ({
+                    ...prev,
+                    code: val.value,
+                  }));
+                }}
+                options={[{ label: "Mostra Campi Gucci", value: 1 }]}
+                selectedValues={[]}
+              /> */}
+              <label>
+                <input
+                  type="checkbox"
+                  name="color"
+                  value={newClientInfo.gucciShowroom}
+                  onChange={(e) => {
+                    if (e.target.checked) {
+                      setNewClientInfo((prev) => ({
+                        ...prev,
+                        gucciShowroom: 1,
+                      }));
+                    } else {
+                      setNewClientInfo((prev) => ({
+                        ...prev,
+                        gucciShowroom: 0,
+                      }));
+                    }
+                  }}
+                ></input>{" "}
+                Mostra Campi Gucci
+              </label>
               {/* Buttons */}
               <SaveCancelButtons
                 onCancel={() => {
                   setShowNewClientInputs(false);
-                  setNewClientInfo({ label: "", code: "" });
+                  setNewClientInfo({ label: "", code: "", gucciShowroom: 0 });
                 }}
                 onSave={saveClient}
               />
@@ -174,9 +214,11 @@ const Clients = () => {
 
           {/* List of clients */}
           <div className="flex flex-col">
-            {Array.isArray(list) &&  list.length === 0 && !showNewClientInputs && (<p>No Cliente</p>)}
             {Array.isArray(list) &&
-               list?.map((client: ClientType, ind: number) => (
+              list.length === 0 &&
+              !showNewClientInputs && <p>No Cliente</p>}
+            {Array.isArray(list) &&
+              list?.map((client: ClientType, ind: number) => (
                 <div
                   key={`unique_clients_${ind}`}
                   className="w-fit"
@@ -228,14 +270,17 @@ const Clients = () => {
                                       ...prev,
                                       status: false,
                                     }));
-                                  }
+                                  },
                                 });
                               }}
                             />
                           </div>
                         )}
 
-                        <Link to={`/clients/${client.id}`} className="text-blue">
+                        <Link
+                          to={`/clients/${client.id}`}
+                          className="text-blue"
+                        >
                           {`[${client.code}] ${client.label}`}
                         </Link>
                       </div>
@@ -258,7 +303,7 @@ const Clients = () => {
                           label={"Codice Cliente"}
                           inputName={"Edit Cliente"}
                           value={editClientInfo.code}
-                          type="text"
+                          type="radio"
                           onChange={(e) => {
                             setEditClientInfo((prev) => ({
                               ...prev,
@@ -279,7 +324,7 @@ const Clients = () => {
                       </div>
                     )}
                   </div>
-                  </div>
+                </div>
               ))}
           </div>
         </div>

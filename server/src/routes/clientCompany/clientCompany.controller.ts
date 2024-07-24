@@ -50,8 +50,8 @@ clientCompanyRouter.patch(
   permissionMiddleware,
   async (req: ExtendedRequest, res: Response, next: NextFunction) => {
     try {
-      const { name, code } = req.body
-      res.status(200).json(await modifyClientCompany(req.params.id, { name, code }))
+      const { name, code, gucciShowroom } = req.body
+      res.status(200).json(await modifyClientCompany(req.params.id, { name, code, gucciShowroom }))
     } catch (error) {
       next(error)
     }
@@ -63,8 +63,8 @@ clientCompanyRouter.post(
   permissionMiddleware,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { name, code } = req.body
-      res.status(201).json(await createClientCompany({ name, code }))
+      const { name, code, gucciShowroom } = req.body
+      res.status(201).json(await createClientCompany({ name, code, gucciShowroom }))
     } catch (error) {
       next(error)
     }
