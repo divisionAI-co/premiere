@@ -24,6 +24,9 @@ const includes = {
       updatedAt: true,
       flag: true,
       cdc: true,
+      society: true,
+      reserved: true,
+      contactPerson: true,
       pallet: {
         select: {
           location: {
@@ -113,7 +116,7 @@ async function findAllStorageObjectTypes(
           user?.department.map((it) => it.id).includes(it.department.id)
         )
       }
-      if(storageObjectCode) {
+      if (storageObjectCode) {
         el.storageObject = el.storageObject.filter((it) => it?.pallet?.code === storageObjectCode)
       }
       const storageObjectsWithFiles = await Promise.all(
