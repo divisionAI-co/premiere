@@ -69,8 +69,8 @@ export async function getSpecialValueCoordinates(coordinate: string, warehouseId
       specialCoordinates.push(newCoordinate)
     }
   }
-  if (!second.includes(TRIPLE_SPECIAL_SYMBOL)) {
-    const newCoordinate = `${first}-${TRIPLE_SPECIAL_SYMBOL}-${TRIPLE_SPECIAL_SYMBOL}`
+  if (!second.includes(QUADRUPLE_SPECIAL_SYMBOL)) {
+    const newCoordinate = `${first}-${QUADRUPLE_SPECIAL_SYMBOL}-${TRIPLE_SPECIAL_SYMBOL}`
     if (!(await prismaClient.location.findFirst({ where: { warehouseId, coordinates: newCoordinate } }))) {
       specialCoordinates.push(newCoordinate)
     }

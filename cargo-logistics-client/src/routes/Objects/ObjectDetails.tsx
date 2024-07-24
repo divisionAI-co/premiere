@@ -6,7 +6,7 @@ import QuickActions from "../../components/QuickActions";
 import renderInput from "../../components/core/RenderInput";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
 import useObjectDetails from "./useObjectDetails";
-import { createRef, useContext, useEffect, useMemo } from "react";
+import { createRef, useContext, useMemo } from "react";
 import { Context } from "../../context";
 import { Tabs } from "../../enum";
 import { enqueueSnackbar } from "notistack";
@@ -14,6 +14,7 @@ import TryAgain from "../../components/core/TryAgain";
 import ObjectDetailsShimmering from "./ObjectDetailsShimmering";
 import FilesInput from "../../components/core/FilesInput";
 import FilesViewer from "../../components/core/FilesViewer";
+import useClients from "../Client/useClients";
 
 const checkIfValuesArentValid = (data: string[], inputData: any) => {
   if (data?.length < 1) return false;
@@ -86,6 +87,7 @@ const ObjectDetails = () => {
     magazines,
   } = useObjectDetails(typeId ?? "", enqueueSnackbar, navigate);
   const formRef = createRef<HTMLFormElement>();
+  const { clients } = useClients(enqueueSnackbar);
 
   const objectActionsToShow = useMemo(() => {
     if (!tabs || !Array.isArray(tabs)) {
@@ -107,6 +109,14 @@ const ObjectDetails = () => {
   if (typeDetailsError) {
     return <TryAgain retryFn={refetchTypeObjects} />;
   }
+  const shouldDisplayFields = clients.find(
+    (x) =>
+      x.label ===
+      typeDetails?.storageObjects[selectedObject.index]?.department
+        ?.clientCompany?.name
+  )?.gucciShowroom;
+
+  const specificFields = ["society", "reserved", "contactPerson"];
   return (
     <div className="my-18">
       <div className="flex flex-row border-b-2 border-blue py-2">
@@ -337,6 +347,12 @@ const ObjectDetails = () => {
                     preFilledFiles={selectedObject?.images}
                   />
                   {objectFields?.map((field) => {
+                    console.log(
+                      isModifyingObject &&
+                        specificFields.includes(field.fieldName) &&
+                        shouldDisplayFields === 0,
+                      "isModifyingObject"
+                    );
                     if (
                       (typeDetails.quantityType.find(
                         (item) => item.value === "MULTIPLE"
@@ -344,6 +360,14 @@ const ObjectDetails = () => {
                         field.fieldName === "quantity") ||
                       field.fieldName !== "quantity"
                     ) {
+                      debugger;
+                      if (
+                        isModifyingObject &&
+                        specificFields.includes(field.fieldName) &&
+                        shouldDisplayFields === 0
+                      ) {
+                        return null;
+                      }
                       return renderInput({
                         fieldName: field.fieldName,
                         value: objectInputValues[field.fieldName],
@@ -435,6 +459,46 @@ const ObjectDetails = () => {
                           }
                         </div>
                       </div>
+                      {shouldDisplayFields === 1 && (
+                        <>
+                          <div className="flex items-start">
+                            <div className="basis-1/2 flex justify-start font-bold uppercase">
+                              {"societa"} :
+                            </div>
+                            <div className="basis-1/2 flex justify-start">
+                              {
+                                typeDetails?.storageObjects[
+                                  selectedObject.index
+                                ]?.society
+                              }
+                            </div>
+                          </div>
+                          <div className="flex items-start">
+                            <div className="basis-1/2 flex justify-start font-bold uppercase">
+                              {"riservato"} :
+                            </div>
+                            <div className="basis-1/2 flex justify-start">
+                              {
+                                typeDetails?.storageObjects[
+                                  selectedObject.index
+                                ]?.reserved
+                              }
+                            </div>
+                          </div>
+                          <div className="flex items-start">
+                            <div className="basis-1/2 flex justify-start font-bold uppercase">
+                              {"referente"} :
+                            </div>
+                            <div className="basis-1/2 flex justify-start">
+                              {
+                                typeDetails?.storageObjects[
+                                  selectedObject.index
+                                ]?.contactPerson
+                              }
+                            </div>
+                          </div>
+                        </>
+                      )}
                       <div className="flex items-start">
                         <div className="basis-1/2 flex justify-start font-bold uppercase">
                           {"Quantità"} :

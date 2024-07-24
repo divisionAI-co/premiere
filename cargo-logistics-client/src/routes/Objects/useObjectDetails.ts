@@ -370,8 +370,6 @@ const useObjectDetails = (
     },
   });
 
-  console.log(clients);
-
   const { data: departments } = useQuery({
     queryKey: ["clients", objectInputValues.company],
     queryFn: async () => {
@@ -897,7 +895,8 @@ const useObjectDetails = (
       origin: objectInputValues[objectFieldNames.origin].value,
       cdc: objectInputValues[objectFieldNames.cdc] || "",
       society: objectInputValues[objectFieldNames.society],
-      reserved: objectInputValues[objectFieldNames.reserved].value,
+      reserved:
+        objectInputValues[objectFieldNames.reserved]?.value || "Non compilato",
       contactPerson: objectInputValues[objectFieldNames.contactPerson],
       storageObjectTypeId: id,
       palletId: objectInputValues[objectFieldNames.pallet].value,
