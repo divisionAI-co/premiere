@@ -17,6 +17,7 @@ model ClientCompany {
   id         String       @id @default(uuid())
   name       String       @unique
   code       String       @unique
+  gucciShowroom Int       @default(0)
   department Department[]
   warehouse  Warehouse[]
   coworker   User[]       @relation("CoworkerToCompany")

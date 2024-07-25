@@ -52,7 +52,7 @@ export function removeUndefined(obj: any) {
   Object.keys(obj).forEach((key) => obj[key] === undefined && delete obj[key])
 }
 
-export const SPECIAL_LOCATION_COORDINATES = '00-000-000'
+export const SPECIAL_LOCATION_COORDINATES = '00-0000-000'
 export const HARDCODED_PERMANENT_ADMIN_USERNAME = process.env.HARDCODED_PERMANENT_ADMIN_USERNAME as string
 export const HARDCODED_PERMANENT_ADMIN_EMAIL = process.env.HARDCODED_PERMANENT_ADMIN_EMAIL as string
 export const HARDCODED_PERMANENT_ADMIN_PASSWORD = process.env.HARDCODED_PERMANENT_ADMIN_PASSWORD as string
@@ -128,8 +128,8 @@ export function categorizeByTypes(storageObjects: (StorageObject & { storageObje
     const index = typesWithObjects.findIndex((t) => t.id === storageObject.storageObjectType.id)
     const { storageObjectType, ...rest } = storageObject
     if (index !== null) {
-      typesWithObjects[index].storageObject.push(rest);
-      (typesWithObjects[index] as any).file = (storageObject as any).file ? (storageObject as any).file : []
+      typesWithObjects[index].storageObject.push(rest)
+      ;(typesWithObjects[index] as any).file = (storageObject as any).file ? (storageObject as any).file : []
     }
   })
   return typesWithObjects

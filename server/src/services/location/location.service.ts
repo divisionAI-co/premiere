@@ -1,5 +1,6 @@
 import {
   DOUBLE_SPECIAL_SYMBOL,
+  QUADRUPLE_SPECIAL_SYMBOL,
   TRIPLE_SPECIAL_SYMBOL,
   getSpecialValueCoordinates,
   validateLocationDetails
@@ -135,7 +136,15 @@ async function findAllLocations(
   const skip = (pagination.page - 1) * pagination.pageSize
   const take = pagination.pageSize > 50 ? 10 : pagination.pageSize
   const showJollyLocationsQuery =
-    locationDetails?.showJollyLocations !== 'true' ? { coordinates: { not: { contains: TRIPLE_SPECIAL_SYMBOL } } } : {}
+    locationDetails?.showJollyLocations !== 'true'
+      ? {
+          AND: [
+            { coordinates: { not: { contains: `-${QUADRUPLE_SPECIAL_SYMBOL}-` } } },
+            { coordinates: { not: { endsWith: `-${TRIPLE_SPECIAL_SYMBOL}` } } }
+          ]
+        }
+      : {}
+  console.log('showJollyLocationsQuery', showJollyLocationsQuery)
   const locations = await prismaClient.location.findMany({
     skip,
     // take,
@@ -183,7 +192,7 @@ async function deleteLocation(id: string) {
 
   if (
     first.includes(DOUBLE_SPECIAL_SYMBOL) ||
-    second.includes(TRIPLE_SPECIAL_SYMBOL) ||
+    second.includes(QUADRUPLE_SPECIAL_SYMBOL) ||
     third.includes(TRIPLE_SPECIAL_SYMBOL)
   ) {
     throw { statusCode: 400, message: 'Can not delete this location!' }
@@ -299,7 +308,7 @@ async function modifyLocation(
 
       if (
         first.includes(DOUBLE_SPECIAL_SYMBOL) ||
-        second.includes(TRIPLE_SPECIAL_SYMBOL) ||
+        second.includes(QUADRUPLE_SPECIAL_SYMBOL) ||
         third.includes(TRIPLE_SPECIAL_SYMBOL)
       ) {
         throw { statusCode: 400, message: 'Can not modify this location!' }
@@ -310,7 +319,7 @@ async function modifyLocation(
         const locationCount = await prismaClient.location.count({
           where: {
             warehouseId: location.warehouseId,
-            coordinates: `${first}-${TRIPLE_SPECIAL_SYMBOL}-${TRIPLE_SPECIAL_SYMBOL}`
+            coordinates: `${first}-${QUADRUPLE_SPECIAL_SYMBOL}-${TRIPLE_SPECIAL_SYMBOL}`
           }
         })
 
@@ -318,7 +327,7 @@ async function modifyLocation(
           await prismaClient.location.create({
             data: {
               warehouseId: location.warehouseId,
-              coordinates: `${first}-${TRIPLE_SPECIAL_SYMBOL}-${TRIPLE_SPECIAL_SYMBOL}`
+              coordinates: `${first}-${QUADRUPLE_SPECIAL_SYMBOL}-${TRIPLE_SPECIAL_SYMBOL}`
             }
           })
         }

@@ -9,6 +9,7 @@ import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import { addAllOptions, addExternalSupplier } from "../../helpers";
 import { createPallet } from "../../helpers/index";
+import useClients from "routes/Client/useClients";
 
 const useObjectDetails = (
   id: string,
@@ -192,6 +193,10 @@ const useObjectDetails = (
             label: selectedObject?.pallet?.code,
             value: selectedObject?.pallet?.id,
           },
+          reserved: {
+            label: selectedObject?.reserved,
+            value: selectedObject?.reserved,
+          },
         });
         setShowObjectInputs(true);
         setIsModifyingObject(true);
@@ -339,8 +344,18 @@ const useObjectDetails = (
         return (
           Array.isArray(res?.data?.data) &&
           res?.data?.data?.map(
-            (item: { id: string; code: string; name: string }) => {
-              return { code: item.code, label: item.name, value: item.id };
+            (item: {
+              id: string;
+              code: string;
+              name: string;
+              gucciShowroom: number;
+            }) => {
+              return {
+                code: item.code,
+                label: item.name,
+                gucciShowroom: item.gucciShowroom,
+                value: item.id,
+              };
             }
           )
         );
@@ -873,6 +888,7 @@ const useObjectDetails = (
   };
 
   const editObject = () => {
+    debugger;
     const data = {
       name: objectInputValues[objectFieldNames.name] || "",
       eanCode: objectInputValues[objectFieldNames.id] || "",
@@ -884,7 +900,8 @@ const useObjectDetails = (
       origin: objectInputValues[objectFieldNames.origin].value,
       cdc: objectInputValues[objectFieldNames.cdc] || "",
       society: objectInputValues[objectFieldNames.society],
-      reserved: objectInputValues[objectFieldNames.reserved].value,
+      reserved:
+        objectInputValues[objectFieldNames.reserved]?.value || "Non compilato",
       contactPerson: objectInputValues[objectFieldNames.contactPerson],
       storageObjectTypeId: id,
       palletId: objectInputValues[objectFieldNames.pallet].value,
@@ -1061,22 +1078,21 @@ const useObjectDetails = (
     },
     {
       fieldName: objectFieldNames.society,
-      label: "SOCIETA",
+      label: "SOCIETA'",
       fieldType: FieldTypes.INPUT,
-      pattern: "^[A-Za-z0-9]{0,30}$",
+      pattern: "^[A-Za-z0-9 ]{0,30}$",
     },
     {
       fieldName: objectFieldNames.reserved,
       label: "RISERVATO",
       fieldType: FieldTypes.SELECTION,
       options: reservedObjects,
-      //defaultValue: reservedObjects[2],
     },
     {
       fieldName: objectFieldNames.contactPerson,
-      label: "PERSONA DI CONTATTO",
+      label: "RFERENTE",
       fieldType: FieldTypes.INPUT,
-      pattern: "^[A-Za-z0-9]{0,30}$",
+      pattern: "^[A-Za-z0-9 ]{0,30}$",
     },
 
     {

@@ -26,6 +26,7 @@ const useClients = (enqueueSnackbar: EnqueueSnackbar) => {
   const [newClientInfo, setNewClientInfo] = useState({
     label: "",
     code: "",
+    gucciShowroom: 0,
   });
 
   const [showEditingTools, setShowEditingTools] = useState(false);
@@ -51,11 +52,13 @@ const useClients = (enqueueSnackbar: EnqueueSnackbar) => {
         `${process.env.REACT_URI}/api/clientCompanies`
       );
 
-      const mappedResponse = Array.isArray(res?.data?.data) && res?.data?.data?.map(
-        (item: { id: string; code: string; name: string }) => {
-          return { id: item.id, code: item.code, label: item.name };
-        }
-      );
+      const mappedResponse =
+        Array.isArray(res?.data?.data) &&
+        res?.data?.data?.map(
+          (item: { id: string; code: string; name: string }) => {
+            return { id: item.id, code: item.code, label: item.name };
+          }
+        );
 
       return mappedResponse;
     },
@@ -84,7 +87,7 @@ const useClients = (enqueueSnackbar: EnqueueSnackbar) => {
 
             await refetchClients();
             setShowNewClientInputs(false);
-            setNewClientInfo({ label: "", code: "" });
+            setNewClientInfo({ label: "", code: "", gucciShowroom: 0 });
             setShowEditingTools(false);
             return res.data;
           }
@@ -119,17 +122,19 @@ const useClients = (enqueueSnackbar: EnqueueSnackbar) => {
             status: true,
             type: "error",
             text: `Non è possibile eliminare il cliente`,
-              onContinue: () => {
-                setShowEditClient((prev) => ({
-                  ...prev,
-                  status: false,
-                }));
-              },
-          })
+            onContinue: () => {
+              setShowEditClient((prev) => ({
+                ...prev,
+                status: false,
+              }));
+            },
+          });
         } else {
           enqueueSnackbar(
             // @ts-expect-error-error
-            error?.response?.data || error?.message || "Qualcosa è andato storto",
+            error?.response?.data ||
+              error?.message ||
+              "Qualcosa è andato storto",
             {
               variant: "error",
             }
@@ -147,7 +152,11 @@ const useClients = (enqueueSnackbar: EnqueueSnackbar) => {
 
     mutateAsync({
       type: ACTION_TYPES.ADD,
-      body: { name: newClientInfo.label, code: newClientInfo.code },
+      body: {
+        name: newClientInfo.label,
+        code: newClientInfo.code,
+        gucciShowroom: newClientInfo.gucciShowroom || 0,
+      },
     });
   };
 

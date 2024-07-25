@@ -16,6 +16,7 @@ import { Tabs } from "../../enum";
 import useDrag from "../../components/core/DraggableList/useDrag";
 import useModifyOrder, { OrderEntities } from "../../hooks/useModifyOrder";
 import BulletListItem from "../../components/core/BulletListItem";
+import CheckBox from "../../components/core/Checkbox/index";
 
 const Clients = () => {
   const { setShowConfirmationModal, tabs } = useContext(Context);
@@ -107,7 +108,9 @@ const Clients = () => {
       return (
         <div className="w-full flex flex-col items-start justify-start my-8">
           Qualcosa è andato storto!
-          <button className="cursor-pointer" onClick={() => refetchClients()}>Retry</button>
+          <button className="cursor-pointer" onClick={() => refetchClients()}>
+            Retry
+          </button>
         </div>
       );
     } else {
@@ -132,8 +135,8 @@ const Clients = () => {
       />
 
       <div className="ml-xl">
-          {/* Title */}
-          <h1 className="flex page-title text-2xl my-4">Cliente</h1>
+        {/* Title */}
+        <h1 className="flex page-title text-2xl my-4">Cliente</h1>
 
         <div className="w-fit">
           {/* New Client */}
@@ -158,14 +161,34 @@ const Clients = () => {
                 type="text"
                 pattern="^[a-zA-Z0-9]{0,5}$"
                 onChange={(e) => {
-                  setNewClientInfo((prev) => ({ ...prev, code: e.target.value }));
+                  setNewClientInfo((prev) => ({
+                    ...prev,
+                    code: e.target.value,
+                  }));
+                }}
+              />
+              <CheckBox
+                isChecked={newClientInfo.gucciShowroom === 1}
+                label={"Mostra Campi Gucci"}
+                onClick={() => {
+                  if (newClientInfo.gucciShowroom === 1) {
+                    setNewClientInfo((prev) => ({
+                      ...prev,
+                      gucciShowroom: 0,
+                    }));
+                  } else {
+                    setNewClientInfo((prev) => ({
+                      ...prev,
+                      gucciShowroom: 1,
+                    }));
+                  }
                 }}
               />
               {/* Buttons */}
               <SaveCancelButtons
                 onCancel={() => {
                   setShowNewClientInputs(false);
-                  setNewClientInfo({ label: "", code: "" });
+                  setNewClientInfo({ label: "", code: "", gucciShowroom: 0 });
                 }}
                 onSave={saveClient}
               />
@@ -174,9 +197,11 @@ const Clients = () => {
 
           {/* List of clients */}
           <div className="flex flex-col">
-            {Array.isArray(list) &&  list.length === 0 && !showNewClientInputs && (<p>No Cliente</p>)}
             {Array.isArray(list) &&
-               list?.map((client: ClientType, ind: number) => (
+              list.length === 0 &&
+              !showNewClientInputs && <p>No Cliente</p>}
+            {Array.isArray(list) &&
+              list?.map((client: ClientType, ind: number) => (
                 <div
                   key={`unique_clients_${ind}`}
                   className="w-fit"
@@ -228,14 +253,17 @@ const Clients = () => {
                                       ...prev,
                                       status: false,
                                     }));
-                                  }
+                                  },
                                 });
                               }}
                             />
                           </div>
                         )}
 
-                        <Link to={`/clients/${client.id}`} className="text-blue">
+                        <Link
+                          to={`/clients/${client.id}`}
+                          className="text-blue"
+                        >
                           {`[${client.code}] ${client.label}`}
                         </Link>
                       </div>
@@ -258,7 +286,7 @@ const Clients = () => {
                           label={"Codice Cliente"}
                           inputName={"Edit Cliente"}
                           value={editClientInfo.code}
-                          type="text"
+                          type="radio"
                           onChange={(e) => {
                             setEditClientInfo((prev) => ({
                               ...prev,
@@ -279,7 +307,7 @@ const Clients = () => {
                       </div>
                     )}
                   </div>
-                  </div>
+                </div>
               ))}
           </div>
         </div>
