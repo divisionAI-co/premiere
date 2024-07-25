@@ -116,6 +116,10 @@ const ObjectDetails = () => {
         ?.clientCompany?.name
   )?.gucciShowroom;
 
+  const shouldDisplayFieldsCreate = clients.find(
+    (x) => x.label === objectInputValues.company?.label
+  )?.gucciShowroom;
+
   const specificFields = ["society", "reserved", "contactPerson"];
   return (
     <div className="my-18">
@@ -358,6 +362,12 @@ const ObjectDetails = () => {
                         isModifyingObject &&
                         specificFields.includes(field.fieldName) &&
                         shouldDisplayFields === 0
+                      ) {
+                        return null;
+                      } else if (
+                        !isModifyingObject &&
+                        specificFields.includes(field.fieldName) &&
+                        shouldDisplayFieldsCreate === 0
                       ) {
                         return null;
                       }

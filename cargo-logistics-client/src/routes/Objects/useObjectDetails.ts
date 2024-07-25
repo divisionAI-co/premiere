@@ -876,9 +876,10 @@ const useObjectDetails = (
       state: objectInputValues[objectFieldNames.state].value,
       origin: objectInputValues[objectFieldNames.origin].value,
       cdc: objectInputValues[objectFieldNames.cdc] || "",
-      society: objectInputValues[objectFieldNames.society],
-      reserved: objectInputValues[objectFieldNames.reserved].value,
-      contactPerson: objectInputValues[objectFieldNames.contactPerson],
+      society: objectInputValues[objectFieldNames.society] || null,
+      reserved:
+        objectInputValues[objectFieldNames.reserved].value || "Non compilato",
+      contactPerson: objectInputValues[objectFieldNames.contactPerson] || "-",
       storageObjectTypeId: id,
       palletId: objectInputValues[objectFieldNames.pallet]?.value || null,
       departmentId: objectInputValues[objectFieldNames.department]?.value,
