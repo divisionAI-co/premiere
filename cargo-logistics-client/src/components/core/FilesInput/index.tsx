@@ -4,7 +4,7 @@ import Bin from "../../../assets/Bin.svg";
 const FilesInput = ({ limit = 2, preFilledFiles = [], onFilesChange }) => {
   const prefilledMemoized = useMemo(() => {
     return preFilledFiles.map((el) => ({
-      type: el?.name.includes('.pdf') ? "pdf" : "image",
+      type: el?.name.includes(".pdf") ? "pdf" : "image",
       name: el.name,
       content: el.content,
       id: el.id,
@@ -22,7 +22,7 @@ const FilesInput = ({ limit = 2, preFilledFiles = [], onFilesChange }) => {
       (file) =>
         file.type?.startsWith("image/") || file.type === "application/pdf"
     );
-    
+
     // Update files state with valid files
     setFiles([...files, ...validFiles.slice(0, limit - files.length)]);
   };
@@ -34,7 +34,6 @@ const FilesInput = ({ limit = 2, preFilledFiles = [], onFilesChange }) => {
   };
 
   useEffect(() => {
-    console.log(files, "filess");
     onFilesChange(files);
   }, [files]);
 
@@ -52,13 +51,13 @@ const FilesInput = ({ limit = 2, preFilledFiles = [], onFilesChange }) => {
                 src={
                   file.isPrefilled ? file.content : URL.createObjectURL(file)
                 }
-                crossOrigin=''
+                crossOrigin=""
                 alt={file.name}
                 className="w-[100px] h-[100px]"
               />
             ) : (
               <iframe
-                src={ file?.content ?? URL.createObjectURL(file)}
+                src={file?.content ?? URL.createObjectURL(file)}
                 title={file.name}
                 className="w-[100px] h-[100px]"
                 allow="cross-origin"
@@ -69,7 +68,12 @@ const FilesInput = ({ limit = 2, preFilledFiles = [], onFilesChange }) => {
               onClick={() => handleRemove(index)}
               className="cursor-pointer"
             >
-              <img src={Bin} alt="bin-icon" className="width-6" crossOrigin=''/>
+              <img
+                src={Bin}
+                alt="bin-icon"
+                className="width-6"
+                crossOrigin=""
+              />
             </button>
           </div>
         );
