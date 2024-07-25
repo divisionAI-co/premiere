@@ -14,6 +14,7 @@ SERVER_DIR="$PREMIERE_DIR/server"
 # Define the remote commands
 REMOTE_COMMANDS="
   cd $PREMIERE_DIR || { echo 'Failed to navigate to $PREMIERE_DIR'; exit 1; }
+  git restore . || { echo 'Git restore failed'; exit 1; }
   git pull || { echo 'Git pull failed'; exit 1; }
   cd $CLIENT_DIR || { echo 'Failed to navigate to $CLIENT_DIR'; exit 1; }
   npm install || { echo 'Npm install failed in $CLIENT_DIR'; exit 1; }
