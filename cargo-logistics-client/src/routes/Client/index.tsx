@@ -232,6 +232,7 @@ const Clients = () => {
                                   ...prev,
                                   label: client.label,
                                   code: client.code,
+                                  gucciShowroom: client.gucciShowroom,
                                 }));
                                 setShowEditClient({ status: true, row: ind });
                               }}

@@ -56,8 +56,18 @@ const useClients = (enqueueSnackbar: EnqueueSnackbar) => {
       const mappedResponse =
         Array.isArray(res?.data?.data) &&
         res?.data?.data?.map(
-          (item: { id: string; code: string; name: string }) => {
-            return { id: item.id, code: item.code, label: item.name };
+          (item: {
+            id: string;
+            code: string;
+            name: string;
+            gucciShowroom: number;
+          }) => {
+            return {
+              id: item.id,
+              code: item.code,
+              label: item.name,
+              gucciShowroom: item.gucciShowroom,
+            };
           }
         );
 
@@ -102,7 +112,7 @@ const useClients = (enqueueSnackbar: EnqueueSnackbar) => {
 
             await refetchClients();
             setShowEditClient({ status: false, row: 0 });
-            setEditClientInfo({ label: "", code: "" });
+            setEditClientInfo({ label: "", code: "", gucciShowroom: 0 });
             setShowEditingTools(false);
             return res;
           }
@@ -165,7 +175,11 @@ const useClients = (enqueueSnackbar: EnqueueSnackbar) => {
     mutateAsync({
       type: ACTION_TYPES.EDIT,
       id,
-      body: { name: editClientInfo.label, code: editClientInfo.code },
+      body: {
+        name: editClientInfo.label,
+        code: editClientInfo.code,
+        gucciShowroom: editClientInfo.gucciShowroom,
+      },
     });
   };
 
