@@ -873,12 +873,12 @@ const useObjectDetails = (
       )
         ? parseInt(objectInputValues[objectFieldNames.quantity])
         : 1,
-      state: objectInputValues[objectFieldNames.state].value,
-      origin: objectInputValues[objectFieldNames.origin].value,
+      state: objectInputValues[objectFieldNames.state]?.value,
+      origin: objectInputValues[objectFieldNames.origin]?.value,
       cdc: objectInputValues[objectFieldNames.cdc] || "",
       society: objectInputValues[objectFieldNames.society] || null,
       reserved:
-        objectInputValues[objectFieldNames.reserved].value || "Non compilato",
+        objectInputValues[objectFieldNames.reserved]?.value || "Non compilato",
       contactPerson: objectInputValues[objectFieldNames.contactPerson] || "-",
       storageObjectTypeId: id,
       palletId: objectInputValues[objectFieldNames.pallet]?.value || null,

@@ -286,12 +286,29 @@ const Clients = () => {
                           label={"Codice Cliente"}
                           inputName={"Edit Cliente"}
                           value={editClientInfo.code}
-                          type="radio"
+                          type="input"
                           onChange={(e) => {
                             setEditClientInfo((prev) => ({
                               ...prev,
                               code: e.target.value,
                             }));
+                          }}
+                        />
+                        <CheckBox
+                          isChecked={editClientInfo.gucciShowroom === 1}
+                          label={"Mostra Campi Gucci"}
+                          onClick={() => {
+                            if (editClientInfo.gucciShowroom === 1) {
+                              setEditClientInfo((prev) => ({
+                                ...prev,
+                                gucciShowroom: 0,
+                              }));
+                            } else {
+                              setEditClientInfo((prev) => ({
+                                ...prev,
+                                gucciShowroom: 1,
+                              }));
+                            }
                           }}
                         />
                         {/* Buttons */}

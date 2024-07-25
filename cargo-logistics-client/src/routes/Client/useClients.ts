@@ -37,6 +37,7 @@ const useClients = (enqueueSnackbar: EnqueueSnackbar) => {
   const [editClientInfo, setEditClientInfo] = useState({
     label: "",
     code: "",
+    gucciShowroom: 0,
   });
 
   const {
