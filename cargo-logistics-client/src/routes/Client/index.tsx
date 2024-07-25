@@ -8,7 +8,7 @@ import { Link } from "react-router-dom";
 import useClients from "./useClients";
 import { useContext } from "react";
 import { Context } from "../../context";
-import { ClientType, OptionType } from "../../enum";
+import { ClientType } from "../../enum";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import { enqueueSnackbar } from "notistack";
@@ -16,7 +16,7 @@ import { Tabs } from "../../enum";
 import useDrag from "../../components/core/DraggableList/useDrag";
 import useModifyOrder, { OrderEntities } from "../../hooks/useModifyOrder";
 import BulletListItem from "../../components/core/BulletListItem";
-import CheckboxOptions from "components/core/CheckBoxOptions";
+import CheckBox from "../../components/core/Checkbox/index";
 
 const Clients = () => {
   const { setShowConfirmationModal, tabs } = useContext(Context);
@@ -167,40 +167,23 @@ const Clients = () => {
                   }));
                 }}
               />
-              {/* <CheckboxOptions
-                key={`${1}_formValues_2`}
+              <CheckBox
+                isChecked={newClientInfo.gucciShowroom === 1}
                 label={"Mostra Campi Gucci"}
-                type={"Checkbox"}
-                onBoxCheck={(val: OptionType) => {
-                  setNewClientInfo((prev) => ({
-                    ...prev,
-                    code: val.value,
-                  }));
+                onClick={() => {
+                  if (newClientInfo.gucciShowroom === 1) {
+                    setNewClientInfo((prev) => ({
+                      ...prev,
+                      gucciShowroom: 0,
+                    }));
+                  } else {
+                    setNewClientInfo((prev) => ({
+                      ...prev,
+                      gucciShowroom: 1,
+                    }));
+                  }
                 }}
-                options={[{ label: "Mostra Campi Gucci", value: 1 }]}
-                selectedValues={[]}
-              /> */}
-              <label>
-                <input
-                  type="checkbox"
-                  name="color"
-                  value={newClientInfo.gucciShowroom}
-                  onChange={(e) => {
-                    if (e.target.checked) {
-                      setNewClientInfo((prev) => ({
-                        ...prev,
-                        gucciShowroom: 1,
-                      }));
-                    } else {
-                      setNewClientInfo((prev) => ({
-                        ...prev,
-                        gucciShowroom: 0,
-                      }));
-                    }
-                  }}
-                ></input>{" "}
-                Mostra Campi Gucci
-              </label>
+              />
               {/* Buttons */}
               <SaveCancelButtons
                 onCancel={() => {

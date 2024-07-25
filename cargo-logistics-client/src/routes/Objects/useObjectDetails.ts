@@ -193,6 +193,10 @@ const useObjectDetails = (
             label: selectedObject?.pallet?.code,
             value: selectedObject?.pallet?.id,
           },
+          reserved: {
+            label: selectedObject?.reserved,
+            value: selectedObject?.reserved,
+          },
         });
         setShowObjectInputs(true);
         setIsModifyingObject(true);
@@ -884,6 +888,7 @@ const useObjectDetails = (
   };
 
   const editObject = () => {
+    debugger;
     const data = {
       name: objectInputValues[objectFieldNames.name] || "",
       eanCode: objectInputValues[objectFieldNames.id] || "",

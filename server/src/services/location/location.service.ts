@@ -136,7 +136,15 @@ async function findAllLocations(
   const skip = (pagination.page - 1) * pagination.pageSize
   const take = pagination.pageSize > 50 ? 10 : pagination.pageSize
   const showJollyLocationsQuery =
-    locationDetails?.showJollyLocations !== 'true' ? { coordinates: { not: { contains: TRIPLE_SPECIAL_SYMBOL } } } : {}
+    locationDetails?.showJollyLocations !== 'true'
+      ? {
+          AND: [
+            { coordinates: { not: { contains: `-${QUADRUPLE_SPECIAL_SYMBOL}-` } } },
+            { coordinates: { not: { endsWith: `-${TRIPLE_SPECIAL_SYMBOL}` } } }
+          ]
+        }
+      : {}
+  console.log('showJollyLocationsQuery', showJollyLocationsQuery)
   const locations = await prismaClient.location.findMany({
     skip,
     // take,
@@ -319,7 +327,7 @@ async function modifyLocation(
           await prismaClient.location.create({
             data: {
               warehouseId: location.warehouseId,
-              coordinates: `${first}-${TRIPLE_SPECIAL_SYMBOL}-${TRIPLE_SPECIAL_SYMBOL}`
+              coordinates: `${first}-${QUADRUPLE_SPECIAL_SYMBOL}-${TRIPLE_SPECIAL_SYMBOL}`
             }
           })
         }

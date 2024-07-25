@@ -347,12 +347,6 @@ const ObjectDetails = () => {
                     preFilledFiles={selectedObject?.images}
                   />
                   {objectFields?.map((field) => {
-                    console.log(
-                      isModifyingObject &&
-                        specificFields.includes(field.fieldName) &&
-                        shouldDisplayFields === 0,
-                      "isModifyingObject"
-                    );
                     if (
                       (typeDetails.quantityType.find(
                         (item) => item.value === "MULTIPLE"
@@ -360,7 +354,6 @@ const ObjectDetails = () => {
                         field.fieldName === "quantity") ||
                       field.fieldName !== "quantity"
                     ) {
-                      debugger;
                       if (
                         isModifyingObject &&
                         specificFields.includes(field.fieldName) &&
@@ -368,6 +361,7 @@ const ObjectDetails = () => {
                       ) {
                         return null;
                       }
+
                       return renderInput({
                         fieldName: field.fieldName,
                         value: objectInputValues[field.fieldName],
