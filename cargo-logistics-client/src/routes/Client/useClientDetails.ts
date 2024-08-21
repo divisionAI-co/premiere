@@ -154,8 +154,9 @@ const useClientDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
-            " | Trying to fetch departments",
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") + " | Trying to fetch departments",
           {
             variant: "error",
           }
@@ -189,8 +190,9 @@ const useClientDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
-            " | Trying to fetch magazines",
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") + " | Trying to fetch magazines",
           {
             variant: "error",
           }
@@ -227,14 +229,14 @@ const useClientDetails = (
             id: string;
             department: Array<any>;
             email: string;
-            role: string
+            role: string;
           }) => {
             return {
               userName: user.username,
               departments: user.department,
               id: user.id,
               email: user.email,
-              userType: user.role
+              userType: user.role,
             };
           }
         );
@@ -243,8 +245,9 @@ const useClientDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
-            " | Trying to fetch users",
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") + " | Trying to fetch users",
           {
             variant: "error",
           }
@@ -277,8 +280,9 @@ const useClientDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
-            " | Trying to add new magazine",
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") + " | Trying to add new magazine",
           {
             variant: "error",
           }
@@ -308,7 +312,9 @@ const useClientDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") +
             ` | Trying to add edit magazine ${id}`,
           {
             variant: "error",
@@ -330,7 +336,9 @@ const useClientDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") +
             ` | Trying to add delete magazine ${id}`,
           {
             variant: "error",
@@ -365,8 +373,9 @@ const useClientDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
-            ` | Trying to add add new department`,
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") + ` | Trying to add add new department`,
           {
             variant: "error",
           }
@@ -391,7 +400,9 @@ const useClientDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") +
             ` | Trying to add edit department ${id}`,
           {
             variant: "error",
@@ -413,7 +424,9 @@ const useClientDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") +
             ` | Trying to add delete department ${id}`,
           {
             variant: "error",
@@ -449,13 +462,14 @@ const useClientDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
-            ` | Trying to add new User`,
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") + ` | Trying to add new User`,
           {
             variant: "error",
           }
         );
-      } 
+      }
     },
   });
 
@@ -481,7 +495,9 @@ const useClientDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") +
             ` | Trying to add edit magazine ${id}`,
           {
             variant: "error",
@@ -503,7 +519,9 @@ const useClientDetails = (
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") +
             ` | Trying to add delete magazine ${id}`,
           {
             variant: "error",

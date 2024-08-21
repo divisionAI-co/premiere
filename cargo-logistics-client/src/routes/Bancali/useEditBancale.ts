@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ACTION_TYPES } from "../Magazines/useMagazines";
 import axios from "axios";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MagazineType } from "../Magazines";
 import { EnqueueSnackbar } from "notistack";
 
@@ -22,6 +22,81 @@ const useEditBancale = ({
   onSave: () => void;
   enqueueSnackbar: EnqueueSnackbar;
 }) => {
+  const {
+    data: clients,
+    isLoading,
+    isFetching,
+    error: clientsError,
+    refetch: refetchClients,
+  } = useQuery({
+    queryKey: ["clients"],
+    queryFn: async () => {
+      const res = await axios.get(
+        `${process.env.REACT_URI}/api/clientCompanies`
+      );
+
+      const mappedResponse =
+        Array.isArray(res?.data?.data) &&
+        res?.data?.data?.map(
+          (item: {
+            id: string;
+            code: string;
+            name: string;
+            gucciShowroom: number;
+          }) => {
+            return {
+              id: item.id,
+              code: item.code,
+              label: item.name,
+              gucciShowroom: item.gucciShowroom,
+            };
+          }
+        );
+
+      return mappedResponse;
+    },
+  });
+  const { data: departments, refetch: refetchDepartments } = useQuery({
+    queryKey: ["departments"],
+    queryFn: async () => {
+      if (formValues[fieldNames.client].value.length > 1 === false) return [];
+      const client = formValues[fieldNames.client];
+      const clientId = clients.find((el) => el.id === client.value.trim())?.id;
+      try {
+        const res = await axios.get(
+          `${process.env.REACT_URI}/api/departments`,
+          {
+            params: {
+              clientCompanyId: clientId || "",
+            },
+          }
+        );
+
+        return (
+          Array.isArray(res?.data?.data) &&
+          res?.data?.data?.map(
+            (it: { name: string; departmentName: string }) => {
+              it.departmentName = it.name;
+              return {
+                value: it.id,
+                label: it.name,
+              };
+            }
+          )
+        );
+      } catch (error) {
+        enqueueSnackbar(
+          // @ts-expect-error-error
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") + " | Trying to fetch departments",
+          {
+            variant: "error",
+          }
+        );
+      }
+    },
+  });
   const [formValues, setFormValues] = useState({
     id: pallet?.id || "",
     code: pallet?.code || "",
@@ -54,9 +129,21 @@ const useEditBancale = ({
           },
     mq: pallet?.dimension || "",
     note: pallet?.note || "",
+    cdc: pallet?.cdc || "",
+    mqEffective: pallet?.mqEffective || "",
+    mqBillable: pallet?.mqBillable || "",
+    client: {
+      label: clients?.find((x) => x.id === pallet?.clientId)?.label,
+      value: clients?.find((x) => x.id === pallet?.clientId)?.id,
+    },
+    department: {
+      label: departments?.find((x) => {
+        return x.value === pallet?.departmentId;
+      })?.label,
+      value: pallet?.departmentId,
+    },
   });
   const [files, setFiles] = useState<Blob[]>([]);
-
   const fieldNames = {
     code: "code",
     date: "date",
@@ -67,12 +154,16 @@ const useEditBancale = ({
     dimension: "dimension",
     mq: "mq",
     note: "note",
+    client: "client",
+    cdc: "cdc",
+    department: "department",
+    mqEffective: "mqEffective",
+    mqBillable: "mqBillable",
   };
 
   const handleFilesChanges = (e: Blob[]) => {
     setFiles(e);
   };
-
   const { data: locations, refetch: refetchLocations } = useQuery({
     queryKey: ["locations"],
     queryFn: async () => {
@@ -91,7 +182,9 @@ const useEditBancale = ({
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") +
             " | Tentare di ottenere posizioni disponibili",
           {
             variant: "error",
@@ -146,124 +239,187 @@ const useEditBancale = ({
     setCoordinates(createTreeFromLocations(arrayOfCoordinates));
   }, [locations]);
 
-  const fields = [
-    {
-      label: "CODICE",
-      name: fieldNames.code,
-      value: formValues[fieldNames.code],
-      type: Types.TEXT,
-      pattern: "^[A-Za-z0-9]{0,8}$",
-      required: false,
-    },
-    {
-      label: "DATA CREAZIONE",
-      name: fieldNames.date,
-      value: formValues[fieldNames.date],
-      type: Types.DATE,
-      pattern: "^[0-9]{0,2}/?[0-9]{0,2}/?[0-9]{0,4}$",
-      required: true,
-    },
-    {
-      label: "MAGAZZINO",
-      name: fieldNames.magazine,
-      value: formValues[fieldNames.magazine],
-      type: Types.SELECTION,
-      required: true,
-      options:
-        Array.isArray(magazines) &&
-        magazines?.map((el: { label: string; name: string; id: string }) => {
-          return {
-            label: el.name,
-            value: el.id,
-          };
-        }),
-    },
-    {
-      label: "CORSIA",
-      name: fieldNames.aisle,
-      value: formValues[fieldNames.aisle],
-      type: Types.SELECTION,
-      required: true,
-      options:
-        Object.keys(coordinates)?.map((it) => ({ label: it, value: it })) ?? [],
-    },
-    {
-      label: "CAMPATA",
-      name: fieldNames.position,
-      value: formValues[fieldNames.position],
-      type: Types.SELECTION,
-      required: true,
-      options: Object.keys(coordinates[formValues.aisle.value] || {})?.map(
-        (it) => ({
-          label: it,
-          value: it,
-        })
-      ),
-    },
-    {
-      label: "POSTO",
-      name: fieldNames.post,
-      value: formValues[fieldNames.post],
-      type: Types.SELECTION,
-      required: true,
-      options:
-        coordinates[formValues.aisle.value]?.[formValues.position.value]?.map(
-          (it) => ({ label: it, value: it })
-        ) ?? [],
-    },
-    {
-      label: "DIMENSIONE",
-      name: fieldNames.dimension,
-      value: formValues[fieldNames.dimension],
-      type: Types.SELECTION,
-      required: true,
-      options: [
-        {
-          label: "Standard",
-          value: "STANDARD",
-        },
-        {
-          label: "Fuori Misura",
-          value: "FUORI_MISURA",
-        },
-      ],
-    },
-    {
-      label: "MQ",
-      name: fieldNames.mq,
-      value: formValues[fieldNames.dimension],
-      type: Types.TEXT,
-      required: true,
-    },
-    {
-      label: "NOTE",
-      name: fieldNames.note,
-      value: formValues[fieldNames.note],
-      type: Types.TEXT,
-    },
-  ];
+  const fields = useMemo(
+    () => [
+      {
+        label: "CODICE",
+        name: fieldNames.code,
+        value: formValues[fieldNames.code],
+        type: Types.TEXT,
+        pattern: "^[A-Za-z0-9]{0,8}$",
+        required: false,
+      },
+      {
+        label: "DATA CREAZIONE",
+        name: fieldNames.date,
+        value: formValues[fieldNames.date],
+        type: Types.DATE,
+        pattern: "^[0-9]{0,2}/?[0-9]{0,2}/?[0-9]{0,4}$",
+        required: true,
+      },
+      {
+        label: "DIMENSIONE",
+        name: fieldNames.dimension,
+        value: formValues[fieldNames.dimension],
+        type: Types.SELECTION,
+        required: true,
+        options: [
+          {
+            label: "Standard",
+            value: "STANDARD",
+          },
+          {
+            label: "Fuori Misura",
+            value: "FUORI_MISURA",
+          },
+        ],
+      },
+      {
+        label: "MQ EFFETTIVA",
+        name: fieldNames.mqEffective,
+        value: formValues[fieldNames.mqEffective],
+        type: Types.TEXT,
+        required: true,
+      },
+      {
+        label: "MQ FATTURABILE",
+        name: fieldNames.mqBillable,
+        value: formValues[fieldNames.mqBillable],
+        type: Types.TEXT,
+        required: true,
+      },
+      {
+        label: "NOTE",
+        name: fieldNames.note,
+        value: formValues[fieldNames.note],
+        type: Types.TEXT,
+      },
+      {
+        label: "DIVIDER",
+        name: "CONTENTUTO",
+      },
+      {
+        label: "CLIENTE",
+        name: fieldNames.client,
+        value: formValues[fieldNames.client],
+        type: Types.SELECTION,
+        required: true,
+        options:
+          Array.isArray(clients) &&
+          clients?.map((el: { label: string; name: string; id: string }) => {
+            return {
+              label: el.label,
+              value: el.id,
+            };
+          }),
+      },
+      {
+        label: "DEPARTMENT",
+        name: fieldNames.department,
+        value: formValues[fieldNames.department],
+        options:
+          Array.isArray(departments) &&
+          departments?.map(
+            (el: { label: string; name: string; id: string }) => {
+              return {
+                label: el.label,
+                value: el.value,
+              };
+            }
+          ),
+        type: Types.SELECTION,
+        dependsOn: fieldNames.client,
+      },
+      {
+        label: "CDC",
+        name: fieldNames.cdc,
+        value: fieldNames[fieldNames.cdc],
+        type: Types.TEXT,
+        pattern: "^[A-Za-z0-9]{0,12}$",
+      },
+      {
+        label: "DIVIDER",
+        name: "POSIZIONE",
+      },
+      {
+        label: "MAGAZZINO",
+        name: fieldNames.magazine,
+        value: formValues[fieldNames.magazine],
+        type: Types.SELECTION,
+        required: true,
+        options:
+          Array.isArray(magazines) &&
+          magazines?.map((el: { label: string; name: string; id: string }) => {
+            return {
+              label: el.name,
+              value: el.id,
+            };
+          }),
+      },
+      {
+        label: "CORSIA",
+        name: fieldNames.aisle,
+        value: formValues[fieldNames.aisle],
+        type: Types.SELECTION,
+        required: true,
+        options:
+          Object.keys(coordinates)?.map((it) => ({ label: it, value: it })) ??
+          [],
+      },
+
+      {
+        label: "CAMPATA",
+        name: fieldNames.position,
+        value: formValues[fieldNames.position],
+        type: Types.SELECTION,
+        required: true,
+        options: Object.keys(coordinates[formValues.aisle.value] || {})?.map(
+          (it) => ({
+            label: it,
+            value: it,
+          })
+        ),
+      },
+      {
+        label: "POSTO",
+        name: fieldNames.post,
+        value: formValues[fieldNames.post],
+        type: Types.SELECTION,
+        required: true,
+        options:
+          coordinates[formValues.aisle.value]?.[formValues.position.value]?.map(
+            (it) => ({ label: it, value: it })
+          ) ?? [],
+      },
+
+      // {
+      //   label: "MQ",
+      //   name: fieldNames.mq,
+      //   value: formValues[fieldNames.dimension],
+      //   type: Types.TEXT,
+      //   required: true,
+      // },
+    ],
+    [formValues, clients, departments, magazines, coordinates]
+  );
 
   const dimensionIndex = fields.findIndex(
     (it) => it.name == fieldNames.dimension
   );
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-
-    if(e.target.name == fieldNames.dimension) {
-
+    if (e.target.name == fieldNames.dimension) {
       setFormValues((prev) => ({
         ...prev,
         [e.target.name]: e.target.value,
         [fieldNames.mq]:
-            e.target.value.value== "STANDARD"
+          e.target.value.value == "STANDARD"
             ? "2"
             : e.target.value.value == "FUORI_MISURA"
             ? "4"
             : "",
       }));
-    }
-    else{
-
+    } else {
       setFormValues((prev) => ({ ...prev, [e.target.name]: e.target.value }));
     }
   };
@@ -314,7 +470,8 @@ const useEditBancale = ({
               // @ts-expect-error-error
               (error?.response?.data ||
                 error?.message ||
-                "Qualcosa è andato storto") + " | Tentativo di aggiungere il bancalo",
+                "Qualcosa è andato storto") +
+                " | Tentativo di aggiungere il bancalo",
               {
                 variant: "error",
               }
@@ -359,7 +516,8 @@ const useEditBancale = ({
               // @ts-expect-error-error
               (error?.response?.data ||
                 error?.message ||
-                "Qualcosa è andato storto") + " | Tentativo di modificare il bancalo",
+                "Qualcosa è andato storto") +
+                " | Tentativo di modificare il bancalo",
               {
                 variant: "error",
               }
@@ -377,7 +535,9 @@ const useEditBancale = ({
         el.coordinates ==
         `${formValues.aisle.label}-${formValues.position.label}-${formValues.post.label}`
     );
-
+    const clientId = clients.find(
+      (x) => x.label === formValues.client.value.trim()
+    ).id;
     const data = {
       id: formValues.id,
       modifiedPallet: {
@@ -390,6 +550,8 @@ const useEditBancale = ({
         createdAt: formValues.date ? formValues.date : "",
         note: formValues.note ? formValues.note : "",
         fileIds: files.filter((el) => el.id).map((it) => it.id),
+        clientId: clientId,
+        cdc: formValues.cdc ? formValues.cdc : "",
       },
     };
     mutate({
@@ -430,6 +592,18 @@ const useEditBancale = ({
             },
       mq: pallet?.dimension || "",
       note: pallet?.note || "",
+      cdc: pallet?.cdc || "",
+      mqEffective: pallet?.mqEffective || "",
+      mqBillable: pallet?.mqBillable || "",
+      client: {
+        label: clients?.find((x) => x.id === pallet?.clientId)?.label,
+        value: clients?.find((x) => x.id === pallet?.clientId)?.label,
+        id: pallet?.clientId || "",
+      },
+      department: {
+        label: "",
+        value: pallet?.departmentId || "",
+      },
     });
     refetchLocations();
   };
@@ -441,6 +615,7 @@ const useEditBancale = ({
     onCancel,
     handleInputChange,
     handleFilesChanges,
+    refetchDepartments,
   };
 };
 
