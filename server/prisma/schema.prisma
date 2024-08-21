@@ -77,6 +77,8 @@ model Pallet {
   note                     String?
   code                     String?         @unique
   dimension                String
+  mqEffective              String?
+  mqBillable               String?
   isOccupiedBySingleObject Boolean         @default(false)
   location                 Location        @relation(fields: [locationId], references: [id], onDelete: Cascade)
   locationId               String
@@ -84,6 +86,9 @@ model Pallet {
   createdAt                DateTime        @default(now())
   file                     File[]
   flag                     Boolean         @default(false)
+  cdc    String?
+  clientId  String?
+  departmentId  String?
 }
 
 model Location {
@@ -94,6 +99,13 @@ model Location {
   warehouseId String
   pallet      Pallet[]
   file        File[]
+  type        String?
+  mqEffective         String?
+  mqBillable        String?
+  prefferedClient         String?
+  clientToInvoice         String?
+  cdc         String?
+  monthlyCost         String?
 }
 
 enum QuantityType {

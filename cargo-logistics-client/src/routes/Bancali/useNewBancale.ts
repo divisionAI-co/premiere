@@ -4,10 +4,14 @@ import axios from "axios";
 import { useEffect, useMemo, useState } from "react";
 import { MagazineType } from "../Magazines";
 import { EnqueueSnackbar } from "notistack";
+import { formatPalletesData } from "./useBancali";
+import { checkIfPositionHasEnoughSpace } from "./helper";
+
 export enum Types {
   TEXT = "text",
   SELECTION = "selection",
   DATE = "date",
+  INPUT = "INPUT",
 }
 
 const initialFormSate = {
@@ -19,8 +23,13 @@ const initialFormSate = {
   position: "",
   post: "",
   mq: "",
+  mqEffective: "1",
+  mqBillable: "2",
   dimension: "",
   note: "",
+  client: "",
+  cdc: "",
+  department: "",
 };
 
 const useNewBancale = ({
@@ -44,7 +53,12 @@ const useNewBancale = ({
     post: "post",
     dimension: "dimension",
     mq: "mq",
+    mqEffective: "mqEffective",
+    mqBillable: "mqBillable",
     note: "note",
+    client: "client",
+    cdc: "cdc",
+    department: "department",
   };
 
   const handleFilesChanges = (e: Blob[]) => {
@@ -56,7 +70,7 @@ const useNewBancale = ({
     queryFn: async () => {
       try {
         if (!formValues.magazine.value) {
-          return;
+          return [];
         }
         const res = await axios.get(`${process.env.REACT_URI}/api/locations`, {
           params: {
@@ -69,7 +83,9 @@ const useNewBancale = ({
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") +
             " | Tentare di ottenere posizioni disponibili",
           {
             variant: "error",
@@ -106,6 +122,41 @@ const useNewBancale = ({
     return availableCoordinates;
   };
 
+  const {
+    data: clients,
+    isLoading,
+    isFetching,
+    error: clientsError,
+    refetch: refetchClients,
+  } = useQuery({
+    queryKey: ["clients"],
+    queryFn: async () => {
+      const res = await axios.get(
+        `${process.env.REACT_URI}/api/clientCompanies`
+      );
+
+      const mappedResponse =
+        Array.isArray(res?.data?.data) &&
+        res?.data?.data?.map(
+          (item: {
+            id: string;
+            code: string;
+            name: string;
+            gucciShowroom: number;
+          }) => {
+            return {
+              id: item.id,
+              code: item.code,
+              label: item.name,
+              gucciShowroom: item.gucciShowroom,
+            };
+          }
+        );
+
+      return mappedResponse;
+    },
+  });
+
   const [coordinates, setCoordinates] = useState({});
 
   useEffect(() => {
@@ -119,6 +170,51 @@ const useNewBancale = ({
     setCoordinates(createTreeFromLocations(arrayOfCoordinates));
   }, [locations]);
 
+  const { data: departments, refetch: refetchDepartments } = useQuery({
+    queryKey: ["departments"],
+    queryFn: async () => {
+      console.log("here");
+      if (!formValues[fieldNames.client]) return [];
+      const client = formValues[fieldNames.client];
+      const clientId = clients.find(
+        (el) => el.label === client.value.trim()
+      )?.id;
+
+      try {
+        const res = await axios.get(
+          `${process.env.REACT_URI}/api/departments`,
+          {
+            params: {
+              clientCompanyId: clientId,
+            },
+          }
+        );
+
+        return (
+          Array.isArray(res?.data?.data) &&
+          res?.data?.data?.map(
+            (it: { name: string; departmentName: string }) => {
+              it.departmentName = it.name;
+              return {
+                value: it.id,
+                label: it.name,
+              };
+            }
+          )
+        );
+      } catch (error) {
+        enqueueSnackbar(
+          // @ts-expect-error-error
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") + " | Trying to fetch departments",
+          {
+            variant: "error",
+          }
+        );
+      }
+    },
+  });
   const fields = useMemo(
     () => [
       {
@@ -136,6 +232,74 @@ const useNewBancale = ({
         type: Types.DATE,
         pattern: "^[0-9]{0,2}/?[0-9]{0,2}/?[0-9]{0,4}$",
         required: true,
+      },
+      {
+        label: "DIMENSIONE",
+        name: fieldNames.dimension,
+        value: formValues[fieldNames.dimension],
+        type: Types.SELECTION,
+        required: true,
+        options: [
+          {
+            label: "Standard",
+            value: "STANDARD",
+          },
+          {
+            label: "Fuori Misura",
+            value: "FUORI_MISURA",
+          },
+        ],
+      },
+      {
+        label: "MQ EFFETTIVA",
+        name: fieldNames.mqEffective,
+        value: formValues[fieldNames.mqEffective],
+        type: Types.TEXT,
+        required: true,
+      },
+      {
+        label: "MQ FATTURABILE",
+        name: fieldNames.mqBillable,
+        value: formValues[fieldNames.mqBillable],
+        type: Types.TEXT,
+        required: true,
+      },
+      {
+        label: "NOTE",
+        name: fieldNames.note,
+        value: formValues[fieldNames.note],
+        type: Types.TEXT,
+      },
+      {
+        label: "DIVIDER",
+        name: "CONTENTUTO",
+      },
+      {
+        label: "CLIENTE",
+        name: fieldNames.client,
+        value: fieldNames[fieldNames.client],
+        type: Types.SELECTION,
+        required: true,
+        options: clients,
+      },
+      {
+        label: "DEPARTMENT",
+        name: fieldNames.department,
+        value: fieldNames[fieldNames.department],
+        options: departments || [],
+        type: Types.SELECTION,
+        dependsOn: fieldNames.client,
+      },
+      {
+        label: "CDC",
+        name: fieldNames.cdc,
+        value: fieldNames[fieldNames.cdc],
+        type: Types.TEXT,
+        pattern: "^[A-Za-z0-9]{0,12}$",
+      },
+      {
+        label: "DIVIDER",
+        name: "POSIZIONE",
       },
       {
         label: "MAGAZZINO",
@@ -177,6 +341,7 @@ const useNewBancale = ({
         ),
         dependsOn: fieldNames.aisle,
       },
+
       {
         label: "POSTO",
         name: fieldNames.post,
@@ -189,36 +354,6 @@ const useNewBancale = ({
           ) ?? [],
         dependsOn: fieldNames.position,
       },
-      {
-        label: "DIMENSIONE",
-        name: fieldNames.dimension,
-        value: formValues[fieldNames.dimension],
-        type: Types.SELECTION,
-        required: true,
-        options: [
-          {
-            label: "Standard",
-            value: "STANDARD",
-          },
-          {
-            label: "Fuori Misura",
-            value: "FUORI_MISURA",
-          },
-        ],
-      },
-      {
-        label: "MQ",
-        name: fieldNames.mq,
-        value: formValues[fieldNames.mq],
-        type: Types.TEXT,
-        required: true,
-      },
-      {
-        label: "NOTE",
-        name: fieldNames.note,
-        value: formValues[fieldNames.note],
-        type: Types.TEXT,
-      },
     ],
     [
       magazines,
@@ -226,6 +361,7 @@ const useNewBancale = ({
       formValues.aisle.value,
       formValues.position.value,
       formValues[fieldNames.dimension],
+      formValues[fieldNames.client],
     ]
   );
 
@@ -234,12 +370,25 @@ const useNewBancale = ({
   );
 
   useEffect(() => {
+    const dimensionValue = formValues[fieldNames.dimension]?.value || "";
     setFormValues((prev) => ({
       ...prev,
       [fieldNames.mq]:
-        formValues[fieldNames.dimension].value == "STANDARD"
+        dimensionValue === "STANDARD"
           ? "2"
-          : formValues[fieldNames.dimension].value == "FUORI_MISURA"
+          : dimensionValue === "FUORI_MISURA"
+          ? "4"
+          : "",
+      [fieldNames.mqEffective]:
+        dimensionValue === "STANDARD"
+          ? "1"
+          : dimensionValue === "FUORI_MISURA"
+          ? "2"
+          : "",
+      [fieldNames.mqBillable]:
+        dimensionValue === "STANDARD"
+          ? "2"
+          : dimensionValue === "FUORI_MISURA"
           ? "4"
           : "",
     }));
@@ -250,6 +399,33 @@ const useNewBancale = ({
     setFormValues((prev) => ({ ...prev, [e.target?.name]: e.target.value }));
   };
 
+  const { data: pallets, refetch: refetchPallets } = useQuery({
+    queryKey: ["pallets"],
+    queryFn: async () => {
+      try {
+        const response = await axios.get(
+          `${process.env.REACT_URI}/api/pallets`,
+          {
+            params: {
+              pageSize: 1000,
+            },
+          }
+        );
+        return formatPalletesData(response);
+      } catch (error: any) {
+        enqueueSnackbar(
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") + ` | Tentare di ottenere bancali`,
+          {
+            variant: "error",
+          }
+        );
+        return error;
+      }
+    },
+  });
+  console.log(pallets);
   const { mutate } = useMutation({
     mutationFn: async ({
       type,
@@ -296,7 +472,8 @@ const useNewBancale = ({
               // @ts-expect-error-error
               (error?.response?.data ||
                 error?.message ||
-                "Qualcosa è andato storto") + " | Tentativo di aggiungere bancalo",
+                "Qualcosa è andato storto") +
+                " | Tentativo di aggiungere bancalo",
               {
                 variant: "error",
               }
@@ -308,22 +485,39 @@ const useNewBancale = ({
     },
   });
 
-  const addPallet = () => {
+  console.log(formValues);
+  const addPallet = async () => {
     const locationId = locations?.filter(
       (el) =>
         el.coordinates ==
         `${formValues.aisle.label}-${formValues.position.label}-${formValues.post.label}`
     );
-
+    const clientId = clients.find(
+      (x) => x.label === formValues.client.value.trim()
+    ).id;
+    const checker = checkIfPositionHasEnoughSpace(
+      pallets,
+      locationId[0],
+      formValues.mqEffective
+    );
+    if (!checker)
+      return enqueueSnackbar("Not enough space in the location", {
+        variant: "info",
+      });
     const data = {
       locationId: locationId[0]?.id,
       dimension: formValues.mq,
+      mqEffective: formValues.mqEffective,
+      mqBillable: formValues.mqBillable,
       note: formValues.note,
       code: formValues.code,
       createdAt: formValues.date,
       isOccupiedBySingleObject:
         formValues.dimension?.value === "dimension 2" ? true : false,
       fileIds: files.filter((el) => el.id).map((it) => it.id),
+      cdc: formValues.cdc,
+      clientId: clientId,
+      departmentId: formValues.department?.value,
     };
     mutate({
       type: ACTION_TYPES.ADD,
@@ -331,14 +525,18 @@ const useNewBancale = ({
     });
   };
 
+  console.log("pallete", pallets);
+
   return {
     fields,
     formValues,
     fieldNames,
     addPallet,
+    refetchPallets,
     setFormValues,
     handleInputChange,
     handleFilesChanges,
+    refetchDepartments,
   };
 };
 

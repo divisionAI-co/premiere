@@ -75,12 +75,8 @@ async function findAllWarehouses(
   return { data: warehouses, currentPage: pagination.page, totalPages }
 }
 
-async function findOptionWarehouses(
-  userFromToken: User,
-  clientCompanyId?: string,
-  orderBy?: string,
-) {
-  let whereFilter: any = {};
+async function findOptionWarehouses(userFromToken: User, clientCompanyId?: string, orderBy?: string) {
+  let whereFilter: any = {}
 
   if (userFromToken.role === Role.ADMIN) {
   } else if (userFromToken.role === Role.COWORKER) {
@@ -96,7 +92,7 @@ async function findOptionWarehouses(
           }
         }
       }
-    };
+    }
   } else if (userFromToken.role === Role.CLIENT) {
     whereFilter = {
       location: {
@@ -110,38 +106,33 @@ async function findOptionWarehouses(
           }
         }
       }
-    };
+    }
   }
 
   if (clientCompanyId) {
     whereFilter = {
       ...whereFilter,
-      OR: [
-        { clientCompanyId: clientCompanyId },
-        { clientCompanyId: null }
-      ]
-    };
+      OR: [{ clientCompanyId: clientCompanyId }, { clientCompanyId: null }]
+    }
   } else {
     whereFilter = {
       ...whereFilter,
-      clientCompanyId: null 
-    };
+      clientCompanyId: null
+    }
   }
 
   const order = orderBy === 'desc' ? 'desc' : 'asc'
   const warehouses = await prismaClient.warehouse.findMany({
     where: whereFilter,
     orderBy: { name: order }
-  });
+  })
 
-  const warehousesWithClientCompanyId = warehouses.filter(warehouse => warehouse.clientCompanyId === clientCompanyId)
-  const warehousesWithNullClientCompanyId = warehouses.filter(warehouse => warehouse.clientCompanyId === null)
-  ;
-
+  const warehousesWithClientCompanyId = warehouses.filter((warehouse) => warehouse.clientCompanyId === clientCompanyId)
+  const warehousesWithNullClientCompanyId = warehouses.filter((warehouse) => warehouse.clientCompanyId === null)
   return {
     warehousesWithClientCompanyId,
     warehousesWithNullClientCompanyId
-  };
+  }
 }
 
 async function findWarehouseById(id: string, userFromToken: User) {
@@ -269,7 +260,7 @@ async function createWarehouse(warehouseDetails: WarehouseType) {
           warehouseId: warehouse.id
         }
       })
-      await createPallet({ locationId: location.id, dimension: '2' })
+      await createPallet({ locationId: location.id, dimension: '2', mqEffective: '2', mqBillable: '4' })
       return warehouse
     })
   } catch (error) {

@@ -9,32 +9,7 @@ type RadioOption = {
   label: string;
 };
 
-// interface GetPalletesProps {
-//   pageNumber?: number;
-//   articlesPerPage?: number;
-//   selectedRadioInput: {
-//     label: string;
-//     value: string;
-//     id?: string | undefined;
-//   }[];
-// }
-
-// const getPallets = async ({pageNumber, articlesPerPage, selectedRadioInput}: GetPalletesProps ) => {
-//   const magazineId = removeTuttiOption(selectedRadioInput).map(
-//     (it) => it.value
-//   );
-
-//   return await axios.get(`${process.env.REACT_URI}/api/pallets`, {
-//     params: {
-//       page: pageNumber,
-//       pageSize: articlesPerPage,
-//       warehouseId: magazineId,
-//       isFlagged
-//     },
-//   });
-// }
-
-const formatPalletesData = (response: AxiosResponse) => {
+export const formatPalletesData = (response: AxiosResponse) => {
   return (
     Array.isArray(response?.data?.data) &&
     response?.data?.data?.map((item: any) => {
@@ -44,8 +19,13 @@ const formatPalletesData = (response: AxiosResponse) => {
         position: item?.coordinates.split("-")[1],
         post: item?.coordinates.split("-")[2],
         dimension: item?.dimension,
+        mqEffective: item?.mqEffective,
+        mqBillable: item?.mqBillable,
+        clientId: item?.clientId,
+        cdc: item?.cdc,
         code: item?.code,
         id: item?.id,
+        departamentId: item?.departamentId,
         magazine: item?.warehouseDetails?.name,
         warehouseName: item.warehouseDetails?.name,
         warehouseId: item.warehouseDetails?.id,
@@ -86,13 +66,16 @@ const useBancali = (selectedRadioInput: RadioOption[]) => {
           (it) => it.value
         );
 
-        const response = await axios.get(`${process.env.REACT_URI}/api/pallets/unflagged`, {
-          params: {
-            page: pageNumber,
-            pageSize: articlesPerPage,
-            warehouseId: magazineId,
-          },
-        });
+        const response = await axios.get(
+          `${process.env.REACT_URI}/api/pallets/unflagged`,
+          {
+            params: {
+              page: pageNumber,
+              pageSize: articlesPerPage,
+              warehouseId: magazineId,
+            },
+          }
+        );
         setTotalPages(response?.data?.totalPages);
         return formatPalletesData(response);
       } catch (error: any) {

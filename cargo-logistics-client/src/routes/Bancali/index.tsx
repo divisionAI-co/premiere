@@ -423,8 +423,9 @@ const Bancali = () => {
                   <div className="border-b-2 border-gray mb-4 flex flex-row justify-center items-center h-[35px]">
                     <h2>
                       {isFlaggedClicked
-                        ? flaggedPallets?.filter((item) => item.flag)[selectedRow]
-                            ?.code
+                        ? flaggedPallets?.filter((item) => item.flag)[
+                            selectedRow
+                          ]?.code
                         : pallets?.filter((item) => !item.flag)[selectedRow]
                             ?.code}
                     </h2>
@@ -498,10 +499,22 @@ const Bancali = () => {
                         : "Fuori Misura"}
                     </div>
                   </div>
-                  <div className="flex flex-row text-start">
+                  {/* <div className="flex flex-row text-start">
                     <div className="basis-1/2 font-bold">Mq:</div>
                     <div className="basis-1/2">
                       {getObjectArray[selectedRow]?.dimension}
+                    </div>
+                  </div> */}
+                  <div className="flex flex-row text-start">
+                    <div className="basis-1/2 font-bold">MQ EFFETTIVA:</div>
+                    <div className="basis-1/2">
+                      {getObjectArray[selectedRow]?.mqEffective}
+                    </div>
+                  </div>
+                  <div className="flex flex-row text-start">
+                    <div className="basis-1/2 font-bold">MQ FATTURABILE:</div>
+                    <div className="basis-1/2">
+                      {getObjectArray[selectedRow]?.mqBillable}
                     </div>
                   </div>
                   {getObjectArray[selectedRow]?.note && (

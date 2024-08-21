@@ -39,31 +39,39 @@ const Select = ({
     }
     setInternalOptions(modifiedOptions);
   }, [options]);
+  const handleChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+    const selectedValue = event.target.value;
 
+    const selectedLabel = internalOptions.find(
+      (option) => option.value === selectedValue
+    )?.label;
+
+    onOptionSelect({
+      target: {
+        name,
+        value: {
+          label: selectedLabel,
+          value: selectedValue,
+        },
+      },
+    });
+  };
+  console.log("selectedOption", selectedOption);
   return (
     <div className="flex flex-col w-full mt-2">
       <label className="text-start" htmlFor={name}>
         {label}
       </label>
       <select
-        className="border-2 border-blue px-2 py-1 w-full"
+        className={`border-2 border-blue px-2 py-1 w-full ${
+          disabled ? "bg-gray-200" : ""
+        }`}
         id="selectField"
         value={selectedOption?.value}
         required={required}
-        onChange={(e) => {
-          onOptionSelect({
-            target: {
-              name: name,
-              value: {
-                label: internalOptions?.find(
-                  (item: OptionType) => item.value === e.target.value
-                )?.label,
-                value: e.target.value,
-              },
-            },
-          });
-        }}
+        onChange={handleChange}
         disabled={disabled}
+        key={selectedOption?.value}
       >
         {Array.isArray(internalOptions) &&
           internalOptions?.map((option: OptionType, index) => (

@@ -10,8 +10,6 @@ import {
 import { generateEanCode, generateEanCodeAndSave } from '@services/storageObjectType/storageObjectType.utils'
 import { findAllStorageObjectTypes } from '@services/storageObjectType/storageObjectType.service'
 import fs from 'fs/promises'
-import { equals } from 'validator'
-import { json } from 'body-parser'
 
 const includes = {
   location: {
@@ -57,6 +55,8 @@ async function findAllPallets(
   },
   warehouseId?: string | string[],
   department?: string | string[],
+  mqEffective?: string,
+  mqBillable?: string,
   company?: string | string[],
   cdc?: string | string[]
 ) {
@@ -71,6 +71,8 @@ async function findAllPallets(
           storageObject: {
             some: {
               departmentId: department,
+              mqEffective: mqEffective,
+              mqBillable: mqBillable,
               company: company,
               cdc: cdc
             }
@@ -158,6 +160,8 @@ async function findFlaggedPallets(
   userFromToken: User,
   warehouseId?: string | string[],
   department?: string | string[],
+  mqEffective?: string,
+  mqBillable?: string,
   company?: string | string[],
   cdc?: string | string[]
 ) {
@@ -172,6 +176,8 @@ async function findFlaggedPallets(
           storageObject: {
             some: {
               departmentId: department,
+              mqEffective: mqEffective,
+              mqBillable: mqBillable,
               company: company,
               cdc: cdc
             }
@@ -259,6 +265,8 @@ async function findNotFlaggedPallets(
   },
   warehouseId?: string | string[],
   department?: string | string[],
+  mqEffective?: string,
+  mqBillable?: string,
   company?: string | string[],
   cdc?: string | string[]
 ) {
@@ -273,6 +281,8 @@ async function findNotFlaggedPallets(
           storageObject: {
             some: {
               departmentId: department,
+              mqEffective: mqEffective,
+              mqBillable: mqBillable,
               company: company,
               cdc: cdc
             }
@@ -370,9 +380,14 @@ async function createPallet(palletDetails: {
   locationId: string
   dimension: string
   isOccupiedBySingleObject?: boolean
+  mqEffective: string
+  mqBillable: string
   code?: string
   createdAt?: string
   note?: string
+  clientId?: string
+  cdc?: string
+  departmentId?: string
 }) {
   const location = await prismaClient.location.findUnique({
     where: { id: palletDetails.locationId },
@@ -451,10 +466,15 @@ async function modifyPallet(
     locationId?: string | { set: string }
     dimension?: string
     isOccupiedBySingleObject?: boolean
+    mqEffective: string
+    mqBillable: string
     code?: string
     createdAt?: string
     note?: string
     fileIds?: string[]
+    cdc: string | null
+    clientId: string | null
+    departmentId: string | null
   }
 ) {
   // if (modifiedPallet.dimension) {

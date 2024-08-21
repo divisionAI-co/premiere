@@ -20,7 +20,7 @@ const CheckboxOptions: React.FC<CheckBoxOptionsProps> = ({
   isRow,
 }) => {
   useEffect(() => {
-    if (options?.[0]?.value === 'all') {
+    if (options?.[0]?.value === "all") {
       // console.log("is it happening?")
       // onBoxCheck(options);
     }
@@ -41,8 +41,9 @@ const CheckboxOptions: React.FC<CheckBoxOptionsProps> = ({
           } else {
             updatedCheckedItems.push(option);
             if (
-              (updatedCheckedItems.length == options.length ||
-              (updatedCheckedItems.length == options.length - 1 && options.find((item) => item.shouldSelectAll)))
+              updatedCheckedItems.length == options.length ||
+              (updatedCheckedItems.length == options.length - 1 &&
+                options.find((item) => item.shouldSelectAll))
             ) {
               const ind = updatedCheckedItems.findIndex(
                 (item) => item.shouldSelectAll
@@ -84,17 +85,24 @@ const CheckboxOptions: React.FC<CheckBoxOptionsProps> = ({
   };
 
   return (
-    <div className={`${isRow ? "w-full" : "w-full flex flex-col items-start mt-2"}`}>
+    <div
+      className={`${
+        isRow ? "w-full" : "w-full flex flex-col items-start mt-2"
+      }`}
+    >
       <h2 className="font-semibold flex">{label}</h2>
       <div
-        className={`${
-          isRow ? "grid grid-cols-4 grid-flow-row gap-4" : ""
-        }`}
+        key="checkbox_key_1"
+        className={`${isRow ? "grid grid-cols-4 grid-flow-row gap-4" : ""}`}
       >
         {options?.map((option) => (
           <>
-            <div className={isRow ? "w-full flex-grow" : "basis-1/4 my-2"}>
+            <div
+              key={`unique_div_${option.value}`}
+              className={isRow ? "w-full flex-grow" : "basis-1/4 my-2"}
+            >
               <CheckBox
+                key={`unique_key_${option.value}`}
                 label={option.label}
                 isChecked={
                   Array.isArray(selectedValues) &&

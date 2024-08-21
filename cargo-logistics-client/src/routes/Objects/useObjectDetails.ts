@@ -539,8 +539,6 @@ const useObjectDetails = (
 
     //Add new dimension value to specific location
     newValueArray[key] = e.target.value;
-    console.log("Dimension changed", newValueArray.join("x"));
-
     const setterCallback = (prev) => ({
       ...prev,
       [e.target.name]: newValueArray.join("x"),

@@ -2,7 +2,7 @@ import { useLocation, useParams } from "react-router-dom";
 import Input from "../../components/core/Input";
 import QuickActions from "../../components/QuickActions";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
-import useMagazineDetails from "./useMagazineDetails";
+import useMagazineDetails, { Types, positionTypes } from "./useMagazineDetails";
 import { createRef, useContext, useMemo } from "react";
 import { Context } from "../../context";
 import { Tabs } from "../../enum";
@@ -13,6 +13,7 @@ import FilesInput from "../../components/core/FilesInput";
 import FilesViewer from "../../components/core/FilesViewer";
 import FlagSmall from "../../assets/FlagSmall.png";
 import ImagePlaceholder from "../../assets/ImagePlaceholder.png";
+import Select from "../../components/core/Select/index";
 
 const MagazineDetails = () => {
   const params = useParams();
@@ -37,7 +38,7 @@ const MagazineDetails = () => {
 
     formFields,
     editFields,
-
+    clients,
     handleEditInputChange,
 
     // Actions
@@ -52,7 +53,7 @@ const MagazineDetails = () => {
 
     // Retry
     refetchPositions,
-
+    formFieldsBase,
     handleFileChanges,
   } = useMagazineDetails(enqueueSnackbar, magazziniId);
 
@@ -121,6 +122,7 @@ const MagazineDetails = () => {
                 <tbody>
                   {Array.isArray(positions) && positions.length > 0 ? (
                     positions?.map((row, index) => {
+                      console.log(positions, "row");
                       return (
                         <>
                           <tr
@@ -135,6 +137,7 @@ const MagazineDetails = () => {
                             }}
                           >
                             {columns.map((it, ind) => {
+                              // console.log(it, "it");
                               return (
                                 <td
                                   className="py-2 text-left text-xs"
@@ -224,18 +227,48 @@ const MagazineDetails = () => {
                       onSubmit={(event) => event.preventDefault()}
                     >
                       {/* Input types */}
-                      {Object.keys(editFields).map((key, ind) => {
-                        return (
-                          <Input
-                            key={`${key}_formFields_1`}
-                            inputName={key}
-                            type="text"
-                            label={key.toUpperCase()}
-                            value={formFields[key]}
-                            onChange={handleEditInputChange}
-                            pattern={patterns[ind]}
-                          />
-                        );
+                      {formFieldsBase.map((field, index) => {
+                        if (field.label === "DIVIDER") {
+                          return (
+                            <div className="border-b-2 border-gray-600 my-2">
+                              {" "}
+                              {field.name}
+                            </div>
+                          );
+                        }
+                        if (field.type === Types.TEXT) {
+                          return (
+                            <Input
+                              key={field.name}
+                              inputName={field.name}
+                              type="text"
+                              label={field.label}
+                              value={formFields[field.name]}
+                              onChange={handleEditInputChange}
+                              pattern={patterns[index]}
+                              required={field.required}
+                            />
+                          );
+                        } else if (field.type === Types.SELECTION) {
+                          return (
+                            <Select
+                              key={field.name}
+                              name={field.name}
+                              label={field.label}
+                              selectedOption={formFields[field.name]}
+                              options={field?.options}
+                              onOptionSelect={(e) => {
+                                handleEditInputChange(e);
+                              }}
+                              disabled={
+                                field.name === "prefferedClient" &&
+                                formFields["type"]?.value ===
+                                  positionTypes[0].value
+                              }
+                              required={field.required}
+                            />
+                          );
+                        }
                       })}
                       <SaveCancelButtons
                         onCancel={() => {
@@ -268,6 +301,34 @@ const MagazineDetails = () => {
                     <div className="flex flex-row justify-between">
                       <span className="font-bold">Nota: </span>Nota:
                       {positions[selectedRow]?.note}
+                    </div>
+                    <div className="flex flex-row justify-between">
+                      <span className="font-bold">Cliente Preferenziale: </span>
+                      {positions[selectedRow].prefferedClient}
+                    </div>
+                    <div className="flex flex-row justify-between">
+                      <span className="font-bold">CLIENTE DA FATTURARE: </span>
+                      {positions[selectedRow].clientToInvoice}
+                    </div>
+                    <div className="flex flex-row justify-between">
+                      <span className="font-bold">TIPI: </span>
+                      {positions[selectedRow]?.type}
+                    </div>
+                    <div className="flex flex-row justify-between">
+                      <span className="font-bold">MQ EFFETTIVA: </span>
+                      {positions[selectedRow]?.mqEffective}
+                    </div>
+                    <div className="flex flex-row justify-between">
+                      <span className="font-bold">MQ FATTURABILE: </span>
+                      {positions[selectedRow]?.mqBillable}
+                    </div>
+                    <div className="flex flex-row justify-between">
+                      <span className="font-bold">CDC: </span>
+                      {positions[selectedRow]?.cdc}
+                    </div>
+                    <div className="flex flex-row justify-between">
+                      <span className="font-bold">COSTO MENSILE : </span>
+                      {positions[selectedRow]?.monthlyCost}
                     </div>
                   </div>
                 )}

@@ -167,7 +167,18 @@ async function findAllLocations(
   return { totalPages, currentPage: pagination.page, data: locationsWithImages }
 }
 
-async function createLocation(locationDetails: { coordinates: string; warehouseId: string; note: string }) {
+async function createLocation(locationDetails: {
+  coordinates: string
+  warehouseId: string
+  note: string
+  type: string
+  mqEffective: string
+  mqBillable: string
+  prefferedClient: string
+  clientToInvoice: string
+  cdc: string
+  monthlyCost: string
+}) {
   await validateLocationDetails(locationDetails)
   const specialCoordinates = await getSpecialValueCoordinates(locationDetails.coordinates, locationDetails.warehouseId)
   return prismaClient.$transaction(async () => {
@@ -294,6 +305,13 @@ async function modifyLocation(
     coordinates?: string
     note?: string
     fileIds?: string[]
+    type: string
+    mqEffective: string
+    mqBillable: string
+    prefferedClient: string
+    clientToInvoice: string
+    cdc: string
+    monthlyCost: string
   }
 ) {
   const location = await prismaClient.location.findUnique({ where: { id } })
