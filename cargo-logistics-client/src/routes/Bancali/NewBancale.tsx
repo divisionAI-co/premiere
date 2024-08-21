@@ -81,7 +81,9 @@ const NewBancale = ({
                   options={field?.options}
                   onOptionSelect={(e) => {
                     if (field.name === "client") {
-                      refetchDepartments();
+                      setTimeout(() => {
+                        refetchDepartments();
+                      }, 100);
                     }
                     handleInputChange(e);
                   }}

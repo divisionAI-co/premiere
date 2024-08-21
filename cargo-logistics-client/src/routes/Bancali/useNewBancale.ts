@@ -170,10 +170,10 @@ const useNewBancale = ({
     setCoordinates(createTreeFromLocations(arrayOfCoordinates));
   }, [locations]);
 
-  const { data: departments, refetch: refetchDepartments } = useQuery({
+  const [departmentsCalled, setDepartmentsCalled] = useState(false);
+  const { data: departments = [], refetch: refetchDepartments } = useQuery({
     queryKey: ["departments"],
     queryFn: async () => {
-      console.log("here");
       if (!formValues[fieldNames.client]) return [];
       const client = formValues[fieldNames.client];
       const clientId = clients.find(
@@ -189,7 +189,7 @@ const useNewBancale = ({
             },
           }
         );
-
+        setDepartmentsCalled(true);
         return (
           Array.isArray(res?.data?.data) &&
           res?.data?.data?.map(
@@ -362,6 +362,8 @@ const useNewBancale = ({
       formValues.position.value,
       formValues[fieldNames.dimension],
       formValues[fieldNames.client],
+      departments,
+      clients,
     ]
   );
 
@@ -399,6 +401,13 @@ const useNewBancale = ({
     setFormValues((prev) => ({ ...prev, [e.target?.name]: e.target.value }));
   };
 
+  // useEffect(() => {
+  //   setFormValues((prev) => ({
+  //     ...prev,
+  //     [fieldNames.department]: departments,
+  //   }));
+  // }, [departments, departmentsCalled]);
+
   const { data: pallets, refetch: refetchPallets } = useQuery({
     queryKey: ["pallets"],
     queryFn: async () => {
@@ -425,7 +434,6 @@ const useNewBancale = ({
       }
     },
   });
-  console.log(pallets);
   const { mutate } = useMutation({
     mutationFn: async ({
       type,
@@ -485,7 +493,6 @@ const useNewBancale = ({
     },
   });
 
-  console.log(formValues);
   const addPallet = async () => {
     const locationId = locations?.filter(
       (el) =>
@@ -524,8 +531,6 @@ const useNewBancale = ({
       data,
     });
   };
-
-  console.log("pallete", pallets);
 
   return {
     fields,

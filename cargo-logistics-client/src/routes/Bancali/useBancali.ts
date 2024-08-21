@@ -25,7 +25,7 @@ export const formatPalletesData = (response: AxiosResponse) => {
         cdc: item?.cdc,
         code: item?.code,
         id: item?.id,
-        departamentId: item?.departamentId,
+        departmentId: item?.departmentId,
         magazine: item?.warehouseDetails?.name,
         warehouseName: item.warehouseDetails?.name,
         warehouseId: item.warehouseDetails?.id,

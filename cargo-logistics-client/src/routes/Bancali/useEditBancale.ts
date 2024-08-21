@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ACTION_TYPES } from "../Magazines/useMagazines";
 import axios from "axios";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MagazineType } from "../Magazines";
 import { EnqueueSnackbar } from "notistack";
 
@@ -56,6 +56,47 @@ const useEditBancale = ({
       return mappedResponse;
     },
   });
+  const { data: departments, refetch: refetchDepartments } = useQuery({
+    queryKey: ["departments"],
+    queryFn: async () => {
+      if (formValues[fieldNames.client].value.length > 1 === false) return [];
+      const client = formValues[fieldNames.client];
+      const clientId = clients.find((el) => el.id === client.value.trim())?.id;
+      try {
+        const res = await axios.get(
+          `${process.env.REACT_URI}/api/departments`,
+          {
+            params: {
+              clientCompanyId: clientId || "",
+            },
+          }
+        );
+
+        return (
+          Array.isArray(res?.data?.data) &&
+          res?.data?.data?.map(
+            (it: { name: string; departmentName: string }) => {
+              it.departmentName = it.name;
+              return {
+                value: it.id,
+                label: it.name,
+              };
+            }
+          )
+        );
+      } catch (error) {
+        enqueueSnackbar(
+          // @ts-expect-error-error
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") + " | Trying to fetch departments",
+          {
+            variant: "error",
+          }
+        );
+      }
+    },
+  });
   const [formValues, setFormValues] = useState({
     id: pallet?.id || "",
     code: pallet?.code || "",
@@ -92,21 +133,17 @@ const useEditBancale = ({
     mqEffective: pallet?.mqEffective || "",
     mqBillable: pallet?.mqBillable || "",
     client: {
-      label:
-        clients?.find((x) => x.id === pallet?.clientId)?.label.toUpperCase() ||
-        "",
-      value:
-        clients?.find((x) => x.id === pallet?.clientId)?.label.toUpperCase() ||
-        "",
-      id: pallet?.clientId || "",
+      label: clients?.find((x) => x.id === pallet?.clientId)?.label,
+      value: clients?.find((x) => x.id === pallet?.clientId)?.id,
     },
     department: {
-      label: "",
-      value: pallet?.departmentId || "",
+      label: departments?.find((x) => {
+        return x.value === pallet?.departmentId;
+      })?.label,
+      value: pallet?.departmentId,
     },
   });
   const [files, setFiles] = useState<Blob[]>([]);
-
   const fieldNames = {
     code: "code",
     date: "date",
@@ -202,193 +239,169 @@ const useEditBancale = ({
     setCoordinates(createTreeFromLocations(arrayOfCoordinates));
   }, [locations]);
 
-  const { data: departments, refetch: refetchDepartments } = useQuery({
-    queryKey: ["departments"],
-    queryFn: async () => {
-      if (formValues[fieldNames.client].value.length > 1 === false) return [];
-      const client = formValues[fieldNames.client];
-      const clientId = clients.find(
-        (el) => el.label === client.value.trim()
-      )?.id;
-      try {
-        const res = await axios.get(
-          `${process.env.REACT_URI}/api/departments`,
+  const fields = useMemo(
+    () => [
+      {
+        label: "CODICE",
+        name: fieldNames.code,
+        value: formValues[fieldNames.code],
+        type: Types.TEXT,
+        pattern: "^[A-Za-z0-9]{0,8}$",
+        required: false,
+      },
+      {
+        label: "DATA CREAZIONE",
+        name: fieldNames.date,
+        value: formValues[fieldNames.date],
+        type: Types.DATE,
+        pattern: "^[0-9]{0,2}/?[0-9]{0,2}/?[0-9]{0,4}$",
+        required: true,
+      },
+      {
+        label: "DIMENSIONE",
+        name: fieldNames.dimension,
+        value: formValues[fieldNames.dimension],
+        type: Types.SELECTION,
+        required: true,
+        options: [
           {
-            params: {
-              clientCompanyId: clientId || "",
-            },
-          }
-        );
-
-        return (
-          Array.isArray(res?.data?.data) &&
-          res?.data?.data?.map(
-            (it: { name: string; departmentName: string }) => {
-              it.departmentName = it.name;
+            label: "Standard",
+            value: "STANDARD",
+          },
+          {
+            label: "Fuori Misura",
+            value: "FUORI_MISURA",
+          },
+        ],
+      },
+      {
+        label: "MQ EFFETTIVA",
+        name: fieldNames.mqEffective,
+        value: formValues[fieldNames.mqEffective],
+        type: Types.TEXT,
+        required: true,
+      },
+      {
+        label: "MQ FATTURABILE",
+        name: fieldNames.mqBillable,
+        value: formValues[fieldNames.mqBillable],
+        type: Types.TEXT,
+        required: true,
+      },
+      {
+        label: "NOTE",
+        name: fieldNames.note,
+        value: formValues[fieldNames.note],
+        type: Types.TEXT,
+      },
+      {
+        label: "DIVIDER",
+        name: "CONTENTUTO",
+      },
+      {
+        label: "CLIENTE",
+        name: fieldNames.client,
+        value: formValues[fieldNames.client],
+        type: Types.SELECTION,
+        required: true,
+        options:
+          Array.isArray(clients) &&
+          clients?.map((el: { label: string; name: string; id: string }) => {
+            return {
+              label: el.label,
+              value: el.id,
+            };
+          }),
+      },
+      {
+        label: "DEPARTMENT",
+        name: fieldNames.department,
+        value: formValues[fieldNames.department],
+        options:
+          Array.isArray(departments) &&
+          departments?.map(
+            (el: { label: string; name: string; id: string }) => {
               return {
-                value: it.id,
-                label: it.name,
+                label: el.label,
+                value: el.value,
               };
             }
-          )
-        );
-      } catch (error) {
-        enqueueSnackbar(
-          // @ts-expect-error-error
-          (error?.response?.data ||
-            error?.message ||
-            "Qualcosa è andato storto") + " | Trying to fetch departments",
-          {
-            variant: "error",
-          }
-        );
-      }
-    },
-  });
+          ),
+        type: Types.SELECTION,
+        dependsOn: fieldNames.client,
+      },
+      {
+        label: "CDC",
+        name: fieldNames.cdc,
+        value: fieldNames[fieldNames.cdc],
+        type: Types.TEXT,
+        pattern: "^[A-Za-z0-9]{0,12}$",
+      },
+      {
+        label: "DIVIDER",
+        name: "POSIZIONE",
+      },
+      {
+        label: "MAGAZZINO",
+        name: fieldNames.magazine,
+        value: formValues[fieldNames.magazine],
+        type: Types.SELECTION,
+        required: true,
+        options:
+          Array.isArray(magazines) &&
+          magazines?.map((el: { label: string; name: string; id: string }) => {
+            return {
+              label: el.name,
+              value: el.id,
+            };
+          }),
+      },
+      {
+        label: "CORSIA",
+        name: fieldNames.aisle,
+        value: formValues[fieldNames.aisle],
+        type: Types.SELECTION,
+        required: true,
+        options:
+          Object.keys(coordinates)?.map((it) => ({ label: it, value: it })) ??
+          [],
+      },
 
-  const fields = [
-    {
-      label: "CODICE",
-      name: fieldNames.code,
-      value: formValues[fieldNames.code],
-      type: Types.TEXT,
-      pattern: "^[A-Za-z0-9]{0,8}$",
-      required: false,
-    },
-    {
-      label: "DATA CREAZIONE",
-      name: fieldNames.date,
-      value: formValues[fieldNames.date],
-      type: Types.DATE,
-      pattern: "^[0-9]{0,2}/?[0-9]{0,2}/?[0-9]{0,4}$",
-      required: true,
-    },
-    {
-      label: "DIMENSIONE",
-      name: fieldNames.dimension,
-      value: formValues[fieldNames.dimension],
-      type: Types.SELECTION,
-      required: true,
-      options: [
-        {
-          label: "Standard",
-          value: "STANDARD",
-        },
-        {
-          label: "Fuori Misura",
-          value: "FUORI_MISURA",
-        },
-      ],
-    },
-    {
-      label: "MQ EFFETTIVA",
-      name: fieldNames.mqEffective,
-      value: formValues[fieldNames.mqEffective],
-      type: Types.TEXT,
-      required: true,
-    },
-    {
-      label: "MQ FATTURABILE",
-      name: fieldNames.mqBillable,
-      value: formValues[fieldNames.mqBillable],
-      type: Types.TEXT,
-      required: true,
-    },
-    {
-      label: "NOTE",
-      name: fieldNames.note,
-      value: formValues[fieldNames.note],
-      type: Types.TEXT,
-    },
-    {
-      label: "DIVIDER",
-      name: "CONTENTUTO",
-    },
-    {
-      label: "CLIENTE",
-      name: fieldNames.client,
-      value: fieldNames[fieldNames.client],
-      type: Types.SELECTION,
-      required: true,
-      options: clients,
-    },
-    {
-      label: "DEPARTMENT",
-      name: fieldNames.department,
-      value: fieldNames[fieldNames.department],
-      options: departments || [],
-      type: Types.SELECTION,
-      dependsOn: fieldNames.client,
-    },
-    {
-      label: "CDC",
-      name: fieldNames.cdc,
-      value: fieldNames[fieldNames.cdc],
-      type: Types.TEXT,
-      pattern: "^[A-Za-z0-9]{0,12}$",
-    },
-    {
-      label: "DIVIDER",
-      name: "POSIZIONE",
-    },
-    {
-      label: "MAGAZZINO",
-      name: fieldNames.magazine,
-      value: formValues[fieldNames.magazine],
-      type: Types.SELECTION,
-      required: true,
-      options:
-        Array.isArray(magazines) &&
-        magazines?.map((el: { label: string; name: string; id: string }) => {
-          return {
-            label: el.name,
-            value: el.id,
-          };
-        }),
-    },
-    {
-      label: "CORSIA",
-      name: fieldNames.aisle,
-      value: formValues[fieldNames.aisle],
-      type: Types.SELECTION,
-      required: true,
-      options:
-        Object.keys(coordinates)?.map((it) => ({ label: it, value: it })) ?? [],
-    },
+      {
+        label: "CAMPATA",
+        name: fieldNames.position,
+        value: formValues[fieldNames.position],
+        type: Types.SELECTION,
+        required: true,
+        options: Object.keys(coordinates[formValues.aisle.value] || {})?.map(
+          (it) => ({
+            label: it,
+            value: it,
+          })
+        ),
+      },
+      {
+        label: "POSTO",
+        name: fieldNames.post,
+        value: formValues[fieldNames.post],
+        type: Types.SELECTION,
+        required: true,
+        options:
+          coordinates[formValues.aisle.value]?.[formValues.position.value]?.map(
+            (it) => ({ label: it, value: it })
+          ) ?? [],
+      },
 
-    {
-      label: "CAMPATA",
-      name: fieldNames.position,
-      value: formValues[fieldNames.position],
-      type: Types.SELECTION,
-      required: true,
-      options: Object.keys(coordinates[formValues.aisle.value] || {})?.map(
-        (it) => ({
-          label: it,
-          value: it,
-        })
-      ),
-    },
-    {
-      label: "POSTO",
-      name: fieldNames.post,
-      value: formValues[fieldNames.post],
-      type: Types.SELECTION,
-      required: true,
-      options:
-        coordinates[formValues.aisle.value]?.[formValues.position.value]?.map(
-          (it) => ({ label: it, value: it })
-        ) ?? [],
-    },
-
-    // {
-    //   label: "MQ",
-    //   name: fieldNames.mq,
-    //   value: formValues[fieldNames.dimension],
-    //   type: Types.TEXT,
-    //   required: true,
-    // },
-  ];
+      // {
+      //   label: "MQ",
+      //   name: fieldNames.mq,
+      //   value: formValues[fieldNames.dimension],
+      //   type: Types.TEXT,
+      //   required: true,
+      // },
+    ],
+    [formValues, clients, departments, magazines, coordinates]
+  );
 
   const dimensionIndex = fields.findIndex(
     (it) => it.name == fieldNames.dimension
@@ -579,6 +592,18 @@ const useEditBancale = ({
             },
       mq: pallet?.dimension || "",
       note: pallet?.note || "",
+      cdc: pallet?.cdc || "",
+      mqEffective: pallet?.mqEffective || "",
+      mqBillable: pallet?.mqBillable || "",
+      client: {
+        label: clients?.find((x) => x.id === pallet?.clientId)?.label,
+        value: clients?.find((x) => x.id === pallet?.clientId)?.label,
+        id: pallet?.clientId || "",
+      },
+      department: {
+        label: "",
+        value: pallet?.departmentId || "",
+      },
     });
     refetchLocations();
   };

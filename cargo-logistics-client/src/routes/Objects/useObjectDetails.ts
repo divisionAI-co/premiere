@@ -1044,139 +1044,142 @@ const useObjectDetails = (
     },
   ];
 
-  const objectFields = [
-    {
-      fieldName: objectFieldNames.name,
-      label: "ID",
-      fieldType: FieldTypes.INPUT,
-      pattern: "^[A-Za-z0-9]{0,5}$",
-    },
-    {
-      fieldName: objectFieldNames.quantity,
-      label: "PEZZI",
-      fieldType: FieldTypes.INPUT,
-    },
-    {
-      fieldName: objectFieldNames.company,
-      label: "DITTA",
-      fieldType: FieldTypes.SELECTION,
-      options: clients,
-    },
-    {
-      fieldName: objectFieldNames.department,
-      label: "DIPARTIMENTO",
-      fieldType: FieldTypes.SELECTION,
-      options: departments || [],
-      dependsOn: objectFieldNames.company,
-    },
-    {
-      fieldName: objectFieldNames.cdc,
-      label: "CDC",
-      fieldType: FieldTypes.INPUT,
-      pattern: "^[A-Za-z0-9]{0,12}$",
-    },
-    {
-      fieldName: objectFieldNames.society,
-      label: "SOCIETA'",
-      fieldType: FieldTypes.INPUT,
-      pattern: "^[A-Za-z0-9 ]{0,30}$",
-    },
-    {
-      fieldName: objectFieldNames.reserved,
-      label: "RISERVATO",
-      fieldType: FieldTypes.SELECTION,
-      options: reservedObjects,
-    },
-    {
-      fieldName: objectFieldNames.contactPerson,
-      label: "RFERENTE",
-      fieldType: FieldTypes.INPUT,
-      pattern: "^[A-Za-z0-9 ]{0,30}$",
-    },
+  const objectFields = useMemo(
+    () => [
+      {
+        fieldName: objectFieldNames.name,
+        label: "ID",
+        fieldType: FieldTypes.INPUT,
+        pattern: "^[A-Za-z0-9]{0,5}$",
+      },
+      {
+        fieldName: objectFieldNames.quantity,
+        label: "PEZZI",
+        fieldType: FieldTypes.INPUT,
+      },
+      {
+        fieldName: objectFieldNames.company,
+        label: "DITTA",
+        fieldType: FieldTypes.SELECTION,
+        options: clients,
+      },
+      {
+        fieldName: objectFieldNames.department,
+        label: "DIPARTIMENTO",
+        fieldType: FieldTypes.SELECTION,
+        options: departments || [],
+        dependsOn: objectFieldNames.company,
+      },
+      {
+        fieldName: objectFieldNames.cdc,
+        label: "CDC",
+        fieldType: FieldTypes.INPUT,
+        pattern: "^[A-Za-z0-9]{0,12}$",
+      },
+      {
+        fieldName: objectFieldNames.society,
+        label: "SOCIETA'",
+        fieldType: FieldTypes.INPUT,
+        pattern: "^[A-Za-z0-9 ]{0,30}$",
+      },
+      {
+        fieldName: objectFieldNames.reserved,
+        label: "RISERVATO",
+        fieldType: FieldTypes.SELECTION,
+        options: reservedObjects,
+      },
+      {
+        fieldName: objectFieldNames.contactPerson,
+        label: "RFERENTE",
+        fieldType: FieldTypes.INPUT,
+        pattern: "^[A-Za-z0-9 ]{0,30}$",
+      },
 
-    {
-      fieldName: objectFieldNames.origin,
-      label: "PROVENIENZA",
-      fieldType: FieldTypes.SELECTION,
-      options:
-        Array.isArray(magazines?.clientWarehouses) &&
-        Array.isArray(magazines?.warehouses) &&
-        magazines.clientWarehouses.length > 0 &&
-        magazines.warehouses.length > 0
-          ? addExternalSupplier(
-              magazines.clientWarehouses.map(
-                (it: { label: string; value: string }) => ({
-                  label: it.label,
-                  value: it.label,
-                })
-              ),
-              magazines.warehouses.map(
-                (it: { label: string; value: string }) => ({
-                  label: it.label,
-                  value: it.label,
-                })
+      {
+        fieldName: objectFieldNames.origin,
+        label: "PROVENIENZA",
+        fieldType: FieldTypes.SELECTION,
+        options:
+          Array.isArray(magazines?.clientWarehouses) &&
+          Array.isArray(magazines?.warehouses) &&
+          magazines.clientWarehouses.length > 0 &&
+          magazines.warehouses.length > 0
+            ? addExternalSupplier(
+                magazines.clientWarehouses.map(
+                  (it: { label: string; value: string }) => ({
+                    label: it.label,
+                    value: it.label,
+                  })
+                ),
+                magazines.warehouses.map(
+                  (it: { label: string; value: string }) => ({
+                    label: it.label,
+                    value: it.label,
+                  })
+                )
               )
-            )
-          : [],
-    },
-    {
-      fieldName: objectFieldNames.entryDate,
-      label: "DATA",
-      fieldType: FieldTypes.DATE,
-    },
-    {
-      fieldName: objectFieldNames.magazine,
-      label: "MAGAZZINI",
-      fieldType: FieldTypes.SELECTION,
-      options:
-        Array.isArray(magazines?.clientWarehouses) &&
-        Array.isArray(magazines?.warehouses) &&
-        magazines.clientWarehouses.length > 0 &&
-        magazines.warehouses.length > 0
-          ? addAllOptions(
-              magazines.clientWarehouses.map(
-                (it: { label: string; value: string }) => ({
-                  label: it.label,
-                  value: it.value,
-                })
-              ),
-              magazines.warehouses.map(
-                (it: { label: string; value: string }) => ({
-                  label: it.label,
-                  value: it.value,
-                })
+            : [],
+      },
+      {
+        fieldName: objectFieldNames.entryDate,
+        label: "DATA",
+        fieldType: FieldTypes.DATE,
+      },
+      {
+        fieldName: objectFieldNames.magazine,
+        label: "MAGAZZINI",
+        fieldType: FieldTypes.SELECTION,
+        options:
+          Array.isArray(magazines?.clientWarehouses) &&
+          Array.isArray(magazines?.warehouses) &&
+          magazines.clientWarehouses.length > 0 &&
+          magazines.warehouses.length > 0
+            ? addAllOptions(
+                magazines.clientWarehouses.map(
+                  (it: { label: string; value: string }) => ({
+                    label: it.label,
+                    value: it.value,
+                  })
+                ),
+                magazines.warehouses.map(
+                  (it: { label: string; value: string }) => ({
+                    label: it.label,
+                    value: it.value,
+                  })
+                )
               )
-            )
-          : [],
-    },
-    {
-      fieldName: objectFieldNames.pallet,
-      label: "BANCALI",
-      fieldType: FieldTypes.SELECTION,
-      options: pallets ?? [],
-      dependsOn: objectFieldNames.magazine,
-      dependsOnOtherFields: [
-        objectFieldNames.company,
-        objectFieldNames.department,
-      ],
-      shouldDisable: shouldDisable && shouldDisable?.length > 0,
-    },
-    {
-      fieldName: objectFieldNames.state,
-      label: "STATO",
-      fieldType: FieldTypes.SELECTION,
-      options: [
-        { label: "Nuovo", value: "NUOVO" },
-        { label: "Buono", value: "BUONO" },
-        { label: "Pessimo", value: "PESSIMO" },
-      ],
-    },
-    {
-      fieldName: objectFieldNames.note,
-      label: "NOTE",
-      fieldType: FieldTypes.INPUT,
-    },
-  ];
+            : [],
+      },
+      {
+        fieldName: objectFieldNames.pallet,
+        label: "BANCALI",
+        fieldType: FieldTypes.SELECTION,
+        options: pallets ?? [],
+        dependsOn: objectFieldNames.magazine,
+        dependsOnOtherFields: [
+          objectFieldNames.company,
+          objectFieldNames.department,
+        ],
+        shouldDisable: shouldDisable && shouldDisable?.length > 0,
+      },
+      {
+        fieldName: objectFieldNames.state,
+        label: "STATO",
+        fieldType: FieldTypes.SELECTION,
+        options: [
+          { label: "Nuovo", value: "NUOVO" },
+          { label: "Buono", value: "BUONO" },
+          { label: "Pessimo", value: "PESSIMO" },
+        ],
+      },
+      {
+        fieldName: objectFieldNames.note,
+        label: "NOTE",
+        fieldType: FieldTypes.INPUT,
+      },
+    ],
+    [clients]
+  );
 
   const memoizedObjectFields = useMemo(() => {
     return typeDetails?.quantityType?.[0].value === QuantityType.SINGLE

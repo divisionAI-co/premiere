@@ -56,7 +56,6 @@ const Select = ({
       },
     });
   };
-  console.log("selectedOption", selectedOption);
   return (
     <div className="flex flex-col w-full mt-2">
       <label className="text-start" htmlFor={name}>

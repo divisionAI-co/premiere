@@ -33,8 +33,6 @@ const EditBancale = ({
     enqueueSnackbar,
   });
   const formRef = createRef<HTMLFormElement>();
-  // console.log("pallet", pallet);
-  // console.log("formValues", formValues);
   return (
     <div className="mb-20">
       <h2 className="border-b-2 justify-center border-gray text-lg mb-4 flex flex-row font-bold h-[35px]">
@@ -52,10 +50,6 @@ const EditBancale = ({
           onSubmit={(event) => event.preventDefault()}
         >
           {fields.map((field) => {
-            // if (field.name === "cdc") {
-            //   console.log("field", formValues);
-            //   console.log("formValues[field.name]-->", formValues[field.name]);
-            // }
             if (field.label === "DIVIDER") {
               return (
                 <div className="border-b-2 border-gray-600 my-2">

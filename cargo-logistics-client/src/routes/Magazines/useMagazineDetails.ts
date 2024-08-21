@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext, useMemo, useState } from "react";
 import { Context } from "../../context";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import axios from "axios";
@@ -51,12 +51,11 @@ const useMagazineDetails = (
       label: "Modifica Selezionata",
       onClick: () => {
         const prefferedClient = clients.find(
-          (el) => el.id === positions[selectedRow].prefferedClient
+          (el) => el.label === positions[selectedRow].prefferedClient
         );
         const clientToInvoice = clients.find(
-          (el) => el.id === positions[selectedRow].clientToInvoice
+          (el) => el.label === positions[selectedRow].clientToInvoice
         );
-        console.log("prefferedClient", prefferedClient);
         selectedRow?.toString() &&
           setFormFields({
             [editFields.corsia]: positions[selectedRow].code.split("-")[0],
@@ -70,12 +69,12 @@ const useMagazineDetails = (
             [editFields.mqBillable]: positions[selectedRow].mqBillable,
             [editFields.prefferedClient]: {
               label: prefferedClient?.label,
-              value: prefferedClient?.label,
+              value: prefferedClient?.id,
               name: prefferedClient?.label,
             },
             [editFields.clientToInvoice]: {
               label: clientToInvoice?.label,
-              value: clientToInvoice?.label,
+              value: clientToInvoice?.id,
               name: clientToInvoice?.label,
             },
             [editFields.cdc]: positions[selectedRow].cdc,
@@ -492,7 +491,7 @@ const useMagazineDetails = (
         type: formFields.type.value,
         mqEffective: formFields.mqEffective,
         mqBillable: formFields.mqBillable,
-        prefferedClient: prefferedClient.id,
+        prefferedClient: prefferedClient?.id,
         clientToInvoice: clientToInvoice.id,
         cdc: formFields.cdc,
         monthlyCost: formFields.monthlyCost,
@@ -530,7 +529,7 @@ const useMagazineDetails = (
         type: formFields.type.value,
         mqEffective: formFields.mqEffective,
         mqBillable: formFields.mqBillable,
-        prefferedClient: prefferedClient.id,
+        prefferedClient: prefferedClient?.id,
         clientToInvoice: clientToInvoice.id,
         cdc: formFields.cdc,
         monthlyCost: formFields.monthlyCost.toString(),
@@ -548,98 +547,115 @@ const useMagazineDetails = (
     });
   };
 
-  const formFieldsBase = [
-    {
-      label: "CORSIA",
-      name: editFields.corsia,
-      value: formFields[editFields.corsia] || "",
-      type: Types.TEXT,
-      required: false,
-    },
-    {
-      label: "CAMPATA",
-      name: editFields.campata,
-      value: formFields[editFields.campata] || "",
-      type: Types.TEXT,
-      required: false,
-    },
-    {
-      label: "POSTO",
-      name: editFields.posto,
-      value: formFields[editFields.posto] || "",
-      type: Types.TEXT,
-      required: false,
-    },
-    {
-      label: "DIVIDER",
-      name: "TIPO",
-    },
+  const formFieldsBase = useMemo(
+    () => [
+      {
+        label: "CORSIA",
+        name: editFields.corsia,
+        value: formFields[editFields.corsia] || "",
+        type: Types.TEXT,
+        required: false,
+      },
+      {
+        label: "CAMPATA",
+        name: editFields.campata,
+        value: formFields[editFields.campata] || "",
+        type: Types.TEXT,
+        required: false,
+      },
+      {
+        label: "POSTO",
+        name: editFields.posto,
+        value: formFields[editFields.posto] || "",
+        type: Types.TEXT,
+        required: false,
+      },
+      {
+        label: "DIVIDER",
+        name: "TIPO",
+      },
 
-    {
-      label: "TIPO",
-      name: editFields.type,
-      value: formFields[editFields.type] || "",
-      type: Types.SELECTION,
-      required: false,
-      options: positionTypes,
-    },
-    {
-      label: "Cliente Preferenziale",
-      name: editFields.prefferedClient,
-      // value: formFields[editFields.prefferedClient],
-      type: Types.SELECTION,
-      required: false,
-      options: clients,
-    },
-    {
-      label: "MQ EFFETTIVA",
-      name: editFields.mqEffective,
-      value: formFields[editFields.mqEffective],
-      type: Types.TEXT,
-      required: true,
-    },
-    {
-      label: "MQ FATTURABILE",
-      name: editFields.mqBillable,
-      value: formFields[editFields.mqBillable],
-      type: Types.TEXT,
-      required: true,
-    },
-    {
-      label: "DIVIDER",
-      name: "FATTURAZIONE",
-    },
-    {
-      label: "CLIENTE DA FATTURARE",
-      name: editFields.clientToInvoice,
-      // value: formFields[editFields.clientToInvoice],
-      type: Types.SELECTION,
-      required: false,
-      options: clients,
-    },
+      {
+        label: "TIPO",
+        name: editFields.type,
+        value: formFields[editFields.type] || "",
+        type: Types.SELECTION,
+        required: false,
+        options: positionTypes,
+      },
+      {
+        label: "Cliente Preferenziale",
+        name: editFields.prefferedClient,
+        value: formFields[editFields.prefferedClient],
+        type: Types.SELECTION,
+        required: false,
+        options:
+          Array.isArray(clients) &&
+          clients?.map((el: { label: string; name: string; id: string }) => {
+            return {
+              label: el.label,
+              value: el.id,
+            };
+          }),
+      },
+      {
+        label: "MQ EFFETTIVA",
+        name: editFields.mqEffective,
+        value: formFields[editFields.mqEffective],
+        type: Types.TEXT,
+        required: true,
+      },
+      {
+        label: "MQ FATTURABILE",
+        name: editFields.mqBillable,
+        value: formFields[editFields.mqBillable],
+        type: Types.TEXT,
+        required: true,
+      },
+      {
+        label: "DIVIDER",
+        name: "FATTURAZIONE",
+      },
+      {
+        label: "CLIENTE DA FATTURARE",
+        name: editFields.clientToInvoice,
+        value: formFields[editFields.clientToInvoice],
+        type: Types.SELECTION,
+        required: false,
+        options:
+          Array.isArray(clients) &&
+          clients?.map((el: { label: string; name: string; id: string }) => {
+            return {
+              label: el.label,
+              value: el.id,
+            };
+          }),
+      },
 
-    {
-      label: "CDC",
-      name: editFields.cdc,
-      value: formFields[editFields.cdc],
-      type: Types.TEXT,
-      pattern: "^[A-Za-z0-9]{0,12}$",
-    },
-    {
-      label: "Costo mensile",
-      name: editFields.monthlyCost,
-      value: formFields[editFields.monthlyCost],
-      type: Types.TEXT,
-      pattern: "^d{0,10}(.d{1,2})?$",
-    },
-    {
-      label: "NOTE",
-      name: editFields.note,
-      value: formFields[editFields.note] || "",
-      type: Types.TEXT,
-      required: false,
-    },
-  ];
+      {
+        label: "CDC",
+        name: editFields.cdc,
+        value: formFields[editFields.cdc],
+        type: Types.TEXT,
+        pattern: "^[A-Za-z0-9]{0,12}$",
+      },
+      {
+        label: "Costo mensile",
+        name: editFields.monthlyCost,
+        value: formFields[editFields.monthlyCost],
+        type: Types.TEXT,
+        pattern: "^d{0,10}(.d{1,2})?$",
+      },
+      {
+        label: "NOTE",
+        name: editFields.note,
+        value: formFields[editFields.note] || "",
+        type: Types.TEXT,
+        required: false,
+      },
+    ],
+    [clients]
+  );
 
   return {
     // QuickActions

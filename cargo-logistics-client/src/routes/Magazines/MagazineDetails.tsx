@@ -122,7 +122,6 @@ const MagazineDetails = () => {
                 <tbody>
                   {Array.isArray(positions) && positions.length > 0 ? (
                     positions?.map((row, index) => {
-                      console.log(positions, "row");
                       return (
                         <>
                           <tr
@@ -137,7 +136,6 @@ const MagazineDetails = () => {
                             }}
                           >
                             {columns.map((it, ind) => {
-                              // console.log(it, "it");
                               return (
                                 <td
                                   className="py-2 text-left text-xs"
