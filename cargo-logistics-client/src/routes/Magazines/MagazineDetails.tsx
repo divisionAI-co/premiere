@@ -312,7 +312,7 @@ const MagazineDetails = () => {
                       {positions[selectedRow]?.prefferedClient}
                     </div>
                     <div className="flex flex-row justify-between">
-                      <span className="font-bold">MQ Effetiva: </span>
+                      <span className="font-bold">MQ Effettiva: </span>
                       {positions[selectedRow]?.mqEffective}
                     </div>
                     <div className="flex flex-row justify-center border-b-2 border-gray-400 pt-4">
