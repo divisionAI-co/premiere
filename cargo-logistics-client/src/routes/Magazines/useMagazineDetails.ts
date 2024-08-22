@@ -477,10 +477,10 @@ const useMagazineDetails = (
       return;
     }
     const prefferedClient = clients.find(
-      (el) => el.label === formFields.prefferedClient?.value?.trim()
+      (el) => el.id === formFields.prefferedClient?.value?.trim()
     );
     const clientToInvoice = clients.find(
-      (el) => el.label === formFields.clientToInvoice?.value?.trim()
+      (el) => el.id === formFields.clientToInvoice?.value?.trim()
     );
     mutate({
       type: ACTION_TYPES.ADD,

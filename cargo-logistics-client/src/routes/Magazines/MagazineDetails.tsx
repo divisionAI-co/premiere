@@ -206,7 +206,7 @@ const MagazineDetails = () => {
                   ) : (
                     <FilesViewer
                       limit={2}
-                      files={positions[selectedRow].images}
+                      files={positions[selectedRow]?.images}
                     />
                   )}
 
@@ -302,11 +302,11 @@ const MagazineDetails = () => {
                     </div>
                     <div className="flex flex-row justify-between">
                       <span className="font-bold">Cliente Preferenziale: </span>
-                      {positions[selectedRow].prefferedClient}
+                      {positions[selectedRow]?.prefferedClient}
                     </div>
                     <div className="flex flex-row justify-between">
                       <span className="font-bold">CLIENTE DA FATTURARE: </span>
-                      {positions[selectedRow].clientToInvoice}
+                      {positions[selectedRow]?.clientToInvoice}
                     </div>
                     <div className="flex flex-row justify-between">
                       <span className="font-bold">TIPI: </span>
