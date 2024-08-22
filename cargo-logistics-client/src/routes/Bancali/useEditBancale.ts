@@ -138,6 +138,7 @@ const useEditBancale = ({
     },
     department: {
       label: departments?.find((x) => {
+        const dep = x.value === pallet?.departmentId;
         return x.value === pallet?.departmentId;
       })?.label,
       value: pallet?.departmentId,
@@ -535,8 +536,9 @@ const useEditBancale = ({
         el.coordinates ==
         `${formValues.aisle.label}-${formValues.position.label}-${formValues.post.label}`
     );
+
     const clientId = clients.find(
-      (x) => x.label === formValues.client.value.trim()
+      (x) => x.id === formValues.client.value.trim()
     ).id;
     const data = {
       id: formValues.id,
