@@ -887,7 +887,6 @@ const useObjectDetails = (
   };
 
   const editObject = () => {
-    debugger;
     const data = {
       name: objectInputValues[objectFieldNames.name] || "",
       eanCode: objectInputValues[objectFieldNames.id] || "",
@@ -1178,7 +1177,7 @@ const useObjectDetails = (
         fieldType: FieldTypes.INPUT,
       },
     ],
-    [clients]
+    [clients, departments, magazines, pallets]
   );
 
   const memoizedObjectFields = useMemo(() => {
