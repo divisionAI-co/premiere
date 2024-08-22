@@ -297,35 +297,41 @@ const MagazineDetails = () => {
                       {positions[selectedRow]?.code.split("-")[2]}
                     </div>
                     <div className="flex flex-row justify-between">
-                      <span className="font-bold">Nota: </span>Nota:
+                      <span className="font-bold">Note: </span>
                       {positions[selectedRow]?.note}
+                    </div>
+                    <div className="flex flex-row justify-center border-b-2 border-gray-400 pt-2">
+                      <span className="font-bold">TIPO</span>
+                    </div>
+                    <div className="flex flex-row justify-between">
+                      <span className="font-bold">Tipo: </span>
+                      {positions[selectedRow]?.type}
                     </div>
                     <div className="flex flex-row justify-between">
                       <span className="font-bold">Cliente Preferenziale: </span>
                       {positions[selectedRow]?.prefferedClient}
                     </div>
                     <div className="flex flex-row justify-between">
-                      <span className="font-bold">CLIENTE DA FATTURARE: </span>
-                      {positions[selectedRow]?.clientToInvoice}
-                    </div>
-                    <div className="flex flex-row justify-between">
-                      <span className="font-bold">TIPI: </span>
-                      {positions[selectedRow]?.type}
-                    </div>
-                    <div className="flex flex-row justify-between">
-                      <span className="font-bold">MQ EFFETTIVA: </span>
+                      <span className="font-bold">MQ Effetiva: </span>
                       {positions[selectedRow]?.mqEffective}
                     </div>
+                    <div className="flex flex-row justify-center border-b-2 border-gray-400 pt-4">
+                      <span className="font-bold">FATTURAZIONE</span>
+                    </div>
                     <div className="flex flex-row justify-between">
-                      <span className="font-bold">MQ FATTURABILE: </span>
+                      <span className="font-bold">MQ Fatturabile: </span>
                       {positions[selectedRow]?.mqBillable}
+                    </div>
+                    <div className="flex flex-row justify-between">
+                      <span className="font-bold">Cliente da Fatturare: </span>
+                      {positions[selectedRow]?.clientToInvoice}
                     </div>
                     <div className="flex flex-row justify-between">
                       <span className="font-bold">CDC: </span>
                       {positions[selectedRow]?.cdc}
                     </div>
                     <div className="flex flex-row justify-between">
-                      <span className="font-bold">COSTO MENSILE : </span>
+                      <span className="font-bold">Costo Mensile : </span>
                       {positions[selectedRow]?.monthlyCost}
                     </div>
                   </div>
