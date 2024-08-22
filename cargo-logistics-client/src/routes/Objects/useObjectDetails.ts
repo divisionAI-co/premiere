@@ -153,7 +153,7 @@ const useObjectDetails = (
           setShowConfirmationModal?.({
             status: true,
             type: "warning",
-            text: `Sei sicuto di voler cancellate il tipo di oggetto con ID ${id}?`,
+            text: `Sei sicuto di voler cancellate il tipo di oggetto?`,
             onContinue: deleteType,
             onCancel: () => {},
           });
