@@ -115,6 +115,22 @@ const Bancali = () => {
     refetchFlaggedPallets,
   } = useBancali(selectedRadioInput);
 
+  const {
+    data: clients,
+    isLoading,
+    isFetching,
+    error: clientsError,
+    refetch: refetchClients,
+  } = useQuery({
+    queryKey: ["clients"],
+    queryFn: async () => {
+      const res = await axios.get(
+        `${process.env.REACT_URI}/api/clientCompanies`
+      );
+      return res.data.data;
+    },
+  });
+
   const storePalletFlag = async (id: string, flag: boolean) => {
     try {
       await axios.patch(`${process.env.REACT_URI}/api/pallets/${id}`, { flag });
@@ -191,6 +207,38 @@ const Bancali = () => {
       },
     },
   ];
+
+  const { data: departments, refetch: refetchDepartments } = useQuery({
+    queryKey: ["departments", getObjectArray?.[selectedRow]?.clientId],
+    queryFn: async () => {
+      const clientId =
+        clients.find((el) => el.id === getObjectArray?.[selectedRow]?.clientId)
+          ?.id || "";
+
+      try {
+        const res = await axios.get(
+          `${process.env.REACT_URI}/api/departments`,
+          {
+            params: {
+              clientCompanyId: clientId,
+            },
+          }
+        );
+
+        return res.data.data;
+      } catch (error) {
+        enqueueSnackbar(
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") + " | Trying to fetch departments",
+          {
+            variant: "error",
+          }
+        );
+      }
+    },
+    enabled: !!getObjectArray?.[selectedRow]?.clientId,
+  });
 
   const { mutate: deletePallet } = useMutation({
     mutationKey: ["pallets"],
@@ -499,12 +547,35 @@ const Bancali = () => {
                         : "Fuori Misura"}
                     </div>
                   </div>
-                  {/* <div className="flex flex-row text-start">
-                    <div className="basis-1/2 font-bold">Mq:</div>
+                  <div className="flex flex-row text-start">
+                    <div className="basis-1/2 font-bold">Cliente:</div>
                     <div className="basis-1/2">
-                      {getObjectArray[selectedRow]?.dimension}
+                      {/* {clients?.find((client) => client.id === getObjectArray[selectedRow]?.clientId)?.name || "Client not found"} */}
+                      {isLoading || isFetching
+                        ? "Loading client..."
+                        : clients?.find(
+                            (client) =>
+                              client.id ===
+                              getObjectArray[selectedRow]?.clientId
+                          )?.name || "N/A"}
                     </div>
-                  </div> */}
+                  </div>
+                  <div className="flex flex-row text-start">
+                    <div className="basis-1/2 font-bold">Dipartimento:</div>
+                    <div className="basis-1/2">
+                      {departments?.find(
+                        (department) =>
+                          department.id ===
+                          getObjectArray[selectedRow]?.departmentId
+                      )?.name || "N/A"}
+                    </div>
+                  </div>
+                  <div className="flex flex-row text-start">
+                    <div className="basis-1/2 font-bold">CDC:</div>
+                    <div className="basis-1/2">
+                      {getObjectArray[selectedRow]?.cdc}
+                    </div>
+                  </div>
                   <div className="flex flex-row text-start">
                     <div className="basis-1/2 font-bold">MQ EFFETTIVA:</div>
                     <div className="basis-1/2">
