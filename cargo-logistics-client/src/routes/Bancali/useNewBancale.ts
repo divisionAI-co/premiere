@@ -502,7 +502,8 @@ const useNewBancale = ({
     const clientId = clients.find(
       (x) => x.label === formValues.client.value.trim()
     ).id;
-    const shoudCreatBancale = true;
+
+    let shoudCreatBancale = true;
     if (
       location.clientToInvoice === clientId &&
       location.cdc === formValues.cdc
