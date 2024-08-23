@@ -8,6 +8,7 @@ type InputProps = {
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   pattern?: string;
   required?: boolean;
+  disabled?: boolean;
 };
 
 const Input = ({
@@ -17,6 +18,7 @@ const Input = ({
   value,
   onChange,
   pattern,
+  disabled,
   ...rest
 }: InputProps) => {
   useEffect(() => {
@@ -35,6 +37,7 @@ const Input = ({
       });
     }
   }, [value]);
+  console.log("inputName", disabled);
   return (
     <div className="w-full flex flex-col justify-center items-center mt-2">
       <div className="flex flex-col items-start w-full">
@@ -47,9 +50,12 @@ const Input = ({
           type={type}
           value={value || ""}
           onChange={onChange}
-          className="border border-blue px-2 py-1 w-full"
+          className={`border border-blue px-2 py-1 w-full   ${
+            disabled ? "bg-gray-200" : ""
+          } `}
           pattern={pattern}
           title="Please enter exactly 2 alphanumeric characters"
+          disabled={disabled}
           {...rest}
         />
       </div>

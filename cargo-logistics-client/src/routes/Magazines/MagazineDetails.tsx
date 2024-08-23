@@ -245,9 +245,19 @@ const MagazineDetails = () => {
                               onChange={handleEditInputChange}
                               pattern={patterns[index]}
                               required={field.required}
+                              disabled={
+                                (field.name === "cdc" ||
+                                  field.name === "monthlyCost") &&
+                                formFields["type"]?.value !==
+                                  positionTypes[0].value
+                              }
                             />
                           );
-                        } else if (field.type === Types.SELECTION) {
+                        }
+                        // else if( formFields[field.name].value === positionTypes[0].value){
+
+                        // }
+                        else if (field.type === Types.SELECTION) {
                           return (
                             <Select
                               key={field.name}
@@ -259,9 +269,12 @@ const MagazineDetails = () => {
                                 handleEditInputChange(e);
                               }}
                               disabled={
-                                field.name === "prefferedClient" &&
-                                formFields["type"]?.value ===
-                                  positionTypes[0].value
+                                (field.name === "prefferedClient" &&
+                                  formFields["type"]?.value ===
+                                    positionTypes[0].value) ||
+                                (field.name === "clientToInvoice" &&
+                                  formFields["type"]?.value !==
+                                    positionTypes[0].value)
                               }
                               required={field.required}
                             />
