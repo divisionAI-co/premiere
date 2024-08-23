@@ -37,7 +37,6 @@ const Input = ({
       });
     }
   }, [value]);
-  console.log("inputName", disabled);
   return (
     <div className="w-full flex flex-col justify-center items-center mt-2">
       <div className="flex flex-col items-start w-full">

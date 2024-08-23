@@ -494,7 +494,7 @@ const useNewBancale = ({
   });
 
   const addPallet = async () => {
-    const locationId = locations?.filter(
+    const location = locations?.filter(
       (el) =>
         el.coordinates ==
         `${formValues.aisle.label}-${formValues.position.label}-${formValues.post.label}`
@@ -502,9 +502,20 @@ const useNewBancale = ({
     const clientId = clients.find(
       (x) => x.label === formValues.client.value.trim()
     ).id;
+    const shoudCreatBancale = true;
+    if (
+      location.clientToInvoice === clientId &&
+      location.cdc === formValues.cdc
+    ) {
+      shoudCreatBancale = false;
+    }
+    if (!shoudCreatBancale)
+      return enqueueSnackbar("Can not create bancale", {
+        variant: "info",
+      });
     const checker = checkIfPositionHasEnoughSpace(
       pallets,
-      locationId[0],
+      location[0],
       formValues.mqEffective
     );
     if (!checker)
@@ -512,7 +523,7 @@ const useNewBancale = ({
         variant: "info",
       });
     const data = {
-      locationId: locationId[0]?.id,
+      locationId: location[0]?.id,
       dimension: formValues.mq,
       mqEffective: formValues.mqEffective,
       mqBillable: formValues.mqBillable,
