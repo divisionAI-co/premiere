@@ -530,7 +530,7 @@ const useMagazineDetails = (
         mqEffective: formFields.mqEffective,
         mqBillable: formFields.mqBillable,
         prefferedClient: prefferedClient?.id,
-        clientToInvoice: clientToInvoice.id,
+        clientToInvoice: clientToInvoice?.id,
         cdc: formFields.cdc,
         monthlyCost: formFields.monthlyCost.toString(),
 
