@@ -1,7 +1,7 @@
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { FieldTypes } from "../../components/core/RenderInput";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import axios from "axios";
+import axios, { all } from "axios";
 import { ACTION_TYPES, QuantityType } from "../../enum";
 import { EnqueueSnackbar } from "notistack";
 import { Context } from "../../context";
@@ -9,7 +9,6 @@ import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import { addAllOptions, addExternalSupplier } from "../../helpers";
 import { createPallet } from "../../helpers/index";
-import useClients from "routes/Client/useClients";
 
 const useObjectDetails = (
   id: string,
@@ -522,6 +521,54 @@ const useObjectDetails = (
     },
   });
 
+  const { data: allPallets, refetch: refetchAllPallets } = useQuery({
+    queryKey: ["allpallets"],
+    queryFn: async () => {
+      try {
+        const res = await axios.get(`${process.env.REACT_URI}/api/pallets`);
+        return res.data.data;
+      } catch (error) {
+        enqueueSnackbar(
+          // @ts-expect-error-error
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") + ` | Trying to get available pallets`,
+          {
+            variant: "error",
+          }
+        );
+        return error;
+      }
+    },
+  });
+
+  const handleDeletePallet = async (
+    palletId: any,
+    refetchPallets: () => Promise<any>
+  ) => {
+    try {
+      const updatedPallets = await refetchPallets();
+
+      const pallet = updatedPallets?.data?.find((p: any) => p.id === palletId);
+
+      if (pallet) {
+        const hasStorageObjects = pallet.storageObjectType.some(
+          (storageType: any) => storageType.storageObject.length > 0
+        );
+
+        if (!hasStorageObjects) {
+          const res = await axios.delete(
+            `${process.env.REACT_URI}/api/pallets/${palletId}`
+          );
+        }
+      } else {
+        console.log("Pallet not found.");
+      }
+    } catch (error) {
+      console.error("Error fetching updated pallets:", error);
+    }
+  };
+
   const shouldDisable = magazines?.clientWarehouses?.filter(
     (item) => item?.value === objectInputValues.magazine?.value
   );
@@ -837,6 +884,11 @@ const useObjectDetails = (
             }
             const res = await axios.delete(
               `${process.env.REACT_URI}/api/storageObjects/${selectedObject?.id}`
+            );
+            
+            await handleDeletePallet(
+              selectedObject?.pallet?.id,
+              refetchAllPallets
             );
 
             refetchTypeObjects();
