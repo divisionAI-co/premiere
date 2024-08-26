@@ -149,9 +149,20 @@ async function findAllLocations(
     // take,
     where: { ...whereFilter, ...showJollyLocationsQuery },
     include: {
-      pallet: true,
-    }
-  })
+    pallet: {
+      select: {
+        id: true,
+        code: true,
+        dimension: true,
+        department: {
+          select: {
+            name: true,
+          },
+        },
+      },
+    },
+  },
+});
   const totalCount = await prismaClient.location.count({ where: whereFilter })
   const totalPages = Math.ceil(totalCount / pagination.pageSize)
 

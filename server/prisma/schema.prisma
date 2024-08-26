@@ -32,6 +32,7 @@ model Department {
   clientCompanyId String
   clients         User[]          @relation("CompanyClientsToDepartment")
   order           Int             @default(autoincrement())
+  pallets         Pallet[]        @relation
 }
 
 model User {
@@ -88,6 +89,7 @@ model Pallet {
   flag                     Boolean         @default(false)
   cdc    String?
   clientId  String?
+  department               Department?     @relation(fields: [departmentId], references: [id], onDelete: Cascade)
   departmentId  String?
 }
 

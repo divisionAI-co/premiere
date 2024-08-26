@@ -137,8 +137,11 @@ const useMagazineDetails = (
       label: "CDC",
       key: "cdc",
     },
-    //DIPARTIMENTO
     {
+      label: "Dipartimento",
+      key: "pallet",
+      key2: "departmentName"
+    },    {
       label: "MQ Effettiva",
       key: "mqEffective",
     },
@@ -234,14 +237,20 @@ const useMagazineDetails = (
               cdc: string;
               monthlyCost: string;
               pallet: Array<{
+                id: string;
                 code: string;
                 dimension: string;
+                department: {
+                  name: string | null;
+                }
               }>;
             }) => {
               // Transform the pallet array to only include code and dimension
               const palletInfo = item.pallet.map(p => ({
+                id: p.id,
                 code: p.code,
                 dimension: p.dimension,
+                departmentName: p.department?.name || "No Department"
               }));
               // Change image link below and add note field, from BE
               let prefferedClient = null;
@@ -297,8 +306,6 @@ const useMagazineDetails = (
       }
     },
   });
-
-  console.log(positions)
 
   const { data: clients } = useQuery({
     queryKey: ["clients"],
