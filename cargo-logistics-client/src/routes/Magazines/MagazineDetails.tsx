@@ -356,22 +356,6 @@ const MagazineDetails = () => {
                         </div>
                       </>
                     )}
-                    <div className="flex flex-row justify-between">
-                      <span className="font-bold">MQ Fatturabile: </span>
-                      {positions[selectedRow]?.mqBillable}
-                    </div>
-                    <div className="flex flex-row justify-between">
-                      <span className="font-bold">Cliente da Fatturare: </span>
-                      {positions[selectedRow]?.clientToInvoice}
-                    </div>
-                    <div className="flex flex-row justify-between">
-                      <span className="font-bold">CDC: </span>
-                      {positions[selectedRow]?.cdc}
-                    </div>
-                    <div className="flex flex-row justify-between">
-                      <span className="font-bold">Costo Mensile : </span>
-                      {positions[selectedRow]?.monthlyCost}
-                    </div>
                   </div>
                 )}
               </div>
