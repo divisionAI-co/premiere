@@ -545,7 +545,7 @@ const useMagazineDetails = (
         prefferedClient: prefferedClient?.id,
         clientToInvoice: clientToInvoice?.id,
         cdc: formFields.cdc,
-        monthlyCost: formFields.monthlyCost.toString(),
+        monthlyCost: formFields?.monthlyCost?.toString(),
         borderingLocation1: formFields?.borderingLocation1?.value,
         borderingLocation2: formFields?.borderingLocation2?.value,
 
