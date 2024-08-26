@@ -79,7 +79,8 @@ const useNewBancale = ({
             showJollyLocations: true,
           },
         });
-        return res?.data?.data;
+        const data = res?.data?.data.filter((x) => !x.isLocationFull);
+        return res?.data?.data.filter((x) => !x.isLocationFull);
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
@@ -176,7 +177,7 @@ const useNewBancale = ({
     queryFn: async () => {
       if (!formValues[fieldNames.client]) return [];
       const client = formValues[fieldNames.client];
-      const clientId = clients.find(
+      const clientId = clients?.find(
         (el) => el.label === client.value.trim()
       )?.id;
 
@@ -489,6 +490,28 @@ const useNewBancale = ({
             return error;
           }
         }
+        case ACTION_TYPES.EDIT_LOCATION: {
+          try {
+            await axios.patch(
+              `${process.env.REACT_URI}/api/locations/${id}`,
+              data
+            );
+            return true;
+          } catch (error) {
+            enqueueSnackbar(
+              // @ts-expect-error-error
+              (error?.response?.data ||
+                // @ts-expect-error-error
+                error?.message ||
+                "Qualcosa è andato storto") +
+                ` | Trying to add edit magazine ${id}`,
+              {
+                variant: "error",
+              }
+            );
+            return error;
+          }
+        }
       }
     },
   });
@@ -499,7 +522,7 @@ const useNewBancale = ({
         el.coordinates ==
         `${formValues.aisle.label}-${formValues.position.label}-${formValues.post.label}`
     );
-    const clientId = clients.find(
+    const clientId = clients?.find(
       (x) => x.label === formValues.client.value.trim()
     ).id;
 
@@ -510,19 +533,27 @@ const useNewBancale = ({
     ) {
       shoudCreatBancale = false;
     }
-    if (!shoudCreatBancale)
-      return enqueueSnackbar("Can not create bancale", {
-        variant: "info",
-      });
     const checker = checkIfPositionHasEnoughSpace(
       pallets,
       location[0],
       formValues.mqEffective
     );
-    if (!checker)
+    if (!shoudCreatBancale)
+      return enqueueSnackbar("Can not create bancale", {
+        variant: "info",
+      });
+    if (!checker) {
+      mutate({
+        type: ACTION_TYPES.EDIT_LOCATION,
+        data: {
+          isLocationFull: true,
+        },
+        id: location[0].id,
+      });
       return enqueueSnackbar("Not enough space in the location", {
         variant: "info",
       });
+    }
     const data = {
       locationId: location[0]?.id,
       dimension: formValues.mq,

@@ -178,6 +178,9 @@ async function createLocation(locationDetails: {
   clientToInvoice: string
   cdc: string
   monthlyCost: string
+  borderingLocation1: string
+  borderingLocation2: string
+  isLocationFull: boolean
 }) {
   await validateLocationDetails(locationDetails)
   const specialCoordinates = await getSpecialValueCoordinates(locationDetails.coordinates, locationDetails.warehouseId)
@@ -312,6 +315,9 @@ async function modifyLocation(
     clientToInvoice: string
     cdc: string
     monthlyCost: string
+    borderingLocation1: string
+    borderingLocation2: string
+    isLocationFull: boolean
   }
 ) {
   const location = await prismaClient.location.findUnique({ where: { id } })

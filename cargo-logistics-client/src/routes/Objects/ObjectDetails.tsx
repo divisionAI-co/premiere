@@ -109,14 +109,14 @@ const ObjectDetails = () => {
   if (typeDetailsError) {
     return <TryAgain retryFn={refetchTypeObjects} />;
   }
-  const shouldDisplayFields = clients.find(
+  const shouldDisplayFields = clients?.find(
     (x) =>
       x.label ===
       typeDetails?.storageObjects[selectedObject.index]?.department
         ?.clientCompany?.name
   )?.gucciShowroom;
 
-  const shouldDisplayFieldsCreate = clients.find(
+  const shouldDisplayFieldsCreate = clients?.find(
     (x) => x.label === objectInputValues.company?.label
   )?.gucciShowroom;
 

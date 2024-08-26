@@ -50,10 +50,10 @@ const useMagazineDetails = (
     {
       label: "Modifica Selezionata",
       onClick: () => {
-        const prefferedClient = clients.find(
+        const prefferedClient = clients?.find(
           (el) => el.label === positions[selectedRow].prefferedClient
         );
-        const clientToInvoice = clients.find(
+        const clientToInvoice = clients?.find(
           (el) => el.label === positions[selectedRow].clientToInvoice
         );
         selectedRow?.toString() &&
@@ -155,6 +155,8 @@ const useMagazineDetails = (
     clientToInvoice: "clientToInvoice",
     cdc: "cdc",
     monthlyCost: "monthlyCost",
+    borderingLocation1: "borderingLocation1",
+    borderingLocation2: "borderingLocation2",
   };
 
   const navigate = useNavigate();
@@ -176,6 +178,8 @@ const useMagazineDetails = (
     clientToInvoice?: string;
     cdc?: string;
     monthlyCost?: string;
+    borderingLocation1?: string;
+    borderingLocation2?: string;
   }>({});
 
   const [files, setFiles] = useState([]);
@@ -229,12 +233,12 @@ const useMagazineDetails = (
               let prefferedClient = null;
               let clientToInvoice = null;
               if (item.prefferedClient) {
-                prefferedClient = clients.find(
+                prefferedClient = clients?.find(
                   (el) => el.id === item.prefferedClient
                 );
               }
               if (item.clientToInvoice) {
-                clientToInvoice = clients.find(
+                clientToInvoice = clients?.find(
                   (el) => el.id === item.clientToInvoice
                 );
               }
@@ -476,10 +480,10 @@ const useMagazineDetails = (
       });
       return;
     }
-    const prefferedClient = clients.find(
+    const prefferedClient = clients?.find(
       (el) => el.id === formFields.prefferedClient?.value?.trim()
     );
-    const clientToInvoice = clients.find(
+    const clientToInvoice = clients?.find(
       (el) => el.id === formFields.clientToInvoice?.value?.trim()
     );
     mutate({
@@ -489,12 +493,18 @@ const useMagazineDetails = (
         warehouseId: magazziniId,
         note: formFields.note,
         type: formFields.type.value,
-        mqEffective: formFields.mqEffective,
+        mqEffective:
+          formFields.type.value === positionTypes[2].value
+            ? "1"
+            : formFields.mqEffective,
         mqBillable: formFields.mqBillable,
         prefferedClient: prefferedClient?.id,
         clientToInvoice: clientToInvoice?.id,
         cdc: formFields.cdc,
         monthlyCost: formFields.monthlyCost,
+        borderingLocation1: formFields?.borderingLocation1?.value,
+        borderingLocation2: formFields?.borderingLocation2?.value,
+        isLocationFull: false,
       },
     });
   };
@@ -514,10 +524,10 @@ const useMagazineDetails = (
       });
       return;
     }
-    const prefferedClient = clients.find(
+    const prefferedClient = clients?.find(
       (el) => el.label === formFields.prefferedClient?.value?.trim()
     );
-    const clientToInvoice = clients.find(
+    const clientToInvoice = clients?.find(
       (el) => el.label === formFields.clientToInvoice?.value?.trim()
     );
     mutate({
@@ -527,12 +537,17 @@ const useMagazineDetails = (
         warehouseId: magazziniId,
         note: formFields.note,
         type: formFields.type.value,
-        mqEffective: formFields.mqEffective,
+        mqEffective:
+          formFields.type.value === positionTypes[2].value
+            ? "1"
+            : formFields.mqEffective,
         mqBillable: formFields.mqBillable,
         prefferedClient: prefferedClient?.id,
         clientToInvoice: clientToInvoice?.id,
         cdc: formFields.cdc,
         monthlyCost: formFields?.monthlyCost?.toString(),
+        borderingLocation1: formFields?.borderingLocation1?.value,
+        borderingLocation2: formFields?.borderingLocation2?.value,
 
         fileIds: files.filter((el) => el.id).map((it) => it.id),
       },
@@ -598,6 +613,47 @@ const useMagazineDetails = (
             };
           }),
       },
+
+      {
+        label: "Adiacente Posizione 1",
+        name: editFields.borderingLocation1,
+        value: formFields[editFields.borderingLocation1],
+        type: Types.SELECTION,
+        required: false,
+        options:
+          positions?.length > 0 && formFields[editFields.campata]?.length === 4
+            ? positions
+                .filter((el) => {
+                  const campata = el.code.split("-")[1];
+                  console.log("campata", formFields[editFields.campata]);
+                  return formFields[editFields.campata] === campata;
+                })
+                .map((el) => ({
+                  label: el.code,
+                  value: el.code,
+                }))
+            : [],
+      },
+      {
+        label: "Adiacente Posizione 2",
+        name: editFields.borderingLocation2,
+        value: formFields[editFields.borderingLocation2],
+        type: Types.SELECTION,
+        required: false,
+        options:
+          positions?.length > 0 && formFields[editFields.campata]?.length === 4
+            ? positions
+                .filter((el) => {
+                  const campata = el.code.split("-")[1];
+                  console.log("campata", formFields[editFields.campata]);
+                  return formFields[editFields.campata] === campata;
+                })
+                .map((el) => ({
+                  label: el.code,
+                  value: el.code,
+                }))
+            : [],
+      },
       {
         label: "MQ EFFETTIVA",
         name: editFields.mqEffective,
@@ -654,7 +710,7 @@ const useMagazineDetails = (
         required: false,
       },
     ],
-    [clients]
+    [clients, positions, formFields]
   );
 
   return {
