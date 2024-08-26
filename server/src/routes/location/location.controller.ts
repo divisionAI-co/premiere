@@ -66,24 +66,28 @@ locationRouter.patch(
         prefferedClient,
         clientToInvoice,
         cdc,
-        monthlyCost
+        monthlyCost,
+        borderingLocation1,
+        borderingLocation2,
+        isLocationFull
       } = req.body
-      res
-        .status(200)
-        .json(
-          await modifyLocation(req.params.id, {
-            coordinates,
-            note,
-            fileIds,
-            type,
-            mqEffective,
-            mqBillable,
-            prefferedClient,
-            clientToInvoice,
-            cdc,
-            monthlyCost
-          })
-        )
+      res.status(200).json(
+        await modifyLocation(req.params.id, {
+          coordinates,
+          note,
+          fileIds,
+          type,
+          mqEffective,
+          mqBillable,
+          prefferedClient,
+          clientToInvoice,
+          cdc,
+          monthlyCost,
+          borderingLocation1,
+          borderingLocation2,
+          isLocationFull
+        })
+      )
     } catch (error) {
       next(error)
     }
@@ -102,7 +106,10 @@ locationRouter.post('/locations/add', permissionMiddleware, async (req: Request,
       prefferedClient,
       clientToInvoice,
       cdc,
-      monthlyCost
+      monthlyCost,
+      borderingLocation1,
+      borderingLocation2,
+      isLocationFull
     } = req.body
     res.status(200).json(
       await createLocation({
@@ -115,7 +122,10 @@ locationRouter.post('/locations/add', permissionMiddleware, async (req: Request,
         prefferedClient,
         clientToInvoice,
         cdc,
-        monthlyCost
+        monthlyCost,
+        borderingLocation1,
+        borderingLocation2,
+        isLocationFull
       })
     )
   } catch (error) {
