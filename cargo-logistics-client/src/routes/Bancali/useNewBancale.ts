@@ -176,7 +176,7 @@ const useNewBancale = ({
     queryFn: async () => {
       if (!formValues[fieldNames.client]) return [];
       const client = formValues[fieldNames.client];
-      const clientId = clients.find(
+      const clientId = clients?.find(
         (el) => el.label === client.value.trim()
       )?.id;
 
@@ -499,7 +499,7 @@ const useNewBancale = ({
         el.coordinates ==
         `${formValues.aisle.label}-${formValues.position.label}-${formValues.post.label}`
     );
-    const clientId = clients.find(
+    const clientId = clients?.find(
       (x) => x.label === formValues.client.value.trim()
     ).id;
 

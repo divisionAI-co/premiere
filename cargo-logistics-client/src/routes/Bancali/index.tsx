@@ -212,7 +212,7 @@ const Bancali = () => {
     queryKey: ["departments", getObjectArray?.[selectedRow]?.clientId],
     queryFn: async () => {
       const clientId =
-        clients.find((el) => el.id === getObjectArray?.[selectedRow]?.clientId)
+        clients?.find((el) => el.id === getObjectArray?.[selectedRow]?.clientId)
           ?.id || "";
 
       try {

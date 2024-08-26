@@ -50,10 +50,10 @@ const useMagazineDetails = (
     {
       label: "Modifica Selezionata",
       onClick: () => {
-        const prefferedClient = clients.find(
+        const prefferedClient = clients?.find(
           (el) => el.label === positions[selectedRow].prefferedClient
         );
-        const clientToInvoice = clients.find(
+        const clientToInvoice = clients?.find(
           (el) => el.label === positions[selectedRow].clientToInvoice
         );
         selectedRow?.toString() &&
@@ -229,12 +229,12 @@ const useMagazineDetails = (
               let prefferedClient = null;
               let clientToInvoice = null;
               if (item.prefferedClient) {
-                prefferedClient = clients.find(
+                prefferedClient = clients?.find(
                   (el) => el.id === item.prefferedClient
                 );
               }
               if (item.clientToInvoice) {
-                clientToInvoice = clients.find(
+                clientToInvoice = clients?.find(
                   (el) => el.id === item.clientToInvoice
                 );
               }
@@ -476,10 +476,10 @@ const useMagazineDetails = (
       });
       return;
     }
-    const prefferedClient = clients.find(
+    const prefferedClient = clients?.find(
       (el) => el.id === formFields.prefferedClient?.value?.trim()
     );
-    const clientToInvoice = clients.find(
+    const clientToInvoice = clients?.find(
       (el) => el.id === formFields.clientToInvoice?.value?.trim()
     );
     mutate({
@@ -514,10 +514,10 @@ const useMagazineDetails = (
       });
       return;
     }
-    const prefferedClient = clients.find(
+    const prefferedClient = clients?.find(
       (el) => el.label === formFields.prefferedClient?.value?.trim()
     );
-    const clientToInvoice = clients.find(
+    const clientToInvoice = clients?.find(
       (el) => el.label === formFields.clientToInvoice?.value?.trim()
     );
     mutate({

@@ -61,7 +61,7 @@ const useEditBancale = ({
     queryFn: async () => {
       if (formValues[fieldNames.client].value.length > 1 === false) return [];
       const client = formValues[fieldNames.client];
-      const clientId = clients.find((el) => el.id === client.value.trim())?.id;
+      const clientId = clients?.find((el) => el.id === client.value.trim())?.id;
       try {
         const res = await axios.get(
           `${process.env.REACT_URI}/api/departments`,
@@ -537,7 +537,7 @@ const useEditBancale = ({
         `${formValues.aisle.label}-${formValues.position.label}-${formValues.post.label}`
     );
 
-    const clientId = clients.find(
+    const clientId = clients?.find(
       (x) => x.id === formValues.client.value.trim()
     ).id;
     const data = {
