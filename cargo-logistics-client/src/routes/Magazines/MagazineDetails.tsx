@@ -61,6 +61,14 @@ const MagazineDetails = () => {
   const formRef = createRef<HTMLFormElement>();
   const queryParams = new URLSearchParams(location.search);
   const magazineName = queryParams.get("magazineName");
+  const relevantFields = [
+    "mqBillable",
+    "cdc",
+    "note",
+    "monthlyCost",
+    "clientToInvoice",
+    "FATTURAZIONE",
+  ];
 
   const actionsToShow = useMemo(() => {
     if (!tabs || !Array.isArray(tabs)) {
@@ -226,7 +234,21 @@ const MagazineDetails = () => {
                     >
                       {/* Input types */}
                       {formFieldsBase.map((field, index) => {
+                        if (
+                          relevantFields.includes(field.name) &&
+                          formFields["type"]?.value === positionTypes[2].value
+                        ) {
+                          console.log(formFieldsBase);
+                          return null;
+                        }
+
                         if (field.label === "DIVIDER") {
+                          if (
+                            relevantFields.includes(field.name) &&
+                            formFields["type"]?.value === positionTypes[2].value
+                          ) {
+                            return;
+                          }
                           return (
                             <div className="border-b-2 border-gray-600 my-2">
                               {" "}
@@ -241,23 +263,35 @@ const MagazineDetails = () => {
                               inputName={field.name}
                               type="text"
                               label={field.label}
-                              value={formFields[field.name]}
+                              value={
+                                field.name === "mqEffective" &&
+                                formFields["type"]?.value ===
+                                  positionTypes[2].value
+                                  ? 1
+                                  : formFields[field.name]
+                              }
                               onChange={handleEditInputChange}
                               pattern={patterns[index]}
                               required={field.required}
                               disabled={
-                                (field.name === "cdc" ||
+                                ((field.name === "cdc" ||
                                   field.name === "monthlyCost") &&
-                                formFields["type"]?.value !==
-                                  positionTypes[0].value
+                                  formFields["type"]?.value !==
+                                    positionTypes[0].value) ||
+                                (field.name === "mqEffective" &&
+                                  formFields["type"]?.value ===
+                                    positionTypes[2].value)
                               }
                             />
                           );
-                        }
-                        // else if( formFields[field.name].value === positionTypes[0].value){
-
-                        // }
-                        else if (field.type === Types.SELECTION) {
+                        } else if (field.type === Types.SELECTION) {
+                          if (
+                            (field.name === "borderingLocation1" ||
+                              field.name === "borderingLocation2") &&
+                            formFields["type"]?.value !== positionTypes[2].value
+                          ) {
+                            return null;
+                          }
                           return (
                             <Select
                               key={field.name}

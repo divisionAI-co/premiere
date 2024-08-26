@@ -8,6 +8,7 @@ export enum ACTION_TYPES {
   ADD = "ADD",
   DELETE = "DELETE",
   EDIT = "EDIT",
+  EDIT_LOCATION = "EDIT_LOCATION",
 }
 
 const useMagazines = (enqueueSnackbar: EnqueueSnackbar) => {
@@ -39,8 +40,9 @@ const useMagazines = (enqueueSnackbar: EnqueueSnackbar) => {
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
-          (error?.response?.data || error?.message || "Qualcosa è andato storto") +
-          ` | Trying to get magazines`,
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") + ` | Trying to get magazines`,
           {
             variant: "error",
           }
@@ -68,7 +70,8 @@ const useMagazines = (enqueueSnackbar: EnqueueSnackbar) => {
               (error?.response?.data ||
                 // @ts-expect-error-error
                 error?.message ||
-                "Qualcosa è andato storto") + ` | Trying to add add new magazine`,
+                "Qualcosa è andato storto") +
+                ` | Trying to add add new magazine`,
               {
                 variant: "error",
               }
@@ -94,7 +97,7 @@ const useMagazines = (enqueueSnackbar: EnqueueSnackbar) => {
                 // @ts-expect-error-error
                 error?.message ||
                 "Qualcosa è andato storto") +
-              ` | Trying to add edit magazine ${id}`,
+                ` | Trying to add edit magazine ${id}`,
               {
                 variant: "error",
               }
