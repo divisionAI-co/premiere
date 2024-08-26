@@ -104,30 +104,30 @@ const useMagazineDetails = (
   ];
 
   const columns = [
-    { label: "Im", key: "images" },
+    {
+      label: "Im",
+      key: "images"
+    },
+    {
+      label: "N",
+      key: "note",
+    },
+    {
+      label: "T",
+      key: "type",
+    },
     {
       label: "Codice",
       key: "code",
     },
     {
-      label: "Note",
-      key: "note",
-    },
-    {
-      label: "Tipo",
-      key: "type",
-    },
-    {
-      label: "MQ Effettiva",
-      key: "mqEffective",
-    },
-    {
-      label: "MQ Fatturabile",
-      key: "mqBillable",
-    },
-    {
       label: "Cliente Preferenziale",
       key: "prefferedClient",
+    },
+    {
+      label: "Contiene",
+      key: "pallet",
+      key2: "code"
     },
     {
       label: "Cliente da Fatturare",
@@ -136,6 +136,15 @@ const useMagazineDetails = (
     {
       label: "CDC",
       key: "cdc",
+    },
+    //DIPARTIMENTO
+    {
+      label: "MQ Effettiva",
+      key: "mqEffective",
+    },
+    {
+      label: "MQ Fatturabile",
+      key: "mqBillable",
     },
     {
       label: "Costo Mensile",
@@ -224,17 +233,26 @@ const useMagazineDetails = (
               clientToInvoice: string;
               cdc: string;
               monthlyCost: string;
+              pallet: Array<{
+                code: string;
+                dimension: string;
+              }>;
             }) => {
+              // Transform the pallet array to only include code and dimension
+              const palletInfo = item.pallet.map(p => ({
+                code: p.code,
+                dimension: p.dimension,
+              }));
               // Change image link below and add note field, from BE
               let prefferedClient = null;
               let clientToInvoice = null;
               if (item.prefferedClient) {
-                prefferedClient = clients.find(
+                prefferedClient = clients?.find(
                   (el) => el.id === item.prefferedClient
                 );
               }
               if (item.clientToInvoice) {
-                clientToInvoice = clients.find(
+                clientToInvoice = clients?.find(
                   (el) => el.id === item.clientToInvoice
                 );
               }
@@ -259,6 +277,7 @@ const useMagazineDetails = (
                 clientToInvoice: clientToInvoice?.label || "",
                 cdc: item.cdc,
                 monthlyCost: item.monthlyCost,
+                pallet: palletInfo,
               };
             }
           )
@@ -278,6 +297,8 @@ const useMagazineDetails = (
       }
     },
   });
+
+  console.log(positions)
 
   const { data: clients } = useQuery({
     queryKey: ["clients"],

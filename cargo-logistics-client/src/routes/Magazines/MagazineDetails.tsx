@@ -14,6 +14,7 @@ import FilesViewer from "../../components/core/FilesViewer";
 import FlagSmall from "../../assets/FlagSmall.png";
 import ImagePlaceholder from "../../assets/ImagePlaceholder.png";
 import Select from "../../components/core/Select/index";
+import noteImg from "../../assets/noteIcon.png";
 
 const MagazineDetails = () => {
   const params = useParams();
@@ -136,6 +137,7 @@ const MagazineDetails = () => {
                             }}
                           >
                             {columns.map((it, ind) => {
+                              // console.log(row)
                               return (
                                 <td
                                   className="py-2 text-left text-xs"
@@ -157,8 +159,40 @@ const MagazineDetails = () => {
                                       alt=""
                                       className="w-5 h-5 border"
                                     />
+                                  ) : it.key === "note" ? (
+                                    row?.[it.key] ? (
+                                      <img
+                                        src={noteImg}
+                                        alt=""
+                                        width={15}
+                                        height={15}
+                                        crossOrigin=""
+                                        className="w-5 h-5 border"
+                                        data-tip={row[it.key]}
+                                        title={row[it.key]}
+                                      />
+                                    ) : (
+                                      ""
+                                    )
+                                  ) : it.key === "type" ? (
+                                    row?.[it.key] === "Area Libera comune" ? (
+                                      "Ac"
+                                    ) : row?.[it.key] ===
+                                      "Area Libera a forfait" ? (
+                                      "Fr"
+                                    ) : row?.[it.key] === "Area organizzata" ? (
+                                      "Or"
+                                    ) : (
+                                      ""
+                                    )
                                   ) : it.key === "entryDate" ? (
                                     <>{row[it.key]}</>
+                                  ) : it.key === "pallet" ? (
+                                    row[it.key] && row[it.key].length > 0 ? (
+                                      row[it.key][0][it.key2]
+                                    ) : (
+                                      "" 
+                                    )
                                   ) : (
                                     <>
                                       {it?.key2
