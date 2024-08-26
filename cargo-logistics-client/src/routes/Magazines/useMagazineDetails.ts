@@ -532,7 +532,7 @@ const useMagazineDetails = (
         prefferedClient: prefferedClient?.id,
         clientToInvoice: clientToInvoice?.id,
         cdc: formFields.cdc,
-        monthlyCost: formFields.monthlyCost.toString(),
+        monthlyCost: formFields?.monthlyCost?.toString(),
 
         fileIds: files.filter((el) => el.id).map((it) => it.id),
       },
