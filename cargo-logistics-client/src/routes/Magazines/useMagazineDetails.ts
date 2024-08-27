@@ -50,6 +50,10 @@ const useMagazineDetails = (
     {
       label: "Modifica Selezionata",
       onClick: () => {
+        console.log("magazziniId", positions);
+        console.log("magazziniId", positions[selectedRow].borderingLocation1);
+        console.log("selectedRow===>", selectedRow);
+
         const prefferedClient = clients?.find(
           (el) => el.label === positions[selectedRow].prefferedClient
         );
@@ -79,6 +83,14 @@ const useMagazineDetails = (
             },
             [editFields.cdc]: positions[selectedRow].cdc,
             [editFields.monthlyCost]: positions[selectedRow].monthlyCost,
+            [editFields.borderingLocation1]: {
+              value: positions[selectedRow].borderingLocation1,
+              label: positions[selectedRow].borderingLocation1,
+            },
+            [editFields.borderingLocation2]: {
+              value: positions[selectedRow].borderingLocation2,
+              label: positions[selectedRow].borderingLocation2,
+            },
           });
         setIsModifying(true);
         setShowInputs(true);
@@ -102,11 +114,10 @@ const useMagazineDetails = (
       isDependentOnRowSelect: true,
     },
   ];
-
   const columns = [
     {
       label: "Im",
-      key: "images"
+      key: "images",
     },
     {
       label: "N",
@@ -127,7 +138,7 @@ const useMagazineDetails = (
     {
       label: "Contiene",
       key: "pallet",
-      key2: "code"
+      key2: "code",
     },
     {
       label: "Cliente da Fatturare",
@@ -140,8 +151,9 @@ const useMagazineDetails = (
     {
       label: "Dipartimento",
       key: "pallet",
-      key2: "departmentName"
-    },    {
+      key2: "departmentName",
+    },
+    {
       label: "MQ Effettiva",
       key: "mqEffective",
     },
@@ -240,21 +252,24 @@ const useMagazineDetails = (
               clientToInvoice: string;
               cdc: string;
               monthlyCost: string;
+              borderingLocation1: string;
+              borderingLocation2: string;
+              isLocationFull: boolean;
               pallet: Array<{
                 id: string;
                 code: string;
                 dimension: string;
                 department: {
                   name: string | null;
-                }
+                };
               }>;
             }) => {
               // Transform the pallet array to only include code and dimension
-              const palletInfo = item.pallet.map(p => ({
+              const palletInfo = item.pallet.map((p) => ({
                 id: p.id,
                 code: p.code,
                 dimension: p.dimension,
-                departmentName: p.department?.name || "No Department"
+                departmentName: p.department?.name || "No Department",
               }));
               // Change image link below and add note field, from BE
               let prefferedClient = null;
@@ -291,6 +306,9 @@ const useMagazineDetails = (
                 cdc: item.cdc,
                 monthlyCost: item.monthlyCost,
                 pallet: palletInfo,
+                borderingLocation1: item.borderingLocation1,
+                borderingLocation2: item.borderingLocation2,
+                isLocationFull: item.isLocationFull,
               };
             }
           )
@@ -652,9 +670,14 @@ const useMagazineDetails = (
           positions?.length > 0 && formFields[editFields.campata]?.length === 4
             ? positions
                 .filter((el) => {
+                  const corsia = el.code.split("-")[0];
                   const campata = el.code.split("-")[1];
-                  console.log("campata", formFields[editFields.campata]);
-                  return formFields[editFields.campata] === campata;
+                  const posto = el.code.split("-")[2];
+                  return (
+                    formFields[editFields.campata] === campata &&
+                    corsia === formFields[editFields.corsia] &&
+                    posto !== formFields[editFields.posto]
+                  );
                 })
                 .map((el) => ({
                   label: el.code,
@@ -672,9 +695,14 @@ const useMagazineDetails = (
           positions?.length > 0 && formFields[editFields.campata]?.length === 4
             ? positions
                 .filter((el) => {
+                  const corsia = el.code.split("-")[0];
                   const campata = el.code.split("-")[1];
-                  console.log("campata", formFields[editFields.campata]);
-                  return formFields[editFields.campata] === campata;
+                  const posto = el.code.split("-")[2];
+                  return (
+                    formFields[editFields.campata] === campata &&
+                    corsia === formFields[editFields.corsia] &&
+                    posto !== formFields[editFields.posto]
+                  );
                 })
                 .map((el) => ({
                   label: el.code,

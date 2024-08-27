@@ -290,7 +290,6 @@ const MagazineDetails = () => {
                           relevantFields.includes(field.name) &&
                           formFields["type"]?.value === positionTypes[2].value
                         ) {
-                          console.log(formFieldsBase);
                           return null;
                         }
 
