@@ -50,10 +50,6 @@ const useMagazineDetails = (
     {
       label: "Modifica Selezionata",
       onClick: () => {
-        console.log("magazziniId", positions);
-        console.log("magazziniId", positions[selectedRow].borderingLocation1);
-        console.log("selectedRow===>", selectedRow);
-
         const prefferedClient = clients?.find(
           (el) => el.label === positions[selectedRow].prefferedClient
         );

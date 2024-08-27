@@ -526,12 +526,12 @@ const useNewBancale = ({
       (x) => x.label === formValues.client.value.trim()
     ).id;
 
-    let shoudCreatBancale = true;
+    let shoudCreatBancale = false;
     if (
       location.clientToInvoice === clientId &&
       location.cdc === formValues.cdc
     ) {
-      shoudCreatBancale = false;
+      shoudCreatBancale = true;
     }
     const checker = checkIfPositionHasEnoughSpace(
       pallets,
