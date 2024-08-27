@@ -189,14 +189,9 @@ const MagazineDetails = () => {
                                     <>{row[it.key]}</>
                                   ) : it.key === "pallet" ? (
                                     row[it.key] && row[it.key].length > 0 ? (
-                                      row[it.key][0][it.key2] &&
-                                      row[it.key][0].dimension === "4" && it.label === "Contiene" ? (
-                                        `${row[it.key][0][it.key2]} *`
-                                      ) : (
-                                        row[it.key][0][it.key2]
-                                      )
+                                      row[it.key][0][it.key2]
                                     ) : (
-                                      ""
+                                      "" 
                                     )
                                   ) : (
                                     // Other cases
