@@ -133,11 +133,9 @@ const MagazineDetails = () => {
                             onClick={() => {
                               setShowInputs(false);
                               setSelectedRow(index);
-                              // setShowEdit(false);
                             }}
                           >
                             {columns.map((it, ind) => {
-                              // console.log(row)
                               return (
                                 <td
                                   className="py-2 text-left text-xs"
@@ -187,11 +185,30 @@ const MagazineDetails = () => {
                                     )
                                   ) : it.key === "entryDate" ? (
                                     <>{row[it.key]}</>
-                                  ) : it.key === "pallet" ? (
+                                  ) : it.key === "pallet" &&
+                                    it.label === "Contiene" ? (
+                                    row?.type === "Area organizzata" ? (
+                                      row[it.key][0]?.dimension === "4" ? (
+                                        `${row[it.key]?.[0]?.[it.key2]}+`
+                                      ) : (
+                                        row[it.key]?.[0]?.[it.key2]
+                                      )
+                                    ) : row?.type === "Area Libera comune" ||
+                                      row?.type === "Area Libera a forfait" ? (
+                                      row[it.key]?.length > 1 ? (
+                                        <>{row[it.key]?.[0]?.[it.key2]}*</>
+                                      ) : (
+                                        row[it.key]?.[0]?.[it.key2]
+                                      )
+                                    ) : (
+                                      row[it.key]?.[0]?.[it.key2]
+                                    )
+                                  ) : it.key === "pallet" &&
+                                    it.label === "Dipartimento" ? (
                                     row[it.key] && row[it.key].length > 0 ? (
                                       row[it.key][0][it.key2]
                                     ) : (
-                                      "" 
+                                      ""
                                     )
                                   ) : (
                                     // Other cases
