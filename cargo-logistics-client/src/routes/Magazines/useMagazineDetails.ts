@@ -5,6 +5,7 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { ACTION_TYPES } from "./useMagazines";
 import { EnqueueSnackbar } from "notistack";
+import { formatPalletesData } from "../../routes/Bancali/useBancali";
 
 export enum Types {
   TEXT = "text",
@@ -325,6 +326,32 @@ const useMagazineDetails = (
     },
   });
 
+  const { data: pallets, refetch: refetchPallets } = useQuery({
+    queryKey: ["pallets"],
+    queryFn: async () => {
+      try {
+        const response = await axios.get(
+          `${process.env.REACT_URI}/api/pallets`,
+          {
+            params: {
+              pageSize: 100000,
+            },
+          }
+        );
+        return formatPalletesData(response);
+      } catch (error: any) {
+        enqueueSnackbar(
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") + ` | Tentare di ottenere bancali`,
+          {
+            variant: "error",
+          }
+        );
+        return error;
+      }
+    },
+  });
   const { data: clients } = useQuery({
     queryKey: ["clients"],
     queryFn: async () => {
@@ -800,6 +827,7 @@ const useMagazineDetails = (
 
     handleFileChanges,
     formFieldsBase,
+    pallets,
   };
 };
 

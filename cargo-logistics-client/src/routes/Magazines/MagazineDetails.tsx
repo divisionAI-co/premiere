@@ -15,6 +15,7 @@ import FlagSmall from "../../assets/FlagSmall.png";
 import ImagePlaceholder from "../../assets/ImagePlaceholder.png";
 import Select from "../../components/core/Select/index";
 import noteImg from "../../assets/noteIcon.png";
+import { toInteger } from "lodash";
 
 const MagazineDetails = () => {
   const params = useParams();
@@ -56,6 +57,7 @@ const MagazineDetails = () => {
     refetchPositions,
     formFieldsBase,
     handleFileChanges,
+    pallets,
   } = useMagazineDetails(enqueueSnackbar, magazziniId);
 
   const location = useLocation();
@@ -144,6 +146,19 @@ const MagazineDetails = () => {
                             }}
                           >
                             {columns.map((it, ind) => {
+                              // console.log("row", row);
+                              // console.log("it", it);
+                              const palletsId = row.pallet?.map(
+                                (pallet) => pallet.id
+                              );
+                              const palletsMqEffective = pallets
+                                .filter((x) => palletsId.includes(x.id))
+                                .map((x) => toInteger(x.mqEffective))
+                                .reduce((a, b) => a + b, 0);
+                              const palletsMqBillable = pallets
+                                .filter((x) => palletsId.includes(x.id))
+                                .map((x) => toInteger(x.mqBillable))
+                                .reduce((a, b) => a + b, 0);
                               return (
                                 <td
                                   className="py-2 text-left text-xs"
@@ -218,6 +233,28 @@ const MagazineDetails = () => {
                                     ) : (
                                       ""
                                     )
+                                  ) : it.key === "code" ? (
+                                    <div
+                                      className={`${
+                                        row?.isLocationFull
+                                          ? "text-red-500"
+                                          : "text-green-500"
+                                      }`}
+                                    >
+                                      {row?.[it.key]}
+                                    </div>
+                                  ) : it.key === "mqEffective" ? (
+                                    <div>
+                                      {palletsMqEffective > 0
+                                        ? `${row.mqEffective} / ${palletsMqEffective}`
+                                        : row.mqEffective}
+                                    </div>
+                                  ) : it.key === "mqBillable" ? (
+                                    <div>
+                                      {palletsMqBillable > 0
+                                        ? `${row.mqBillable} / ${palletsMqBillable}`
+                                        : row.mqBillable}
+                                    </div>
                                   ) : (
                                     // Other cases
                                     <>

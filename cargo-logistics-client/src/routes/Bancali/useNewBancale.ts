@@ -417,7 +417,7 @@ const useNewBancale = ({
           `${process.env.REACT_URI}/api/pallets`,
           {
             params: {
-              pageSize: 1000,
+              pageSize: 100000,
             },
           }
         );
@@ -517,62 +517,78 @@ const useNewBancale = ({
   });
 
   const addPallet = async () => {
-    const location = locations?.filter(
-      (el) =>
-        el.coordinates ==
-        `${formValues.aisle.label}-${formValues.position.label}-${formValues.post.label}`
-    );
-    const clientId = clients?.find(
-      (x) => x.label === formValues.client.value.trim()
-    ).id;
+    const {
+      aisle,
+      position,
+      post,
+      client,
+      mqEffective,
+      mq,
+      mqBillable,
+      note,
+      code,
+      date,
+      cdc,
+      department,
+      dimension,
+    } = formValues;
 
-    let shoudCreatBancale = false;
-    if (
-      location.clientToInvoice === clientId &&
-      location.cdc === formValues.cdc
-    ) {
-      shoudCreatBancale = true;
-    }
-    const checker = checkIfPositionHasEnoughSpace(
-      pallets,
-      location[0],
-      formValues.mqEffective
+    const selectedLocation = locations?.find(
+      (el) =>
+        el.coordinates === `${aisle.label}-${position.label}-${post.label}`
     );
-    if (!shoudCreatBancale)
-      return enqueueSnackbar("Can not create bancale", {
-        variant: "info",
-      });
-    if (!checker) {
+
+    const clientId = clients?.find((x) => x.label === client.value.trim())?.id;
+
+    const locationCdc = selectedLocation?.cdc || "";
+    const shouldCreateBancale =
+      selectedLocation?.clientToInvoice === clientId && locationCdc === cdc;
+
+    if (!shouldCreateBancale) {
+      return enqueueSnackbar("Cannot create bancale", { variant: "info" });
+    }
+
+    const hasEnoughSpace = checkIfPositionHasEnoughSpace(
+      pallets,
+      selectedLocation,
+      mqEffective
+    );
+
+    if (!hasEnoughSpace) {
       mutate({
         type: ACTION_TYPES.EDIT_LOCATION,
-        data: {
-          isLocationFull: true,
-        },
-        id: location[0].id,
+        data: { isLocationFull: true },
+        id: selectedLocation.id,
       });
       return enqueueSnackbar("Not enough space in the location", {
         variant: "info",
       });
     }
+
+    if (selectedLocation.mqEffective === mqEffective) {
+      mutate({
+        type: ACTION_TYPES.EDIT_LOCATION,
+        data: { isLocationFull: true },
+        id: selectedLocation.id,
+      });
+    }
+
     const data = {
-      locationId: location[0]?.id,
-      dimension: formValues.mq,
-      mqEffective: formValues.mqEffective,
-      mqBillable: formValues.mqBillable,
-      note: formValues.note,
-      code: formValues.code,
-      createdAt: formValues.date,
-      isOccupiedBySingleObject:
-        formValues.dimension?.value === "dimension 2" ? true : false,
+      locationId: selectedLocation?.id,
+      dimension: mq,
+      mqEffective,
+      mqBillable,
+      note,
+      code,
+      createdAt: date,
+      isOccupiedBySingleObject: dimension?.value === "dimension 2",
       fileIds: files.filter((el) => el.id).map((it) => it.id),
-      cdc: formValues.cdc,
-      clientId: clientId,
-      departmentId: formValues.department?.value,
+      cdc,
+      clientId,
+      departmentId: department?.value,
     };
-    mutate({
-      type: ACTION_TYPES.ADD,
-      data,
-    });
+
+    mutate({ type: ACTION_TYPES.ADD, data });
   };
 
   return {
