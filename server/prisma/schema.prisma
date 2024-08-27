@@ -108,6 +108,9 @@ model Location {
   clientToInvoice         String?
   cdc         String?
   monthlyCost         String?
+  isLocationFull Boolean?
+  borderingLocation1 String?
+  borderingLocation2 String?
 }
 
 enum QuantityType {
