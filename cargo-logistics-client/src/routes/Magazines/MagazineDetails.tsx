@@ -104,6 +104,16 @@ const MagazineDetails = () => {
     2: "^[A-Za-z0-9]{0,3}$",
     3: ".*",
   };
+
+  const { user } = useContext(Context);
+
+  const filteredColumns = columns.filter((column) => {
+    if (column.key === "mqBillable" && user.role !== "ADMIN") {
+      return false; 
+    }
+    return true; 
+  });
+
   return (
     <div>
       <QuickActions actions={actionsToShow} />
@@ -121,9 +131,9 @@ const MagazineDetails = () => {
               <table className="min-w-full leading-normal">
                 <thead className="border-b-2 border-gray">
                   <tr>
-                    {columns?.map((item) => {
+                    {filteredColumns?.map((item) => {
                       return (
-                        <th className="pr-3 py-2 text-left text-xs font-bold tracking-wider">
+                        <th key={item.key} className="pr-3 py-2 text-left text-xs font-bold tracking-wider">
                           {item.label}
                         </th>
                       );
@@ -145,9 +155,7 @@ const MagazineDetails = () => {
                               setSelectedRow(index);
                             }}
                           >
-                            {columns.map((it, ind) => {
-                              // console.log("row", row);
-                              // console.log("it", it);
+                            {filteredColumns.map((it, ind) => {
                               const palletsId = row.pallet?.map(
                                 (pallet) => pallet.id
                               );
