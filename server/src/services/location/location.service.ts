@@ -167,17 +167,22 @@ async function findAllLocations(
   const totalPages = Math.ceil(totalCount / pagination.pageSize)
 
   const locationsWithImages = await Promise.all(
-    locations.map(async (so) => {
+    locations.map(async (location) => {
       try {
-        const file = (await getBase64FilesInStorageForEntity('location', so.id)) || []
-        return { ...so, file }
+        const file = (await getBase64FilesInStorageForEntity('location', location.id)) || [];
+        return { ...location, file };
       } catch (error) {
-        console.error(`Error fetching file for pallet ${so.id}:`, error)
-        return { ...so, file: [] }
+        console.error(`Error fetching file for location ${location.id}:`, error);
+        return { ...location, file: [] };
       }
     })
-  )
-  return { totalPages, currentPage: pagination.page, data: locationsWithImages }
+  );
+  
+  const sortedLocationsWithImages = locationsWithImages.sort((a, b) =>
+    a.coordinates.localeCompare(b.coordinates)
+  );
+  
+  return { totalPages, currentPage: pagination.page, data: sortedLocationsWithImages };
 }
 
 async function createLocation(locationDetails: {

@@ -129,7 +129,7 @@ const useMagazineDetails = (
       key: "code",
     },
     {
-      label: "Cliente Preferenziale",
+      label: "Cliente Pref.",
       key: "prefferedClient",
     },
     {
@@ -138,7 +138,7 @@ const useMagazineDetails = (
       key2: "code",
     },
     {
-      label: "Cliente da Fatturare",
+      label: "Cliente da Fatt.",
       key: "clientToInvoice",
     },
     {
@@ -146,16 +146,16 @@ const useMagazineDetails = (
       key: "cdc",
     },
     {
-      label: "Dipartimento",
+      label: "Dip.",
       key: "pallet",
       key2: "departmentName",
     },
     {
-      label: "MQ Effettiva",
+      label: "MQE",
       key: "mqEffective",
     },
     {
-      label: "MQ Fatturabile",
+      label: "MQF",
       key: "mqBillable",
     },
     {

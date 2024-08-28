@@ -151,12 +151,12 @@ const MagazineDetails = () => {
                               const palletsId = row.pallet?.map(
                                 (pallet) => pallet.id
                               );
-                              const palletsMqEffective = pallets
-                                .filter((x) => palletsId.includes(x.id))
+                              const palletsMqEffective = pallets && pallets
+                                ?.filter((x) => palletsId.includes(x.id))
                                 .map((x) => toInteger(x.mqEffective))
                                 .reduce((a, b) => a + b, 0);
-                              const palletsMqBillable = pallets
-                                .filter((x) => palletsId.includes(x.id))
+                              const palletsMqBillable = pallets && pallets
+                                ?.filter((x) => palletsId.includes(x.id))
                                 .map((x) => toInteger(x.mqBillable))
                                 .reduce((a, b) => a + b, 0);
                               return (
@@ -227,7 +227,7 @@ const MagazineDetails = () => {
                                       row[it.key]?.[0]?.[it.key2]
                                     )
                                   ) : it.key === "pallet" &&
-                                    it.label === "Dipartimento" ? (
+                                    it.label === "Dip." ? (
                                     row[it.key] && row[it.key].length > 0 ? (
                                       row[it.key][0][it.key2]
                                     ) : (
@@ -237,8 +237,8 @@ const MagazineDetails = () => {
                                     <div
                                       className={`${
                                         row?.isLocationFull
-                                          ? "text-red-500"
-                                          : "text-green-500"
+                                          ? "text-red-600 font-semibold"
+                                          : "text-green-600 font-semibold"
                                       }`}
                                     >
                                       {row?.[it.key]}
