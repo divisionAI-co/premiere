@@ -440,6 +440,10 @@ const MagazineDetails = () => {
                       {positions[selectedRow]?.code.split("-")[2]}
                     </div>
                     <div className="flex flex-row justify-between">
+                      <span className="font-bold">Contiene: </span>
+                      {positions[selectedRow].pallet?.map((it) => it.code).join(' * ')}
+                    </div>
+                    <div className="flex flex-row justify-between">
                       <span className="font-bold">Note: </span>
                       {positions[selectedRow]?.note}
                     </div>
