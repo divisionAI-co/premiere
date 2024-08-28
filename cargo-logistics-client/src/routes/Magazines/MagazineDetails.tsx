@@ -1,4 +1,4 @@
-import { useLocation, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import Input from "../../components/core/Input";
 import QuickActions from "../../components/QuickActions";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
@@ -18,6 +18,7 @@ import noteImg from "../../assets/noteIcon.png";
 import { toInteger } from "lodash";
 
 const MagazineDetails = () => {
+  const navigate = useNavigate();
   const params = useParams();
 
   const { magazziniId } = params;
@@ -59,6 +60,7 @@ const MagazineDetails = () => {
     handleFileChanges,
     pallets,
   } = useMagazineDetails(enqueueSnackbar, magazziniId);
+  const { user } = useContext(Context);
 
   const location = useLocation();
   const formRef = createRef<HTMLFormElement>();
@@ -105,14 +107,16 @@ const MagazineDetails = () => {
     3: ".*",
   };
 
-  const { user } = useContext(Context);
-
   const filteredColumns = columns.filter((column) => {
     if (column.key === "mqBillable" && user.role !== "ADMIN") {
-      return false; 
+      return false;
     }
-    return true; 
+    return true;
   });
+
+  const handleNavigate = () => {
+    navigate("/bancali");
+  };
 
   return (
     <div>
@@ -133,7 +137,10 @@ const MagazineDetails = () => {
                   <tr>
                     {filteredColumns?.map((item) => {
                       return (
-                        <th key={item.key} className="pr-3 py-2 text-left text-xs font-bold tracking-wider">
+                        <th
+                          key={item.key}
+                          className="pr-3 py-2 text-left text-xs font-bold tracking-wider"
+                        >
                           {item.label}
                         </th>
                       );
@@ -159,14 +166,18 @@ const MagazineDetails = () => {
                               const palletsId = row.pallet?.map(
                                 (pallet) => pallet.id
                               );
-                              const palletsMqEffective = pallets && pallets
-                                ?.filter((x) => palletsId.includes(x.id))
-                                .map((x) => toInteger(x.mqEffective))
-                                .reduce((a, b) => a + b, 0);
-                              const palletsMqBillable = pallets && pallets
-                                ?.filter((x) => palletsId.includes(x.id))
-                                .map((x) => toInteger(x.mqBillable))
-                                .reduce((a, b) => a + b, 0);
+                              const palletsMqEffective =
+                                pallets &&
+                                pallets
+                                  ?.filter((x) => palletsId.includes(x.id))
+                                  .map((x) => toInteger(x.mqEffective))
+                                  .reduce((a, b) => a + b, 0);
+                              const palletsMqBillable =
+                                pallets &&
+                                pallets
+                                  ?.filter((x) => palletsId.includes(x.id))
+                                  .map((x) => toInteger(x.mqBillable))
+                                  .reduce((a, b) => a + b, 0);
                               return (
                                 <td
                                   className="py-2 text-left text-xs"
@@ -417,6 +428,10 @@ const MagazineDetails = () => {
                         }}
                         onSave={() => {
                           if (formRef.current?.checkValidity()) {
+                            if (positions[selectedRow]?.pallet.length > 0 && positions[selectedRow]?.type === "Area Libera a forfait") {
+                              return enqueueSnackbar("Cannot edit posizione because it has one pallet inside", {variant: "info"});
+                            }
+
                             if (selectedRow?.toString() && isModifying)
                               return editPosition(positions[selectedRow!]?.id);
                             else addNewPosition();
@@ -428,6 +443,7 @@ const MagazineDetails = () => {
                 ) : (
                   <div>
                     <div className="flex flex-row justify-between">
+                      {console.log(positions[selectedRow])}
                       <span className="font-bold">Corsia: </span>
                       {positions[selectedRow]?.code.split("-")[0]}
                     </div>
@@ -441,7 +457,20 @@ const MagazineDetails = () => {
                     </div>
                     <div className="flex flex-row justify-between">
                       <span className="font-bold">Contiene: </span>
-                      {positions[selectedRow].pallet?.map((it) => it.code).join(' * ')}
+                      <span>
+                        {positions[selectedRow].pallet?.map((it, index) => (
+                          <span
+                            key={index}
+                            onClick={handleNavigate}
+                            className="cursor-pointer text-blue-500 hover:underline"
+                          >
+                            {it.code}
+                            {index < positions[selectedRow].pallet.length - 1
+                              ? " * "
+                              : ""}
+                          </span>
+                        ))}
+                      </span>
                     </div>
                     <div className="flex flex-row justify-between">
                       <span className="font-bold">Note: </span>
@@ -458,18 +487,20 @@ const MagazineDetails = () => {
                       <span className="font-bold">Cliente Preferenziale: </span>
                       {positions[selectedRow]?.prefferedClient}
                     </div>
-                    {positions[selectedRow]?.type === "Area organizzata" ? 
-                    <>
-                    <div className="flex flex-row justify-between">
-                      <span className="font-bold">AP1:</span>
-                      {positions[selectedRow]?.borderingLocation1}
-                    </div>
-                    <div className="flex flex-row justify-between">
-                      <span className="font-bold">AP2:</span>
-                      {positions[selectedRow]?.borderingLocation2}
-                    </div>
-                    </> : ""
-                    }
+                    {positions[selectedRow]?.type === "Area organizzata" ? (
+                      <>
+                        <div className="flex flex-row justify-between">
+                          <span className="font-bold">AP1:</span>
+                          {positions[selectedRow]?.borderingLocation1}
+                        </div>
+                        <div className="flex flex-row justify-between">
+                          <span className="font-bold">AP2:</span>
+                          {positions[selectedRow]?.borderingLocation2}
+                        </div>
+                      </>
+                    ) : (
+                      ""
+                    )}
                     {positions[selectedRow]?.type !==
                     "Area Libera a forfait" ? (
                       ""
