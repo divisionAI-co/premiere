@@ -446,10 +446,18 @@ const MagazineDetails = () => {
                       <span className="font-bold">Cliente Preferenziale: </span>
                       {positions[selectedRow]?.prefferedClient}
                     </div>
+                    {positions[selectedRow]?.type === "Area organizzata" ? 
+                    <>
                     <div className="flex flex-row justify-between">
-                      <span className="font-bold">MQ Effettiva: </span>
-                      {positions[selectedRow]?.mqEffective}
+                      <span className="font-bold">AP1:</span>
+                      {positions[selectedRow]?.borderingLocation1}
                     </div>
+                    <div className="flex flex-row justify-between">
+                      <span className="font-bold">AP2:</span>
+                      {positions[selectedRow]?.borderingLocation2}
+                    </div>
+                    </> : ""
+                    }
                     {positions[selectedRow]?.type !==
                     "Area Libera a forfait" ? (
                       ""
@@ -459,7 +467,7 @@ const MagazineDetails = () => {
                           <span className="font-bold">FATTURAZIONE</span>
                         </div>
                         <div className="flex flex-row justify-between">
-                          <span className="font-bold">MQ Fatturabile: </span>
+                          <span className="font-bold">MQF: </span>
                           {positions[selectedRow]?.mqBillable}
                         </div>
                         <div className="flex flex-row justify-between">
