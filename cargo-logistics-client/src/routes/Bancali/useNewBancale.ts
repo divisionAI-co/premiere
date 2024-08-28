@@ -544,7 +544,10 @@ const useNewBancale = ({
     const shouldCreateBancale =
       selectedLocation?.clientToInvoice === clientId && locationCdc === cdc;
 
-    if (!shouldCreateBancale) {
+    if (
+      !shouldCreateBancale &&
+      selectedLocation.type === "Area Libera a forfait"
+    ) {
       return enqueueSnackbar("Cannot create bancale", { variant: "info" });
     }
 
