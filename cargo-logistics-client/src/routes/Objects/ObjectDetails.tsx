@@ -454,6 +454,17 @@ const ObjectDetails = () => {
                       </div>
                       <div className="flex items-start">
                         <div className="basis-1/2 flex justify-start font-bold uppercase">
+                          {"Dipartimento"} :
+                        </div>
+                        <div className="basis-1/2 flex justify-start">
+                          {
+                            typeDetails?.storageObjects[selectedObject.index]
+                              ?.department?.name
+                          }
+                        </div>
+                      </div>
+                      <div className="flex items-start">
+                        <div className="basis-1/2 flex justify-start font-bold uppercase">
                           {"cdc"} :
                         </div>
                         <div className="basis-1/2 flex justify-start">
