@@ -578,6 +578,33 @@ const useMagazineDetails = (
     });
   };
 
+  const getFilteredPositions = (value) => {
+    const campata = formFields[editFields.campata];
+    const corsia = formFields[editFields.corsia];
+    const posto = formFields[editFields.posto];
+    const borderingLocation1 =
+      value === 1
+        ? formFields[editFields.borderingLocation1]
+        : formFields[editFields.borderingLocation2];
+
+    if (positions?.length > 0 && campata?.length === 4) {
+      return positions
+        .filter((el) => {
+          const [elCorsia, elCampata, elPosto] = el.code.split("-");
+          return (
+            elCampata === campata && elCorsia === corsia && elPosto !== posto
+          );
+        })
+        .map((el) => ({
+          label: el.code,
+          value: el.code,
+        }))
+        .filter((el) => el.value !== borderingLocation1?.value);
+    }
+
+    return [];
+  };
+
   const editPosition = (id: string) => {
     if (!id) {
       return;
@@ -689,24 +716,7 @@ const useMagazineDetails = (
         value: formFields[editFields.borderingLocation1],
         type: Types.SELECTION,
         required: false,
-        options:
-          positions?.length > 0 && formFields[editFields.campata]?.length === 4
-            ? positions
-                .filter((el) => {
-                  const corsia = el.code.split("-")[0];
-                  const campata = el.code.split("-")[1];
-                  const posto = el.code.split("-")[2];
-                  return (
-                    formFields[editFields.campata] === campata &&
-                    corsia === formFields[editFields.corsia] &&
-                    posto !== formFields[editFields.posto]
-                  );
-                })
-                .map((el) => ({
-                  label: el.code,
-                  value: el.code,
-                }))
-            : [],
+        options: getFilteredPositions(2),
       },
       {
         label: "Adiacente Posizione 2",
@@ -714,24 +724,7 @@ const useMagazineDetails = (
         value: formFields[editFields.borderingLocation2],
         type: Types.SELECTION,
         required: false,
-        options:
-          positions?.length > 0 && formFields[editFields.campata]?.length === 4
-            ? positions
-                .filter((el) => {
-                  const corsia = el.code.split("-")[0];
-                  const campata = el.code.split("-")[1];
-                  const posto = el.code.split("-")[2];
-                  return (
-                    formFields[editFields.campata] === campata &&
-                    corsia === formFields[editFields.corsia] &&
-                    posto !== formFields[editFields.posto]
-                  );
-                })
-                .map((el) => ({
-                  label: el.code,
-                  value: el.code,
-                }))
-            : [],
+        options: getFilteredPositions(1),
       },
       {
         label: "MQ EFFETTIVA",
