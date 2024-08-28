@@ -254,13 +254,13 @@ const MagazineDetails = () => {
                                   ) : it.key === "mqEffective" ? (
                                     <div>
                                       {palletsMqEffective > 0
-                                        ? `${row.mqEffective} / ${palletsMqEffective}`
+                                        ? `${palletsMqEffective} / ${row.mqEffective}`
                                         : row.mqEffective}
                                     </div>
                                   ) : it.key === "mqBillable" ? (
                                     <div>
                                       {palletsMqBillable > 0
-                                        ? `${row.mqBillable} / ${palletsMqBillable}`
+                                        ? `${palletsMqBillable} / ${row.mqBillable}`
                                         : row.mqBillable}
                                     </div>
                                   ) : (
