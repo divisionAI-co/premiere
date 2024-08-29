@@ -22,6 +22,7 @@ model ClientCompany {
   warehouse  Warehouse[]
   coworker   User[]       @relation("CoworkerToCompany")
   order      Int          @default(autoincrement())
+  pallets    Pallet[]     @relation
 }
 
 model Department {
@@ -88,6 +89,7 @@ model Pallet {
   file                     File[]
   flag                     Boolean         @default(false)
   cdc    String?
+  company                 ClientCompany?   @relation(fields: [clientId], references: [id], onDelete: Cascade)
   clientId  String?
   department               Department?     @relation(fields: [departmentId], references: [id], onDelete: Cascade)
   departmentId  String?

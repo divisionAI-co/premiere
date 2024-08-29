@@ -109,9 +109,9 @@ const MagazineDetails = () => {
 
   const filteredColumns = columns.filter((column) => {
     if (column.key === "mqBillable" && user.role !== "ADMIN") {
-      return false; 
+      return false;
     }
-    return true; 
+    return true;
   });
 
   return (
@@ -133,7 +133,10 @@ const MagazineDetails = () => {
                   <tr>
                     {filteredColumns?.map((item) => {
                       return (
-                        <th key={item.key} className="pr-3 py-2 text-left text-xs font-bold tracking-wider">
+                        <th
+                          key={item.key}
+                          className="pr-3 py-2 text-left text-xs font-bold tracking-wider"
+                        >
                           {item.label}
                         </th>
                       );
@@ -159,14 +162,18 @@ const MagazineDetails = () => {
                               const palletsId = row.pallet?.map(
                                 (pallet) => pallet.id
                               );
-                              const palletsMqEffective = pallets && pallets
-                                ?.filter((x) => palletsId.includes(x.id))
-                                .map((x) => toInteger(x.mqEffective))
-                                .reduce((a, b) => a + b, 0);
-                              const palletsMqBillable = pallets && pallets
-                                ?.filter((x) => palletsId.includes(x.id))
-                                .map((x) => toInteger(x.mqBillable))
-                                .reduce((a, b) => a + b, 0);
+                              const palletsMqEffective =
+                                pallets &&
+                                pallets
+                                  ?.filter((x) => palletsId.includes(x.id))
+                                  .map((x) => toInteger(x.mqEffective))
+                                  .reduce((a, b) => a + b, 0);
+                              const palletsMqBillable =
+                                pallets &&
+                                pallets
+                                  ?.filter((x) => palletsId.includes(x.id))
+                                  .map((x) => toInteger(x.mqBillable))
+                                  .reduce((a, b) => a + b, 0);
                               return (
                                 <td
                                   className="py-2 text-left text-xs"
@@ -234,8 +241,9 @@ const MagazineDetails = () => {
                                     ) : (
                                       row[it.key]?.[0]?.[it.key2]
                                     )
-                                  ) : it.key === "pallet" &&
-                                    it.label === "Dip." ? (
+                                  ) : (it.key === "pallet" &&
+                                      it.label === "Dip.") ||
+                                    it.label === "Prop." ? (
                                     row[it.key] && row[it.key].length > 0 ? (
                                       row[it.key][0][it.key2]
                                     ) : (
@@ -441,7 +449,9 @@ const MagazineDetails = () => {
                     </div>
                     <div className="flex flex-row justify-between">
                       <span className="font-bold">Contiene: </span>
-                      {positions[selectedRow].pallet?.map((it) => it.code).join(' * ')}
+                      {positions[selectedRow].pallet
+                        ?.map((it) => it.code)
+                        .join(" * ")}
                     </div>
                     <div className="flex flex-row justify-between">
                       <span className="font-bold">Note: </span>
@@ -458,18 +468,20 @@ const MagazineDetails = () => {
                       <span className="font-bold">Cliente Preferenziale: </span>
                       {positions[selectedRow]?.prefferedClient}
                     </div>
-                    {positions[selectedRow]?.type === "Area organizzata" ? 
-                    <>
-                    <div className="flex flex-row justify-between">
-                      <span className="font-bold">AP1:</span>
-                      {positions[selectedRow]?.borderingLocation1}
-                    </div>
-                    <div className="flex flex-row justify-between">
-                      <span className="font-bold">AP2:</span>
-                      {positions[selectedRow]?.borderingLocation2}
-                    </div>
-                    </> : ""
-                    }
+                    {positions[selectedRow]?.type === "Area organizzata" ? (
+                      <>
+                        <div className="flex flex-row justify-between">
+                          <span className="font-bold">AP1:</span>
+                          {positions[selectedRow]?.borderingLocation1}
+                        </div>
+                        <div className="flex flex-row justify-between">
+                          <span className="font-bold">AP2:</span>
+                          {positions[selectedRow]?.borderingLocation2}
+                        </div>
+                      </>
+                    ) : (
+                      ""
+                    )}
                     {positions[selectedRow]?.type !==
                     "Area Libera a forfait" ? (
                       ""

@@ -159,6 +159,11 @@ async function findAllLocations(
             name: true,
           },
         },
+        company: {
+          select: {
+            name: true,
+          }
+        }
       },
     },
   },

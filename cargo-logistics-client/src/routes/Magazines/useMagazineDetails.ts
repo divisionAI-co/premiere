@@ -146,6 +146,11 @@ const useMagazineDetails = (
       key: "cdc",
     },
     {
+      label: "Prop.",
+      key: "pallet",
+      key2: "companyName"
+    },
+    {
       label: "Dip.",
       key: "pallet",
       key2: "departmentName",
@@ -259,6 +264,9 @@ const useMagazineDetails = (
                 department: {
                   name: string | null;
                 };
+                company: {
+                  name: string | null;
+                }
               }>;
             }) => {
               // Transform the pallet array to only include code and dimension
@@ -266,7 +274,8 @@ const useMagazineDetails = (
                 id: p.id,
                 code: p.code,
                 dimension: p.dimension,
-                departmentName: p.department?.name || "No Department",
+                departmentName: p.department?.name || "",
+                companyName: p.company?.name || "",
               }));
               // Change image link below and add note field, from BE
               let prefferedClient = null;
