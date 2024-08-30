@@ -42,6 +42,8 @@ export const formatPalletesData = (response: AxiosResponse) => {
                 : null,
             };
           }) || [],
+        company: item?.company?.name,
+        department: item?.department?.name,
       };
     })
   );

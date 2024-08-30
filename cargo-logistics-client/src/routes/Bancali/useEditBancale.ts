@@ -56,47 +56,7 @@ const useEditBancale = ({
       return mappedResponse;
     },
   });
-  const { data: departments, refetch: refetchDepartments } = useQuery({
-    queryKey: ["departments"],
-    queryFn: async () => {
-      if (formValues[fieldNames.client].value.length > 1 === false) return [];
-      const client = formValues[fieldNames.client];
-      const clientId = clients?.find((el) => el.id === client.value.trim())?.id;
-      try {
-        const res = await axios.get(
-          `${process.env.REACT_URI}/api/departments`,
-          {
-            params: {
-              clientCompanyId: clientId || "",
-            },
-          }
-        );
 
-        return (
-          Array.isArray(res?.data?.data) &&
-          res?.data?.data?.map(
-            (it: { name: string; departmentName: string }) => {
-              it.departmentName = it.name;
-              return {
-                value: it.id,
-                label: it.name,
-              };
-            }
-          )
-        );
-      } catch (error) {
-        enqueueSnackbar(
-          // @ts-expect-error-error
-          (error?.response?.data ||
-            error?.message ||
-            "Qualcosa è andato storto") + " | Trying to fetch departments",
-          {
-            variant: "error",
-          }
-        );
-      }
-    },
-  });
   const [formValues, setFormValues] = useState({
     id: pallet?.id || "",
     code: pallet?.code || "",
@@ -133,17 +93,55 @@ const useEditBancale = ({
     mqEffective: pallet?.mqEffective || "",
     mqBillable: pallet?.mqBillable || "",
     client: {
-      label: clients?.find((x) => x.id === pallet?.clientId)?.label,
-      value: clients?.find((x) => x.id === pallet?.clientId)?.id,
+      label: pallet?.company || "",
+      value: pallet?.clientId
     },
     department: {
-      label: departments?.find((x) => {
-        const dep = x.value === pallet?.departmentId;
-        return x.value === pallet?.departmentId;
-      })?.label,
-      value: pallet?.departmentId,
+      label: pallet?.department || "",
+      value: pallet?.departmentId
+    }
+  });
+
+  const { data: departments, refetch: refetchDepartments } = useQuery({
+    queryKey: ["departments", formValues.client.value],
+    queryFn: async () => {
+      try {
+        const res = await axios.get(
+          `${process.env.REACT_URI}/api/departments`,
+          {
+            params: {
+              clientCompanyId: formValues.client.value || "",
+            },
+          }
+        );
+
+        return (
+          Array.isArray(res?.data?.data) &&
+          res?.data?.data?.map(
+            (it: { name: string; departmentName: string }) => {
+              it.departmentName = it.name;
+              return {
+                value: it.id,
+                label: it.name,
+              };
+            }
+          )
+        );
+      } catch (error) {
+        enqueueSnackbar(
+          // @ts-expect-error-error
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") + " | Trying to fetch departments",
+          {
+            variant: "error",
+          }
+        );
+      }
     },
   });
+
+
   const [files, setFiles] = useState<Blob[]>([]);
   const fieldNames = {
     code: "code",
@@ -318,16 +316,7 @@ const useEditBancale = ({
         label: "DEPARTMENT",
         name: fieldNames.department,
         value: formValues[fieldNames.department],
-        options:
-          Array.isArray(departments) &&
-          departments?.map(
-            (el: { label: string; name: string; id: string }) => {
-              return {
-                label: el.label,
-                value: el.value,
-              };
-            }
-          ),
+        options: departments || [],
         type: Types.SELECTION,
         dependsOn: fieldNames.client,
       },
@@ -402,10 +391,6 @@ const useEditBancale = ({
       // },
     ],
     [formValues, clients, departments, magazines, coordinates]
-  );
-
-  const dimensionIndex = fields.findIndex(
-    (it) => it.name == fieldNames.dimension
   );
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -537,9 +522,6 @@ const useEditBancale = ({
         `${formValues.aisle.label}-${formValues.position.label}-${formValues.post.label}`
     );
 
-    const clientId = clients?.find(
-      (x) => x.id === formValues.client.value.trim()
-    ).id;
     const data = {
       id: formValues.id,
       modifiedPallet: {
@@ -552,8 +534,11 @@ const useEditBancale = ({
         createdAt: formValues.date ? formValues.date : "",
         note: formValues.note ? formValues.note : "",
         fileIds: files.filter((el) => el.id).map((it) => it.id),
-        clientId: clientId,
+        clientId: formValues.client.value ? formValues.client.value : "",
         cdc: formValues.cdc ? formValues.cdc : "",
+        mqEffective: formValues.mqEffective ? formValues.mqEffective : "",
+        mqBillable: formValues.mqBillable ? formValues.mqBillable : "",
+        departmentId: formValues.department.value ? formValues.department.value : "",
       },
     };
     mutate({
@@ -598,13 +583,12 @@ const useEditBancale = ({
       mqEffective: pallet?.mqEffective || "",
       mqBillable: pallet?.mqBillable || "",
       client: {
-        label: clients?.find((x) => x.id === pallet?.clientId)?.label,
-        value: clients?.find((x) => x.id === pallet?.clientId)?.label,
-        id: pallet?.clientId || "",
+        label: pallet.company,
+        value: pallet.clientId,
       },
       department: {
-        label: "",
-        value: pallet?.departmentId || "",
+        label: pallet.department,
+        value: pallet?.departmentId,
       },
     });
     refetchLocations();

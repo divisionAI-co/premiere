@@ -115,21 +115,6 @@ const Bancali = () => {
     refetchFlaggedPallets,
   } = useBancali(selectedRadioInput);
 
-  const {
-    data: clients,
-    isLoading,
-    isFetching,
-    error: clientsError,
-    refetch: refetchClients,
-  } = useQuery({
-    queryKey: ["clients"],
-    queryFn: async () => {
-      const res = await axios.get(
-        `${process.env.REACT_URI}/api/clientCompanies`
-      );
-      return res.data.data;
-    },
-  });
 
   const storePalletFlag = async (id: string, flag: boolean) => {
     try {
@@ -208,37 +193,6 @@ const Bancali = () => {
     },
   ];
 
-  const { data: departments, refetch: refetchDepartments } = useQuery({
-    queryKey: ["departments", getObjectArray?.[selectedRow]?.clientId],
-    queryFn: async () => {
-      const clientId =
-        clients?.find((el) => el.id === getObjectArray?.[selectedRow]?.clientId)
-          ?.id || "";
-
-      try {
-        const res = await axios.get(
-          `${process.env.REACT_URI}/api/departments`,
-          {
-            params: {
-              clientCompanyId: clientId,
-            },
-          }
-        );
-
-        return res.data.data;
-      } catch (error) {
-        enqueueSnackbar(
-          (error?.response?.data ||
-            error?.message ||
-            "Qualcosa è andato storto") + " | Trying to fetch departments",
-          {
-            variant: "error",
-          }
-        );
-      }
-    },
-    enabled: !!getObjectArray?.[selectedRow]?.clientId,
-  });
 
   const { mutate: deletePallet } = useMutation({
     mutationKey: ["pallets"],
@@ -478,8 +432,6 @@ const Bancali = () => {
                             ?.code}
                     </h2>
 
-                    {/* <div className="flex flex-row gap-2">
-                    {pallets[selectedRow]?.code} */}
                     <img
                       src={BarcodeImage}
                       alt="barcode-icon"
@@ -550,24 +502,13 @@ const Bancali = () => {
                   <div className="flex flex-row text-start">
                     <div className="basis-1/2 font-bold">Cliente:</div>
                     <div className="basis-1/2">
-                      {/* {clients?.find((client) => client.id === getObjectArray[selectedRow]?.clientId)?.name || "Client not found"} */}
-                      {isLoading || isFetching
-                        ? "Loading client..."
-                        : clients?.find(
-                            (client) =>
-                              client.id ===
-                              getObjectArray[selectedRow]?.clientId
-                          )?.name || "N/A"}
+                      {getObjectArray[selectedRow]?.company}
                     </div>
                   </div>
                   <div className="flex flex-row text-start">
                     <div className="basis-1/2 font-bold">Dipartimento:</div>
                     <div className="basis-1/2">
-                      {departments?.find(
-                        (department) =>
-                          department.id ===
-                          getObjectArray[selectedRow]?.departmentId
-                      )?.name || "N/A"}
+                      {getObjectArray[selectedRow]?.department}
                     </div>
                   </div>
                   <div className="flex flex-row text-start">
