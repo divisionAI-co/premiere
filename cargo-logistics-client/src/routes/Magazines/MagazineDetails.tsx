@@ -1,4 +1,4 @@
-import { useLocation, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import Input from "../../components/core/Input";
 import QuickActions from "../../components/QuickActions";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
@@ -18,10 +18,12 @@ import noteImg from "../../assets/noteIcon.png";
 import { toInteger } from "lodash";
 
 const MagazineDetails = () => {
+  const navigate = useNavigate();
   const params = useParams();
 
   const { magazziniId } = params;
 
+  const { user } = useContext(Context);
   const { tabs } = useContext(Context);
 
   const {
@@ -105,14 +107,16 @@ const MagazineDetails = () => {
     3: ".*",
   };
 
-  const { user } = useContext(Context);
-
   const filteredColumns = columns.filter((column) => {
     if (column.key === "mqBillable" && user.role !== "ADMIN") {
       return false;
     }
     return true;
   });
+
+  // const handleNavigate = () => {
+  //   navigate("/bancali");
+  // };
 
   return (
     <div>
@@ -425,6 +429,10 @@ const MagazineDetails = () => {
                         }}
                         onSave={() => {
                           if (formRef.current?.checkValidity()) {
+                            if (positions[selectedRow]?.pallet.length > 0 && positions[selectedRow]?.type === "Area Libera a forfait") {
+                              return enqueueSnackbar("Cannot edit posizione because it has one pallet inside", {variant: "info"});
+                            }
+
                             if (selectedRow?.toString() && isModifying)
                               return editPosition(positions[selectedRow!]?.id);
                             else addNewPosition();
@@ -449,6 +457,20 @@ const MagazineDetails = () => {
                     </div>
                     <div className="flex flex-row justify-between">
                       <span className="font-bold">Contiene: </span>
+                      {/* <span>
+                        {positions[selectedRow].pallet?.map((it, index) => (
+                          <span
+                            key={index}
+                            onClick={handleNavigate}
+                            className="cursor-pointer text-blue-500 hover:underline"
+                          >
+                            {it.code}
+                            {index < positions[selectedRow].pallet.length - 1
+                              ? " * "
+                              : ""}
+                          </span>
+                        ))}
+                      </span> */}
                       {positions[selectedRow].pallet
                         ?.map((it) => it.code)
                         .join(" * ")}
