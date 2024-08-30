@@ -176,7 +176,7 @@ const useNewBancale = ({
     queryFn: async () => {
       if (!formValues[fieldNames.client]) return [];
       const client = formValues[fieldNames.client];
-      const clientId = clients?.find(
+      const clientId = clients && clients?.find(
         (el) => el.label === client.value.trim()
       )?.id;
 

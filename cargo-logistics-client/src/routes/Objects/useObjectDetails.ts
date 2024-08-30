@@ -491,7 +491,7 @@ const useObjectDetails = (
             warehouseId: objectInputValues?.[objectFieldNames.magazine].value,
             company: objectInputValues?.[objectFieldNames.company].value,
             department: objectInputValues?.[objectFieldNames.department].value,
-            cdc: objectInputValues?.[objectFieldNames.cdc],
+            cdc: objectInputValues?.cdc,
           },
         });
 
@@ -938,6 +938,30 @@ const useObjectDetails = (
     objectMutate({ action: ACTION_TYPES.ADD, data });
   };
 
+  const objectFieldNames = {
+    id: "id",
+    name: "name",
+    quantity: "quantity",
+    company: "company",
+    department: "department",
+    cdc: "cdc",
+    society: "society",
+    reserved: "reserved",
+    contactPerson: "contactPerson",
+    origin: "origin",
+    entryDate: "entryDate",
+    magazine: "magazine",
+    pallet: "pallet",
+    state: "state",
+    note: "note",
+  };
+
+  const magazineValue = objectInputValues[objectFieldNames.magazine]?.value;
+  const palletId = objectInputValues[objectFieldNames.pallet]?.value;
+  const clientWarehouses = magazines?.clientWarehouses;
+
+  const isMatchingWarehouse = clientWarehouses?.some(warehouse => warehouse?.value === magazineValue)
+
   const editObject = () => {
     const data = {
       name: objectInputValues[objectFieldNames.name] || "",
@@ -951,10 +975,10 @@ const useObjectDetails = (
       cdc: objectInputValues[objectFieldNames.cdc] || "",
       society: objectInputValues[objectFieldNames.society],
       reserved:
-        objectInputValues[objectFieldNames.reserved]?.value || "Non compilato",
+        objectInputValues[objectFieldNames.reserved]?.value || "",
       contactPerson: objectInputValues[objectFieldNames.contactPerson],
       storageObjectTypeId: id,
-      palletId: objectInputValues[objectFieldNames.pallet].value,
+      palletId: isMatchingWarehouse ? null : palletId,
       departmentId: objectInputValues[objectFieldNames.department]?.value,
       fileIds: objectFiles.filter((el) => el.id).map((it) => it.id),
     };
@@ -1016,24 +1040,6 @@ const useObjectDetails = (
     dimensions: "dimensions",
     description: "description",
     quantityType: "quantityType",
-  };
-
-  const objectFieldNames = {
-    id: "id",
-    name: "name",
-    quantity: "quantity",
-    company: "company",
-    department: "department",
-    cdc: "cdc",
-    society: "society",
-    reserved: "reserved",
-    contactPerson: "contactPerson",
-    origin: "origin",
-    entryDate: "entryDate",
-    magazine: "magazine",
-    pallet: "pallet",
-    state: "state",
-    note: "note",
   };
 
   const objectSeperateFieldNames = {
