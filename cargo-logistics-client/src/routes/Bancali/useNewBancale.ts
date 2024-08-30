@@ -171,7 +171,6 @@ const useNewBancale = ({
     setCoordinates(createTreeFromLocations(arrayOfCoordinates));
   }, [locations]);
 
-  const [departmentsCalled, setDepartmentsCalled] = useState(false);
   const { data: departments = [], refetch: refetchDepartments } = useQuery({
     queryKey: ["departments"],
     queryFn: async () => {
@@ -190,7 +189,6 @@ const useNewBancale = ({
             },
           }
         );
-        setDepartmentsCalled(true);
         return (
           Array.isArray(res?.data?.data) &&
           res?.data?.data?.map(
@@ -401,13 +399,6 @@ const useNewBancale = ({
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormValues((prev) => ({ ...prev, [e.target?.name]: e.target.value }));
   };
-
-  // useEffect(() => {
-  //   setFormValues((prev) => ({
-  //     ...prev,
-  //     [fieldNames.department]: departments,
-  //   }));
-  // }, [departments, departmentsCalled]);
 
   const { data: pallets, refetch: refetchPallets } = useQuery({
     queryKey: ["pallets"],
