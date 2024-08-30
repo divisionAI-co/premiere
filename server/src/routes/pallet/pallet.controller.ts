@@ -47,12 +47,7 @@ palletRouter.get('/pallets/flagged', async (req: ExtendedRequest, res: Response,
       .json(
         await findFlaggedPallets(
           req.userFromToken!,
-          req.query.warehouseId as string | string[],
-          req.query.department as string | string[],
-          req.query.mqEffective as string,
-          req.query.mqBillable as string,
-          req.query.company as string | string[],
-          req.query.cdc as string | string[]
+          req.query.warehouseId as string | string[]
         )
       )
   } catch (error) {
@@ -70,12 +65,7 @@ palletRouter.get('/pallets/unflagged', async (req: ExtendedRequest, res: Respons
         await findNotFlaggedPallets(
           req.userFromToken!,
           { page, pageSize },
-          req.query.warehouseId as string | string[],
-          req.query.department as string | string[],
-          req.query.mqEffective as string,
-          req.query.mqBillable as string,
-          req.query.company as string | string[],
-          req.query.cdc as string | string[]
+          req.query.warehouseId as string | string[]
         )
       )
   } catch (error) {
