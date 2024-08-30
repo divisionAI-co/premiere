@@ -4,7 +4,6 @@ import axios from "axios";
 import { useEffect, useMemo, useState } from "react";
 import { MagazineType } from "../Magazines";
 import { EnqueueSnackbar } from "notistack";
-import useBancali from "./useBancali";
 
 export enum Types {
   TEXT = "text",
@@ -196,68 +195,6 @@ const useEditBancale = ({
       }
     },
   });
-
-  // const { data: pallets, refetch: refetchPallets } = useQuery({
-  //   queryKey: ["pallets"],
-  //   queryFn: async () => {
-  //     try {
-  //       const response = await axios.get(
-  //         `${process.env.REACT_URI}/api/pallets`,
-  //         {
-  //           params: {
-  //             pageSize: 100000,
-  //           },
-  //         }
-  //       );
-  //       return response;
-  //     } catch (error: any) {
-  //       enqueueSnackbar(
-  //         (error?.response?.data ||
-  //           error?.message ||
-  //           "Qualcosa è andato storto") + ` | Tentare di ottenere bancali`,
-  //         {
-  //           variant: "error",
-  //         }
-  //       );
-  //       return error;
-  //     }
-  //   },
-  // });
-
-  // console.log('pallets', pallets)
-
-  // const handleFullLocation = async (newLocationId: any, palletId: any) => {
-  //   console.log('new location', newLocationId)
-  //   const pallet = pallets.filter((el) => el.id = palletId)
-  //   const oldLocationId = pallets.locationId
-
-  //   console.log('pallet', pallet)
-  //   console.log('old location id', oldLocationId)
-
-  //   const location = locations.filter((el) => el.id === oldLocationId)
-  //   console.log(location);
-
-  //   if (location) {
-  //     if (location.isLocationFull) {
-  //       const updatedLocation = {
-  //         ...location,
-  //         isLocationFull: false,
-  //       };
-  
-  //       try {
-  //         // const res = await axios.patch(
-  //         //   `${process.env.REACT_URI}/api/locations/${locationId}`,
-  //         //   updatedLocation
-  //         // );
-  //         console.log('Location updated successfully:', updatedLocation);
-  //       } catch (error) {
-  //         console.error('Error updating location:', error);
-  //       }
-  //     }
-  //   } else {
-  //     console.log('Location not found');
-  //   }
-  // };
   
   useEffect(() => {
     refetchLocations();
