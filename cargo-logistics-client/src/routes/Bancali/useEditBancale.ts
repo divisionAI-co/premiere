@@ -193,7 +193,7 @@ const useEditBancale = ({
       }
     },
   });
-
+  
   useEffect(() => {
     refetchLocations();
   }, [formValues.magazine]);
@@ -475,12 +475,13 @@ const useEditBancale = ({
                 formData.append("files", file);
               });
 
-            const res = await axios.patch(
+              const res = await axios.patch(
               `${process.env.REACT_URI}/api/pallets/${data.id}`,
               {
                 ...data.modifiedPallet,
               }
             );
+            // handleFullLocation(data.modifiedPallet.locationId, data.id)
 
             if (res.status.toString().startsWith("2")) {
               await axios.post(

@@ -159,38 +159,33 @@ async function findAllPallets(
 async function findFlaggedPallets(
   userFromToken: User,
   warehouseId?: string | string[],
-  department?: string | string[],
-  mqEffective?: string,
-  mqBillable?: string,
-  company?: string | string[],
-  cdc?: string | string[]
 ) {
   let whereFilter = {}
   let location
-  let queryUniqueObjectsForPallet = {}
-  if (!cdc) cdc = ''
-  if (department || company || cdc) {
-    queryUniqueObjectsForPallet = {
-      OR: [
-        {
-          storageObject: {
-            some: {
-              departmentId: department,
-              mqEffective: mqEffective,
-              mqBillable: mqBillable,
-              company: company,
-              cdc: cdc
-            }
-          }
-        },
-        {
-          storageObject: {
-            none: {}
-          }
-        }
-      ]
-    }
-  }
+  // let queryUniqueObjectsForPallet = {}
+  // if (!cdc) cdc = ''
+  // if (department || company || cdc) {
+  //   queryUniqueObjectsForPallet = {
+  //     OR: [
+  //       {
+  //         storageObject: {
+  //           some: {
+  //             departmentId: department,
+  //             mqEffective: mqEffective,
+  //             mqBillable: mqBillable,
+  //             company: company,
+  //             cdc: cdc
+  //           }
+  //         }
+  //       },
+  //       {
+  //         storageObject: {
+  //           none: {}
+  //         }
+  //       }
+  //     ]
+  //   }
+  // }
 
   if (Array.isArray(warehouseId)) {
     location = warehouseId ? { warehouseId: { in: warehouseId } } : { warehouse: { clientCompanyId: { equals: null } } }
@@ -238,8 +233,20 @@ async function findFlaggedPallets(
     flag: true
   }
   const pallets = await prismaClient.pallet.findMany({
-    where: { AND: [whereFilter, queryUniqueObjectsForPallet] },
-    include: includes
+    where: { AND: [whereFilter] },
+    include: {
+      ...includes,
+      company: {
+        select: {
+          name: true
+        }
+      },
+      department: {
+        select: {
+          name: true
+        }
+      }
+    },
   })
   const dataToReturn = await Promise.all(
     pallets?.map(async ({ location, storageObject, ...others }) => ({
@@ -264,38 +271,9 @@ async function findNotFlaggedPallets(
     pageSize: number
   },
   warehouseId?: string | string[],
-  department?: string | string[],
-  mqEffective?: string,
-  mqBillable?: string,
-  company?: string | string[],
-  cdc?: string | string[]
 ) {
   let whereFilter = {}
   let location
-  let queryUniqueObjectsForPallet = {}
-  if (!cdc) cdc = ''
-  if (department || company || cdc) {
-    queryUniqueObjectsForPallet = {
-      OR: [
-        {
-          storageObject: {
-            some: {
-              departmentId: department,
-              mqEffective: mqEffective,
-              mqBillable: mqBillable,
-              company: company,
-              cdc: cdc
-            }
-          }
-        },
-        {
-          storageObject: {
-            none: {}
-          }
-        }
-      ]
-    }
-  }
 
   if (Array.isArray(warehouseId)) {
     location = warehouseId ? { warehouseId: { in: warehouseId } } : { warehouse: { clientCompanyId: { equals: null } } }
@@ -350,11 +328,23 @@ async function findNotFlaggedPallets(
   const pallets = await prismaClient.pallet.findMany({
     skip,
     take,
-    where: { AND: [whereFilter, queryUniqueObjectsForPallet] },
-    include: includes
+    where: { AND: [whereFilter] },
+    include: {
+      ...includes,
+      company: {
+        select: {
+          name: true
+        }
+      },
+      department: {
+        select: {
+          name: true
+        }
+      }
+    },
   })
 
-  const totalCount = await prismaClient.pallet.count({ where: { AND: [whereFilter, queryUniqueObjectsForPallet] } })
+  const totalCount = await prismaClient.pallet.count({ where: { AND: [whereFilter] } })
   const totalPages = Math.ceil(totalCount / pagination.pageSize)
 
   const dataToReturn = await Promise.all(
