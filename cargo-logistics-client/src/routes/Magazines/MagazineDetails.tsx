@@ -490,6 +490,10 @@ const MagazineDetails = () => {
                       <span className="font-bold">Cliente Preferenziale: </span>
                       {positions[selectedRow]?.prefferedClient}
                     </div>
+                    <div className="flex flex-row justify-between">
+                        <span className="font-bold">MQE: </span>
+                        {positions[selectedRow]?.mqEffective}
+                    </div>
                     {positions[selectedRow]?.type === "Area organizzata" ? (
                       <>
                         <div className="flex flex-row justify-between">
@@ -518,7 +522,7 @@ const MagazineDetails = () => {
                         </div>
                         <div className="flex flex-row justify-between">
                           <span className="font-bold">
-                            Cliente da Fatturare:{" "}
+                            Cliente da Fatturare:
                           </span>
                           {positions[selectedRow]?.clientToInvoice}
                         </div>
