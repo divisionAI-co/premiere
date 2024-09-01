@@ -486,7 +486,7 @@ const useObjectDetails = (
         if (!objectInputValues?.[objectFieldNames.magazine].value) {
           return;
         }
-        const res = await axios.get(`${process.env.REACT_URI}/api/pallets`, {
+        const res = await axios.get(`${process.env.REACT_URI}/api/palletsForObjects`, {
           params: {
             warehouseId: objectInputValues?.[objectFieldNames.magazine].value,
             company: objectInputValues?.[objectFieldNames.company].value,
@@ -520,54 +520,6 @@ const useObjectDetails = (
       }
     },
   });
-
-  const { data: allPallets, refetch: refetchAllPallets } = useQuery({
-    queryKey: ["allpallets"],
-    queryFn: async () => {
-      try {
-        const res = await axios.get(`${process.env.REACT_URI}/api/pallets`);
-        return res.data.data;
-      } catch (error) {
-        enqueueSnackbar(
-          // @ts-expect-error-error
-          (error?.response?.data ||
-            error?.message ||
-            "Qualcosa è andato storto") + ` | Trying to get available pallets`,
-          {
-            variant: "error",
-          }
-        );
-        return error;
-      }
-    },
-  });
-
-  const handleDeletePallet = async (
-    palletId: any,
-    refetchPallets: () => Promise<any>
-  ) => {
-    try {
-      const updatedPallets = await refetchPallets();
-
-      const pallet = updatedPallets?.data?.find((p: any) => p.id === palletId);
-
-      if (pallet) {
-        const hasStorageObjects = pallet.storageObjectType.some(
-          (storageType: any) => storageType.storageObject.length > 0
-        );
-
-        if (!hasStorageObjects) {
-          const res = await axios.delete(
-            `${process.env.REACT_URI}/api/pallets/${palletId}`
-          );
-        }
-      } else {
-        console.log("Pallet not found.");
-      }
-    } catch (error) {
-      console.error("Error fetching updated pallets:", error);
-    }
-  };
 
   const shouldDisable = magazines?.clientWarehouses?.filter(
     (item) => item?.value === objectInputValues.magazine?.value
@@ -877,18 +829,12 @@ const useObjectDetails = (
             }
             return res?.data;
           }
-
           case ACTION_TYPES.DELETE: {
             if (!selectedObject.id) {
               return;
             }
             const res = await axios.delete(
               `${process.env.REACT_URI}/api/storageObjects/${selectedObject?.id}`
-            );
-            
-            await handleDeletePallet(
-              selectedObject?.pallet?.id,
-              refetchAllPallets
             );
 
             refetchTypeObjects();
