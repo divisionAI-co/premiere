@@ -156,36 +156,136 @@ async function findAllPallets(
   }
 }
 
-async function findFlaggedPallets(
+async function findPalletsForObjects(
   userFromToken: User,
+  pagination: {
+    page: number;
+    pageSize: number;
+  },
   warehouseId?: string | string[],
+  department?: string | string[],
+  mqEffective?: string,
+  mqBillable?: string,
+  company?: string | string[],
+  cdc?: string | string[]
 ) {
+  console.log(warehouseId, 'warehouse');
+  console.log(department, 'department');
+  console.log(company, 'company');
+  console.log(cdc, 'cdc');
+
+  let whereFilter = {};
+  let location;
+
+  if (Array.isArray(warehouseId)) {
+    location = warehouseId
+      ? { location: { warehouseId: { in: warehouseId } } }
+      : { location: { warehouse: { clientCompanyId: { equals: null } } } };
+  } else {
+    location = warehouseId
+      ? { location: { warehouseId } }
+      : { location: { warehouse: { clientCompanyId: { equals: null } } } };
+  }
+
+  whereFilter = {
+    ...location,
+    ...(department ? { departmentId: { in: Array.isArray(department) ? department : [department] } } : {}),
+    ...(company ? { clientId: { in: Array.isArray(company) ? company : [company] } } : {}),
+    ...(cdc ? { cdc: { in: Array.isArray(cdc) ? cdc : [cdc] } } : {})
+  };
+
+  if (Role.ADMIN === userFromToken.role) {
+    // Admin has access to all data, so no additional filters needed.
+    // The whereFilter remains as defined above.
+  } else if (Role.COWORKER === userFromToken.role) {
+    whereFilter = {
+      ...whereFilter,
+      storageObject: {
+        some: {
+          department: {
+            clientCompany: {
+              coworker: {
+                some: { id: { equals: userFromToken.id } }
+              }
+            }
+          }
+        }
+      }
+    };
+  } else if (Role.CLIENT === userFromToken.role) {
+    whereFilter = {
+      ...whereFilter,
+      storageObject: {
+        some: {
+          department: {
+            clients: {
+              some: {
+                id: { equals: userFromToken.id }
+              }
+            }
+          }
+        }
+      }
+    };
+  }
+
+  pagination.page = pagination.page < 0 ? 1 : pagination.page;
+  const skip = (pagination.page - 1) * pagination.pageSize;
+
+  const pallets = await prismaClient.pallet.findMany({
+    skip,
+    // take: pagination.pageSize,
+    where: whereFilter,
+    include: {
+      location: {
+        select: {
+          warehouse: {
+            select: {
+              name: true,
+              id: true
+            }
+          },
+          coordinates: true,
+          note: true
+        }
+      },
+      storageObject: {
+        include: {
+          storageObjectType: true
+        }
+      }
+    }
+  });
+
+  // Count total pallets matching the filters for pagination
+  const totalCount = await prismaClient.pallet.count({
+    where: whereFilter
+  });
+  const totalPages = Math.ceil(totalCount / pagination.pageSize);
+
+  // Process the pallets data to include additional details
+  const dataToReturn = await Promise.all(
+    pallets?.map(async ({ location, storageObject, ...others }) => ({
+      ...others,
+      ...location,
+      note: others.note,
+      file: (await getBase64FilesInStorageForEntity('pallet', others.id)) || [],
+      warehouse: location.warehouse.name,
+      warehouseDetails: location.warehouse,
+      storageObjectType: categorizeByTypes(storageObject)
+    }))
+  );
+
+  return {
+    totalPages,
+    currentPage: pagination.page,
+    data: dataToReturn
+  };
+}
+
+async function findFlaggedPallets(userFromToken: User, warehouseId?: string | string[]) {
   let whereFilter = {}
   let location
-  // let queryUniqueObjectsForPallet = {}
-  // if (!cdc) cdc = ''
-  // if (department || company || cdc) {
-  //   queryUniqueObjectsForPallet = {
-  //     OR: [
-  //       {
-  //         storageObject: {
-  //           some: {
-  //             departmentId: department,
-  //             mqEffective: mqEffective,
-  //             mqBillable: mqBillable,
-  //             company: company,
-  //             cdc: cdc
-  //           }
-  //         }
-  //       },
-  //       {
-  //         storageObject: {
-  //           none: {}
-  //         }
-  //       }
-  //     ]
-  //   }
-  // }
 
   if (Array.isArray(warehouseId)) {
     location = warehouseId ? { warehouseId: { in: warehouseId } } : { warehouse: { clientCompanyId: { equals: null } } }
@@ -233,7 +333,7 @@ async function findFlaggedPallets(
     flag: true
   }
   const pallets = await prismaClient.pallet.findMany({
-    where: { AND: [whereFilter] },
+    where: whereFilter,
     include: {
       ...includes,
       company: {
@@ -246,7 +346,7 @@ async function findFlaggedPallets(
           name: true
         }
       }
-    },
+    }
   })
   const dataToReturn = await Promise.all(
     pallets?.map(async ({ location, storageObject, ...others }) => ({
@@ -270,7 +370,7 @@ async function findNotFlaggedPallets(
     page: number
     pageSize: number
   },
-  warehouseId?: string | string[],
+  warehouseId?: string | string[]
 ) {
   let whereFilter = {}
   let location
@@ -328,7 +428,7 @@ async function findNotFlaggedPallets(
   const pallets = await prismaClient.pallet.findMany({
     skip,
     take,
-    where: { AND: [whereFilter] },
+    where: whereFilter,
     include: {
       ...includes,
       company: {
@@ -341,7 +441,7 @@ async function findNotFlaggedPallets(
           name: true
         }
       }
-    },
+    }
   })
 
   const totalCount = await prismaClient.pallet.count({ where: { AND: [whereFilter] } })
@@ -536,6 +636,7 @@ export {
   createPallet,
   deletePallet,
   findAllPallets,
+  findPalletsForObjects,
   findFlaggedPallets,
   findNotFlaggedPallets,
   modifyPallet
