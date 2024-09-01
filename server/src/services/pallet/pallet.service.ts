@@ -169,11 +169,6 @@ async function findPalletsForObjects(
   company?: string | string[],
   cdc?: string | string[]
 ) {
-  console.log(warehouseId, 'warehouse');
-  console.log(department, 'department');
-  console.log(company, 'company');
-  console.log(cdc, 'cdc');
-
   let whereFilter = {};
   let location;
 

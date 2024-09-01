@@ -134,3 +134,10 @@ export function categorizeByTypes(storageObjects: (StorageObject & { storageObje
   })
   return typesWithObjects
 }
+
+export async function isLastStorageObjectInPallet(palletId: string): Promise<boolean> {
+  const remainingObjectsCount = await prismaClient.storageObject.count({
+    where: { palletId },
+  });
+  return remainingObjectsCount === 0;
+}

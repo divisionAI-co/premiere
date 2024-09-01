@@ -3,6 +3,8 @@ import prismaClient from '../../../prisma/client'
 import { deleteFilesInStorageForEntity, getBase64FilesInStorageForEntity, removeUndefined } from '@/utils'
 import fs from 'fs/promises'
 import { generateEanCodeAndSave } from '../storageObjectType/storageObjectType.utils'
+import { isLastStorageObjectInPallet } from '../../utils/index'
+import { deletePallet } from '../pallet/pallet.service'
 
 async function findAllStorageObjects(
   userFromToken: User,
@@ -73,8 +75,25 @@ async function findStorageObjectById(id: string, userFromToken: User) {
 async function deleteStorageObjectById(id: string) {
   return prismaClient.$transaction(async () => {
     await deleteFilesInStorageForEntity('storageObject', id)
+
+    const storageObject = await prismaClient.storageObject.findUnique({
+      where: { id },
+      select: { palletId: true },
+    });
+
+    if (!storageObject) {
+      throw { statusCode: 404, message: 'Storage object not found!'}
+    }
+
+    const { palletId } = storageObject;
+
     try {
-      await prismaClient.storageObject.delete({ where: { id } })
+      await prismaClient.storageObject.delete({ where: { id } });
+
+      if (palletId && await isLastStorageObjectInPallet(palletId)) {
+        const deletedPallet = await deletePallet(palletId);
+        console.log(`Pallet with code ${deletedPallet} is deleted because the last object on it was deleted`);
+      }
     } catch (error) {
       console.error(error)
       throw { statusCode: 400, message: 'Could not delete storage object' }
