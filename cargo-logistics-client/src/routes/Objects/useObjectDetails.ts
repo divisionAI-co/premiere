@@ -486,7 +486,7 @@ const useObjectDetails = (
         if (!objectInputValues?.[objectFieldNames.magazine].value) {
           return;
         }
-        const res = await axios.get(`${process.env.REACT_URI}/api/palletsForObjects`, {
+        const res = await axios.get(`${process.env.REACT_URI}/api/pallets`, {
           params: {
             warehouseId: objectInputValues?.[objectFieldNames.magazine].value,
             company: objectInputValues?.[objectFieldNames.company].value,
