@@ -379,7 +379,7 @@ const MagazineDetails = () => {
                                   : formFields[field.name]
                               }
                               onChange={handleEditInputChange}
-                              pattern={patterns[index]}
+                              pattern={field.pattern}
                               required={field.required}
                               disabled={
                                 ((field.name === "cdc" ||
