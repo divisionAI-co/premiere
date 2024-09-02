@@ -333,13 +333,13 @@ async function modifyLocation(
     fileIds?: string[]
     type: string
     mqEffective: string
-    mqBillable: string
-    prefferedClient: string
-    clientToInvoice: string
-    cdc: string
-    monthlyCost: string
-    borderingLocation1: string
-    borderingLocation2: string
+    mqBillable: string | null
+    prefferedClient: string | null
+    clientToInvoice: string | null
+    cdc: string | null
+    monthlyCost: string | null
+    borderingLocation1: string | null
+    borderingLocation2: string | null
     isLocationFull: boolean
   }
 ) {
@@ -431,11 +431,48 @@ async function modifyLocation(
       delete locationDetails.fileIds
     }
 
+    const nullifyFields: { 
+      mqBillable: string | null, 
+      clientToInvoice: string | null, 
+      cdc: string | null, 
+      monthlyCost: string | null, 
+      prefferedClient: string | null, 
+      borderingLocation1: string | null, 
+      borderingLocation2: string | null 
+    } = {
+      mqBillable: null,
+      clientToInvoice: null,
+      cdc: null,
+      monthlyCost: null,
+      prefferedClient: null,
+      borderingLocation1: null,
+      borderingLocation2: null
+    }
+
+    switch (locationDetails.type) {
+      case 'Area Libera a forfait': 
+        nullifyFields.mqBillable = locationDetails.mqBillable;
+        nullifyFields.clientToInvoice = locationDetails.clientToInvoice;
+        nullifyFields.cdc = locationDetails.cdc;
+        nullifyFields.monthlyCost = locationDetails.monthlyCost;
+        break;
+      case 'Area Libera comune': 
+        nullifyFields.mqBillable = locationDetails.mqBillable;
+        nullifyFields.prefferedClient = locationDetails.prefferedClient;
+        break;
+      case 'Area organizzata': 
+        nullifyFields.prefferedClient = locationDetails.prefferedClient;
+        nullifyFields.borderingLocation1 = locationDetails.borderingLocation1;
+        nullifyFields.borderingLocation2 = locationDetails.borderingLocation2;
+        break;
+    }
+
     return prismaClient.location.update({
       where: { id },
       data: {
         ...locationDetails,
-        ...fileQuery
+        ...fileQuery,
+        ...nullifyFields
       }
     })
   })
