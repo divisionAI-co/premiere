@@ -578,29 +578,36 @@ async function modifyPallet(
     departmentId: string | null
   }
 ) {
+  const existingPallet = await prismaClient.pallet.findUnique({
+    where: { id },
+    select: { locationId: true },
+  });
+
+  if(!existingPallet) {
+    throw { statusCode: 404, message: 'Pallet not found'}
+  }
+
   const locationId = typeof modifiedPallet.locationId === 'string' ? modifiedPallet.locationId : modifiedPallet.locationId?.set;
 
-  if (locationId) {
-    // Check if there's enough free space to update the pallet
+  if (locationId && existingPallet.locationId !== locationId) {
+    await updateLocationFullStatus(existingPallet.locationId, false)
+
     const hasFreeSpace = await checkFreeSpaceUpdate(locationId, id, modifiedPallet.mqEffective);
     if (!hasFreeSpace) {
       throw { statusCode: 400, message: 'Not enough space in the location to update the pallet' };
     }
-  }  
-  // if (modifiedPallet.dimension) {
-  //   validateDimensions(modifiedPallet.dimension)
-  // }
+  } else if (locationId) {
+    const hasFreeSpace = await checkFreeSpaceUpdate(locationId, id, modifiedPallet.mqEffective);
+    if (!hasFreeSpace) {
+      throw { statusCode: 400, message: 'Not enough space in the location to update the pallet' };
+    }
+  } 
+
+
   if (modifiedPallet.code === SPECIAL_LOCATION_COORDINATES) {
     throw { statusCode: 400, message: 'Can not modify this pallet!' }
   }
   if (modifiedPallet.locationId) {
-    // const location = await prismaClient.location.findUnique({
-    //   where: { id: modifiedPallet.locationId as string },
-    //   include: { pallet: true }
-    // })
-    // if (location && location.pallet.length && location.coordinates !== SPECIAL_LOCATION_COORDINATES) {
-    //   throw { statusCode: 400, message: 'Location coordinates are already used in this warehouse' }
-    // }
     modifiedPallet.locationId = { set: modifiedPallet.locationId } as { set: string }
   }
   if (typeof modifiedPallet.code !== 'undefined') {
