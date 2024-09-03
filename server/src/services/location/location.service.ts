@@ -347,6 +347,18 @@ async function modifyLocation(
   if (!location) {
     throw { statusCode: 400, message: 'Location not found.' }
   }
+
+  const palletCount = await prismaClient.pallet.count({
+    where: {locationId: id},
+  });
+
+  if (palletCount > 0) {
+    throw {
+      statusCode: 400,
+      message: 'You cannot modify this location because it has one pallet inside',
+    }
+  }
+
   const [firstOld, secondOld, thirdOld] = location.coordinates.split('-')
 
   return prismaClient.$transaction(async () => {
@@ -478,4 +490,16 @@ async function modifyLocation(
   })
 }
 
-export { findLocationById, createLocation, deleteLocation, findAllLocations, modifyLocation }
+async function updateLocationFullStatus(locationId: string, isFull: boolean) {
+  try {
+    await prismaClient.location.update({
+      where: { id: locationId },
+      data: { isLocationFull: isFull }
+    });
+  } catch (error) {
+    console.error('Failed to update isLocationFull status:', error);
+    throw { statusCode: 500, message: 'Failed to update location status' };
+  }
+}
+
+export { findLocationById, createLocation, deleteLocation, findAllLocations, modifyLocation, updateLocationFullStatus }
