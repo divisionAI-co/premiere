@@ -400,32 +400,6 @@ const useNewBancale = ({
     setFormValues((prev) => ({ ...prev, [e.target?.name]: e.target.value }));
   };
 
-  const { data: pallets, refetch: refetchPallets } = useQuery({
-    queryKey: ["pallets"],
-    queryFn: async () => {
-      try {
-        const response = await axios.get(
-          `${process.env.REACT_URI}/api/pallets`,
-          {
-            params: {
-              pageSize: 100000,
-            },
-          }
-        );
-        return formatPalletesData(response);
-      } catch (error: any) {
-        enqueueSnackbar(
-          (error?.response?.data ||
-            error?.message ||
-            "Qualcosa è andato storto") + ` | Tentare di ottenere bancali`,
-          {
-            variant: "error",
-          }
-        );
-        return error;
-      }
-    },
-  });
   const { mutate } = useMutation({
     mutationFn: async ({
       type,
@@ -481,28 +455,6 @@ const useNewBancale = ({
             return error;
           }
         }
-        case ACTION_TYPES.EDIT_LOCATION: {
-          try {
-            await axios.patch(
-              `${process.env.REACT_URI}/api/locations/${id}`,
-              data
-            );
-            return true;
-          } catch (error) {
-            enqueueSnackbar(
-              // @ts-expect-error-error
-              (error?.response?.data ||
-                // @ts-expect-error-error
-                error?.message ||
-                "Qualcosa è andato storto") +
-                ` | Trying to add edit magazine ${id}`,
-              {
-                variant: "error",
-              }
-            );
-            return error;
-          }
-        }
       }
     },
   });
@@ -542,31 +494,6 @@ const useNewBancale = ({
       return enqueueSnackbar("Cannot create bancale", { variant: "info" });
     }
 
-    const hasEnoughSpace = checkIfPositionHasEnoughSpace(
-      pallets,
-      selectedLocation,
-      mqEffective
-    );
-
-    if (!hasEnoughSpace) {
-      mutate({
-        type: ACTION_TYPES.EDIT_LOCATION,
-        data: { isLocationFull: true },
-        id: selectedLocation.id,
-      });
-      return enqueueSnackbar("Not enough space in the location", {
-        variant: "info",
-      });
-    }
-
-    if (selectedLocation.mqEffective === mqEffective) {
-      mutate({
-        type: ACTION_TYPES.EDIT_LOCATION,
-        data: { isLocationFull: true },
-        id: selectedLocation.id,
-      });
-    }
-
     const data = {
       locationId: selectedLocation?.id,
       dimension: mq,
@@ -590,7 +517,7 @@ const useNewBancale = ({
     formValues,
     fieldNames,
     addPallet,
-    refetchPallets,
+    // refetchPallets,
     setFormValues,
     handleInputChange,
     handleFilesChanges,
