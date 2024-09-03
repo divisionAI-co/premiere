@@ -839,11 +839,6 @@ const useObjectDetails = (
             enqueueSnackbar(res.data.message, {
               variant: "success",
             });
-            
-            await handleDeletePallet(
-              selectedObject?.pallet?.id,
-              refetchAllPallets
-            );
 
             refetchTypeObjects();
 
