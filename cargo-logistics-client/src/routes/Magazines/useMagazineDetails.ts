@@ -741,6 +741,7 @@ const useMagazineDetails = (
         value: formFields[editFields.mqEffective],
         type: Types.TEXT,
         required: true,
+        pattern: "^[0-9]{0,5}$",
       },
       {
         label: "MQ FATTURABILE",
@@ -748,6 +749,7 @@ const useMagazineDetails = (
         value: formFields[editFields.mqBillable],
         type: Types.TEXT,
         required: true,
+        pattern: "^[0-9]{0,5}$",
       },
       {
         label: "DIVIDER",
@@ -781,7 +783,7 @@ const useMagazineDetails = (
         name: editFields.monthlyCost,
         value: formFields[editFields.monthlyCost],
         type: Types.TEXT,
-        pattern: "^d{0,10}(.d{1,2})?$",
+        // pattern: "^d{0,10}(.d{1,2})?$",
       },
       {
         label: "NOTE",

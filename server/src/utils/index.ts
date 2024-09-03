@@ -8,6 +8,7 @@ import * as console from 'node:console'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { filenameSplitter } from '@services/upload/upload.service'
+import { updateLocationFullStatus } from '@/services/location/location.service'
 
 const ONE_HOUR_IN_SECONDS = 3600
 
@@ -133,4 +134,86 @@ export function categorizeByTypes(storageObjects: (StorageObject & { storageObje
     }
   })
   return typesWithObjects
+}
+
+export async function isLastStorageObjectInPallet(palletId: string): Promise<boolean> {
+  const remainingObjectsCount = await prismaClient.storageObject.count({
+    where: { palletId }
+  })
+  return remainingObjectsCount === 0
+}
+
+export async function checkFreeSpaceCreate(locationId: string, mqEffective: string) {
+  const mqEffectiveToAdd = Number(mqEffective)
+  if (isNaN(mqEffectiveToAdd)) {
+    throw { statusCode: 400, message: 'Invalid mqEffective value' }
+  }
+
+  const location = await prismaClient.location.findUnique({
+    where: { id: locationId }
+  })
+
+  if (!location) {
+    throw { statusCode: 404, message: 'Location not found' }
+  }
+
+  const pallets = await prismaClient.pallet.findMany({
+    where: { locationId: locationId },
+    select: { mqEffective: true }
+  })
+
+  const availableSpace = calculateSpace(pallets, location.mqEffective)
+  const status = updateLocationStatus(locationId, availableSpace, mqEffectiveToAdd)
+  return status;
+}
+
+export async function checkFreeSpaceUpdate(locationId: string, palletId: string, mqEffective: string) {
+  const mqEffectiveToAdd = Number(mqEffective)
+  if (isNaN(mqEffectiveToAdd)) {
+    throw { statusCode: 400, message: 'Invalid mqEffective value' }
+  }
+
+  const location = await prismaClient.location.findUnique({
+    where: { id: locationId }
+  })
+
+  if (!location) {
+    throw { statusCode: 404, message: 'Location not found' }
+  }
+
+  const pallets = await prismaClient.pallet.findMany({
+    where: {
+      locationId: locationId,
+      id: { not: palletId }
+    },
+    select: { mqEffective: true }
+  })
+
+  const availableSpace = calculateSpace(pallets, location.mqEffective)
+  return updateLocationStatus(locationId, availableSpace, mqEffectiveToAdd)
+}
+
+function calculateSpace(pallets: any, locationMqEffective: string | null) {
+  const totalPalletsMqEffective = pallets.reduce((total: any, pallet: any) => {
+    return total + Number(pallet.mqEffective)
+  }, 0)
+
+  const availableSpace = Number(locationMqEffective) - totalPalletsMqEffective
+  return availableSpace;
+}
+
+async function updateLocationStatus(locationId: string, availableSpace: number, mqEffectiveToAdd: number) {
+  if (availableSpace < mqEffectiveToAdd) {
+    return false;
+  }
+
+  if (availableSpace === mqEffectiveToAdd) {
+    await updateLocationFullStatus(locationId, true)
+    return true;
+  }
+
+  if (availableSpace > mqEffectiveToAdd) {
+    await updateLocationFullStatus(locationId, false)
+    return true;
+  }
 }

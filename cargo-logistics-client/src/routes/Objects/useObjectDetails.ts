@@ -486,7 +486,7 @@ const useObjectDetails = (
         if (!objectInputValues?.[objectFieldNames.magazine].value) {
           return;
         }
-        const res = await axios.get(`${process.env.REACT_URI}/api/pallets`, {
+        const res = await axios.get(`${process.env.REACT_URI}/api/palletsForObjects`, {
           params: {
             warehouseId: objectInputValues?.[objectFieldNames.magazine].value,
             company: objectInputValues?.[objectFieldNames.company].value,
@@ -835,6 +835,14 @@ const useObjectDetails = (
             }
             const res = await axios.delete(
               `${process.env.REACT_URI}/api/storageObjects/${selectedObject?.id}`
+            );
+            enqueueSnackbar(res.data.message, {
+              variant: "success",
+            });
+            
+            await handleDeletePallet(
+              selectedObject?.pallet?.id,
+              refetchAllPallets
             );
 
             refetchTypeObjects();

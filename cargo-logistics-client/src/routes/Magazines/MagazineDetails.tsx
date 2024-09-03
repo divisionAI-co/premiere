@@ -379,7 +379,7 @@ const MagazineDetails = () => {
                                   : formFields[field.name]
                               }
                               onChange={handleEditInputChange}
-                              pattern={patterns[index]}
+                              pattern={field.pattern}
                               required={field.required}
                               disabled={
                                 ((field.name === "cdc" ||
@@ -429,10 +429,6 @@ const MagazineDetails = () => {
                         }}
                         onSave={() => {
                           if (formRef.current?.checkValidity()) {
-                            if (positions[selectedRow]?.pallet.length > 0 && positions[selectedRow]?.type === "Area Libera a forfait") {
-                              return enqueueSnackbar("Cannot edit posizione because it has one pallet inside", {variant: "info"});
-                            }
-
                             if (selectedRow?.toString() && isModifying)
                               return editPosition(positions[selectedRow!]?.id);
                             else addNewPosition();

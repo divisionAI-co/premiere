@@ -10,6 +10,8 @@ import {
 import { generateEanCode, generateEanCodeAndSave } from '@services/storageObjectType/storageObjectType.utils'
 import { findAllStorageObjectTypes } from '@services/storageObjectType/storageObjectType.service'
 import fs from 'fs/promises'
+import { checkFreeSpaceCreate, checkFreeSpaceUpdate } from '@/utils'
+import { updateLocationFullStatus } from '../location/location.service'
 
 const includes = {
   location: {
@@ -156,36 +158,131 @@ async function findAllPallets(
   }
 }
 
-async function findFlaggedPallets(
+async function findPalletsForObjects(
   userFromToken: User,
+  pagination: {
+    page: number;
+    pageSize: number;
+  },
   warehouseId?: string | string[],
+  department?: string | string[],
+  mqEffective?: string,
+  mqBillable?: string,
+  company?: string | string[],
+  cdc?: string | string[]
 ) {
+  let whereFilter = {};
+  let location;
+
+  if (Array.isArray(warehouseId)) {
+    location = warehouseId
+      ? { location: { warehouseId: { in: warehouseId } } }
+      : { location: { warehouse: { clientCompanyId: { equals: null } } } };
+  } else {
+    location = warehouseId
+      ? { location: { warehouseId } }
+      : { location: { warehouse: { clientCompanyId: { equals: null } } } };
+  }
+
+  whereFilter = {
+    ...location,
+    ...(department ? { departmentId: { in: Array.isArray(department) ? department : [department] } } : {}),
+    ...(company ? { clientId: { in: Array.isArray(company) ? company : [company] } } : {}),
+    ...(cdc ? { cdc: { in: Array.isArray(cdc) ? cdc : [cdc] } } : {})
+  };
+
+  if (Role.ADMIN === userFromToken.role) {
+    // Admin has access to all data, so no additional filters needed.
+    // The whereFilter remains as defined above.
+  } else if (Role.COWORKER === userFromToken.role) {
+    whereFilter = {
+      ...whereFilter,
+      storageObject: {
+        some: {
+          department: {
+            clientCompany: {
+              coworker: {
+                some: { id: { equals: userFromToken.id } }
+              }
+            }
+          }
+        }
+      }
+    };
+  } else if (Role.CLIENT === userFromToken.role) {
+    whereFilter = {
+      ...whereFilter,
+      storageObject: {
+        some: {
+          department: {
+            clients: {
+              some: {
+                id: { equals: userFromToken.id }
+              }
+            }
+          }
+        }
+      }
+    };
+  }
+
+  pagination.page = pagination.page < 0 ? 1 : pagination.page;
+  const skip = (pagination.page - 1) * pagination.pageSize;
+
+  const pallets = await prismaClient.pallet.findMany({
+    skip,
+    // take: pagination.pageSize,
+    where: whereFilter,
+    include: {
+      location: {
+        select: {
+          warehouse: {
+            select: {
+              name: true,
+              id: true
+            }
+          },
+          coordinates: true,
+          note: true
+        }
+      },
+      storageObject: {
+        include: {
+          storageObjectType: true
+        }
+      }
+    }
+  });
+
+  // Count total pallets matching the filters for pagination
+  const totalCount = await prismaClient.pallet.count({
+    where: whereFilter
+  });
+  const totalPages = Math.ceil(totalCount / pagination.pageSize);
+
+  // Process the pallets data to include additional details
+  const dataToReturn = await Promise.all(
+    pallets?.map(async ({ location, storageObject, ...others }) => ({
+      ...others,
+      ...location,
+      note: others.note,
+      file: (await getBase64FilesInStorageForEntity('pallet', others.id)) || [],
+      warehouse: location.warehouse.name,
+      warehouseDetails: location.warehouse,
+      storageObjectType: categorizeByTypes(storageObject)
+    }))
+  );
+
+  return {
+    totalPages,
+    currentPage: pagination.page,
+    data: dataToReturn
+  };
+}
+
+async function findFlaggedPallets(userFromToken: User, warehouseId?: string | string[]) {
   let whereFilter = {}
   let location
-  // let queryUniqueObjectsForPallet = {}
-  // if (!cdc) cdc = ''
-  // if (department || company || cdc) {
-  //   queryUniqueObjectsForPallet = {
-  //     OR: [
-  //       {
-  //         storageObject: {
-  //           some: {
-  //             departmentId: department,
-  //             mqEffective: mqEffective,
-  //             mqBillable: mqBillable,
-  //             company: company,
-  //             cdc: cdc
-  //           }
-  //         }
-  //       },
-  //       {
-  //         storageObject: {
-  //           none: {}
-  //         }
-  //       }
-  //     ]
-  //   }
-  // }
 
   if (Array.isArray(warehouseId)) {
     location = warehouseId ? { warehouseId: { in: warehouseId } } : { warehouse: { clientCompanyId: { equals: null } } }
@@ -233,7 +330,7 @@ async function findFlaggedPallets(
     flag: true
   }
   const pallets = await prismaClient.pallet.findMany({
-    where: { AND: [whereFilter] },
+    where: whereFilter,
     include: {
       ...includes,
       company: {
@@ -246,7 +343,7 @@ async function findFlaggedPallets(
           name: true
         }
       }
-    },
+    }
   })
   const dataToReturn = await Promise.all(
     pallets?.map(async ({ location, storageObject, ...others }) => ({
@@ -270,7 +367,7 @@ async function findNotFlaggedPallets(
     page: number
     pageSize: number
   },
-  warehouseId?: string | string[],
+  warehouseId?: string | string[]
 ) {
   let whereFilter = {}
   let location
@@ -328,7 +425,7 @@ async function findNotFlaggedPallets(
   const pallets = await prismaClient.pallet.findMany({
     skip,
     take,
-    where: { AND: [whereFilter] },
+    where: whereFilter,
     include: {
       ...includes,
       company: {
@@ -341,7 +438,7 @@ async function findNotFlaggedPallets(
           name: true
         }
       }
-    },
+    }
   })
 
   const totalCount = await prismaClient.pallet.count({ where: { AND: [whereFilter] } })
@@ -379,39 +476,49 @@ async function createPallet(palletDetails: {
   cdc?: string
   departmentId?: string
 }) {
-  const location = await prismaClient.location.findUnique({
-    where: { id: palletDetails.locationId },
-    include: { pallet: true }
-  })
-  if (!location) {
-    throw { statusCode: 404, message: 'Location not found!' }
-  }
-  // if (location && location.pallet.length && location.coordinates !== SPECIAL_LOCATION_COORDINATES) {
-  //   throw { statusCode: 400, message: 'Location coordinates are already used in this warehouse' }
-  // }
-  if (isNaN(Number(palletDetails.dimension))) throw { statusCode: 400, message: 'Invalid dimension' }
-  // validateDimensions(palletDetails.dimension)
+  try {
+    const hasEnoughSpace = await checkFreeSpaceCreate(palletDetails.locationId, palletDetails.mqEffective)
 
-  //TODO: do not overwrite createdAt and code if they're sent
-  if (palletDetails.createdAt) {
-    if (isNaN(new Date(palletDetails.createdAt).getTime())) {
-      throw { statusCode: 400, message: 'Invalid date format' }
+    if (!hasEnoughSpace) {
+      throw { statusCode: 400, message: 'Not enough space to add the pallet.' }
     }
-    //TODO: 2/2/2020 is saved as 01/02/2020 23:00:00. Fix it
-    palletDetails.createdAt = new Date(palletDetails.createdAt).toISOString()
-  }
-  removeUndefined(palletDetails)
 
-  if (palletDetails.code) {
-    //Check if the code is unique
-    if (await prismaClient.pallet.findFirst({ where: { code: palletDetails.code } }))
-      throw { statusCode: 400, message: 'Pallet with this code already exists' }
-    return prismaClient.pallet.create({ data: { ...palletDetails } })
-  } else {
-    // @ts-expect-error-error
-    return generateEanCodeAndSave(8, palletDetails, 'code', (object) => {
-      return prismaClient.pallet.create({ data: { ...object } })
+    const location = await prismaClient.location.findUnique({
+      where: { id: palletDetails.locationId },
+      include: { pallet: true }
     })
+    if (!location) {
+      throw { statusCode: 404, message: 'Location not found!' }
+    }
+    // if (location && location.pallet.length && location.coordinates !== SPECIAL_LOCATION_COORDINATES) {
+    //   throw { statusCode: 400, message: 'Location coordinates are already used in this warehouse' }
+    // }
+    if (isNaN(Number(palletDetails.dimension))) throw { statusCode: 400, message: 'Invalid dimension' }
+    // validateDimensions(palletDetails.dimension)
+  
+    //TODO: do not overwrite createdAt and code if they're sent
+    if (palletDetails.createdAt) {
+      if (isNaN(new Date(palletDetails.createdAt).getTime())) {
+        throw { statusCode: 400, message: 'Invalid date format' }
+      }
+      //TODO: 2/2/2020 is saved as 01/02/2020 23:00:00. Fix it
+      palletDetails.createdAt = new Date(palletDetails.createdAt).toISOString()
+    }
+    removeUndefined(palletDetails)
+  
+    if (palletDetails.code) {
+      //Check if the code is unique
+      if (await prismaClient.pallet.findFirst({ where: { code: palletDetails.code } }))
+        throw { statusCode: 400, message: 'Pallet with this code already exists' }
+      return prismaClient.pallet.create({ data: { ...palletDetails } })
+    } else {
+      // @ts-expect-error-error
+      return generateEanCodeAndSave(8, palletDetails, 'code', (object) => {
+        return prismaClient.pallet.create({ data: { ...object } })
+      })
+    }
+  } catch (error) {
+    throw error
   }
 }
 
@@ -438,11 +545,15 @@ async function deletePallet(id: string) {
   return prismaClient.$transaction(async () => {
     await deleteFilesInStorageForEntity('pallet', id)
     try {
-      return await prismaClient.pallet.delete({
+      await prismaClient.pallet.delete({
         where: {
           id: pallet.id
         }
       })
+
+      if(pallet?.locationId) {
+        await updateLocationFullStatus(pallet.locationId, false)
+      }
     } catch (error) {
       console.error(error)
       throw { statusCode: 400, message: 'Can not delete this pallet!' }
@@ -467,20 +578,36 @@ async function modifyPallet(
     departmentId: string | null
   }
 ) {
-  // if (modifiedPallet.dimension) {
-  //   validateDimensions(modifiedPallet.dimension)
-  // }
+  const existingPallet = await prismaClient.pallet.findUnique({
+    where: { id },
+    select: { locationId: true },
+  });
+
+  if(!existingPallet) {
+    throw { statusCode: 404, message: 'Pallet not found'}
+  }
+
+  const locationId = typeof modifiedPallet.locationId === 'string' ? modifiedPallet.locationId : modifiedPallet.locationId?.set;
+
+  if (locationId && existingPallet.locationId !== locationId) {
+    await updateLocationFullStatus(existingPallet.locationId, false)
+
+    const hasFreeSpace = await checkFreeSpaceUpdate(locationId, id, modifiedPallet.mqEffective);
+    if (!hasFreeSpace) {
+      throw { statusCode: 400, message: 'Not enough space in the location to update the pallet' };
+    }
+  } else if (locationId) {
+    const hasFreeSpace = await checkFreeSpaceUpdate(locationId, id, modifiedPallet.mqEffective);
+    if (!hasFreeSpace) {
+      throw { statusCode: 400, message: 'Not enough space in the location to update the pallet' };
+    }
+  } 
+
+
   if (modifiedPallet.code === SPECIAL_LOCATION_COORDINATES) {
     throw { statusCode: 400, message: 'Can not modify this pallet!' }
   }
   if (modifiedPallet.locationId) {
-    // const location = await prismaClient.location.findUnique({
-    //   where: { id: modifiedPallet.locationId as string },
-    //   include: { pallet: true }
-    // })
-    // if (location && location.pallet.length && location.coordinates !== SPECIAL_LOCATION_COORDINATES) {
-    //   throw { statusCode: 400, message: 'Location coordinates are already used in this warehouse' }
-    // }
     modifiedPallet.locationId = { set: modifiedPallet.locationId } as { set: string }
   }
   if (typeof modifiedPallet.code !== 'undefined') {
@@ -536,6 +663,7 @@ export {
   createPallet,
   deletePallet,
   findAllPallets,
+  findPalletsForObjects,
   findFlaggedPallets,
   findNotFlaggedPallets,
   modifyPallet

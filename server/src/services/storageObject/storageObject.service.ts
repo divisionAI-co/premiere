@@ -3,6 +3,8 @@ import prismaClient from '../../../prisma/client'
 import { deleteFilesInStorageForEntity, getBase64FilesInStorageForEntity, removeUndefined } from '@/utils'
 import fs from 'fs/promises'
 import { generateEanCodeAndSave } from '../storageObjectType/storageObjectType.utils'
+import { isLastStorageObjectInPallet } from '../../utils/index'
+import { deletePallet } from '../pallet/pallet.service'
 
 async function findAllStorageObjects(
   userFromToken: User,
@@ -72,14 +74,50 @@ async function findStorageObjectById(id: string, userFromToken: User) {
 
 async function deleteStorageObjectById(id: string) {
   return prismaClient.$transaction(async () => {
-    await deleteFilesInStorageForEntity('storageObject', id)
-    try {
-      await prismaClient.storageObject.delete({ where: { id } })
-    } catch (error) {
-      console.error(error)
-      throw { statusCode: 400, message: 'Could not delete storage object' }
+    await deleteFilesInStorageForEntity('storageObject', id);
+
+    const storageObject = await prismaClient.storageObject.findUnique({
+      where: { id },
+      select: { palletId: true },
+    });
+
+    if (!storageObject) {
+      throw { statusCode: 404, message: 'Storage object not found!' };
     }
-  })
+
+    const { palletId } = storageObject;
+
+    try {
+      await prismaClient.storageObject.delete({ where: { id } });
+
+      if (palletId) {
+        await findPalletToDelete(palletId);
+      }
+    } catch (error: any) {
+      console.error(error);
+      throw { statusCode: error.statusCode || 400, message: error.message || 'Could not delete storage object' };
+    }
+  });
+}
+
+async function findPalletToDelete(palletId: string) {
+  try {
+    const pallet = await prismaClient.pallet.findUnique({
+      where: { id: palletId },
+      select: { code: true }, 
+    });
+
+    if (await isLastStorageObjectInPallet(palletId)) {
+      await deletePallet(palletId);
+      throw {
+        statusCode: 200,
+        message: {message: `The last object is deleted, so pallet with code ${pallet?.code} is deleted automatically.`},
+      };
+    }
+  } catch (error: any) {
+    console.error(error);
+    throw { statusCode: error.statusCode || 400, message: error.message || 'Could not delete pallet' }
+  }
 }
 
 async function modifyStorageObject(
@@ -144,6 +182,38 @@ async function modifyStorageObject(
           })
         })
       }
+
+      // let updatedStorageObject;
+      // if (modifiedStorageObject.name) {
+      //   updatedStorageObject = await prismaClient.storageObject.update({
+      //     where: { id },
+      //     data: { ...modifiedStorageObject, ...fileQuery }
+      //   });
+      // } else {
+      //   // If the name is not provided, generate a new one using the utility function
+      //   updatedStorageObject = await generateEanCodeAndSave(5, { ...modifiedStorageObject, ...fileQuery }, 'name', async (object) => {
+      //     return await prismaClient.storageObject.update({
+      //       where: { id },
+      //       data: { ...object }
+      //     });
+      //   });
+      // }
+
+      // // Check if the quantity is reduced to zero or the object is effectively removed
+      // if (modifiedStorageObject.quantity === 0 || !updatedStorageObject) {
+      //   // Check if the pallet is empty after the update
+      //   const palletId = updatedStorageObject?.palletId;
+      //   if (palletId && await isLastStorageObjectInPallet(palletId)) {
+      //     // Delete the pallet if it's empty
+      //     const deletedPallet = await deletePallet(palletId);
+      //     console.log(`Pallet with code ${deletedPallet.code} is deleted because the last object on it was removed.`);
+      //     return { message: `Pallet with code ${deletedPallet.code} is deleted because the last object on it was removed.` };
+      //   }
+      // }
+
+      // // Return the updated storage object if the pallet is not deleted
+      // return { message: 'Storage object modified successfully.', data: updatedStorageObject };
+
     } catch (error) {
       console.error(error)
       throw { statusCode: 400, message: 'Could not modify Storage Object' }
