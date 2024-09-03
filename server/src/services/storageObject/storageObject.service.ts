@@ -95,7 +95,7 @@ async function deleteStorageObjectById(id: string) {
       }
     } catch (error: any) {
       console.error(error);
-      throw { statusCode: 400, message: 'Could not delete storage object' };
+      throw { statusCode: error.statusCode || 400, message: error.message || 'Could not delete storage object' };
     }
   });
 }
@@ -107,20 +107,16 @@ async function findPalletToDelete(palletId: string) {
       select: { code: true }, 
     });
 
-    if (!pallet) {
-      throw { statusCode: 404, message: 'Pallet not found!' };
-    }
-
     if (await isLastStorageObjectInPallet(palletId)) {
       await deletePallet(palletId);
       throw {
-        statusCode: 400,
-        message: `The last object is deleted, so pallet with code ${pallet.code} is deleted automatically.`,
+        statusCode: 200,
+        message: {message: `The last object is deleted, so pallet with code ${pallet?.code} is deleted automatically.`},
       };
     }
   } catch (error: any) {
     console.error(error);
-    throw { statusCode: 400, message: 'Could not delete pallet' }
+    throw { statusCode: error.statusCode || 400, message: error.message || 'Could not delete pallet' }
   }
 }
 

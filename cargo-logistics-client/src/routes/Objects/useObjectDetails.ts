@@ -885,6 +885,9 @@ const useObjectDetails = (
             const res = await axios.delete(
               `${process.env.REACT_URI}/api/storageObjects/${selectedObject?.id}`
             );
+            enqueueSnackbar(res.data.message, {
+              variant: "success",
+            });
             
             await handleDeletePallet(
               selectedObject?.pallet?.id,
