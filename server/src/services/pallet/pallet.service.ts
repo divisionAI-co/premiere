@@ -10,6 +10,8 @@ import {
 import { generateEanCode, generateEanCodeAndSave } from '@services/storageObjectType/storageObjectType.utils'
 import { findAllStorageObjectTypes } from '@services/storageObjectType/storageObjectType.service'
 import fs from 'fs/promises'
+import { checkFreeSpaceCreate, checkFreeSpaceUpdate } from '@/utils'
+import { updateLocationFullStatus } from '../location/location.service'
 
 const includes = {
   location: {
@@ -474,39 +476,49 @@ async function createPallet(palletDetails: {
   cdc?: string
   departmentId?: string
 }) {
-  const location = await prismaClient.location.findUnique({
-    where: { id: palletDetails.locationId },
-    include: { pallet: true }
-  })
-  if (!location) {
-    throw { statusCode: 404, message: 'Location not found!' }
-  }
-  // if (location && location.pallet.length && location.coordinates !== SPECIAL_LOCATION_COORDINATES) {
-  //   throw { statusCode: 400, message: 'Location coordinates are already used in this warehouse' }
-  // }
-  if (isNaN(Number(palletDetails.dimension))) throw { statusCode: 400, message: 'Invalid dimension' }
-  // validateDimensions(palletDetails.dimension)
+  try {
+    const hasEnoughSpace = await checkFreeSpaceCreate(palletDetails.locationId, palletDetails.mqEffective)
 
-  //TODO: do not overwrite createdAt and code if they're sent
-  if (palletDetails.createdAt) {
-    if (isNaN(new Date(palletDetails.createdAt).getTime())) {
-      throw { statusCode: 400, message: 'Invalid date format' }
+    if (!hasEnoughSpace) {
+      throw { statusCode: 400, message: 'Not enough space to add the pallet.' }
     }
-    //TODO: 2/2/2020 is saved as 01/02/2020 23:00:00. Fix it
-    palletDetails.createdAt = new Date(palletDetails.createdAt).toISOString()
-  }
-  removeUndefined(palletDetails)
 
-  if (palletDetails.code) {
-    //Check if the code is unique
-    if (await prismaClient.pallet.findFirst({ where: { code: palletDetails.code } }))
-      throw { statusCode: 400, message: 'Pallet with this code already exists' }
-    return prismaClient.pallet.create({ data: { ...palletDetails } })
-  } else {
-    // @ts-expect-error-error
-    return generateEanCodeAndSave(8, palletDetails, 'code', (object) => {
-      return prismaClient.pallet.create({ data: { ...object } })
+    const location = await prismaClient.location.findUnique({
+      where: { id: palletDetails.locationId },
+      include: { pallet: true }
     })
+    if (!location) {
+      throw { statusCode: 404, message: 'Location not found!' }
+    }
+    // if (location && location.pallet.length && location.coordinates !== SPECIAL_LOCATION_COORDINATES) {
+    //   throw { statusCode: 400, message: 'Location coordinates are already used in this warehouse' }
+    // }
+    if (isNaN(Number(palletDetails.dimension))) throw { statusCode: 400, message: 'Invalid dimension' }
+    // validateDimensions(palletDetails.dimension)
+  
+    //TODO: do not overwrite createdAt and code if they're sent
+    if (palletDetails.createdAt) {
+      if (isNaN(new Date(palletDetails.createdAt).getTime())) {
+        throw { statusCode: 400, message: 'Invalid date format' }
+      }
+      //TODO: 2/2/2020 is saved as 01/02/2020 23:00:00. Fix it
+      palletDetails.createdAt = new Date(palletDetails.createdAt).toISOString()
+    }
+    removeUndefined(palletDetails)
+  
+    if (palletDetails.code) {
+      //Check if the code is unique
+      if (await prismaClient.pallet.findFirst({ where: { code: palletDetails.code } }))
+        throw { statusCode: 400, message: 'Pallet with this code already exists' }
+      return prismaClient.pallet.create({ data: { ...palletDetails } })
+    } else {
+      // @ts-expect-error-error
+      return generateEanCodeAndSave(8, palletDetails, 'code', (object) => {
+        return prismaClient.pallet.create({ data: { ...object } })
+      })
+    }
+  } catch (error) {
+    throw error
   }
 }
 
@@ -533,11 +545,15 @@ async function deletePallet(id: string) {
   return prismaClient.$transaction(async () => {
     await deleteFilesInStorageForEntity('pallet', id)
     try {
-      return await prismaClient.pallet.delete({
+      await prismaClient.pallet.delete({
         where: {
           id: pallet.id
         }
       })
+
+      if(pallet?.locationId) {
+        await updateLocationFullStatus(pallet.locationId, false)
+      }
     } catch (error) {
       console.error(error)
       throw { statusCode: 400, message: 'Can not delete this pallet!' }
@@ -562,6 +578,15 @@ async function modifyPallet(
     departmentId: string | null
   }
 ) {
+  const locationId = typeof modifiedPallet.locationId === 'string' ? modifiedPallet.locationId : modifiedPallet.locationId?.set;
+
+  if (locationId) {
+    // Check if there's enough free space to update the pallet
+    const hasFreeSpace = await checkFreeSpaceUpdate(locationId, id, modifiedPallet.mqEffective);
+    if (!hasFreeSpace) {
+      throw { statusCode: 400, message: 'Not enough space in the location to update the pallet' };
+    }
+  }  
   // if (modifiedPallet.dimension) {
   //   validateDimensions(modifiedPallet.dimension)
   // }
