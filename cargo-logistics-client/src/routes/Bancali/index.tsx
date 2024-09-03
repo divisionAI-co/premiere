@@ -468,7 +468,7 @@ const Bancali = () => {
                     </div>
                   </div>
                   <div className="flex flex-row text-start">
-                    <div className="basis-1/2 font-bold">Maggazzino:</div>
+                    <div className="basis-1/2 font-bold">Magazzino:</div>
                     <div className="basis-1/2">
                       {getObjectArray[selectedRow]?.warehouseName}
                     </div>

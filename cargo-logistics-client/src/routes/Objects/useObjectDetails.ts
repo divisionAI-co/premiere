@@ -1096,7 +1096,7 @@ const useObjectDetails = (
       },
       {
         fieldName: objectFieldNames.contactPerson,
-        label: "RFERENTE",
+        label: "REFERENTE",
         fieldType: FieldTypes.INPUT,
         pattern: "^[A-Za-z0-9 ]{0,30}$",
       },
