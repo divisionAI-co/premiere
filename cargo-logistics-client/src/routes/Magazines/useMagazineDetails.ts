@@ -783,7 +783,7 @@ const useMagazineDetails = (
         name: editFields.monthlyCost,
         value: formFields[editFields.monthlyCost],
         type: Types.TEXT,
-        pattern: "^d{0,10}(.d{1,2})?$",
+        // pattern: "^d{0,10}(.d{1,2})?$",
       },
       {
         label: "NOTE",
