@@ -241,8 +241,8 @@ async function createStorageObject(storageObject: {
     !storageObject.quantity ||
     !storageObject.state ||
     !storageObject.departmentId ||
-    !storageObject.storageObjectTypeId ||
-    !storageObject.contactPerson
+    !storageObject.storageObjectTypeId
+    // !storageObject.contactPerson
   ) {
     throw { statusCode: 400, message: 'Missing required fields' }
   }
