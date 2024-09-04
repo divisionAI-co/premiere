@@ -118,6 +118,41 @@ const MagazineDetails = () => {
   //   navigate("/bancali");
   // };
 
+  const filterPositions = (
+    positions: any,
+    selectedRowId: any,
+    rightNeighbourValue: any,
+    leftNeighbourValue: any,
+    field: any
+  ) => {
+    return positions.filter((position: any) => {
+      if (position.value === selectedRowId) {
+        return false;
+      }
+
+      if (
+        field.name === "leftNeighbour" &&
+        position.value === rightNeighbourValue
+      ) {
+        return false;
+      }
+
+      if (
+        field.name === "rightNeighbour" &&
+        position.value === leftNeighbourValue
+      ) {
+        return false;
+      }
+
+      return true;
+    });
+  };
+
+  // const findCoordinatesById = (id: string) => {
+  //   const position = positions.find((pos) => pos.id = id);
+  //   return position ? position.code : null;
+  // }
+
   return (
     <div>
       <QuickActions actions={actionsToShow} />
@@ -394,19 +429,40 @@ const MagazineDetails = () => {
                           );
                         } else if (field.type === Types.SELECTION) {
                           if (
-                            (field.name === "borderingLocation1" ||
-                              field.name === "borderingLocation2") &&
+                            (field.name === "rightNeighbour" ||
+                              field.name === "leftNeighbour") &&
                             formFields["type"]?.value !== positionTypes[2].value
                           ) {
                             return null;
                           }
+
+                          let optionsToDisplay = field.options;
+
+                          if (
+                            field.name === "rightNeighbour" ||
+                            field.name === "leftNeighbour"
+                          ) {
+                            const selectedRowId = positions[selectedRow]?.id;
+                            const rightNeighbourValue =
+                              formFields["rightNeighbour"].value;
+                            const leftNeighbourValue =
+                              formFields["leftNeighbour"].value;
+                            optionsToDisplay = filterPositions(
+                              field?.options,
+                              selectedRowId,
+                              rightNeighbourValue,
+                              leftNeighbourValue,
+                              field
+                            );
+                          }
+
                           return (
                             <Select
                               key={field.name}
                               name={field.name}
                               label={field.label}
                               selectedOption={formFields[field.name]}
-                              options={field?.options}
+                              options={optionsToDisplay}
                               onOptionSelect={(e) => {
                                 handleEditInputChange(e);
                               }}
@@ -487,18 +543,20 @@ const MagazineDetails = () => {
                       {positions[selectedRow]?.prefferedClient}
                     </div>
                     <div className="flex flex-row justify-between">
-                        <span className="font-bold">MQE: </span>
-                        {positions[selectedRow]?.mqEffective}
+                      <span className="font-bold">MQE: </span>
+                      {positions[selectedRow]?.mqEffective}
                     </div>
                     {positions[selectedRow]?.type === "Area organizzata" ? (
                       <>
                         <div className="flex flex-row justify-between">
                           <span className="font-bold">AP1:</span>
-                          {positions[selectedRow]?.borderingLocation1}
+                          {positions[selectedRow]?.rightNeighbour}
+                          {/* {findCoordinatesById(positions[selectedRow]?.rightNeighbour)} */}
                         </div>
                         <div className="flex flex-row justify-between">
                           <span className="font-bold">AP2:</span>
-                          {positions[selectedRow]?.borderingLocation2}
+                          {positions[selectedRow]?.leftNeighbour}
+                          {/* {findCoordinatesById(positions[selectedRow]?.leftNeighbour)} */}
                         </div>
                       </>
                     ) : (

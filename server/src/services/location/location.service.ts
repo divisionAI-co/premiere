@@ -201,8 +201,8 @@ async function createLocation(locationDetails: {
   clientToInvoice: string
   cdc: string
   monthlyCost: string
-  borderingLocation1: string
-  borderingLocation2: string
+  rightNeighbour: string
+  leftNeighbour: string
   isLocationFull: boolean
 }) {
   await validateLocationDetails(locationDetails)
@@ -338,8 +338,8 @@ async function modifyLocation(
     clientToInvoice: string | null
     cdc: string | null
     monthlyCost: string | null
-    borderingLocation1: string | null
-    borderingLocation2: string | null
+    rightNeighbour: string | null
+    leftNeighbour: string | null
     isLocationFull: boolean
   }
 ) {
@@ -449,16 +449,16 @@ async function modifyLocation(
       cdc: string | null, 
       monthlyCost: string | null, 
       prefferedClient: string | null, 
-      borderingLocation1: string | null, 
-      borderingLocation2: string | null 
+      rightNeighbour: string | null, 
+      leftNeighbour: string | null 
     } = {
       mqBillable: null,
       clientToInvoice: null,
       cdc: null,
       monthlyCost: null,
       prefferedClient: null,
-      borderingLocation1: null,
-      borderingLocation2: null
+      rightNeighbour: null,
+      leftNeighbour: null
     }
 
     switch (locationDetails.type) {
@@ -474,8 +474,8 @@ async function modifyLocation(
         break;
       case 'Area organizzata': 
         nullifyFields.prefferedClient = locationDetails.prefferedClient;
-        nullifyFields.borderingLocation1 = locationDetails.borderingLocation1;
-        nullifyFields.borderingLocation2 = locationDetails.borderingLocation2;
+        nullifyFields.rightNeighbour = locationDetails.rightNeighbour;
+        nullifyFields.leftNeighbour = locationDetails.leftNeighbour;
         break;
     }
 

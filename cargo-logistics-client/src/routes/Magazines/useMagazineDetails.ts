@@ -80,13 +80,13 @@ const useMagazineDetails = (
             },
             [editFields.cdc]: positions[selectedRow].cdc,
             [editFields.monthlyCost]: positions[selectedRow].monthlyCost,
-            [editFields.borderingLocation1]: {
-              value: positions[selectedRow].borderingLocation1,
-              label: positions[selectedRow].borderingLocation1,
+            [editFields.rightNeighbour]: {
+              value: positions[selectedRow].rightNeighbour,
+              label: positions[selectedRow].rightNeighbour,
             },
-            [editFields.borderingLocation2]: {
-              value: positions[selectedRow].borderingLocation2,
-              label: positions[selectedRow].borderingLocation2,
+            [editFields.leftNeighbour]: {
+              value: positions[selectedRow].leftNeighbour,
+              label: positions[selectedRow].leftNeighbour,
             },
           });
         setIsModifying(true);
@@ -181,8 +181,8 @@ const useMagazineDetails = (
     clientToInvoice: "clientToInvoice",
     cdc: "cdc",
     monthlyCost: "monthlyCost",
-    borderingLocation1: "borderingLocation1",
-    borderingLocation2: "borderingLocation2",
+    rightNeighbour: "rightNeighbour",
+    leftNeighbour: "leftNeighbour",
   };
 
   const navigate = useNavigate();
@@ -204,8 +204,8 @@ const useMagazineDetails = (
     clientToInvoice?: string;
     cdc?: string;
     monthlyCost?: string;
-    borderingLocation1?: string;
-    borderingLocation2?: string;
+    rightNeighbour?: string;
+    leftNeighbour?: string;
   }>({});
 
   const [files, setFiles] = useState([]);
@@ -254,8 +254,8 @@ const useMagazineDetails = (
               clientToInvoice: string;
               cdc: string;
               monthlyCost: string;
-              borderingLocation1: string;
-              borderingLocation2: string;
+              rightNeighbour: string;
+              leftNeighbour: string;
               isLocationFull: boolean;
               pallet: Array<{
                 id: string;
@@ -312,8 +312,8 @@ const useMagazineDetails = (
                 cdc: item.cdc,
                 monthlyCost: item.monthlyCost,
                 pallet: palletInfo,
-                borderingLocation1: item.borderingLocation1,
-                borderingLocation2: item.borderingLocation2,
+                rightNeighbour: item.rightNeighbour,
+                leftNeighbour: item.leftNeighbour,
                 isLocationFull: item.isLocationFull,
               };
             }
@@ -580,39 +580,39 @@ const useMagazineDetails = (
         clientToInvoice: clientToInvoice?.id,
         cdc: formFields.cdc,
         monthlyCost: formFields.monthlyCost,
-        borderingLocation1: formFields?.borderingLocation1?.value,
-        borderingLocation2: formFields?.borderingLocation2?.value,
+        rightNeighbour: formFields?.rightNeighbour?.value,
+        leftNeighbour: formFields?.leftNeighbour?.value,
         isLocationFull: false,
       },
     });
   };
 
-  const getFilteredPositions = (value) => {
-    const campata = formFields[editFields.campata];
-    const corsia = formFields[editFields.corsia];
-    const posto = formFields[editFields.posto];
-    const borderingLocation1 =
-      value === 1
-        ? formFields[editFields.borderingLocation1]
-        : formFields[editFields.borderingLocation2];
+  // const getFilteredPositions = (value) => {
+  //   const campata = formFields[editFields.campata];
+  //   const corsia = formFields[editFields.corsia];
+  //   const posto = formFields[editFields.posto];
+  //   const rightNeighbour =
+  //     value === 1
+  //       ? formFields[editFields.rightNeighbour]
+  //       : formFields[editFields.leftNeighbour];
 
-    if (positions?.length > 0 && campata?.length === 4) {
-      return positions
-        .filter((el) => {
-          const [elCorsia, elCampata, elPosto] = el.code.split("-");
-          return (
-            elCampata === campata && elCorsia === corsia && elPosto !== posto
-          );
-        })
-        .map((el) => ({
-          label: el.code,
-          value: el.code,
-        }))
-        .filter((el) => el.value !== borderingLocation1?.value);
-    }
+  //   if (positions?.length > 0 && campata?.length === 4) {
+  //     return positions
+  //       .filter((el) => {
+  //         const [elCorsia, elCampata, elPosto] = el.code.split("-");
+  //         return (
+  //           elCampata === campata && elCorsia === corsia && elPosto !== posto
+  //         );
+  //       })
+  //       .map((el) => ({
+  //         label: el.code,
+  //         value: el.code,
+  //       }))
+  //       .filter((el) => el.value !== rightNeighbour?.value);
+  //   }
 
-    return [];
-  };
+  //   return [];
+  // };
 
   const editPosition = (id: string) => {
     if (!id) {
@@ -651,8 +651,8 @@ const useMagazineDetails = (
         clientToInvoice: clientToInvoice?.id,
         cdc: formFields.cdc,
         monthlyCost: formFields?.monthlyCost?.toString(),
-        borderingLocation1: formFields?.borderingLocation1?.value,
-        borderingLocation2: formFields?.borderingLocation2?.value,
+        rightNeighbour: formFields?.rightNeighbour?.value,
+        leftNeighbour: formFields?.leftNeighbour?.value,
 
         fileIds: files.filter((el) => el.id).map((it) => it.id),
       },
@@ -694,7 +694,6 @@ const useMagazineDetails = (
         label: "DIVIDER",
         name: "TIPO",
       },
-
       {
         label: "TIPO",
         name: editFields.type,
@@ -718,22 +717,37 @@ const useMagazineDetails = (
             };
           }),
       },
-
       {
         label: "Adiacente Posizione 1",
-        name: editFields.borderingLocation1,
-        value: formFields[editFields.borderingLocation1],
+        name: editFields.rightNeighbour,
+        value: formFields[editFields.rightNeighbour],
         type: Types.SELECTION,
         required: false,
-        options: getFilteredPositions(2),
+        // options: getFilteredPositions(2),
+        options: 
+          Array.isArray(clients) &&
+          positions?.map((el: { label: string; name: string; id: string }) => {
+            return {
+              label: el.code,
+              value: el.id,
+            };
+          }),
       },
       {
         label: "Adiacente Posizione 2",
-        name: editFields.borderingLocation2,
-        value: formFields[editFields.borderingLocation2],
+        name: editFields.leftNeighbour,
+        value: formFields[editFields.leftNeighbour],
         type: Types.SELECTION,
         required: false,
-        options: getFilteredPositions(1),
+        // options: getFilteredPositions(1),
+        options: 
+        Array.isArray(clients) &&
+        positions?.map((el: { label: string; name: string; id: string }) => {
+          return {
+            label: el.code,
+            value: el.id,
+          };
+        }),
       },
       {
         label: "MQ EFFETTIVA",

@@ -67,8 +67,8 @@ locationRouter.patch(
         clientToInvoice,
         cdc,
         monthlyCost,
-        borderingLocation1,
-        borderingLocation2,
+        rightNeighbour,
+        leftNeighbour,
         isLocationFull
       } = req.body
       res.status(200).json(
@@ -83,8 +83,8 @@ locationRouter.patch(
           clientToInvoice,
           cdc,
           monthlyCost,
-          borderingLocation1,
-          borderingLocation2,
+          rightNeighbour,
+          leftNeighbour,
           isLocationFull
         })
       )
@@ -107,8 +107,8 @@ locationRouter.post('/locations/add', permissionMiddleware, async (req: Request,
       clientToInvoice,
       cdc,
       monthlyCost,
-      borderingLocation1,
-      borderingLocation2,
+      rightNeighbour,
+      leftNeighbour,
       isLocationFull
     } = req.body
     res.status(200).json(
@@ -123,8 +123,8 @@ locationRouter.post('/locations/add', permissionMiddleware, async (req: Request,
         clientToInvoice,
         cdc,
         monthlyCost,
-        borderingLocation1,
-        borderingLocation2,
+        rightNeighbour,
+        leftNeighbour,
         isLocationFull
       })
     )
