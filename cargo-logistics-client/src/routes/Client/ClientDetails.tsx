@@ -149,7 +149,7 @@ const ClientDetails = () => {
               </div>
             ) : (
               <EditComponent
-                label={"DESTINAZIONE"}
+                label={"PROVENIENZA/DESTINAZIONE"}
                 items={magazines}
                 showModify={modifyMagazine}
                 inputs={magazineInputs}

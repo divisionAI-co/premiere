@@ -234,7 +234,7 @@ const SearchResults = ({
                     name="magazine"
                     label={
                       showInputs.inputs.includes("client")
-                        ? "DESTINAZIONE"
+                        ? "PROVENIENZA/DESTINAZIONE"
                         : "MAGAZZINI PREMIERE"
                     }
                     options={
