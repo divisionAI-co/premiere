@@ -444,9 +444,9 @@ const MagazineDetails = () => {
                           ) {
                             const selectedRowId = positions[selectedRow]?.id;
                             const rightNeighbourValue =
-                              formFields["rightNeighbour"].value;
+                              formFields["rightNeighbour"]?.value;
                             const leftNeighbourValue =
-                              formFields["leftNeighbour"].value;
+                              formFields["leftNeighbour"]?.value;
                             optionsToDisplay = filterPositions(
                               field?.options,
                               selectedRowId,
