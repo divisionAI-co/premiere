@@ -138,7 +138,7 @@ const useMagazineDetails = (
       key2: "code",
     },
     {
-      label: "Cliente da Fatt.",
+      label: "Cliente Fatt.",
       key: "clientToInvoice",
     },
     {
@@ -164,7 +164,7 @@ const useMagazineDetails = (
       key: "mqBillable",
     },
     {
-      label: "Costo Mensile",
+      label: "Costo",
       key: "monthlyCost",
     },
   ];
