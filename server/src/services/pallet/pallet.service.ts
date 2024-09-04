@@ -594,12 +594,12 @@ async function modifyPallet(
 
     const hasFreeSpace = await checkFreeSpaceUpdate(locationId, id, modifiedPallet.mqEffective);
     if (!hasFreeSpace) {
-      throw { statusCode: 400, message: 'Not enough space in the location to update the pallet' };
+      throw { statusCode: 400, message: 'Spazio non sufficiente nella posizione per ospitare il bancale' };
     }
   } else if (locationId) {
     const hasFreeSpace = await checkFreeSpaceUpdate(locationId, id, modifiedPallet.mqEffective);
     if (!hasFreeSpace) {
-      throw { statusCode: 400, message: 'Not enough space in the location to update the pallet' };
+      throw { statusCode: 400, message: 'Spazio non sufficiente nella posizione per ospitare il bancale' };
     }
   } 
 

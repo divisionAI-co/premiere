@@ -355,7 +355,7 @@ async function modifyLocation(
   if (palletCount > 0) {
     throw {
       statusCode: 400,
-      message: 'You cannot modify this location because it has one pallet inside',
+      message: 'Non puoi cambiare questa posizione perché contiene un bancale',
     }
   }
 

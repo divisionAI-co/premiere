@@ -111,7 +111,7 @@ async function findPalletToDelete(palletId: string) {
       await deletePallet(palletId);
       throw {
         statusCode: 200,
-        message: {message: `The last object is deleted, so pallet with code ${pallet?.code} is deleted automatically.`},
+        message: {message: `L'ultimo oggetto è stato rimosso. Il bancale ${pallet?.code} è stato cancellato automaticamente`},
       };
     }
   } catch (error: any) {
