@@ -148,10 +148,10 @@ const MagazineDetails = () => {
     });
   };
 
-  // const findCoordinatesById = (id: string) => {
-  //   const position = positions.find((pos) => pos.id = id);
-  //   return position ? position.code : null;
-  // }
+  const findCoordinatesById = (id: string) => {
+    const position = positions.find((pos) => pos.id === id);
+    return position ? position.code : null;
+  };
 
   return (
     <div>
@@ -550,13 +550,15 @@ const MagazineDetails = () => {
                       <>
                         <div className="flex flex-row justify-between">
                           <span className="font-bold">AP1:</span>
-                          {positions[selectedRow]?.rightNeighbour}
-                          {/* {findCoordinatesById(positions[selectedRow]?.rightNeighbour)} */}
+                          {findCoordinatesById(
+                            positions[selectedRow]?.rightNeighbour
+                          )}
                         </div>
                         <div className="flex flex-row justify-between">
                           <span className="font-bold">AP2:</span>
-                          {positions[selectedRow]?.leftNeighbour}
-                          {/* {findCoordinatesById(positions[selectedRow]?.leftNeighbour)} */}
+                          {findCoordinatesById(
+                            positions[selectedRow]?.leftNeighbour
+                          )}
                         </div>
                       </>
                     ) : (
