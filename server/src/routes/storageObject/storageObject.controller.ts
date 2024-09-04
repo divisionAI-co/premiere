@@ -9,6 +9,7 @@ import {
   modifyStorageObject
 } from '@services/storageObject/storageObject.service'
 import { State } from '@prisma/client'
+import {formatDateToRandomISO} from '../../utils/date'
 
 const storageObjectRouter = Router()
 
@@ -68,11 +69,22 @@ storageObjectRouter.patch(
         storageObjectTypeId,
         palletId,
         flag,
-        fileIds
+        fileIds,
+        entryDate,
       } = req.body
       if (state && !State[state as State]) {
         return next(new Error('Invalid state'))
       }
+
+       let formattedEntryDate = entryDate;
+       if (entryDate) {
+         try {
+           formattedEntryDate = formatDateToRandomISO(entryDate);
+         } catch (error) {
+           return next(new Error('Invalid entryDate format'));
+         }
+       }
+
       res.status(200).json(
         await modifyStorageObject(req.params.id, {
           name,
@@ -90,7 +102,8 @@ storageObjectRouter.patch(
           storageObjectTypeId,
           palletId,
           flag,
-          fileIds
+          fileIds,
+          entryDate: formattedEntryDate,
         })
       )
     } catch (error) {

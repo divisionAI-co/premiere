@@ -139,6 +139,7 @@ async function modifyStorageObject(
     society?: string
     reserved?: string
     contactPerson?: string
+    entryDate?: string
   }
 ) {
   removeUndefined(modifiedStorageObject)
