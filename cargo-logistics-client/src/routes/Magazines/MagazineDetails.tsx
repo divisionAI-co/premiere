@@ -153,6 +153,10 @@ const MagazineDetails = () => {
     return position ? position.code : null;
   };
 
+  const handleNavigate = (palletId: string, code: string) => {
+    navigate(`/bancali/${palletId}`, {state: {bancaliCode: code}})
+  }
+
   return (
     <div>
       <QuickActions actions={actionsToShow} />
@@ -509,11 +513,11 @@ const MagazineDetails = () => {
                     </div>
                     <div className="flex flex-row justify-between">
                       <span className="font-bold">Contiene: </span>
-                      {/* <span>
+                      <span>
                         {positions[selectedRow].pallet?.map((it, index) => (
                           <span
                             key={index}
-                            onClick={handleNavigate}
+                            onClick={() => handleNavigate(it.id, it.code)}
                             className="cursor-pointer text-blue-500 hover:underline"
                           >
                             {it.code}
@@ -522,10 +526,7 @@ const MagazineDetails = () => {
                               : ""}
                           </span>
                         ))}
-                      </span> */}
-                      {positions[selectedRow].pallet
-                        ?.map((it) => it.code)
-                        .join(" * ")}
+                      </span>
                     </div>
                     <div className="flex flex-row justify-between">
                       <span className="font-bold">Note: </span>

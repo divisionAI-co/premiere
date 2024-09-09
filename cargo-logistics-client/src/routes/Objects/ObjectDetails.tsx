@@ -121,6 +121,14 @@ const ObjectDetails = () => {
   )?.gucciShowroom;
 
   const specificFields = ["society", "reserved", "contactPerson"];
+
+
+  
+  const palletId = typeDetails?.storageObjects[selectedObject.index]?.pallet?.id;
+  const code = typeDetails?.storageObjects[selectedObject.index]?.pallet?.code;
+  const handleNavigate = () => {
+    navigate(`/bancali/${palletId}`, {state: {bancaliCode: code}})
+  }
   return (
     <div className="my-18">
       <div className="flex flex-row border-b-2 border-blue py-2">
@@ -424,10 +432,13 @@ const ObjectDetails = () => {
                           {"Bancale"} :
                         </div>
                         <div className="basis-1/2 flex justify-start">
-                          {
-                            typeDetails?.storageObjects[selectedObject.index]
-                              ?.pallet?.code
-                          }
+                          <span
+                            onClick={handleNavigate}
+                            className="cursor-pointer text-blue-500 hover:underline"
+                          >
+                            {typeDetails?.storageObjects[selectedObject.index]
+                              ?.pallet?.code}
+                          </span>
                         </div>
                       </div>
                       <div className="flex items-start">
