@@ -51,6 +51,18 @@ const useMagazineDetails = (
     {
       label: "Modifica Selezionata",
       onClick: () => {
+        if (
+          positions[selectedRow]?.pallet.length > 0 &&
+          positions[selectedRow]?.type === "Area Libera a forfait"
+        ) {
+          enqueueSnackbar(
+            "Non puoi cambiare questa posizione perché contiene un bancale",
+            { variant: "info" }
+          );
+          setIsModifying(false);
+          setShowInputs(false);
+          return;
+        }
         const prefferedClient = clients?.find(
           (el) => el.label === positions[selectedRow].prefferedClient
         );
@@ -148,7 +160,7 @@ const useMagazineDetails = (
     {
       label: "Prop.",
       key: "pallet",
-      key2: "companyName"
+      key2: "companyName",
     },
     {
       label: "Dip.",
@@ -266,7 +278,7 @@ const useMagazineDetails = (
                 };
                 company: {
                   name: string | null;
-                }
+                };
               }>;
             }) => {
               // Transform the pallet array to only include code and dimension
@@ -724,7 +736,7 @@ const useMagazineDetails = (
         type: Types.SELECTION,
         required: false,
         // options: getFilteredPositions(2),
-        options: 
+        options:
           Array.isArray(clients) &&
           positions?.map((el: { label: string; name: string; id: string }) => {
             return {
@@ -740,14 +752,14 @@ const useMagazineDetails = (
         type: Types.SELECTION,
         required: false,
         // options: getFilteredPositions(1),
-        options: 
-        Array.isArray(clients) &&
-        positions?.map((el: { label: string; name: string; id: string }) => {
-          return {
-            label: el.code,
-            value: el.id,
-          };
-        }),
+        options:
+          Array.isArray(clients) &&
+          positions?.map((el: { label: string; name: string; id: string }) => {
+            return {
+              label: el.code,
+              value: el.id,
+            };
+          }),
       },
       {
         label: "MQ EFFETTIVA",
