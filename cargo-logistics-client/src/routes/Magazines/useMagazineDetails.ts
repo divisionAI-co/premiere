@@ -594,7 +594,7 @@ const useMagazineDetails = (
         monthlyCost: formFields.monthlyCost,
         rightNeighbour: formFields?.rightNeighbour?.value,
         leftNeighbour: formFields?.leftNeighbour?.value,
-        isLocationFull: false,
+        // isLocationFull: false,
       },
     });
   };
