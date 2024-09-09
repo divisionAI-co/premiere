@@ -6,7 +6,5 @@
 
 */
 -- AlterTable
-ALTER TABLE "Location" DROP COLUMN "borderingLocation1",
-DROP COLUMN "borderingLocation2",
-ADD COLUMN     "leftNeighbour" TEXT,
-ADD COLUMN     "rightNeighbour" TEXT;
+ALTER TABLE "Location" RENAME COLUMN "borderingLocation1" To "leftNeighbour";
+ALTER TABLE "Location" RENAME COLUMN "borderingLocation2" To "rightNeighbour";
