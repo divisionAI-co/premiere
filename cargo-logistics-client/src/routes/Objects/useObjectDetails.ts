@@ -488,9 +488,9 @@ const useObjectDetails = (
         }
         const res = await axios.get(`${process.env.REACT_URI}/api/palletsForObjects`, {
           params: {
-            warehouseId: objectInputValues?.[objectFieldNames.magazine].value,
-            company: objectInputValues?.[objectFieldNames.company].value,
-            department: objectInputValues?.[objectFieldNames.department].value,
+            warehouseId: objectInputValues?.[objectFieldNames.magazine]?.value,
+            company: objectInputValues?.[objectFieldNames.company]?.value,
+            department: objectInputValues?.[objectFieldNames.department]?.value ? objectInputValues?.[objectFieldNames.department]?.value : null,
             cdc: objectInputValues?.cdc,
           },
         });
@@ -1165,7 +1165,7 @@ const useObjectDetails = (
         dependsOn: objectFieldNames.magazine,
         dependsOnOtherFields: [
           objectFieldNames.company,
-          objectFieldNames.department,
+          // objectFieldNames.department,
         ],
         shouldDisable: shouldDisable && shouldDisable?.length > 0,
       },

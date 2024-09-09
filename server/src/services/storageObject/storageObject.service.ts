@@ -100,26 +100,6 @@ async function deleteStorageObjectById(id: string) {
   });
 }
 
-async function findPalletToDelete(palletId: string) {
-  try {
-    const pallet = await prismaClient.pallet.findUnique({
-      where: { id: palletId },
-      select: { code: true }, 
-    });
-
-    if (await isLastStorageObjectInPallet(palletId)) {
-      await deletePallet(palletId);
-      throw {
-        statusCode: 200,
-        message: {message: `L'ultimo oggetto è stato rimosso. Il bancale ${pallet?.code} è stato cancellato automaticamente`},
-      };
-    }
-  } catch (error: any) {
-    console.error(error);
-    throw { statusCode: error.statusCode || 400, message: error.message || 'Could not delete pallet' }
-  }
-}
-
 async function modifyStorageObject(
   id: string,
   modifiedStorageObject: {
@@ -169,57 +149,74 @@ async function modifyStorageObject(
         }
       }
 
+      // if (modifiedStorageObject.name) {
+      //   return await prismaClient.storageObject.update({
+      //     where: { id },
+      //     data: { ...modifiedStorageObject, ...fileQuery }
+      //   })
+      // } else {
+      //   // @ts-expect-error-error
+      //   return generateEanCodeAndSave(5, { ...modifiedStorageObject, ...fileQuery }, 'name', async (object) => {
+      //     return await prismaClient.storageObject.update({
+      //       where: { id },
+      //       data: { ...object }
+      //     })
+      //   })
+      // }
+
+      let updatedStorageObject
       if (modifiedStorageObject.name) {
-        return await prismaClient.storageObject.update({
+        updatedStorageObject = await prismaClient.storageObject.update({
           where: { id },
           data: { ...modifiedStorageObject, ...fileQuery }
         })
       } else {
-        // @ts-expect-error-error
-        return generateEanCodeAndSave(5, { ...modifiedStorageObject, ...fileQuery }, 'name', async (object) => {
-          return await prismaClient.storageObject.update({
-            where: { id },
-            data: { ...object }
-          })
+        updatedStorageObject = await generateEanCodeAndSave(5, { ...modifiedStorageObject, ...fileQuery }, 'name', async (object: any) => {
+              return await prismaClient.storageObject.update({
+                where: { id },
+                data: { ...object }
+              })
         })
       }
 
-      // let updatedStorageObject;
-      // if (modifiedStorageObject.name) {
-      //   updatedStorageObject = await prismaClient.storageObject.update({
-      //     where: { id },
-      //     data: { ...modifiedStorageObject, ...fileQuery }
-      //   });
-      // } else {
-      //   // If the name is not provided, generate a new one using the utility function
-      //   updatedStorageObject = await generateEanCodeAndSave(5, { ...modifiedStorageObject, ...fileQuery }, 'name', async (object) => {
-      //     return await prismaClient.storageObject.update({
-      //       where: { id },
-      //       data: { ...object }
-      //     });
-      //   });
-      // }
+      // Check if the quantity is reduced to zero or the object is effectively removed
+      if (modifiedStorageObject.quantity === 0 || !updatedStorageObject) {
+        // Check if the pallet is empty after the update
+        const palletId = updatedStorageObject?.palletId
+        if (palletId) {
+          await findPalletToDelete(palletId)
+        }
+      }
 
-      // // Check if the quantity is reduced to zero or the object is effectively removed
-      // if (modifiedStorageObject.quantity === 0 || !updatedStorageObject) {
-      //   // Check if the pallet is empty after the update
-      //   const palletId = updatedStorageObject?.palletId;
-      //   if (palletId && await isLastStorageObjectInPallet(palletId)) {
-      //     // Delete the pallet if it's empty
-      //     const deletedPallet = await deletePallet(palletId);
-      //     console.log(`Pallet with code ${deletedPallet.code} is deleted because the last object on it was removed.`);
-      //     return { message: `Pallet with code ${deletedPallet.code} is deleted because the last object on it was removed.` };
-      //   }
-      // }
-
-      // // Return the updated storage object if the pallet is not deleted
-      // return { message: 'Storage object modified successfully.', data: updatedStorageObject };
-
+      // Return the updated storage object if the pallet is not deleted
+      return { message: 'Storage object modified successfully.', data: updatedStorageObject }
     } catch (error) {
       console.error(error)
       throw { statusCode: 400, message: 'Could not modify Storage Object' }
     }
   })
+}
+
+async function findPalletToDelete(palletId: string) {
+  try {
+    const pallet = await prismaClient.pallet.findUnique({
+      where: { id: palletId },
+      select: { code: true }
+    })
+
+    if (await isLastStorageObjectInPallet(palletId)) {
+      await deletePallet(palletId)
+      throw {
+        statusCode: 200,
+        message: {
+          message: `L'ultimo oggetto è stato rimosso. Il bancale ${pallet?.code} è stato cancellato automaticamente`
+        }
+      }
+    }
+  } catch (error: any) {
+    console.error(error)
+    throw { statusCode: error.statusCode || 400, message: error.message || 'Could not delete pallet' }
+  }
 }
 
 async function createStorageObject(storageObject: {
@@ -238,15 +235,40 @@ async function createStorageObject(storageObject: {
   reserved?: null | string
   contactPerson: string
 }) {
-  if (
-    !storageObject.quantity ||
-    !storageObject.state ||
-    !storageObject.departmentId ||
-    !storageObject.storageObjectTypeId
-    // !storageObject.contactPerson
-  ) {
-    throw { statusCode: 400, message: 'Missing required fields' }
+  const missingFields = []
+
+  // Check each required field and add to missingFields if undefined or null
+  if (!storageObject.quantity) {
+    missingFields.push('pezzi')
   }
+  if (!storageObject.state) {
+    missingFields.push('stato')
+  }
+  if (!storageObject.departmentId) {
+    missingFields.push('dipartimento')
+  }
+  if (!storageObject.storageObjectTypeId) {
+    missingFields.push('storageObjectTypeId')
+  }
+  // if (!storageObject.contactPerson) {
+  //   missingFields.push('contactPerson');
+  // }
+  if (missingFields.length > 0) {
+    throw {
+      statusCode: 400,
+      message: `Mancano i campi obbligatori: ${missingFields.join(', ')}`
+    }
+  }
+
+  // if (
+  //   !storageObject.quantity ||
+  //   !storageObject.state ||
+  //   !storageObject.departmentId ||
+  //   !storageObject.storageObjectTypeId
+  //   // !storageObject.contactPerson
+  // ) {
+  //   throw { statusCode: 400, message: 'Manca un campo obbligatorio' }
+  // }
 
   //Find if another object exists with the same name in the same storageTye  storageObjectTypeId
   const storageObjectWithSameName = await prismaClient.storageObject.findFirst({
@@ -270,12 +292,12 @@ async function createStorageObject(storageObject: {
     if (!pallet) {
       throw { statusCode: 404, message: 'Pallet with this id does not exists!' }
     }
-    if (
-      pallet.isOccupiedBySingleObject &&
-      (await prismaClient.storageObject.count({ where: { palletId: pallet.id } }))
-    ) {
-      throw { statusCode: 400, message: 'This pallet can be used by only one storage object!' }
-    }
+    // if (
+    //   pallet.isOccupiedBySingleObject &&
+    //   (await prismaClient.storageObject.count({ where: { palletId: pallet.id } }))
+    // ) {
+    //   throw { statusCode: 400, message: 'This pallet can be used by only one storage object!' }
+    // }
   }
   try {
     removeUndefined(storageObject)

@@ -173,6 +173,7 @@ async function findPalletsForObjects(
 ) {
   let whereFilter = {};
   let location;
+  department === undefined ? null : department;
 
   if (Array.isArray(warehouseId)) {
     location = warehouseId
@@ -190,8 +191,7 @@ async function findPalletsForObjects(
     ...(company ? { clientId: { in: Array.isArray(company) ? company : [company] } } : {}),
     ...(cdc ? { cdc: { in: Array.isArray(cdc) ? cdc : [cdc] } } : {})
   };
-
-  if (Role.ADMIN === userFromToken.role) {
+     if (Role.ADMIN === userFromToken.role) {
     // Admin has access to all data, so no additional filters needed.
     // The whereFilter remains as defined above.
   } else if (Role.COWORKER === userFromToken.role) {

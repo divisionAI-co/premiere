@@ -57,7 +57,7 @@ const BancaliDetails = () => {
       />
 
       {/* Title */}
-      <h1 className="flex page-title text-2xl my-4 ml-xl">Bancali {location.state?.bancaliCode ?? bancaliId}</h1>
+      <h1 className="flex page-title text-2xl my-4 ml-xl">Bancali {location?.state?.bancaliCode ?? bancaliId}</h1>
 
       <div className="flex flex-col items-start justify-start ml-xl">
         {/* Pagination */}
@@ -116,7 +116,7 @@ const BancaliDetails = () => {
                           <tbody>
                             {Array.isArray(item.storageObjects) &&
                               item?.storageObjects?.map((row, index: number) => {
-                                row.position = `${row.pallet.location.coordinates}${row.pallet.location.coordinates !== '' ? "," : ''} ${row.pallet.location.warehouse.name}`;
+                                row.position = `${row.pallet?.location?.coordinates}${row.pallet?.location?.coordinates !== '' ? "," : ''} ${row.pallet?.location?.warehouse.name}`;
                                 row.entryDate = row.entryDate.includes(".")
                                   ? moment(row.entryDate).format("DD/MM/YYYY")
                                   : row.entryDate;
