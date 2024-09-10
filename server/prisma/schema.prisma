@@ -85,6 +85,8 @@ model Pallet {
   isOccupiedBySingleObject Boolean         @default(false)
   location                 Location        @relation(fields: [locationId], references: [id], onDelete: Cascade)
   locationId               String
+  locationNeighbour        LocationNeighbours @relation(fields: [locationNeighbourId], references: [id], onDelete: Cascade)
+  locationNeighbourId      String
   storageObject            StorageObject[]
   createdAt                DateTime        @default(now())
   file                     File[]
@@ -179,12 +181,13 @@ model StorageObject {
 model LocationNeighbours {
   id              String    @id @default(uuid())
   name            String
-  positionId1      String
+  positionId1     String
   positionId2    String?
   positionId3   String?
   free          Boolean @default(true)
   priority      Int  @default(1)
   count         Int  @default(1)
   warehouse     Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
-  warehouseId   String  
+  warehouseId   String 
+  pallet        Pallet[]
 }

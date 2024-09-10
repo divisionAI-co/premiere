@@ -260,7 +260,19 @@ async function createWarehouse(warehouseDetails: WarehouseType) {
           warehouseId: warehouse.id
         }
       })
-      await createPallet({ locationId: location.id, dimension: '2', mqEffective: '2', mqBillable: '4' })
+      const locationNeighbour = await prismaClient.locationNeighbours.create({
+        data: {
+          positionId1: SPECIAL_LOCATION_COORDINATES,
+          positionId2: null,
+          positionId3: null,
+          free: true,
+          priority: 1,
+          count: 1,
+          warehouseId: warehouse.id,
+          name: SPECIAL_LOCATION_COORDINATES,
+        }
+      })
+      await createPallet({ locationId: location.id, locationNeighbourId: locationNeighbour.id, dimension: '2', mqEffective: '2', mqBillable: '4' })
       return warehouse
     })
   } catch (error) {

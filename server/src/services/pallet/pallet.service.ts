@@ -465,6 +465,7 @@ async function findNotFlaggedPallets(
 
 async function createPallet(palletDetails: {
   locationId: string
+  locationNeighbourId: string,
   dimension: string
   isOccupiedBySingleObject?: boolean
   mqEffective: string

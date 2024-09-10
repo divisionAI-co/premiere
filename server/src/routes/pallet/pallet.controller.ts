@@ -138,6 +138,7 @@ palletRouter.post('/pallets/add', permissionMiddleware, async (req: Request, res
   try {
     const {
       locationId,
+      locationNeighbourId,
       dimension,
       mqEffective,
       mqBillable,
@@ -152,6 +153,7 @@ palletRouter.post('/pallets/add', permissionMiddleware, async (req: Request, res
     res.status(200).json(
       await createPallet({
         locationId,
+        locationNeighbourId,
         dimension,
         isOccupiedBySingleObject,
         mqEffective,
