@@ -161,8 +161,8 @@ async function findAllPallets(
 async function findPalletsForObjects(
   userFromToken: User,
   pagination: {
-    page: number;
-    pageSize: number;
+    page: number
+    pageSize: number
   },
   warehouseId?: string | string[],
   department?: string | string[],
@@ -171,18 +171,18 @@ async function findPalletsForObjects(
   company?: string | string[],
   cdc?: string | string[]
 ) {
-  let whereFilter = {};
-  let location;
-  department === undefined ? null : department;
+  let whereFilter = {}
+  let location
+  department === undefined ? null : department
 
   if (Array.isArray(warehouseId)) {
     location = warehouseId
       ? { location: { warehouseId: { in: warehouseId } } }
-      : { location: { warehouse: { clientCompanyId: { equals: null } } } };
+      : { location: { warehouse: { clientCompanyId: { equals: null } } } }
   } else {
     location = warehouseId
       ? { location: { warehouseId } }
-      : { location: { warehouse: { clientCompanyId: { equals: null } } } };
+      : { location: { warehouse: { clientCompanyId: { equals: null } } } }
   }
 
   whereFilter = {
@@ -190,8 +190,8 @@ async function findPalletsForObjects(
     ...(department ? { departmentId: { in: Array.isArray(department) ? department : [department] } } : {}),
     ...(company ? { clientId: { in: Array.isArray(company) ? company : [company] } } : {}),
     ...(cdc ? { cdc: { in: Array.isArray(cdc) ? cdc : [cdc] } } : {})
-  };
-     if (Role.ADMIN === userFromToken.role) {
+  }
+  if (Role.ADMIN === userFromToken.role) {
     // Admin has access to all data, so no additional filters needed.
     // The whereFilter remains as defined above.
   } else if (Role.COWORKER === userFromToken.role) {
@@ -208,7 +208,7 @@ async function findPalletsForObjects(
           }
         }
       }
-    };
+    }
   } else if (Role.CLIENT === userFromToken.role) {
     whereFilter = {
       ...whereFilter,
@@ -223,11 +223,11 @@ async function findPalletsForObjects(
           }
         }
       }
-    };
+    }
   }
 
-  pagination.page = pagination.page < 0 ? 1 : pagination.page;
-  const skip = (pagination.page - 1) * pagination.pageSize;
+  pagination.page = pagination.page < 0 ? 1 : pagination.page
+  const skip = (pagination.page - 1) * pagination.pageSize
 
   const pallets = await prismaClient.pallet.findMany({
     skip,
@@ -252,13 +252,13 @@ async function findPalletsForObjects(
         }
       }
     }
-  });
+  })
 
   // Count total pallets matching the filters for pagination
   const totalCount = await prismaClient.pallet.count({
     where: whereFilter
-  });
-  const totalPages = Math.ceil(totalCount / pagination.pageSize);
+  })
+  const totalPages = Math.ceil(totalCount / pagination.pageSize)
 
   // Process the pallets data to include additional details
   const dataToReturn = await Promise.all(
@@ -271,13 +271,13 @@ async function findPalletsForObjects(
       warehouseDetails: location.warehouse,
       storageObjectType: categorizeByTypes(storageObject)
     }))
-  );
+  )
 
   return {
     totalPages,
     currentPage: pagination.page,
     data: dataToReturn
-  };
+  }
 }
 
 async function findFlaggedPallets(userFromToken: User, warehouseId?: string | string[]) {
@@ -342,7 +342,8 @@ async function findFlaggedPallets(userFromToken: User, warehouseId?: string | st
         select: {
           name: true
         }
-      }
+      },
+      locationNeighbour: true,
     }
   })
   const dataToReturn = await Promise.all(
@@ -437,7 +438,8 @@ async function findNotFlaggedPallets(
         select: {
           name: true
         }
-      }
+      },
+      locationNeighbour: true,
     }
   })
 
@@ -465,7 +467,7 @@ async function findNotFlaggedPallets(
 
 async function createPallet(palletDetails: {
   locationId: string
-  locationNeighbourId: string,
+  locationNeighbourId: string
   dimension: string
   isOccupiedBySingleObject?: boolean
   mqEffective: string
@@ -478,11 +480,11 @@ async function createPallet(palletDetails: {
   departmentId?: string
 }) {
   try {
-    const hasEnoughSpace = await checkFreeSpaceCreate(palletDetails.locationId, palletDetails.mqEffective)
+    // const hasEnoughSpace = await checkFreeSpaceCreate(palletDetails.locationId, palletDetails.mqEffective)
 
-    if (!hasEnoughSpace) {
-      throw { statusCode: 400, message: 'Not enough space to add the pallet.' }
-    }
+    // if (!hasEnoughSpace) {
+    //   throw { statusCode: 400, message: 'Not enough space to add the pallet.' }
+    // }
 
     const location = await prismaClient.location.findUnique({
       where: { id: palletDetails.locationId },
@@ -496,7 +498,7 @@ async function createPallet(palletDetails: {
     // }
     if (isNaN(Number(palletDetails.dimension))) throw { statusCode: 400, message: 'Invalid dimension' }
     // validateDimensions(palletDetails.dimension)
-  
+
     //TODO: do not overwrite createdAt and code if they're sent
     if (palletDetails.createdAt) {
       if (isNaN(new Date(palletDetails.createdAt).getTime())) {
@@ -506,16 +508,22 @@ async function createPallet(palletDetails: {
       palletDetails.createdAt = new Date(palletDetails.createdAt).toISOString()
     }
     removeUndefined(palletDetails)
-  
+
+    let createdPallet
     if (palletDetails.code) {
       //Check if the code is unique
       if (await prismaClient.pallet.findFirst({ where: { code: palletDetails.code } }))
         throw { statusCode: 400, message: 'Pallet with this code already exists' }
-      return prismaClient.pallet.create({ data: { ...palletDetails } })
+
+      createdPallet = await prismaClient.pallet.create({ data: { ...palletDetails } })
+      await updateFreeFieldLocationNeighbours(palletDetails.locationNeighbourId, false)
+      return createdPallet
     } else {
       // @ts-expect-error-error
-      return generateEanCodeAndSave(8, palletDetails, 'code', (object) => {
-        return prismaClient.pallet.create({ data: { ...object } })
+      createdPallet = await generateEanCodeAndSave(8, palletDetails, 'code', async (object) => {
+        const pallet = await prismaClient.pallet.create({ data: { ...object } })
+        await updateFreeFieldLocationNeighbours(palletDetails.locationNeighbourId, false)
+        return pallet
       })
     }
   } catch (error) {
@@ -552,9 +560,11 @@ async function deletePallet(id: string) {
         }
       })
 
-      if(pallet?.locationId) {
-        await updateLocationFullStatus(pallet.locationId, false)
-      }
+      await updateFreeFieldLocationNeighbours(pallet.locationNeighbourId, true)
+
+      // if (pallet?.locationId) {
+      //   await updateLocationFullStatus(pallet.locationId, false)
+      // }
     } catch (error) {
       console.error(error)
       throw { statusCode: 400, message: 'Can not delete this pallet!' }
@@ -566,6 +576,7 @@ async function modifyPallet(
   id: string,
   modifiedPallet: {
     locationId?: string | { set: string }
+    locationNeighbourId: string
     dimension?: string
     isOccupiedBySingleObject?: boolean
     mqEffective: string
@@ -581,29 +592,17 @@ async function modifyPallet(
 ) {
   const existingPallet = await prismaClient.pallet.findUnique({
     where: { id },
-    select: { locationId: true },
-  });
+    select: { locationId: true, locationNeighbourId: true }
+  })
 
-  if(!existingPallet) {
-    throw { statusCode: 404, message: 'Pallet not found'}
-  }
-
-  const locationId = typeof modifiedPallet.locationId === 'string' ? modifiedPallet.locationId : modifiedPallet.locationId?.set;
-
-  if (locationId && existingPallet.locationId !== locationId) {
-    await updateLocationFullStatus(existingPallet.locationId, false)
-
-    const hasFreeSpace = await checkFreeSpaceUpdate(locationId, id, modifiedPallet.mqEffective);
-    if (!hasFreeSpace) {
-      throw { statusCode: 400, message: 'Spazio non sufficiente nella posizione per ospitare il bancale' };
-    }
-  } else if (locationId) {
-    const hasFreeSpace = await checkFreeSpaceUpdate(locationId, id, modifiedPallet.mqEffective);
-    if (!hasFreeSpace) {
-      throw { statusCode: 400, message: 'Spazio non sufficiente nella posizione per ospitare il bancale' };
-    }
+  if(existingPallet && existingPallet?.locationNeighbourId !== modifiedPallet.locationNeighbourId) {
+    await updateFreeFieldLocationNeighbours(modifiedPallet.locationNeighbourId, false)
+    await updateFreeFieldLocationNeighbours(existingPallet.locationNeighbourId, true)
   } 
 
+  if (!existingPallet) {
+    throw { statusCode: 404, message: 'Pallet not found' }
+  }
 
   if (modifiedPallet.code === SPECIAL_LOCATION_COORDINATES) {
     throw { statusCode: 400, message: 'Can not modify this pallet!' }
@@ -657,6 +656,164 @@ async function modifyPallet(
       throw { statusCode: 400, message: 'Could not modify pallet' }
     }
   })
+}
+
+async function updateFreeFieldLocationNeighbours(locationNeighbourId: string, isFree: boolean) {
+  const locationNeighbours = await prismaClient.locationNeighbours.findUnique({ where: { id: locationNeighbourId } })
+  if (!locationNeighbours) {
+    throw { statusCode: 400, message: 'Location not found.' }
+  }
+
+  const updatedRecord = await prismaClient.locationNeighbours.update({
+    where: { id: locationNeighbourId },
+    data: { free: isFree }
+  })
+
+  if (isFree === false || (updatedRecord.count === 3 && isFree === true)) {
+    const freeIds = []
+    if (updatedRecord.positionId1) freeIds.push(updatedRecord.positionId1)
+    if (updatedRecord.positionId2) freeIds.push(updatedRecord.positionId2)
+    if (updatedRecord.positionId3) freeIds.push(updatedRecord.positionId3)
+
+    const updatedValues = await prismaClient.locationNeighbours.updateMany({
+      where: {
+        OR: [{ positionId1: { in: freeIds } }, { positionId2: { in: freeIds } }, { positionId3: { in: freeIds } }]
+      },
+      data: { free: isFree }
+    })
+  } else {
+    const trippleRecord = await prismaClient.locationNeighbours.findFirst({
+      where: {
+        AND: [
+          {
+            OR: [
+              { positionId1: updatedRecord.positionId1 },
+              { positionId2: updatedRecord.positionId1 },
+              { positionId3: updatedRecord.positionId1 }
+            ]
+          },
+          {
+            count: 3,
+            warehouseId: updatedRecord.warehouseId
+          }
+        ]
+      }
+    })
+
+    const singleRecords = await prismaClient.locationNeighbours.findMany({
+      where: {
+        AND: [
+          {
+            OR: [
+              { positionId1: trippleRecord?.positionId1 },
+              { positionId1: trippleRecord?.positionId2 || '' },
+              { positionId1: trippleRecord?.positionId3 || '' }
+            ]
+          },
+          {
+            count: 1,
+            warehouseId: updatedRecord.warehouseId
+          }
+        ]
+      }
+    })
+
+    const availableIds = singleRecords.map((item) => item.positionId1)
+    const allValues = await prismaClient.locationNeighbours.findMany({
+      where: {
+        OR: [
+          { positionId1: { in: availableIds } },
+          { positionId2: { in: availableIds } },
+          { positionId3: { in: availableIds } }
+        ]
+      }
+    })
+
+    const freeNeighbourPositions = []
+    for (let item of allValues) {
+      if (item.count === 1) { //if what is coming is single and being checked towards single values
+        if (
+          item.positionId1 === updatedRecord.positionId1 ||
+          (updatedRecord.positionId2 && item.positionId1 === updatedRecord.positionId2) ||
+          (updatedRecord.positionId3 && item.positionId1 === updatedRecord.positionId3)
+        ) {
+          freeNeighbourPositions.push(item.id)
+        }
+      }
+
+      if (item.count === 2) {
+        if (updatedRecord.count === 1) { //if what is coming is single and it's checked with double
+          if (item.positionId1 === updatedRecord.positionId1) { //if what is coming is single and is the first value of the double
+            const element = singleRecords.find((i) => i.positionId1 === item.positionId2)
+            if (element?.free) {
+              freeNeighbourPositions.push(item.id)
+            }
+          }
+          if (item.positionId2 === updatedRecord.positionId1) { //if what is coming is single and is the second value of the double
+            const element = singleRecords.find((i) => i.positionId1 === item.positionId1)
+            if (element?.free) {
+              freeNeighbourPositions.push(item.id)
+            }
+          }
+        }
+
+        if (updatedRecord.count === 2) {
+          if (item.positionId1 === updatedRecord.positionId1) { //if double checked is incoming double, make it free
+            freeNeighbourPositions.push(item.id)
+          } else {
+
+            if(item.positionId1 === updatedRecord.positionId2) { // if first double is coming and being checked with second double
+              const element = singleRecords.find((i) => i.positionId1 === item.positionId2)
+              if (element?.free) {
+                freeNeighbourPositions.push(item.id)
+              }
+            } else { // if second double is coming and being checked with first double
+              const element = singleRecords.find((i) => i.positionId1 === item.positionId1)
+              if (element?.free) {
+                freeNeighbourPositions.push(item.id)
+              }
+            }
+          
+          }
+        }
+      }
+
+      if (item.count === 3) {
+        if (updatedRecord.count === 1) { //if all single different than what is being changed are free, the triple should be free
+          let isTripleFree = true;
+          for(const single of singleRecords) {
+            if(!single.free && single.positionId1 != updatedRecord.positionId1) {
+              isTripleFree = false;
+              break;
+            }
+          }
+          if(isTripleFree) {
+            freeNeighbourPositions.push(item.id)
+          }
+        }
+        if (updatedRecord.count === 2) {
+          if(item.positionId1 === updatedRecord.positionId1) { // First double check versus triple
+            const element = singleRecords.find((i) => i.positionId1 === item.positionId3)
+            if (element?.free) {
+              freeNeighbourPositions.push(item.id)
+            }
+          } else { //second double check versus triple
+            const element = singleRecords.find((i) => i.positionId1 === item.positionId1)
+            if (element?.free) {
+              freeNeighbourPositions.push(item.id)
+            }
+          }
+        }
+      }
+    }
+
+    // generate prisma query
+    await prismaClient.locationNeighbours.updateMany({
+      where: {id: {in: freeNeighbourPositions}},
+      data: { free: true}
+    })
+
+  }
 }
 
 export {

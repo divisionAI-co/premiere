@@ -71,6 +71,7 @@ const EditBancale = ({
                   }}
                   pattern={field.pattern}
                   required={field.required}
+                  onBlur={field.onBlur}
                 />
               );
             } else if (field.type === Types.SELECTION) {
@@ -87,6 +88,9 @@ const EditBancale = ({
                     }
                     handleInputChange(e);
                   }}
+                  disabled = {
+                    field?.dependsOn && !formValues[field?.dependsOn]?.value
+                  }
                   required={field.required}
                 />
               );

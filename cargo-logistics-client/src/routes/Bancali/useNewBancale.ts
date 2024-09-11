@@ -23,8 +23,8 @@ const initialFormSate = {
   position: "",
   post: "",
   mq: "",
-  mqEffective: "1",
-  mqBillable: "2",
+  mqEffective: "",
+  mqBillable: "",
   dimension: "",
   note: "",
   client: "",
@@ -65,6 +65,49 @@ const useNewBancale = ({
     setFiles(e);
   };
 
+  // const { data: locations, refetch: refetchLocations } = useQuery({
+  //   queryKey: ["locations"],
+  //   queryFn: async () => {
+  //     try {
+  //       if (!formValues.magazine.value) {
+  //         return [];
+  //       }
+  //       const res = await axios.get(`${process.env.REACT_URI}/api/locations`, {
+  //         params: {
+  //           warehouseId: formValues.magazine.value,
+  //           // available: true,
+  //           showJollyLocations: true,
+  //         },
+  //       });
+  //       const data = res?.data?.data.filter((x) => !x.isLocationFull);
+  //       return res?.data?.data.filter((x) => !x.isLocationFull);
+  //     } catch (error) {
+  //       enqueueSnackbar(
+  //         // @ts-expect-error-error
+  //         (error?.response?.data ||
+  //           error?.message ||
+  //           "Qualcosa è andato storto") +
+  //           " | Tentare di ottenere posizioni disponibili",
+  //         {
+  //           variant: "error",
+  //         }
+  //       );
+  //       return error;
+  //     }
+  //   },
+  // });
+
+  const calculateMqEffective = () => {
+    if(Number(formValues.mqEffective) > 0 && Number(formValues.mqEffective) <= 1) {
+      return 1;
+    } else if(Number(formValues.mqEffective) > 1 && Number(formValues.mqEffective) <= 2) {
+      return 2;
+    } else if(Number(formValues.mqEffective) > 2 && Number(formValues.mqEffective) <= 3) {
+      return 3;
+    } else 
+      return Number(formValues.mqEffective);
+  }
+
   const { data: locations, refetch: refetchLocations } = useQuery({
     queryKey: ["locations"],
     queryFn: async () => {
@@ -72,11 +115,12 @@ const useNewBancale = ({
         if (!formValues.magazine.value) {
           return [];
         }
-        const res = await axios.get(`${process.env.REACT_URI}/api/locations`, {
+        const res = await axios.get(`${process.env.REACT_URI}/api/locations/free`, {
           params: {
             warehouseId: formValues.magazine.value,
-            // available: true,
+            mqEffective: calculateMqEffective(),
             showJollyLocations: true,
+            free: true,
           },
         });
         const data = res?.data?.data.filter((x) => !x.isLocationFull);
@@ -161,11 +205,11 @@ const useNewBancale = ({
   const [coordinates, setCoordinates] = useState({});
 
   useEffect(() => {
-    const arrayOfCoordinates = [];
+    const arrayOfCoordinates: any = [];
 
     Array.isArray(locations) &&
-      locations?.forEach((el: { coordinates: string }) => {
-        arrayOfCoordinates.push(el.coordinates);
+      locations?.forEach((el: { name: string }) => {
+        arrayOfCoordinates.push(el.name);
       });
 
     setCoordinates(createTreeFromLocations(arrayOfCoordinates));
@@ -214,6 +258,24 @@ const useNewBancale = ({
       }
     },
   });
+
+  const handleBlur = async () => {
+    if (formValues.mqEffective && formValues.magazine) {
+      try {
+        refetchLocations();
+        // Reset fields
+        setFormValues(prevValues => ({
+          ...prevValues,
+          [fieldNames.aisle]: { value: '' },
+          [fieldNames.position]: { value: '' },
+          [fieldNames.post]: { value: '' },
+        }));
+      } catch (error) {
+        console.error('Error fetching coordinates:', error);
+      }
+    }
+  };
+
   const fields = useMemo(
     () => [
       {
@@ -255,6 +317,8 @@ const useNewBancale = ({
         value: formValues[fieldNames.mqEffective],
         type: Types.TEXT,
         required: true,
+        // pattern: "^[1-2](\.[0-9]+)?|3(\.0*)?$",
+        onBlur: handleBlur,
       },
       {
         label: "MQ FATTURABILE",
@@ -394,7 +458,7 @@ const useNewBancale = ({
           : "",
     }));
     // Everytime the dimension changes
-  }, [fields[dimensionIndex]]);
+  }, [formValues[fieldNames.dimension]]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormValues((prev) => ({ ...prev, [e.target?.name]: e.target.value }));
@@ -478,35 +542,36 @@ const useNewBancale = ({
 
     const selectedLocation = locations?.find(
       (el) =>
-        el.coordinates === `${aisle.label}-${position.label}-${post.label}`
+        el.name === `${aisle.label}-${position.label}-${post.label}`
     );
 
     const clientId = clients?.find((x) => x.label === client.value.trim())?.id;
 
-    const locationCdc = selectedLocation?.cdc || "";
-    const shouldCreateBancale =
-      selectedLocation?.clientToInvoice === clientId && locationCdc === cdc;
+    // const locationCdc = selectedLocation?.cdc || "";
+    // const shouldCreateBancale =
+    //   selectedLocation?.clientToInvoice === clientId && locationCdc === cdc;
 
-    if (
-      !shouldCreateBancale &&
-      selectedLocation.type === "Area Libera a forfait"
-    ) {
-      return enqueueSnackbar("Cannot create bancale", { variant: "info" });
-    }
+    // if (
+    //   !shouldCreateBancale &&
+    //   selectedLocation.type === "Area Libera a forfait"
+    // ) {
+    //   return enqueueSnackbar("Cannot create bancale", { variant: "info" });
+    // }
 
     const data = {
-      locationId: selectedLocation?.id,
+      locationId: selectedLocation?.positionId1,
       dimension: mq,
       mqEffective,
       mqBillable,
       note,
       code,
       createdAt: date,
-      isOccupiedBySingleObject: dimension?.value === "dimension 2",
+      isOccupiedBySingleObject: dimension?.value === "2",
       fileIds: files.filter((el) => el.id).map((it) => it.id),
       cdc,
       clientId,
       departmentId: department?.value,
+      locationNeighbourId: selectedLocation?.id
     };
 
     mutate({ type: ACTION_TYPES.ADD, data });
