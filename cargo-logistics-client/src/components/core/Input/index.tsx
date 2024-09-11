@@ -6,6 +6,7 @@ type InputProps = {
   label: string;
   value: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void; 
   pattern?: string;
   required?: boolean;
   disabled?: boolean;
@@ -17,6 +18,7 @@ const Input = ({
   label,
   value,
   onChange,
+  onBlur,
   pattern,
   disabled,
   ...rest
@@ -49,6 +51,7 @@ const Input = ({
           type={type}
           value={value || ""}
           onChange={onChange}
+          onBlur={onBlur}
           className={`border border-blue px-2 py-1 w-full   ${
             disabled ? "bg-gray-200" : ""
           } `}

@@ -15,9 +15,10 @@ export const formatPalletesData = (response: AxiosResponse) => {
     response?.data?.data?.map((item: any) => {
       return {
         date: formatDate(item?.createdAt),
-        aisle: item?.coordinates.split("-")[0],
-        position: item?.coordinates.split("-")[1],
-        post: item?.coordinates.split("-")[2],
+        locationNeighbours: item?.locationNeighbour?.name,
+        aisle: item?.locationNeighbour?.name.split("-")[0],
+        position: item?.locationNeighbour?.name.split("-")[1],
+        post: item?.locationNeighbour?.name.split("-")[2],
         dimension: item?.dimension,
         mqEffective: item?.mqEffective,
         mqBillable: item?.mqBillable,

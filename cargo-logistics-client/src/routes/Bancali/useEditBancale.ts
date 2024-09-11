@@ -163,21 +163,64 @@ const useEditBancale = ({
   const handleFilesChanges = (e: Blob[]) => {
     setFiles(e);
   };
+  // const { data: locations, refetch: refetchLocations } = useQuery({
+  //   queryKey: ["locations"],
+  //   queryFn: async () => {
+  //     try {
+  //       if (!formValues.magazine.value) {
+  //         return;
+  //       }
+  //       const res = await axios.get(`${process.env.REACT_URI}/api/locations`, {
+  //         params: {
+  //           warehouseId: formValues.magazine.value,
+  //           // available: true,
+  //           showJollyLocations: true,
+  //         },
+  //       });
+  //       return res?.data?.data;
+  //     } catch (error) {
+  //       enqueueSnackbar(
+  //         // @ts-expect-error-error
+  //         (error?.response?.data ||
+  //           error?.message ||
+  //           "Qualcosa è andato storto") +
+  //           " | Tentare di ottenere posizioni disponibili",
+  //         {
+  //           variant: "error",
+  //         }
+  //       );
+  //       return error;
+  //     }
+  //   },
+  // });
+  
+  const calculateMqEffective = () => {
+    if(Number(formValues.mqEffective) > 0 && Number(formValues.mqEffective) <= 1) {
+      return 1;
+    } else if(Number(formValues.mqEffective) > 1 && Number(formValues.mqEffective) <= 2) {
+      return 2;
+    } else if(Number(formValues.mqEffective) > 2 && Number(formValues.mqEffective) <= 3) {
+      return 3;
+    } else 
+      return Number(formValues.mqEffective);
+  }
+
   const { data: locations, refetch: refetchLocations } = useQuery({
     queryKey: ["locations"],
     queryFn: async () => {
       try {
         if (!formValues.magazine.value) {
-          return;
+          return [];
         }
-        const res = await axios.get(`${process.env.REACT_URI}/api/locations`, {
+        const res = await axios.get(`${process.env.REACT_URI}/api/locations/free`, {
           params: {
             warehouseId: formValues.magazine.value,
-            // available: true,
+            mqEffective: calculateMqEffective(),
             showJollyLocations: true,
           },
         });
-        return res?.data?.data;
+        const data = res?.data?.data.filter((x) => !x.isLocationFull);
+        return res?.data?.data.filter((x) => !x.isLocationFull);
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
@@ -193,7 +236,7 @@ const useEditBancale = ({
       }
     },
   });
-  
+
   useEffect(() => {
     refetchLocations();
   }, [formValues.magazine]);
@@ -225,18 +268,29 @@ const useEditBancale = ({
     const arrayOfCoordinates: any = [];
 
     Array.isArray(locations) &&
-      locations?.forEach((el: { coordinates: string }) => {
-        arrayOfCoordinates.push(el.coordinates);
+      locations?.forEach((el: { name: string }) => {
+        arrayOfCoordinates.push(el.name);
       });
-    arrayOfCoordinates.push(
-      formValues.aisle.value +
-        "-" +
-        formValues.position.value +
-        "-" +
-        formValues.post.value
-    );
+
     setCoordinates(createTreeFromLocations(arrayOfCoordinates));
   }, [locations]);
+
+  const handleBlur = async () => {
+    if (formValues.mqEffective && formValues.magazine) {
+      try {
+        refetchLocations();
+        // Reset fields
+        setFormValues(prevValues => ({
+          ...prevValues,
+          [fieldNames.aisle]: { value: '' },
+          [fieldNames.position]: { value: '' },
+          [fieldNames.post]: { value: '' },
+        }));
+      } catch (error) {
+        console.error('Error fetching coordinates:', error);
+      }
+    }
+  };
 
   const fields = useMemo(
     () => [
@@ -279,6 +333,8 @@ const useEditBancale = ({
         value: formValues[fieldNames.mqEffective],
         type: Types.TEXT,
         required: true,
+        // pattern: "^[1-2](\.[0-9]+)?|3(\.0*)?$"
+        onBlur: handleBlur,
       },
       {
         label: "MQ FATTURABILE",
@@ -323,7 +379,7 @@ const useEditBancale = ({
       {
         label: "CDC",
         name: fieldNames.cdc,
-        value: fieldNames[fieldNames.cdc],
+        value: formValues[fieldNames.cdc],
         type: Types.TEXT,
         pattern: "^[A-Za-z0-9]{0,12}$",
       },
@@ -355,8 +411,8 @@ const useEditBancale = ({
         options:
           Object.keys(coordinates)?.map((it) => ({ label: it, value: it })) ??
           [],
+        dependsOn: fieldNames.magazine
       },
-
       {
         label: "CAMPATA",
         name: fieldNames.position,
@@ -369,6 +425,7 @@ const useEditBancale = ({
             value: it,
           })
         ),
+        dependsOn: fieldNames.aisle
       },
       {
         label: "POSTO",
@@ -380,6 +437,7 @@ const useEditBancale = ({
           coordinates[formValues.aisle.value]?.[formValues.position.value]?.map(
             (it) => ({ label: it, value: it })
           ) ?? [],
+        dependsOn: fieldNames.position
       },
 
       // {
@@ -481,7 +539,6 @@ const useEditBancale = ({
                 ...data.modifiedPallet,
               }
             );
-            // handleFullLocation(data.modifiedPallet.locationId, data.id)
 
             if (res.status.toString().startsWith("2")) {
               await axios.post(
@@ -519,14 +576,15 @@ const useEditBancale = ({
   const editPallet = () => {
     const locationId = locations?.filter(
       (el) =>
-        el.coordinates ==
+        el.name ==
         `${formValues.aisle.label}-${formValues.position.label}-${formValues.post.label}`
     );
 
     const data = {
       id: formValues.id,
       modifiedPallet: {
-        locationId: locationId[0]?.id,
+        locationId: locationId[0]?.positionId1,
+        locationNeighbourId: locationId[0]?.id,
         dimension:
           formValues.dimension.value == "STANDARD" ? "2" : formValues.mq,
         isOccupiedBySingleObject:

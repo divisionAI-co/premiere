@@ -69,6 +69,7 @@ const NewBancale = ({
                   }}
                   pattern={field.pattern}
                   required={field.required}
+                  onBlur={field.onBlur}
                 />
               );
             } else if (field.type === Types.SELECTION) {

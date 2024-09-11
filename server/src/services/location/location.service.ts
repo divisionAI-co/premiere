@@ -190,6 +190,60 @@ async function findAllLocations(
   return { totalPages, currentPage: pagination.page, data: sortedLocationsWithImages };
 }
 
+async function findAllFreeLocations(
+  userFromToken: User,
+  pagination: {
+    page: number
+    pageSize: number
+  },
+  locationDetails: { warehouseId: string; available: boolean; mqEffective: string; showJollyLocations?: string, free: string }
+) {
+  if(!locationDetails.mqEffective) {
+    throw { statusCode: 400, message: 'Please provide value mq effective' } 
+  }
+  if(!locationDetails.warehouseId) {
+    throw { statusCode: 400, message: 'Missing warehouse' } 
+  }
+
+  let whereFilter = {}
+  let mqEffective = Number(locationDetails.mqEffective);
+  
+  if (mqEffective === 1 || mqEffective === 2 || mqEffective === 3) {
+    if (Role.ADMIN === userFromToken.role) {
+      whereFilter = {
+        AND: [
+          {warehouseId: locationDetails.warehouseId,},
+          {OR: [{count: mqEffective}, {count: 4}]},
+        ]
+      };
+    }
+  } else {
+    if (Role.ADMIN === userFromToken.role) {
+      whereFilter = {
+        warehouseId: locationDetails.warehouseId,
+        count: 4,
+      };
+    }
+  }
+
+  if(locationDetails.free === "true" ?? true) {
+    whereFilter = {...whereFilter, free: true}
+  }
+
+  pagination.page = pagination.page < 0 ? 1 : pagination.page
+  const skip = (pagination.page - 1) * pagination.pageSize
+  const take = pagination.pageSize > 50 ? 10 : pagination.pageSize
+    const locations = await prismaClient.locationNeighbours.findMany({
+    skip,
+    // take,
+    where: whereFilter
+});
+  const totalCount = await prismaClient.locationNeighbours.count({ where: whereFilter })
+  const totalPages = Math.ceil(totalCount / pagination.pageSize)
+  
+  return { totalPages, currentPage: pagination.page, data: locations };
+}
+
 async function createLocation(locationDetails: {
   coordinates: string
   warehouseId: string
@@ -502,4 +556,4 @@ async function updateLocationFullStatus(locationId: string, isFull: boolean) {
   }
 }
 
-export { findLocationById, createLocation, deleteLocation, findAllLocations, modifyLocation, updateLocationFullStatus }
+export { findLocationById, createLocation, deleteLocation, findAllLocations, findAllFreeLocations, modifyLocation, updateLocationFullStatus }

@@ -42,84 +42,87 @@ const useMagazineDetails = (
     {
       label: "Nuova Posizione",
       onClick: () => {
-        setFormFields({});
-        setIsModifying(false);
-        setShowInputs(true);
+        // setFormFields({});
+        // setIsModifying(false);
+        // setShowInputs(true);
+        alert('Functionality temporary disabled')
       },
       isDependentOnRowSelect: false,
     },
     {
       label: "Modifica Selezionata",
-      onClick: () => {
-        if (
-          positions[selectedRow]?.pallet.length > 0 &&
-          positions[selectedRow]?.type === "Area Libera a forfait"
-        ) {
-          enqueueSnackbar(
-            "Non puoi cambiare questa posizione perché contiene un bancale",
-            { variant: "info" }
-          );
-          setIsModifying(false);
-          setShowInputs(false);
-          return;
-        }
-        const prefferedClient = clients?.find(
-          (el) => el.label === positions[selectedRow].prefferedClient
-        );
-        const clientToInvoice = clients?.find(
-          (el) => el.label === positions[selectedRow].clientToInvoice
-        );
-        selectedRow?.toString() &&
-          setFormFields({
-            [editFields.corsia]: positions[selectedRow].code.split("-")[0],
-            [editFields.campata]: positions[selectedRow].code.split("-")[1],
-            [editFields.posto]: positions[selectedRow].code.split("-")[2],
-            [editFields.note]: positions[selectedRow].note,
-            [editFields.type]: positionTypes.find(
-              (el) => el.value === positions[selectedRow].type
-            ),
-            [editFields.mqEffective]: positions[selectedRow].mqEffective,
-            [editFields.mqBillable]: positions[selectedRow].mqBillable,
-            [editFields.prefferedClient]: {
-              label: prefferedClient?.label,
-              value: prefferedClient?.id,
-              name: prefferedClient?.label,
-            },
-            [editFields.clientToInvoice]: {
-              label: clientToInvoice?.label,
-              value: clientToInvoice?.id,
-              name: clientToInvoice?.label,
-            },
-            [editFields.cdc]: positions[selectedRow].cdc,
-            [editFields.monthlyCost]: positions[selectedRow].monthlyCost,
-            [editFields.rightNeighbour]: {
-              value: positions[selectedRow].rightNeighbour,
-              label: positions[selectedRow].rightNeighbour,
-            },
-            [editFields.leftNeighbour]: {
-              value: positions[selectedRow].leftNeighbour,
-              label: positions[selectedRow].leftNeighbour,
-            },
-          });
-        setIsModifying(true);
-        setShowInputs(true);
-      },
+      // onClick: () => {
+      //   if (
+      //     positions[selectedRow]?.pallet.length > 0 &&
+      //     positions[selectedRow]?.type === "Area Libera a forfait"
+      //   ) {
+      //     enqueueSnackbar(
+      //       "Non puoi cambiare questa posizione perché contiene un bancale",
+      //       { variant: "info" }
+      //     );
+      //     setIsModifying(false);
+      //     setShowInputs(false);
+      //     return;
+      //   }
+      //   const prefferedClient = clients?.find(
+      //     (el) => el.label === positions[selectedRow].prefferedClient
+      //   );
+      //   const clientToInvoice = clients?.find(
+      //     (el) => el.label === positions[selectedRow].clientToInvoice
+      //   );
+      //   selectedRow?.toString() &&
+      //     setFormFields({
+      //       [editFields.corsia]: positions[selectedRow].code.split("-")[0],
+      //       [editFields.campata]: positions[selectedRow].code.split("-")[1],
+      //       [editFields.posto]: positions[selectedRow].code.split("-")[2],
+      //       [editFields.note]: positions[selectedRow].note,
+      //       [editFields.type]: positionTypes.find(
+      //         (el) => el.value === positions[selectedRow].type
+      //       ),
+      //       [editFields.mqEffective]: positions[selectedRow].mqEffective,
+      //       [editFields.mqBillable]: positions[selectedRow].mqBillable,
+      //       [editFields.prefferedClient]: {
+      //         label: prefferedClient?.label,
+      //         value: prefferedClient?.id,
+      //         name: prefferedClient?.label,
+      //       },
+      //       [editFields.clientToInvoice]: {
+      //         label: clientToInvoice?.label,
+      //         value: clientToInvoice?.id,
+      //         name: clientToInvoice?.label,
+      //       },
+      //       [editFields.cdc]: positions[selectedRow].cdc,
+      //       [editFields.monthlyCost]: positions[selectedRow].monthlyCost,
+      //       [editFields.rightNeighbour]: {
+      //         value: positions[selectedRow].rightNeighbour,
+      //         label: positions[selectedRow].rightNeighbour,
+      //       },
+      //       [editFields.leftNeighbour]: {
+      //         value: positions[selectedRow].leftNeighbour,
+      //         label: positions[selectedRow].leftNeighbour,
+      //       },
+      //     });
+      //   setIsModifying(true);
+      //   setShowInputs(true);
+      // },
+      onClick: () => alert('Functionality temporary disabled'),
       isDependentOnRowSelect: true,
     },
     {
       label: "Elimina Selezionata",
-      onClick: () => {
-        selectedRow?.toString() &&
-          setShowConfirmationModal?.({
-            status: true,
-            type: "warning",
-            text: `Sicuro di voler cancellare la posizione ${positions[selectedRow].code}?`,
-            onContinue: () => {
-              deletePosition();
-            },
-            onCancel: () => {},
-          });
-      },
+      // onClick: () => {
+      //   selectedRow?.toString() &&
+      //     setShowConfirmationModal?.({
+      //       status: true,
+      //       type: "warning",
+      //       text: `Sicuro di voler cancellare la posizione ${positions[selectedRow].code}?`,
+      //       onContinue: () => {
+      //         deletePosition();
+      //       },
+      //       onCancel: () => {},
+      //     });
+      // },
+      onClick: () => alert('Functionality temporary disabled'),
       isDependentOnRowSelect: true,
     },
   ];
