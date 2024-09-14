@@ -100,13 +100,7 @@ const MagazineDetails = () => {
       />
     );
   }
-  const patterns = {
-    0: "^[A-Za-z0-9]{0,2}$",
-    1: "^[A-Za-z0-9]{0,4}$",
-    2: "^[A-Za-z0-9]{0,3}$",
-    3: ".*",
-  };
-
+  
   const filteredColumns = columns.filter((column) => {
     if (column.key === "mqBillable" && user.role !== "ADMIN") {
       return false;
@@ -489,7 +483,7 @@ const MagazineDetails = () => {
                     <div className="flex flex-row justify-between">
                       <span className="font-bold">Contiene: </span>
                       <span>
-                        {positions[selectedRow].pallet?.map((it, index) => (
+                        {positions[selectedRow]?.pallet?.map((it, index) => (
                           <span
                             key={index}
                             onClick={() => handleNavigate(it.id, it.code)}

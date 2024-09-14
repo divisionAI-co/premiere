@@ -290,7 +290,7 @@ const useMagazineDetails = (
               }>;
             }) => {
               // Transform the pallet array to only include code and dimension
-              const palletInfo = item.pallet.map((p) => ({
+              const palletInfo = item?.pallet?.map((p) => ({
                 id: p.id,
                 code: p.code,
                 dimension: p.dimension,
@@ -420,9 +420,9 @@ const useMagazineDetails = (
             params: {
               pageSize: 100000,
               warehouseId: magazziniId,
-              count: count,
+              // count: count,
               neighbourPosition: neighbourPosition,
-              exclude: valueToExclude || "",
+              // exclude: valueToExclude || "",
             },
           }
         );
@@ -437,7 +437,7 @@ const useMagazineDetails = (
         return error;
       }
     },
-    enabled: false,
+    // enabled: false,
   });
 
   const { mutate } = useMutation({
@@ -729,6 +729,7 @@ const useMagazineDetails = (
         value: formFields[editFields.corsia] || "",
         type: Types.TEXT,
         required: false,
+        pattern: '^[A-Za-z0-9]{0,2}$'
       },
       {
         label: "CAMPATA",
@@ -736,6 +737,7 @@ const useMagazineDetails = (
         value: formFields[editFields.campata] || "",
         type: Types.TEXT,
         required: false,
+        pattern: '^[A-Za-z0-9]{0,4}$'
       },
       {
         label: "POSTO",
@@ -743,6 +745,7 @@ const useMagazineDetails = (
         value: formFields[editFields.posto] || "",
         type: Types.TEXT,
         required: false,
+        pattern: '^[A-Za-z0-9]{0,3}$'
       },
       {
         label: "DIVIDER",
@@ -778,8 +781,8 @@ const useMagazineDetails = (
         type: Types.SELECTION,
         required: false,
         options:
-          Array.isArray(neighboursData?.validNeighbours) &&
-          neighboursData?.validNeighbours?.map((el: any) => {
+          Array.isArray(neighboursData?.leftNeighbours) &&
+          neighboursData?.leftNeighbours?.map((el: any) => {
             return {
               label: el.coordinates,
               value: el.coordinates,
@@ -794,8 +797,8 @@ const useMagazineDetails = (
         type: Types.SELECTION,
         required: false,
         options:
-          Array.isArray(neighboursData?.validNeighbours) &&
-          neighboursData?.validNeighbours?.map((el: any) => {
+          Array.isArray(neighboursData?.rightNeighbours) &&
+          neighboursData?.rightNeighbours?.map((el: any) => {
             return {
               label: el.coordinates,
               value: el.coordinates,
@@ -861,7 +864,7 @@ const useMagazineDetails = (
         required: false,
       },
     ],
-    [clients, positions, formFields, neighboursData?.validNeighbours]
+    [clients, positions, formFields, neighboursData?.leftNeighbours, neighboursData?.rightNeighbours]
   );
 
   return {

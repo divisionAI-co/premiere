@@ -106,7 +106,8 @@ locationRouter.patch(
         monthlyCost,
         rightNeighbour,
         leftNeighbour,
-        isLocationFull
+        isLocationFull,
+        warehouseId,
       } = req.body
       res.status(200).json(
         await modifyLocation(req.params.id, {
@@ -122,7 +123,8 @@ locationRouter.patch(
           monthlyCost,
           rightNeighbour,
           leftNeighbour,
-          isLocationFull
+          isLocationFull,
+          warehouseId
         })
       )
     } catch (error) {
