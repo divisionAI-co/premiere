@@ -148,11 +148,6 @@ const MagazineDetails = () => {
     });
   };
 
-  const findCoordinatesById = (id: string) => {
-    const position = positions.find((pos) => pos.id === id);
-    return position ? position.code : null;
-  };
-
   const handleNavigate = (palletId: string, code: string) => {
     navigate(`/bancali/${palletId}`, {state: {bancaliCode: code}})
   }
@@ -439,34 +434,13 @@ const MagazineDetails = () => {
                           ) {
                             return null;
                           }
-
-                          let optionsToDisplay = field.options;
-
-                          if (
-                            field.name === "rightNeighbour" ||
-                            field.name === "leftNeighbour"
-                          ) {
-                            const selectedRowId = positions[selectedRow]?.id;
-                            const rightNeighbourValue =
-                              formFields["rightNeighbour"]?.value;
-                            const leftNeighbourValue =
-                              formFields["leftNeighbour"]?.value;
-                            optionsToDisplay = filterPositions(
-                              field?.options,
-                              selectedRowId,
-                              rightNeighbourValue,
-                              leftNeighbourValue,
-                              field
-                            );
-                          }
-
                           return (
                             <Select
                               key={field.name}
                               name={field.name}
                               label={field.label}
                               selectedOption={formFields[field.name]}
-                              options={optionsToDisplay}
+                              options={field.options}
                               onOptionSelect={(e) => {
                                 handleEditInputChange(e);
                               }}
@@ -479,6 +453,7 @@ const MagazineDetails = () => {
                                     positionTypes[0].value)
                               }
                               required={field.required}
+                              onFocus={field.onFocus}
                             />
                           );
                         }
@@ -550,16 +525,12 @@ const MagazineDetails = () => {
                     {positions[selectedRow]?.type === "Area organizzata" ? (
                       <>
                         <div className="flex flex-row justify-between">
-                          <span className="font-bold">AP1:</span>
-                          {findCoordinatesById(
-                            positions[selectedRow]?.rightNeighbour
-                          )}
+                          <span className="font-bold">APS:</span>
+                            {positions[selectedRow]?.leftNeighbour}
                         </div>
                         <div className="flex flex-row justify-between">
-                          <span className="font-bold">AP2:</span>
-                          {findCoordinatesById(
-                            positions[selectedRow]?.leftNeighbour
-                          )}
+                          <span className="font-bold">APD:</span>
+                            {positions[selectedRow]?.rightNeighbour}
                         </div>
                       </>
                     ) : (

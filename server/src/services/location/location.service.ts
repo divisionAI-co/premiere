@@ -9,6 +9,10 @@ import prismaClient from '../../../prisma/client'
 import { Role, User } from '@prisma/client'
 import { deleteFilesInStorageForEntity, getBase64FilesInStorageForEntity, SPECIAL_LOCATION_COORDINATES } from '@/utils'
 import fs from 'fs/promises'
+import { generateName, sortPositions, generateKey } from '../../utils/helperFunctionsNeighbours'
+import { Location } from '../../types/index'
+import { count } from 'console'
+const { v4: uuidv4 } = require('uuid')
 
 //TODO: Add files, max 2 files, img or pdf. no other types
 // type has 4, object has 2
@@ -201,8 +205,8 @@ async function findAllFreeLocations(
   if(!locationDetails.mqEffective) {
     throw { statusCode: 400, message: 'Please provide value mq effective' } 
   }
-  if(!locationDetails.warehouseId) {
-    throw { statusCode: 400, message: 'Missing warehouse' } 
+  if (!locationDetails.warehouseId) {
+    throw { statusCode: 400, message: 'Missing warehouse' }
   }
 
   let whereFilter = {}
@@ -270,8 +274,391 @@ async function createLocation(locationDetails: {
         }))
       })
     }
-    return prismaClient.location.create({ data: locationDetails })
+
+    const location = await prismaClient.location.create({ data: locationDetails })
+
+    if (locationDetails.leftNeighbour) {
+      const leftNeighbour = await prismaClient.location.findFirst({
+        where: {
+          AND: [{ coordinates: locationDetails.leftNeighbour }, { warehouseId: locationDetails.warehouseId }]
+        }
+      })
+
+      if (leftNeighbour) {
+        await prismaClient.location.update({
+          where: { id: leftNeighbour.id },
+          data: { rightNeighbour: location.coordinates }
+        })
+      }
+    }
+
+    if (locationDetails.rightNeighbour) {
+      const rightNeighbour = await prismaClient.location.findFirst({
+        where: {
+          AND: [{ coordinates: locationDetails.rightNeighbour }, { warehouseId: locationDetails.warehouseId }]
+        }
+      })
+
+      if (rightNeighbour) {
+        await prismaClient.location.update({
+          where: { id: rightNeighbour.id },
+          data: { leftNeighbour: location.coordinates }
+        })
+      }
+    }
+
+    const newNeighbours = await generateNeighbours(location.id)
+    console.log('newNeighbours', newNeighbours)
+    await insertNewNeighbours(newNeighbours)
+    return location
   })
+}
+
+async function findNeighbours(
+  userFromToken: User,
+  pagination: {
+    page: number
+    pageSize: number
+  },
+  neighbourDetails: { warehouseId: string; neighbourPosition: string; count: string; exclude: string }
+) {
+  let paramCount = parseInt(neighbourDetails.count)
+  let validLocations: any = []
+
+  // Step 1: Fetch valid locations based on neighbour position
+  if (neighbourDetails?.neighbourPosition === 'right') {
+    validLocations = await prismaClient.location.findMany({
+      where: {
+        AND: [{ warehouseId: neighbourDetails.warehouseId }, { rightNeighbour: null }]
+      }
+    })
+  } else {
+    validLocations = await prismaClient.location.findMany({
+      where: {
+        AND: [{ warehouseId: neighbourDetails.warehouseId }, { rightNeighbour: null }]
+      }
+    })
+  }
+
+  // Step 2: Extract position IDs
+  let positionIds = validLocations.map((location: Location) => location.id)
+
+  const filteredPositionIds: any = []
+
+  for (const positionId of positionIds) {
+    const neighbours = await prismaClient.locationNeighbours.findMany({
+      where: {
+        warehouseId: neighbourDetails.warehouseId,
+        OR: [{ positionId1: positionId }, { positionId2: positionId }, { positionId3: positionId }]
+      },
+      orderBy: {
+        count: 'desc'
+      }
+    })
+
+    // Only proceed if positionId is found in neighbours
+    if (neighbours.length > 0) {
+      // Get the first value from the ordered array ( the highest count)
+      const highestCount = neighbours[0].count
+
+      // Step 3: Check if highestCount + paramCount < 4, if so, include the positionId
+      if (highestCount + paramCount < 4) {
+        filteredPositionIds.push(positionId)
+      }
+    }
+  }
+
+  //@ts-ignore
+  const matchedLocations = validLocations.filter((location) => filteredPositionIds.includes(location.id))
+
+  return {
+    currentPage: pagination.page,
+    validNeighbours: matchedLocations
+  }
+}
+
+async function modifyLocation(
+  id: string,
+  locationDetails: {
+    coordinates?: string
+    note?: string
+    fileIds?: string[]
+    type: string
+    mqEffective: string
+    mqBillable: string | null
+    prefferedClient: string | null
+    clientToInvoice: string | null
+    cdc: string | null
+    monthlyCost: string | null
+    rightNeighbour: string | null
+    leftNeighbour: string | null
+    isLocationFull: boolean
+  }
+) {
+  const location = await prismaClient.location.findUnique({ where: { id } })
+  if (!location) {
+    throw { statusCode: 400, message: 'Location not found.' }
+  }
+
+  const palletCount = await prismaClient.pallet.count({
+    where: { locationId: id }
+  })
+
+  if (palletCount > 0) {
+    throw {
+      statusCode: 400,
+      message: 'Non puoi cambiare questa posizione perché contiene un bancale'
+    }
+  }
+
+  const [firstOld, secondOld, thirdOld] = location.coordinates.split('-')
+
+  return prismaClient.$transaction(async () => {
+    let coordinatesChanged = false
+
+    if (locationDetails.coordinates) {
+      const [first, second, third] = locationDetails?.coordinates.split('-')
+
+      if (
+        first.includes(DOUBLE_SPECIAL_SYMBOL) ||
+        second.includes(QUADRUPLE_SPECIAL_SYMBOL) ||
+        third.includes(TRIPLE_SPECIAL_SYMBOL)
+      ) {
+        throw { statusCode: 400, message: 'Can not modify this location!' }
+      }
+
+      coordinatesChanged = firstOld !== first || secondOld !== second || thirdOld !== third
+
+      //If parent have changed
+      if (firstOld !== first) {
+        const locationCount = await prismaClient.location.count({
+          where: {
+            warehouseId: location.warehouseId,
+            coordinates: `${first}-${QUADRUPLE_SPECIAL_SYMBOL}-${TRIPLE_SPECIAL_SYMBOL}`
+          }
+        })
+
+        if (locationCount === 0) {
+          await prismaClient.location.create({
+            data: {
+              warehouseId: location.warehouseId,
+              coordinates: `${first}-${QUADRUPLE_SPECIAL_SYMBOL}-${TRIPLE_SPECIAL_SYMBOL}`
+            }
+          })
+        }
+      }
+
+      //If grandparent changed
+      if (secondOld !== second) {
+        const locationCount = await prismaClient.location.count({
+          where: {
+            warehouseId: location.warehouseId,
+            coordinates: `${first}-${second}-${TRIPLE_SPECIAL_SYMBOL}`
+          }
+        })
+
+        if (locationCount === 0) {
+          await prismaClient.location.create({
+            data: {
+              warehouseId: location.warehouseId,
+              coordinates: `${first}-${second}-${TRIPLE_SPECIAL_SYMBOL}`
+            }
+          })
+        }
+      }
+    }
+
+    if (locationDetails.coordinates) {
+      await validateLocationDetails({
+        existingLocationId: id,
+        coordinates: locationDetails.coordinates,
+        warehouseId: location.warehouseId
+      })
+    }
+
+    let fileQuery = {}
+    if (locationDetails.fileIds) {
+      fileQuery = {
+        file: {
+          set: [],
+          connect: locationDetails.fileIds.map((fileId) => ({ id: fileId }))
+        }
+      }
+      const locationFiles = await prismaClient.file.findMany({ where: { locationId: id } })
+      const filesToDelete = locationFiles.filter((file) => !locationDetails.fileIds?.includes(file.id))
+      if (filesToDelete.length > 0) {
+        try {
+          await Promise.all(filesToDelete.map((file) => fs.unlink(file.path)))
+          await prismaClient.file.deleteMany({ where: { id: { in: filesToDelete.map((f) => f.id) } } })
+        } catch (error) {
+          return
+        }
+      }
+    }
+
+    if (locationDetails.fileIds) {
+      delete locationDetails.fileIds
+    }
+
+    const nullifyFields: {
+      mqBillable: string | null
+      clientToInvoice: string | null
+      cdc: string | null
+      monthlyCost: string | null
+      prefferedClient: string | null
+      rightNeighbour: string | null
+      leftNeighbour: string | null
+    } = {
+      mqBillable: null,
+      clientToInvoice: null,
+      cdc: null,
+      monthlyCost: null,
+      prefferedClient: null,
+      rightNeighbour: null,
+      leftNeighbour: null
+    }
+
+    switch (locationDetails.type) {
+      case 'Area Libera a forfait':
+        nullifyFields.mqBillable = locationDetails.mqBillable
+        nullifyFields.clientToInvoice = locationDetails.clientToInvoice
+        nullifyFields.cdc = locationDetails.cdc
+        nullifyFields.monthlyCost = locationDetails.monthlyCost
+        break
+      case 'Area Libera comune':
+        nullifyFields.mqBillable = locationDetails.mqBillable
+        nullifyFields.prefferedClient = locationDetails.prefferedClient
+        break
+      case 'Area organizzata':
+        nullifyFields.prefferedClient = locationDetails.prefferedClient
+        nullifyFields.rightNeighbour = locationDetails.rightNeighbour
+        nullifyFields.leftNeighbour = locationDetails.leftNeighbour
+        break
+    }
+
+    const updatedLocation = await prismaClient.location.update({
+      where: { id },
+      data: {
+        ...locationDetails,
+        ...fileQuery,
+        ...nullifyFields
+      }
+    })
+
+    if (coordinatesChanged) {
+      await handleCoordinatesChange(location, locationDetails)
+    }
+
+    await handleNeighboursChange(location, locationDetails, id)
+
+    const newCombinations = await generateNeighbours(updatedLocation.id)
+    console.log('new combinations', newCombinations)
+    await insertNewNeighbours(newCombinations)
+    return updatedLocation
+  })
+}
+
+async function handleCoordinatesChange(oldLocation: any, newLocation: any) {
+  await prismaClient.location.updateMany({
+    where: {
+      warehouseId: oldLocation.warehouseId,
+      rightNeighbour: oldLocation.coordinates
+    },
+    data: {
+      rightNeighbour: newLocation.coordinates
+    }
+  })
+
+  await prismaClient.location.updateMany({
+    where: {
+      warehouseId: oldLocation.warehouseId,
+      leftNeighbour: oldLocation.coordinates
+    },
+    data: {
+      leftNeighbour: newLocation.coordinates
+    }
+  })
+}
+
+async function handleNeighboursChange(oldLocation: any, newLocation: any, locationId: string) {
+  const oldRightNeighbour = oldLocation.rightNeighbour
+  const oldLeftNeighbour = oldLocation.leftNeighbour
+  if (newLocation.rightNeighbour !== oldRightNeighbour || newLocation.leftNeighbour !== oldLeftNeighbour) {
+    //delete old relations on neighbourLocations table
+    if (oldRightNeighbour) {
+      await prismaClient.locationNeighbours.deleteMany({
+        where: {
+          OR: [
+            { positionId1: locationId, positionId2: oldRightNeighbour },
+            { positionId2: locationId, positionId1: oldRightNeighbour }
+          ]
+        }
+      })
+
+      await prismaClient.locationNeighbours.deleteMany({
+        where: {
+          OR: [
+            { positionId1: oldRightNeighbour, positionId2: locationId },
+            { positionId2: oldRightNeighbour, positionId1: locationId }
+          ]
+        }
+      })
+    }
+
+    //delete old relations on neighbourLocations table
+    if (oldLeftNeighbour) {
+      await prismaClient.locationNeighbours.deleteMany({
+        where: {
+          OR: [
+            { positionId1: locationId, positionId2: oldLeftNeighbour },
+            { positionId2: locationId, positionId1: oldLeftNeighbour }
+          ]
+        }
+      })
+
+      await prismaClient.locationNeighbours.deleteMany({
+        where: {
+          OR: [
+            { positionId1: oldLeftNeighbour, positionId2: locationId },
+            { positionId2: oldLeftNeighbour, positionId1: locationId }
+          ]
+        }
+      })
+    }
+  }
+}
+
+async function updateLeftAndRightNeighbour(oldLocation: any, newLocation: any, locationId: string) {
+  //update left and right neighbour on locations table
+  if (newLocation.leftNeighbour) {
+    const leftNeighbour = await prismaClient.location.findFirst({
+      where: {
+        AND: [{ coordinates: newLocation.leftNeighbour }, { warehouseId: locationId }]
+      }
+    })
+
+    if (leftNeighbour) {
+      await prismaClient.location.update({
+        where: { id: leftNeighbour.id },
+        data: { rightNeighbour: oldLocation.coordinates }
+      })
+    }
+  }
+
+  if (newLocation.rightNeighbour) {
+    const rightNeighbour = await prismaClient.location.findFirst({
+      where: {
+        AND: [{ coordinates: newLocation.rightNeighbour }, { warehouseId: locationId }]
+      }
+    })
+
+    if (rightNeighbour) {
+      await prismaClient.location.update({
+        where: { id: rightNeighbour.id },
+        data: { leftNeighbour: oldLocation.coordinates }
+      })
+    }
+  }
 }
 
 async function deleteLocation(id: string) {
@@ -372,175 +759,27 @@ async function deleteLocation(id: string) {
       if (firstLevelParent && firstLevelsiblingLocations.length === 0 && storageObjectsCount === 0) {
         await prismaClient.location.delete({ where: { id: firstLevelParent.id } })
       }
+
+      const updatedLocations = await prismaClient.location.updateMany({
+        where: {
+          warehouseId: location.warehouseId,
+          OR: [{ rightNeighbour: location.coordinates }, { leftNeighbour: location.coordinates }]
+        },
+        data: {
+          rightNeighbour: null,
+          leftNeighbour: null
+        }
+      })
+
+      await prismaClient.locationNeighbours.deleteMany({
+        where: {
+          OR: [{ positionId1: id }, { positionId2: id }, { positionId3: id }]
+        }
+      })
     } catch (error) {
       console.error(error)
       throw { statusCode: 400, message: 'Could not delete this location!' }
     }
-  })
-}
-
-async function modifyLocation(
-  id: string,
-  locationDetails: {
-    coordinates?: string
-    note?: string
-    fileIds?: string[]
-    type: string
-    mqEffective: string
-    mqBillable: string | null
-    prefferedClient: string | null
-    clientToInvoice: string | null
-    cdc: string | null
-    monthlyCost: string | null
-    rightNeighbour: string | null
-    leftNeighbour: string | null
-    isLocationFull: boolean
-  }
-) {
-  const location = await prismaClient.location.findUnique({ where: { id } })
-  if (!location) {
-    throw { statusCode: 400, message: 'Location not found.' }
-  }
-
-  const palletCount = await prismaClient.pallet.count({
-    where: {locationId: id},
-  });
-
-  if (palletCount > 0) {
-    throw {
-      statusCode: 400,
-      message: 'Non puoi cambiare questa posizione perché contiene un bancale',
-    }
-  }
-
-  const [firstOld, secondOld, thirdOld] = location.coordinates.split('-')
-
-  return prismaClient.$transaction(async () => {
-    if (locationDetails.coordinates) {
-      const [first, second, third] = locationDetails?.coordinates.split('-')
-
-      if (
-        first.includes(DOUBLE_SPECIAL_SYMBOL) ||
-        second.includes(QUADRUPLE_SPECIAL_SYMBOL) ||
-        third.includes(TRIPLE_SPECIAL_SYMBOL)
-      ) {
-        throw { statusCode: 400, message: 'Can not modify this location!' }
-      }
-
-      //If parent have changed
-      if (firstOld !== first) {
-        const locationCount = await prismaClient.location.count({
-          where: {
-            warehouseId: location.warehouseId,
-            coordinates: `${first}-${QUADRUPLE_SPECIAL_SYMBOL}-${TRIPLE_SPECIAL_SYMBOL}`
-          }
-        })
-
-        if (locationCount === 0) {
-          await prismaClient.location.create({
-            data: {
-              warehouseId: location.warehouseId,
-              coordinates: `${first}-${QUADRUPLE_SPECIAL_SYMBOL}-${TRIPLE_SPECIAL_SYMBOL}`
-            }
-          })
-        }
-      }
-
-      //If grandparent changed
-      if (secondOld !== second) {
-        const locationCount = await prismaClient.location.count({
-          where: {
-            warehouseId: location.warehouseId,
-            coordinates: `${first}-${second}-${TRIPLE_SPECIAL_SYMBOL}`
-          }
-        })
-
-        if (locationCount === 0) {
-          await prismaClient.location.create({
-            data: {
-              warehouseId: location.warehouseId,
-              coordinates: `${first}-${second}-${TRIPLE_SPECIAL_SYMBOL}`
-            }
-          })
-        }
-      }
-    }
-
-    if (locationDetails.coordinates) {
-      await validateLocationDetails({
-        existingLocationId: id,
-        coordinates: locationDetails.coordinates,
-        warehouseId: location.warehouseId
-      })
-    }
-    let fileQuery = {}
-    if (locationDetails.fileIds) {
-      fileQuery = {
-        file: {
-          set: [],
-          connect: locationDetails.fileIds.map((fileId) => ({ id: fileId }))
-        }
-      }
-      const locationFiles = await prismaClient.file.findMany({ where: { locationId: id } })
-      const filesToDelete = locationFiles.filter((file) => !locationDetails.fileIds?.includes(file.id))
-      if (filesToDelete.length > 0) {
-        try {
-          await Promise.all(filesToDelete.map((file) => fs.unlink(file.path)))
-          await prismaClient.file.deleteMany({ where: { id: { in: filesToDelete.map((f) => f.id) } } })
-        } catch (error) {
-          return
-        }
-      }
-    }
-
-    if (locationDetails.fileIds) {
-      delete locationDetails.fileIds
-    }
-
-    const nullifyFields: { 
-      mqBillable: string | null, 
-      clientToInvoice: string | null, 
-      cdc: string | null, 
-      monthlyCost: string | null, 
-      prefferedClient: string | null, 
-      rightNeighbour: string | null, 
-      leftNeighbour: string | null 
-    } = {
-      mqBillable: null,
-      clientToInvoice: null,
-      cdc: null,
-      monthlyCost: null,
-      prefferedClient: null,
-      rightNeighbour: null,
-      leftNeighbour: null
-    }
-
-    switch (locationDetails.type) {
-      case 'Area Libera a forfait': 
-        nullifyFields.mqBillable = locationDetails.mqBillable;
-        nullifyFields.clientToInvoice = locationDetails.clientToInvoice;
-        nullifyFields.cdc = locationDetails.cdc;
-        nullifyFields.monthlyCost = locationDetails.monthlyCost;
-        break;
-      case 'Area Libera comune': 
-        nullifyFields.mqBillable = locationDetails.mqBillable;
-        nullifyFields.prefferedClient = locationDetails.prefferedClient;
-        break;
-      case 'Area organizzata': 
-        nullifyFields.prefferedClient = locationDetails.prefferedClient;
-        nullifyFields.rightNeighbour = locationDetails.rightNeighbour;
-        nullifyFields.leftNeighbour = locationDetails.leftNeighbour;
-        break;
-    }
-
-    return prismaClient.location.update({
-      where: { id },
-      data: {
-        ...locationDetails,
-        ...fileQuery,
-        ...nullifyFields
-      }
-    })
   })
 }
 
@@ -549,11 +788,151 @@ async function updateLocationFullStatus(locationId: string, isFull: boolean) {
     await prismaClient.location.update({
       where: { id: locationId },
       data: { isLocationFull: isFull }
-    });
+    })
   } catch (error) {
-    console.error('Failed to update isLocationFull status:', error);
-    throw { statusCode: 500, message: 'Failed to update location status' };
+    console.error('Failed to update isLocationFull status:', error)
+    throw { statusCode: 500, message: 'Failed to update location status' }
   }
 }
 
-export { findLocationById, createLocation, deleteLocation, findAllLocations, findAllFreeLocations, modifyLocation, updateLocationFullStatus }
+async function getExistingNeighbours() {
+  return prismaClient.locationNeighbours.findMany()
+}
+
+async function insertNewNeighbours(newNeighbours: any[]) {
+  const existingNeighbours = await getExistingNeighbours()
+
+  // Create a map for quick lookup using generateKey to ensure consistency
+  const existingMap = new Map(
+    existingNeighbours.map((neighbour) => [
+      generateKey(
+        sortPositions([neighbour.positionId1, neighbour.positionId2, neighbour.positionId3]),
+        neighbour.warehouseId
+      ),
+      neighbour
+    ])
+  )
+
+  // Filter out new records that are already present in the map
+  const newRecordsToInsert = newNeighbours.filter((neighbour) => {
+    const key = generateKey(
+      sortPositions([neighbour.positionId1, neighbour.positionId2, neighbour.positionId3]),
+      neighbour.warehouseId
+    )
+    return !existingMap.has(key)
+  })
+
+  if (newRecordsToInsert.length > 0) {
+    await prismaClient.locationNeighbours.createMany({
+      data: newRecordsToInsert,
+      skipDuplicates: true
+    })
+  }
+}
+
+async function generateNeighbours(locationId: string) {
+  const res = await prismaClient.$queryRaw<Location[]>`
+  SELECT
+    loc.id,
+    loc.coordinates,
+    loc."leftNeighbour",
+    loc."rightNeighbour",
+    loc."warehouseId",
+    left_loc.id AS "leftNeighbourId",
+    right_loc.id AS "rightNeighbourId"
+  FROM
+  public."Location" loc
+  LEFT JOIN public."Location" left_loc
+      ON loc."leftNeighbour" = left_loc.coordinates
+  LEFT JOIN public."Location" right_loc
+      ON loc."rightNeighbour" = right_loc.coordinates
+    WHERE loc.id = ${locationId};
+`
+
+  const transformedRows: any = []
+  const uniqueCombinations = new Set()
+
+  const generateRows = (row: any) => {
+    const singleKey = generateKey([row.coordinates], row.warehouseId)
+    if (!uniqueCombinations.has(singleKey)) {
+      uniqueCombinations.add(singleKey)
+      transformedRows.push({
+        id: uuidv4(),
+        positionId1: row.id,
+        positionId2: null,
+        positionId3: null,
+        free: true,
+        priority: 1,
+        count: 1,
+        warehouseId: row.warehouseId,
+        name: generateName([row.coordinates])
+      })
+    }
+
+    if (row.leftNeighbour || row.rightNeighbour) {
+      const leftKey = generateKey([row.leftNeighbour, row.coordinates], row.warehouseId)
+      const rightKey = generateKey([row.coordinates, row.rightNeighbour], row.warehouseId)
+      const tripletKey = generateKey([row.leftNeighbour, row.coordinates, row.rightNeighbour], row.warehouseId)
+
+      if (row.leftNeighbour && !uniqueCombinations.has(leftKey)) {
+        uniqueCombinations.add(leftKey)
+        transformedRows.push({
+          id: uuidv4(),
+          positionId1: row.leftNeighbourId,
+          positionId2: row.id,
+          positionId3: null,
+          free: true,
+          priority: 1,
+          count: 2,
+          warehouseId: row.warehouseId,
+          name: generateName([row.leftNeighbour, row.coordinates])
+        })
+      }
+
+      if (row.rightNeighbour && !uniqueCombinations.has(rightKey)) {
+        uniqueCombinations.add(rightKey)
+        transformedRows.push({
+          id: uuidv4(),
+          positionId1: row.id,
+          positionId2: row.rightNeighbourId,
+          positionId3: null,
+          free: true,
+          priority: 1,
+          count: 2,
+          warehouseId: row.warehouseId,
+          name: generateName([row.coordinates, row.rightNeighbour])
+        })
+      }
+
+      if (row.leftNeighbour && row.rightNeighbour && !uniqueCombinations.has(tripletKey)) {
+        uniqueCombinations.add(tripletKey)
+        transformedRows.push({
+          id: uuidv4(),
+          positionId1: row.leftNeighbourId,
+          positionId2: row.id,
+          positionId3: row.rightNeighbourId,
+          free: true,
+          priority: 1,
+          count: 3,
+          warehouseId: row.warehouseId,
+          name: generateName([row.leftNeighbour, row.coordinates, row.rightNeighbour])
+        })
+      }
+    }
+  }
+
+  res.forEach((row) => generateRows(row))
+
+  return transformedRows
+}
+
+export {
+  findLocationById,
+  createLocation,
+  deleteLocation,
+  findAllLocations,
+  findAllFreeLocations,
+  modifyLocation,
+  findNeighbours,
+  updateLocationFullStatus
+}

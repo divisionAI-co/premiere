@@ -1,4 +1,4 @@
-import { useContext, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import { Context } from "../../context";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import axios from "axios";
@@ -42,87 +42,87 @@ const useMagazineDetails = (
     {
       label: "Nuova Posizione",
       onClick: () => {
-        // setFormFields({});
-        // setIsModifying(false);
-        // setShowInputs(true);
-        alert('Functionality temporary disabled')
+        setFormFields({});
+        setIsModifying(false);
+        setShowInputs(true);
+        // alert('Functionality temporary disabled')
       },
       isDependentOnRowSelect: false,
     },
     {
       label: "Modifica Selezionata",
-      // onClick: () => {
-      //   if (
-      //     positions[selectedRow]?.pallet.length > 0 &&
-      //     positions[selectedRow]?.type === "Area Libera a forfait"
-      //   ) {
-      //     enqueueSnackbar(
-      //       "Non puoi cambiare questa posizione perché contiene un bancale",
-      //       { variant: "info" }
-      //     );
-      //     setIsModifying(false);
-      //     setShowInputs(false);
-      //     return;
-      //   }
-      //   const prefferedClient = clients?.find(
-      //     (el) => el.label === positions[selectedRow].prefferedClient
-      //   );
-      //   const clientToInvoice = clients?.find(
-      //     (el) => el.label === positions[selectedRow].clientToInvoice
-      //   );
-      //   selectedRow?.toString() &&
-      //     setFormFields({
-      //       [editFields.corsia]: positions[selectedRow].code.split("-")[0],
-      //       [editFields.campata]: positions[selectedRow].code.split("-")[1],
-      //       [editFields.posto]: positions[selectedRow].code.split("-")[2],
-      //       [editFields.note]: positions[selectedRow].note,
-      //       [editFields.type]: positionTypes.find(
-      //         (el) => el.value === positions[selectedRow].type
-      //       ),
-      //       [editFields.mqEffective]: positions[selectedRow].mqEffective,
-      //       [editFields.mqBillable]: positions[selectedRow].mqBillable,
-      //       [editFields.prefferedClient]: {
-      //         label: prefferedClient?.label,
-      //         value: prefferedClient?.id,
-      //         name: prefferedClient?.label,
-      //       },
-      //       [editFields.clientToInvoice]: {
-      //         label: clientToInvoice?.label,
-      //         value: clientToInvoice?.id,
-      //         name: clientToInvoice?.label,
-      //       },
-      //       [editFields.cdc]: positions[selectedRow].cdc,
-      //       [editFields.monthlyCost]: positions[selectedRow].monthlyCost,
-      //       [editFields.rightNeighbour]: {
-      //         value: positions[selectedRow].rightNeighbour,
-      //         label: positions[selectedRow].rightNeighbour,
-      //       },
-      //       [editFields.leftNeighbour]: {
-      //         value: positions[selectedRow].leftNeighbour,
-      //         label: positions[selectedRow].leftNeighbour,
-      //       },
-      //     });
-      //   setIsModifying(true);
-      //   setShowInputs(true);
-      // },
-      onClick: () => alert('Functionality temporary disabled'),
+      onClick: () => {
+        if (
+          positions[selectedRow]?.pallet.length > 0 &&
+          positions[selectedRow]?.type === "Area Libera a forfait"
+        ) {
+          enqueueSnackbar(
+            "Non puoi cambiare questa posizione perché contiene un bancale",
+            { variant: "info" }
+          );
+          setIsModifying(false);
+          setShowInputs(false);
+          return;
+        }
+        const prefferedClient = clients?.find(
+          (el) => el.label === positions[selectedRow].prefferedClient
+        );
+        const clientToInvoice = clients?.find(
+          (el) => el.label === positions[selectedRow].clientToInvoice
+        );
+        selectedRow?.toString() &&
+          setFormFields({
+            [editFields.corsia]: positions[selectedRow].code.split("-")[0],
+            [editFields.campata]: positions[selectedRow].code.split("-")[1],
+            [editFields.posto]: positions[selectedRow].code.split("-")[2],
+            [editFields.note]: positions[selectedRow].note,
+            [editFields.type]: positionTypes.find(
+              (el) => el.value === positions[selectedRow].type
+            ),
+            [editFields.mqEffective]: positions[selectedRow].mqEffective,
+            [editFields.mqBillable]: positions[selectedRow].mqBillable,
+            [editFields.prefferedClient]: {
+              label: prefferedClient?.label,
+              value: prefferedClient?.id,
+              name: prefferedClient?.label,
+            },
+            [editFields.clientToInvoice]: {
+              label: clientToInvoice?.label,
+              value: clientToInvoice?.id,
+              name: clientToInvoice?.label,
+            },
+            [editFields.cdc]: positions[selectedRow].cdc,
+            [editFields.monthlyCost]: positions[selectedRow].monthlyCost,
+            [editFields.rightNeighbour]: {
+              value: positions[selectedRow].rightNeighbour,
+              label: positions[selectedRow].rightNeighbour,
+            },
+            [editFields.leftNeighbour]: {
+              value: positions[selectedRow].leftNeighbour,
+              label: positions[selectedRow].leftNeighbour,
+            },
+          });
+        setIsModifying(true);
+        setShowInputs(true);
+      },
+      // onClick: () => alert('Functionality temporary disabled'),
       isDependentOnRowSelect: true,
     },
     {
       label: "Elimina Selezionata",
-      // onClick: () => {
-      //   selectedRow?.toString() &&
-      //     setShowConfirmationModal?.({
-      //       status: true,
-      //       type: "warning",
-      //       text: `Sicuro di voler cancellare la posizione ${positions[selectedRow].code}?`,
-      //       onContinue: () => {
-      //         deletePosition();
-      //       },
-      //       onCancel: () => {},
-      //     });
-      // },
-      onClick: () => alert('Functionality temporary disabled'),
+      onClick: () => {
+        selectedRow?.toString() &&
+          setShowConfirmationModal?.({
+            status: true,
+            type: "warning",
+            text: `Sicuro di voler cancellare la posizione ${positions[selectedRow].code}?`,
+            onContinue: () => {
+              deletePosition();
+            },
+            onCancel: () => {},
+          });
+      },
+      // onClick: () => alert('Functionality temporary disabled'),
       isDependentOnRowSelect: true,
     },
   ];
@@ -199,6 +199,11 @@ const useMagazineDetails = (
     rightNeighbour: "rightNeighbour",
     leftNeighbour: "leftNeighbour",
   };
+  const [valueToExclude, setValueToExclude] = useState<string | null>("");
+  const [leftValue, setLeftValue] = useState<string | null>("");
+  const [rightValue, setRightValue] = useState<string | null>("");
+  const [count, setCount] = useState<string>("1");
+  const [neighbourPosition, setNeighbourPosition] = useState<string | null>("");
 
   const navigate = useNavigate();
 
@@ -405,6 +410,36 @@ const useMagazineDetails = (
     },
   });
 
+  const { data: neighboursData, refetch: refetchNeighbours } = useQuery({
+    queryKey: ["neighbours"],
+    queryFn: async () => {
+      try {
+        const response = await axios.get(
+          `${process.env.REACT_URI}/api/location/neighbours`,
+          {
+            params: {
+              pageSize: 100000,
+              warehouseId: magazziniId,
+              count: count,
+              neighbourPosition: neighbourPosition,
+              exclude: valueToExclude || "",
+            },
+          }
+        );
+        return response.data;
+      } catch (error) {
+        enqueueSnackbar(
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") + ` | Tentare di ottenere posizione`,
+          { variant: "error" }
+        );
+        return error;
+      }
+    },
+    enabled: false,
+  });
+
   const { mutate } = useMutation({
     mutationFn: async ({
       type,
@@ -595,39 +630,12 @@ const useMagazineDetails = (
         clientToInvoice: clientToInvoice?.id,
         cdc: formFields.cdc,
         monthlyCost: formFields.monthlyCost,
-        rightNeighbour: formFields?.rightNeighbour?.value,
-        leftNeighbour: formFields?.leftNeighbour?.value,
+        rightNeighbour: formFields?.rightNeighbour?.value || null,
+        leftNeighbour: formFields?.leftNeighbour?.value || null,
         // isLocationFull: false,
       },
     });
   };
-
-  // const getFilteredPositions = (value) => {
-  //   const campata = formFields[editFields.campata];
-  //   const corsia = formFields[editFields.corsia];
-  //   const posto = formFields[editFields.posto];
-  //   const rightNeighbour =
-  //     value === 1
-  //       ? formFields[editFields.rightNeighbour]
-  //       : formFields[editFields.leftNeighbour];
-
-  //   if (positions?.length > 0 && campata?.length === 4) {
-  //     return positions
-  //       .filter((el) => {
-  //         const [elCorsia, elCampata, elPosto] = el.code.split("-");
-  //         return (
-  //           elCampata === campata && elCorsia === corsia && elPosto !== posto
-  //         );
-  //       })
-  //       .map((el) => ({
-  //         label: el.code,
-  //         value: el.code,
-  //       }))
-  //       .filter((el) => el.value !== rightNeighbour?.value);
-  //   }
-
-  //   return [];
-  // };
 
   const editPosition = (id: string) => {
     if (!id) {
@@ -666,8 +674,8 @@ const useMagazineDetails = (
         clientToInvoice: clientToInvoice?.id,
         cdc: formFields.cdc,
         monthlyCost: formFields?.monthlyCost?.toString(),
-        rightNeighbour: formFields?.rightNeighbour?.value,
-        leftNeighbour: formFields?.leftNeighbour?.value,
+        rightNeighbour: formFields?.rightNeighbour?.value || null,
+        leftNeighbour: formFields?.leftNeighbour?.value || null,
 
         fileIds: files.filter((el) => el.id).map((it) => it.id),
       },
@@ -681,6 +689,37 @@ const useMagazineDetails = (
       id: positions[selectedRow!].id,
     });
   };
+
+  useEffect(() => {
+    if (formFields[editFields.rightNeighbour]) {
+      setRightValue(formFields[editFields.rightNeighbour]?.label);
+    }
+    if (formFields[editFields.leftNeighbour]) {
+      setLeftValue(formFields[editFields.leftNeighbour]?.label);
+    }
+  }, [
+    formFields[editFields.rightNeighbour],
+    formFields[editFields.leftNeighbour],
+  ]);
+
+  useEffect(() => {
+    if (neighbourPosition && count !== null) {
+      refetchNeighbours();
+    }
+  }, [neighbourPosition, count, valueToExclude]);
+
+  function handleLeftNeighbourSelect() {
+    setNeighbourPosition("left");
+    setValueToExclude((prevValue) => rightValue || "");
+    setCount((prevCount) => (rightValue ? "2" : "1"));
+  }
+
+  function handleRightNeighbourSelect() {
+    setNeighbourPosition("right");
+    console.log(neighbourPosition, "neighbour right");
+    setValueToExclude((prevValue) => leftValue || "");
+    setCount((prevCount) => (leftValue ? "2" : "1"));
+  }
 
   const formFieldsBase = useMemo(
     () => [
@@ -733,36 +772,36 @@ const useMagazineDetails = (
           }),
       },
       {
-        label: "Adiacente Posizione 1",
-        name: editFields.rightNeighbour,
-        value: formFields[editFields.rightNeighbour],
-        type: Types.SELECTION,
-        required: false,
-        // options: getFilteredPositions(2),
-        options:
-          Array.isArray(clients) &&
-          positions?.map((el: { label: string; name: string; id: string }) => {
-            return {
-              label: el.code,
-              value: el.id,
-            };
-          }),
-      },
-      {
-        label: "Adiacente Posizione 2",
+        label: "Adiacente Posizione Sinestra",
         name: editFields.leftNeighbour,
         value: formFields[editFields.leftNeighbour],
         type: Types.SELECTION,
         required: false,
-        // options: getFilteredPositions(1),
         options:
-          Array.isArray(clients) &&
-          positions?.map((el: { label: string; name: string; id: string }) => {
+          Array.isArray(neighboursData?.validNeighbours) &&
+          neighboursData?.validNeighbours?.map((el: any) => {
             return {
-              label: el.code,
-              value: el.id,
+              label: el.coordinates,
+              value: el.coordinates,
             };
           }),
+          onFocus: handleLeftNeighbourSelect,
+        },
+      {
+        label: "Adiacente Posizione Destra",
+        name: editFields.rightNeighbour,
+        value: formFields[editFields.rightNeighbour],
+        type: Types.SELECTION,
+        required: false,
+        options:
+          Array.isArray(neighboursData?.validNeighbours) &&
+          neighboursData?.validNeighbours?.map((el: any) => {
+            return {
+              label: el.coordinates,
+              value: el.coordinates,
+            };
+          }),
+        onFocus: handleRightNeighbourSelect
       },
       {
         label: "MQ EFFETTIVA",
@@ -822,7 +861,7 @@ const useMagazineDetails = (
         required: false,
       },
     ],
-    [clients, positions, formFields]
+    [clients, positions, formFields, neighboursData?.validNeighbours]
   );
 
   return {

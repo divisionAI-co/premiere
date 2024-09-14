@@ -7,4 +7,14 @@ export type TokenInfo = {
   userRole: string
 }
 
+export type Location = {
+  id: string
+  coordinates: string
+  leftNeighbour: string | null
+  rightNeighbour: string | null
+  warehouseId: string
+  leftNeighbourId: string | null
+  rightNeighbourId: string | null
+}
+
 export type ExtendedRequest = Request & { userFromToken?: User | null }
