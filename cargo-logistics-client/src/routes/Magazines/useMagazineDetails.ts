@@ -420,9 +420,9 @@ const useMagazineDetails = (
             params: {
               pageSize: 100000,
               warehouseId: magazziniId,
-              // count: count,
+              count: count,
               neighbourPosition: neighbourPosition,
-              // exclude: valueToExclude || "",
+              exclude: valueToExclude || "",
             },
           }
         );
@@ -437,7 +437,7 @@ const useMagazineDetails = (
         return error;
       }
     },
-    // enabled: false,
+    enabled: false,
   });
 
   const { mutate } = useMutation({
@@ -690,35 +690,38 @@ const useMagazineDetails = (
     });
   };
 
-  useEffect(() => {
-    if (formFields[editFields.rightNeighbour]) {
-      setRightValue(formFields[editFields.rightNeighbour]?.label);
-    }
-    if (formFields[editFields.leftNeighbour]) {
-      setLeftValue(formFields[editFields.leftNeighbour]?.label);
-    }
-  }, [
-    formFields[editFields.rightNeighbour],
-    formFields[editFields.leftNeighbour],
-  ]);
+  // useEffect(() => {
+  //   if (formFields.rightNeighbour) {
+  //     setRightValue(formFields.rightNeighbour);
+  //   }
+  //   if (formFields.leftNeighbour) {
+  //     setLeftValue(formFields.leftNeighbour);
+  //   }
+  // }, [
+  //   formFields.rightNeighbour,
+  //   formFields.leftNeighbour,
+  // ]);
 
   useEffect(() => {
     if (neighbourPosition && count !== null) {
       refetchNeighbours();
     }
+    if(rightValue && !leftValue) {
+      setValueToExclude(rightValue)
+      setCount("2")
+    }
+    if(leftValue && !rightValue) {
+      setValueToExclude(leftValue)
+      setCount("2")
+    }
   }, [neighbourPosition, count, valueToExclude]);
 
   function handleLeftNeighbourSelect() {
     setNeighbourPosition("left");
-    setValueToExclude((prevValue) => rightValue || "");
-    setCount((prevCount) => (rightValue ? "2" : "1"));
   }
 
   function handleRightNeighbourSelect() {
     setNeighbourPosition("right");
-    console.log(neighbourPosition, "neighbour right");
-    setValueToExclude((prevValue) => leftValue || "");
-    setCount((prevCount) => (leftValue ? "2" : "1"));
   }
 
   const formFieldsBase = useMemo(
@@ -781,8 +784,8 @@ const useMagazineDetails = (
         type: Types.SELECTION,
         required: false,
         options:
-          Array.isArray(neighboursData?.leftNeighbours) &&
-          neighboursData?.leftNeighbours?.map((el: any) => {
+          Array.isArray(neighboursData?.validNeighbours) &&
+          neighboursData?.validNeighbours?.map((el: any) => {
             return {
               label: el.coordinates,
               value: el.coordinates,
@@ -797,8 +800,8 @@ const useMagazineDetails = (
         type: Types.SELECTION,
         required: false,
         options:
-          Array.isArray(neighboursData?.rightNeighbours) &&
-          neighboursData?.rightNeighbours?.map((el: any) => {
+          Array.isArray(neighboursData?.validNeighbours) &&
+          neighboursData?.validNeighbours?.map((el: any) => {
             return {
               label: el.coordinates,
               value: el.coordinates,
@@ -864,7 +867,7 @@ const useMagazineDetails = (
         required: false,
       },
     ],
-    [clients, positions, formFields, neighboursData?.leftNeighbours, neighboursData?.rightNeighbours]
+    [clients, positions, formFields, neighboursData?.validNeighbours]
   );
 
   return {
@@ -877,6 +880,8 @@ const useMagazineDetails = (
 
     selectedRow,
     setSelectedRow,
+    setLeftValue,
+    setRightValue,
 
     showInputs,
     setShowInputs,

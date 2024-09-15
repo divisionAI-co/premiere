@@ -3,7 +3,7 @@ import Input from "../../components/core/Input";
 import QuickActions from "../../components/QuickActions";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
 import useMagazineDetails, { Types, positionTypes } from "./useMagazineDetails";
-import { createRef, useContext, useMemo } from "react";
+import { createRef, useContext, useEffect, useMemo } from "react";
 import { Context } from "../../context";
 import { Tabs } from "../../enum";
 import { enqueueSnackbar } from "notistack";
@@ -35,6 +35,8 @@ const MagazineDetails = () => {
 
     selectedRow,
     setSelectedRow,
+    setLeftValue,
+    setRightValue,
 
     showInputs,
     setShowInputs,
@@ -75,6 +77,18 @@ const MagazineDetails = () => {
     "FATTURAZIONE",
   ];
 
+  useEffect(() => {
+    if (formFields && formFields.rightNeighbour !== undefined) {
+      // Only update state if the value is different
+      setRightValue(formFields.rightNeighbour.value || "");
+    }
+
+    if (formFields && formFields.leftNeighbour !== undefined) {
+      // Only update state if the value is different
+      setLeftValue(formFields.leftNeighbour.value || "");
+    }
+  }, [formFields?.rightNeighbour, formFields?.leftNeighbour]);
+
   const actionsToShow = useMemo(() => {
     if (!tabs || !Array.isArray(tabs)) {
       return [actions?.[0]];
@@ -100,17 +114,13 @@ const MagazineDetails = () => {
       />
     );
   }
-  
+
   const filteredColumns = columns.filter((column) => {
     if (column.key === "mqBillable" && user.role !== "ADMIN") {
       return false;
     }
     return true;
   });
-
-  // const handleNavigate = () => {
-  //   navigate("/bancali");
-  // };
 
   const filterPositions = (
     positions: any,
@@ -143,8 +153,8 @@ const MagazineDetails = () => {
   };
 
   const handleNavigate = (palletId: string, code: string) => {
-    navigate(`/bancali/${palletId}`, {state: {bancaliCode: code}})
-  }
+    navigate(`/bancali/${palletId}`, { state: { bancaliCode: code } });
+  };
 
   return (
     <div>
@@ -428,6 +438,7 @@ const MagazineDetails = () => {
                           ) {
                             return null;
                           }
+
                           return (
                             <Select
                               key={field.name}
@@ -520,11 +531,11 @@ const MagazineDetails = () => {
                       <>
                         <div className="flex flex-row justify-between">
                           <span className="font-bold">APS:</span>
-                            {positions[selectedRow]?.leftNeighbour}
+                          {positions[selectedRow]?.leftNeighbour}
                         </div>
                         <div className="flex flex-row justify-between">
                           <span className="font-bold">APD:</span>
-                            {positions[selectedRow]?.rightNeighbour}
+                          {positions[selectedRow]?.rightNeighbour}
                         </div>
                       </>
                     ) : (

@@ -52,7 +52,7 @@ locationRouter.get('/location/neighbours', async (req: ExtendedRequest, res: Res
     const page = parseInt(req.query.page as string, 10) || 1
     const pageSize = parseInt(req.query.pageSize as string, 10) || 10
     const neighbourDetails = {
-      neighbourPosition: req.query.rightNeighbours as string,
+      neighbourPosition: req.query.neighbourPosition as string,
       count: req.query.count as string,
       warehouseId: req.query.warehouseId as string,
       exclude:  req.query.exclude as string,
