@@ -629,7 +629,7 @@ async function modifyLocation(
     })
 
     if (coordinatesChanged) {
-      await handleCoordinatesChange(location, locationDetails)
+      await handleCoordinatesChange(location, locationDetails, id)
     }
 
     await handleNeighboursChange(location, locationDetails, id)
@@ -640,7 +640,7 @@ async function modifyLocation(
   })
 }
 
-async function handleCoordinatesChange(oldLocation: any, newLocation: any) {
+async function handleCoordinatesChange(oldLocation: any, newLocation: any, locationId: string) {
   await prismaClient.location.updateMany({
     where: {
       warehouseId: oldLocation.warehouseId,
@@ -660,6 +660,28 @@ async function handleCoordinatesChange(oldLocation: any, newLocation: any) {
       leftNeighbour: newLocation.coordinates
     }
   })
+
+  const positions = [
+    newLocation.coordinates,      
+    newLocation.leftNeighbour,   
+    newLocation.rightNeighbour    
+  ].filter(Boolean);   
+
+  await prismaClient.locationNeighbours.updateMany({
+    where: {
+      AND: [
+        {warehouseId: newLocation.warehouseId},
+        {OR:[
+          {positionId1: locationId},
+          {positionId2: locationId},
+          {positionId3: locationId}
+        ]}
+      ]
+    },
+    data: {
+      name: generateName(positions)
+    }
+  }) 
 }
 
 async function handleNeighboursChange(oldLocation: any, newLocation: any, locationId: string) {
