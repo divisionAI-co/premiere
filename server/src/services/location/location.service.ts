@@ -11,7 +11,6 @@ import { deleteFilesInStorageForEntity, getBase64FilesInStorageForEntity, SPECIA
 import fs from 'fs/promises'
 import { generateName, sortPositions, generateKey } from '../../utils/helperFunctionsNeighbours'
 import { Location } from '../../types/index'
-import { count } from 'console'
 const { v4: uuidv4 } = require('uuid')
 
 //TODO: Add files, max 2 files, img or pdf. no other types
@@ -332,7 +331,7 @@ async function findNeighbours(
         AND: [{ warehouseId: neighbourDetails.warehouseId }, { rightNeighbour: null }]
       }
     })
-  } 
+  }
   if (neighbourDetails?.neighbourPosition === 'left') {
     validLocations = await prismaClient.location.findMany({
       where: {
@@ -662,26 +661,36 @@ async function handleCoordinatesChange(oldLocation: any, newLocation: any, locat
   })
 
   const positions = [
-    newLocation.coordinates,      
-    newLocation.leftNeighbour,   
-    newLocation.rightNeighbour    
-  ].filter(Boolean);   
+    newLocation.coordinates, 
+    newLocation.leftNeighbour,
+    newLocation.rightNeighbour
+  ].filter(Boolean) 
 
   await prismaClient.locationNeighbours.updateMany({
     where: {
       AND: [
-        {warehouseId: newLocation.warehouseId},
-        {OR:[
-          {positionId1: locationId},
-          {positionId2: locationId},
-          {positionId3: locationId}
-        ]}
+        { warehouseId: newLocation.warehouseId },
+        { OR: [{ positionId1: locationId }, { positionId2: locationId }, { positionId3: locationId }] },
+        { OR: [{ count: 2 }, { count: 3 }] }
       ]
     },
     data: {
       name: generateName(positions)
     }
-  }) 
+  })
+
+  await prismaClient.locationNeighbours.updateMany({
+    where: {
+      AND: [
+        { warehouseId: newLocation.warehouseId },
+        { OR: [{ positionId1: locationId }, { positionId2: locationId }, { positionId3: locationId }] },
+        { count: 1 }
+      ]
+    },
+    data: {
+      name: newLocation.coordinates
+    }
+  })
 }
 
 async function handleNeighboursChange(oldLocation: any, newLocation: any, locationId: string) {
