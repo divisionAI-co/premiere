@@ -776,14 +776,14 @@ async function deleteLocation(id: string) {
     second.includes(QUADRUPLE_SPECIAL_SYMBOL) ||
     third.includes(TRIPLE_SPECIAL_SYMBOL)
   ) {
-    throw { statusCode: 400, message: 'Can not delete this location!' }
+    throw { statusCode: 400, message: 'Impossibile eliminare questa posizione!' }
   }
   const storageObjectsCount = await prismaClient.storageObject.count({ where: { pallet: { locationId: location.id } } })
   if (storageObjectsCount) {
     throw {
       statusCode: 400,
       message:
-        'Cannot delete the location. It is occupied by a pallet with objects. Please first delete the objects in the pallet then the location.'
+        'Impossibile eliminare la posizione. È occupato da un pallet con oggetti. Elimina prima gli oggetti nel pallet e poi la posizione.'
     }
   }
   if (location.coordinates === SPECIAL_LOCATION_COORDINATES) {
@@ -881,7 +881,7 @@ async function deleteLocation(id: string) {
       })
     } catch (error) {
       console.error(error)
-      throw { statusCode: 400, message: 'Could not delete this location!' }
+      throw { statusCode: 400, message: 'Impossibile eliminare questa posizione!' }
     }
   })
 }
@@ -893,8 +893,8 @@ async function updateLocationFullStatus(locationId: string, isFull: boolean) {
       data: { isLocationFull: isFull }
     })
   } catch (error) {
-    console.error('Failed to update isLocationFull status:', error)
-    throw { statusCode: 500, message: 'Failed to update location status' }
+    console.error('Impossibile aggiornare lo stato isLocationFull:', error)
+    throw { statusCode: 500, message: 'Impossibile aggiornare lo stato della posizione' }
   }
 }
 
