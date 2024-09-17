@@ -39,7 +39,7 @@ palletRouter.get('/pallets', async (req: ExtendedRequest, res: Response, next: N
   }
 })
 
-palletRouter.get('/palletsForObjects', async (req: ExtendedRequest, res: Response, next: NextFunction) => {
+palletRouter.get('/object/pallets', async (req: ExtendedRequest, res: Response, next: NextFunction) => {
   try {
     const page = parseInt(req.query.page as string, 10) || 1
     const pageSize = parseInt(req.query.pageSize as string, 10) || 10
