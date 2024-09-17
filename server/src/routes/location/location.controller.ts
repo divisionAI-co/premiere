@@ -7,6 +7,7 @@ import {
   findAllLocations,
   findAllFreeLocations,
   findLocationById,
+  getLocationNeighbours,
   findNeighbours,
   modifyLocation
 } from '@services/location/location.service'
@@ -63,6 +64,20 @@ locationRouter.get('/location/neighbours', async (req: ExtendedRequest, res: Res
   }
 })
 
+locationRouter.get('/neighbours', async (req: ExtendedRequest, res: Response, next: NextFunction) => {
+  try {
+    const neighbourDetails = {
+      id: req.query.id as string,
+      warehouseId: req.query.warehouseId as string,
+      rightNeighbour: req.query.rightNeighbour as string,
+      leftNeighbour: req.query.leftNeighbour as string
+    }
+    res.status(200).json(await getLocationNeighbours(neighbourDetails))
+  } catch (error) {
+    next(error)
+  }
+})
+
 locationRouter.get('/locations/:id', async (req: ExtendedRequest, res: Response, next: NextFunction) => {
   try {
     const location = await findLocationById(req.params.id, req.userFromToken!)
@@ -107,7 +122,7 @@ locationRouter.patch(
         rightNeighbour,
         leftNeighbour,
         isLocationFull,
-        warehouseId,
+        warehouseId
       } = req.body
       res.status(200).json(
         await modifyLocation(req.params.id, {

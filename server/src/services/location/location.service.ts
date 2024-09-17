@@ -248,6 +248,34 @@ async function findAllFreeLocations(
   return { totalPages, currentPage: pagination.page, data: locations }
 }
 
+async function getLocationNeighbours(locationDetails: {
+  id: string
+  warehouseId: string
+  rightNeighbour: string
+  leftNeighbour: string
+}) {
+  let result = [];
+  try {
+    if(locationDetails.leftNeighbour){
+      const leftNeighbour = await prismaClient.location.findFirst({
+        where: { AND: [{ coordinates: locationDetails.leftNeighbour }, { warehouseId: locationDetails.warehouseId }] }
+      })
+      result.push(leftNeighbour);
+    }
+    if(locationDetails.rightNeighbour) {
+      const rightNeighbour = await prismaClient.location.findFirst({
+        where: { AND: [{ coordinates: locationDetails.rightNeighbour }, { warehouseId: locationDetails.warehouseId }] }
+      })
+      result.push(rightNeighbour);
+    }
+
+    return result;
+  } catch (error) {
+    console.error('Failed to update isLocationFull status:', error)
+    throw { statusCode: 500, message: 'Failed to update location status' }
+  }
+}
+
 async function createLocation(locationDetails: {
   coordinates: string
   warehouseId: string
@@ -309,6 +337,16 @@ async function createLocation(locationDetails: {
 
     const newNeighbours = await generateNeighbours(location.id)
     await insertNewNeighbours(newNeighbours)
+    if (location.type !== 'Area organizzata') {
+      await prismaClient.locationNeighbours.updateMany({
+        where: {
+          positionId1: location.id
+        },
+        data: {
+          count: 4
+        }
+      })
+    }
     return location
   })
 }
@@ -319,8 +357,14 @@ async function findNeighbours(
     page: number
     pageSize: number
   },
-  neighbourDetails: { warehouseId: string; neighbourPosition: string; count: string; exclude: string }
+  neighbourDetails: {
+    warehouseId: string
+    neighbourPosition: string
+    count: string
+    exclude: string
+  }
 ) {
+  console.log(neighbourDetails)
   let paramCount = parseInt(neighbourDetails.count)
   let validLocations: any = []
 
@@ -381,82 +425,6 @@ async function findNeighbours(
     validNeighbours: matchedLocations
   }
 }
-
-// async function findNeighbours(
-//   userFromToken: User,
-//   pagination: {
-//     page: number
-//     pageSize: number
-//   },
-//   neighbourDetails: { warehouseId: string; count: string; exclude: string }
-// ) {
-//   let paramCount = parseInt(neighbourDetails.count) || 1
-
-//   // Step 1: Fetch valid locations for both left and right neighbours
-//   const leftNeighbourLocations = await prismaClient.location.findMany({
-//     where: {
-//       AND: [{ warehouseId: neighbourDetails.warehouseId }, { rightNeighbour: null }]
-//     }
-//   })
-
-//   const rightNeighbourLocations = await prismaClient.location.findMany({
-//     where: {
-//       AND: [{ warehouseId: neighbourDetails.warehouseId }, { leftNeighbour: null }]
-//     }
-//   })
-
-//   // Step 2: Extract position IDs for both left and right neighbours
-//   const leftPositionIds = leftNeighbourLocations.map((location: any) => location.id)
-//   const rightPositionIds = rightNeighbourLocations.map((location: any) => location.id)
-
-//   // Step 4: Filter both left and right positions
-//   const filteredLeftPositionIds = await filterPositionIds(leftPositionIds, neighbourDetails, paramCount)
-//   const filteredRightPositionIds = await filterPositionIds(rightPositionIds, neighbourDetails, paramCount)
-
-// Step 5: Get the matched locations for left and right neighbours
-// const matchedLeftLocations = leftNeighbourLocations.filter((location) => {
-//   const isExcluded = location.coordinates === neighbourDetails.exclude
-//   return filteredLeftPositionIds.includes(location.id) && !isExcluded
-// })
-
-// const matchedRightLocations = rightNeighbourLocations.filter((location) => {
-//   const isExcluded = location.coordinates === neighbourDetails.exclude
-//   return filteredRightPositionIds.includes(location.id) && !isExcluded
-// })
-
-//   return {
-//     currentPage: pagination.page,
-//     leftNeighbours: matchedLeftLocations,
-//     rightNeighbours: matchedRightLocations
-//   }
-// }
-
-// Step 3: Filter locations based on highest count logic
-// const filterPositionIds = async (positionIds: string[], neighbourDetails: any, paramCount: number) => {
-//   const filteredPositionIds: any = []
-
-//   for (const positionId of positionIds) {
-//     const neighbours = await prismaClient.locationNeighbours.findMany({
-//       where: {
-//         warehouseId: neighbourDetails.warehouseId,
-//         OR: [{ positionId1: positionId }, { positionId2: positionId }, { positionId3: positionId }]
-//       },
-//       orderBy: {
-//         count: 'desc'
-//       }
-//     })
-
-//     if (neighbours.length > 0) {
-//       const highestCount = neighbours[0].count
-
-//       // Only include if highestCount + paramCount < 4
-//       if (highestCount + paramCount < 4) {
-//         filteredPositionIds.push(positionId)
-//       }
-//     }
-//   }
-//   return filteredPositionIds
-// }
 
 async function modifyLocation(
   id: string,
@@ -660,11 +628,7 @@ async function handleCoordinatesChange(oldLocation: any, newLocation: any, locat
     }
   })
 
-  const positions = [
-    newLocation.coordinates, 
-    newLocation.leftNeighbour,
-    newLocation.rightNeighbour
-  ].filter(Boolean) 
+  const positions = [newLocation.coordinates, newLocation.leftNeighbour, newLocation.rightNeighbour].filter(Boolean)
 
   await prismaClient.locationNeighbours.updateMany({
     where: {
@@ -709,6 +673,28 @@ async function handleNeighboursChange(oldLocation: any, newLocation: any, locati
     oldLeftNeighbour = await prismaClient.location.findFirst({
       where: {
         AND: [{ coordinates: oldLocation.leftNeighbour }, { warehouseId: newLocation.warehouseId }]
+      }
+    })
+  }
+
+  if (newLocation.leftNeighbour === null || newLocation.rightNeighbour === null) {
+    await prismaClient.locationNeighbours.deleteMany({
+      where: {
+        AND: [
+          { OR: [{ positionId1: locationId }, { positionId2: locationId }, { positionId3: locationId }] },
+          { count: 3 }
+        ]
+      }
+    })
+
+    await prismaClient.locationNeighbours.deleteMany({
+      where: {
+        OR: [
+          { AND: [{ positionId1: locationId }, { positionId2: oldLeftNeighbour?.id }] },
+          { AND: [{ positionId1: oldLeftNeighbour?.id }, { positionId2: locationId }] },
+          { AND: [{ positionId1: locationId }, { positionId2: oldRightNeighbour?.id }] },
+          { AND: [{ positionId1: oldRightNeighbour?.id }, { positionId2: locationId }] }
+        ]
       }
     })
   }
@@ -878,7 +864,7 @@ async function deleteLocation(id: string) {
         await prismaClient.location.delete({ where: { id: firstLevelParent.id } })
       }
 
-      const updatedLocations = await prismaClient.location.updateMany({
+      await prismaClient.location.updateMany({
         where: {
           warehouseId: location.warehouseId,
           OR: [{ rightNeighbour: location.coordinates }, { leftNeighbour: location.coordinates }]
@@ -1050,6 +1036,7 @@ export {
   deleteLocation,
   findAllLocations,
   findAllFreeLocations,
+  getLocationNeighbours,
   modifyLocation,
   findNeighbours,
   updateLocationFullStatus

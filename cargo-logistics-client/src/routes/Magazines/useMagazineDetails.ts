@@ -199,11 +199,8 @@ const useMagazineDetails = (
     rightNeighbour: "rightNeighbour",
     leftNeighbour: "leftNeighbour",
   };
-  const [valueToExclude, setValueToExclude] = useState<string | null>("");
   const [leftValue, setLeftValue] = useState<string | null>("");
   const [rightValue, setRightValue] = useState<string | null>("");
-  const [count, setCount] = useState<string>("1");
-  const [neighbourPosition, setNeighbourPosition] = useState<string | null>("");
 
   const navigate = useNavigate();
 
@@ -410,8 +407,8 @@ const useMagazineDetails = (
     },
   });
 
-  const { data: neighboursData, refetch: refetchNeighbours } = useQuery({
-    queryKey: ["neighbours"],
+  const { data: rightNeighbours, refetch: refetchRightNeighbours } = useQuery({
+    queryKey: ["rightneighbours"],
     queryFn: async () => {
       try {
         const response = await axios.get(
@@ -420,9 +417,9 @@ const useMagazineDetails = (
             params: {
               pageSize: 100000,
               warehouseId: magazziniId,
-              count: count,
-              neighbourPosition: neighbourPosition,
-              exclude: valueToExclude || "",
+              count: leftValue ? "2" : "1",
+              neighbourPosition: "right",
+              exclude: leftValue || "",
             },
           }
         );
@@ -437,8 +434,70 @@ const useMagazineDetails = (
         return error;
       }
     },
-    enabled: false,
+    // enabled: false,
   });
+
+  const { data: leftNeighbours, refetch: refetchLeftNeighbours } = useQuery({
+    queryKey: ["leftneighbours"],
+    queryFn: async () => {
+      try {
+        const response = await axios.get(
+          `${process.env.REACT_URI}/api/location/neighbours`,
+          {
+            params: {
+              pageSize: 100000,
+              warehouseId: magazziniId,
+              count: rightValue ? "2" : "1",
+              neighbourPosition: "left",
+              exclude: rightValue || "",
+            },
+          }
+        );
+        return response.data;
+      } catch (error) {
+        enqueueSnackbar(
+          (error?.response?.data ||
+            error?.message ||
+            "Qualcosa è andato storto") + ` | Tentare di ottenere posizione`,
+          { variant: "error" }
+        );
+        return error;
+      }
+    },
+    // enabled: false,
+  });
+
+  const { data: locationNeighbours, refetch: refetchLocationNeighbours } =
+    useQuery({
+      queryKey: ["locationNeighbours", positions?.[selectedRow]],
+      queryFn: async () => {
+        try {
+          if (!selectedRow || !positions[selectedRow]) return;
+          const response = await axios.get(
+            `${process.env.REACT_URI}/api/neighbours`,
+            {
+              params: {
+                id: positions[selectedRow!]?.id,
+                warehouseId: magazziniId,
+                rightNeighbour: positions[selectedRow!]?.rightNeighbour,
+                leftNeighbour: positions[selectedRow!]?.leftNeighbour,
+              },
+            }
+          );
+          return response.data;
+        } catch (error) {
+          enqueueSnackbar(
+            (error?.response?.data ||
+              error?.message ||
+              "Qualcosa è andato storto") +
+              ` | Tentare di ottenere location neighbours`,
+            { variant: "error" }
+          );
+          return error;
+        }
+      },
+      // enabled: false,
+    });
 
   const { mutate } = useMutation({
     mutationFn: async ({
@@ -690,38 +749,62 @@ const useMagazineDetails = (
     });
   };
 
-  // useEffect(() => {
-  //   if (formFields.rightNeighbour) {
-  //     setRightValue(formFields.rightNeighbour);
-  //   }
-  //   if (formFields.leftNeighbour) {
-  //     setLeftValue(formFields.leftNeighbour);
-  //   }
-  // }, [
-  //   formFields.rightNeighbour,
-  //   formFields.leftNeighbour,
-  // ]);
-
-  useEffect(() => {
-    if (neighbourPosition && count !== null) {
-      refetchNeighbours();
-    }
-    if(rightValue && !leftValue) {
-      setValueToExclude(rightValue)
-      setCount("2")
-    }
-    if(leftValue && !rightValue) {
-      setValueToExclude(leftValue)
-      setCount("2")
-    }
-  }, [neighbourPosition, count, valueToExclude]);
-
   function handleLeftNeighbourSelect() {
-    setNeighbourPosition("left");
+    if (rightValue) {
+      refetchLeftNeighbours();
+      // Array.isArray(locationNeighbours) ? locationNeighbours.filter((el: any) => el.coordinates !== rightValue) : ""
+    }
   }
 
   function handleRightNeighbourSelect() {
-    setNeighbourPosition("right");
+    if (leftValue) {
+      refetchRightNeighbours();
+      // Array.isArray(locationNeighbours) ? locationNeighbours.filter((el: any) => el.coordinates !== leftValue) : ""
+    }
+  }
+
+  const leftOptions = [{ label: "No adjacente", value: null }];
+  if (Array.isArray(locationNeighbours)) {
+    leftOptions.push(
+      ...locationNeighbours.map((el: any) => ({
+        label: el.coordinates,
+        value: el.coordinates,
+      }))
+    );
+  }
+  if (Array.isArray(leftNeighbours?.validNeighbours)) {
+    leftOptions.push(
+      ...leftNeighbours?.validNeighbours
+        .filter(
+          (el: any) => el.coordinates !== positions[selectedRow!]?.code
+        )
+        .map((el: any) => ({
+          label: el.coordinates,
+          value: el.coordinates,
+        }))
+    );
+  }
+
+  const rightOptions = [{ label: "No adjacente", value: null }];
+  if (Array.isArray(locationNeighbours)) {
+    rightOptions.push(
+      ...locationNeighbours.map((el: any) => ({
+        label: el.coordinates,
+        value: el.coordinates,
+      }))
+    );
+  }
+  if (Array.isArray(rightNeighbours?.validNeighbours)) {
+    rightOptions.push(
+      ...rightNeighbours?.validNeighbours
+        .filter(
+          (el: any) => el.coordinates !== positions[selectedRow!]?.code
+        )
+        .map((el: any) => ({
+          label: el.coordinates,
+          value: el.coordinates,
+        }))
+    );
   }
 
   const formFieldsBase = useMemo(
@@ -732,7 +815,7 @@ const useMagazineDetails = (
         value: formFields[editFields.corsia] || "",
         type: Types.TEXT,
         required: false,
-        pattern: '^[A-Za-z0-9]{0,2}$'
+        pattern: "^[A-Za-z0-9]{0,2}$",
       },
       {
         label: "CAMPATA",
@@ -740,7 +823,7 @@ const useMagazineDetails = (
         value: formFields[editFields.campata] || "",
         type: Types.TEXT,
         required: false,
-        pattern: '^[A-Za-z0-9]{0,4}$'
+        pattern: "^[A-Za-z0-9]{0,4}$",
       },
       {
         label: "POSTO",
@@ -748,7 +831,7 @@ const useMagazineDetails = (
         value: formFields[editFields.posto] || "",
         type: Types.TEXT,
         required: false,
-        pattern: '^[A-Za-z0-9]{0,3}$'
+        pattern: "^[A-Za-z0-9]{0,3}$",
       },
       {
         label: "DIVIDER",
@@ -783,34 +866,19 @@ const useMagazineDetails = (
         value: formFields[editFields.leftNeighbour],
         type: Types.SELECTION,
         required: false,
-        options:
-          Array.isArray(neighboursData?.validNeighbours) &&
-          neighboursData?.validNeighbours?.map((el: any) => {
-            return {
-              label: el.coordinates,
-              value: el.coordinates,
-            };
-          }),
-          onFocus: handleLeftNeighbourSelect,
-        },
+        options: leftOptions,
+        onFocus: handleLeftNeighbourSelect,
+      },
       {
         label: "Adiacente Posizione Destra",
         name: editFields.rightNeighbour,
         value: formFields[editFields.rightNeighbour],
         type: Types.SELECTION,
         required: false,
-        options:
-          Array.isArray(neighboursData?.validNeighbours) &&
-          neighboursData?.validNeighbours?.map((el: any) => {
-            return {
-              label: el.coordinates,
-              value: el.coordinates,
-            };
-          }),
-        onFocus: handleRightNeighbourSelect
+        options: rightOptions,
+        onFocus: handleRightNeighbourSelect,
       },
       {
-        label: "MQ EFFETTIVA",
         name: editFields.mqEffective,
         value: formFields[editFields.mqEffective],
         type: Types.TEXT,
@@ -844,7 +912,6 @@ const useMagazineDetails = (
             };
           }),
       },
-
       {
         label: "CDC",
         name: editFields.cdc,
@@ -867,7 +934,15 @@ const useMagazineDetails = (
         required: false,
       },
     ],
-    [clients, positions, formFields, neighboursData?.validNeighbours]
+    [
+      clients,
+      positions,
+      formFields,
+      leftNeighbours?.validNeighbours,
+      rightNeighbours?.validNeighbours,
+      rightValue,
+      leftValue,
+    ]
   );
 
   return {

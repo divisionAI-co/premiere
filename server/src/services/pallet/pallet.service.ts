@@ -480,12 +480,11 @@ async function createPallet(palletDetails: {
   departmentId?: string
 }) {
   try {
-    // const hasEnoughSpace = await checkFreeSpaceCreate(palletDetails.locationId, palletDetails.mqEffective)
-
-    // if (!hasEnoughSpace) {
-    //   throw { statusCode: 400, message: 'Not enough space to add the pallet.' }
-    // }
-
+    const hasEnoughSpace = await checkFreeSpaceCreate(palletDetails.locationId, palletDetails.mqEffective)
+  
+    if (!hasEnoughSpace) {
+      throw { statusCode: 400, message: 'Not enough space to add the pallet.' }
+    }
     const location = await prismaClient.location.findUnique({
       where: { id: palletDetails.locationId },
       include: { pallet: true }
@@ -516,13 +515,17 @@ async function createPallet(palletDetails: {
         throw { statusCode: 400, message: 'Pallet with this code already exists' }
 
       createdPallet = await prismaClient.pallet.create({ data: { ...palletDetails } })
-      await updateFreeFieldLocationNeighbours(palletDetails.locationNeighbourId, false)
+      if (location?.type === 'Area organizzata') {
+        await updateFreeFieldLocationNeighbours(palletDetails.locationNeighbourId, false)
+      }
       return createdPallet
     } else {
       // @ts-expect-error-error
       createdPallet = await generateEanCodeAndSave(8, palletDetails, 'code', async (object) => {
         const pallet = await prismaClient.pallet.create({ data: { ...object } })
-        await updateFreeFieldLocationNeighbours(palletDetails.locationNeighbourId, false)
+        if (location?.type === 'Area organizzata') {
+          await updateFreeFieldLocationNeighbours(palletDetails.locationNeighbourId, false)
+        }
         return pallet
       })
     }
@@ -562,9 +565,9 @@ async function deletePallet(id: string) {
 
       await updateFreeFieldLocationNeighbours(pallet.locationNeighbourId, true)
 
-      // if (pallet?.locationId) {
-      //   await updateLocationFullStatus(pallet.locationId, false)
-      // }
+      if (pallet?.locationId) {
+        await updateLocationFullStatus(pallet.locationId, false)
+      }
     } catch (error) {
       console.error(error)
       throw { statusCode: 400, message: 'Can not delete this pallet!' }
@@ -590,15 +593,35 @@ async function modifyPallet(
     departmentId: string | null
   }
 ) {
+  const locationId = typeof modifiedPallet.locationId === 'string' ? modifiedPallet.locationId : modifiedPallet.locationId?.set;
+  if(locationId) {
+    const hasFreeSpace = await checkFreeSpaceUpdate(locationId, id, modifiedPallet.mqEffective);
+    if(!hasFreeSpace) {
+      throw { statusCode: 400, message: 'Not enough space in the location to update the pallet'}
+    }
+  }
+
   const existingPallet = await prismaClient.pallet.findUnique({
     where: { id },
     select: { locationId: true, locationNeighbourId: true }
   })
 
-  if(existingPallet && existingPallet?.locationNeighbourId !== modifiedPallet.locationNeighbourId) {
-    await updateFreeFieldLocationNeighbours(modifiedPallet.locationNeighbourId, false)
-    await updateFreeFieldLocationNeighbours(existingPallet.locationNeighbourId, true)
-  } 
+    const palletLocationId = modifiedPallet.locationId as string
+    const locationType = await prismaClient.location.findFirst({
+      where: {
+        id: palletLocationId
+      },
+      select: {
+        type: true
+      }
+    })
+
+    if(locationType?.type === 'Area organizzata') {
+      if (existingPallet && existingPallet?.locationNeighbourId !== modifiedPallet.locationNeighbourId) {
+        await updateFreeFieldLocationNeighbours(modifiedPallet.locationNeighbourId, false)
+        await updateFreeFieldLocationNeighbours(existingPallet.locationNeighbourId, true)
+      }
+    }
 
   if (!existingPallet) {
     throw { statusCode: 404, message: 'Pallet not found' }
@@ -731,7 +754,8 @@ async function updateFreeFieldLocationNeighbours(locationNeighbourId: string, is
 
     const freeNeighbourPositions = []
     for (let item of allValues) {
-      if (item.count === 1) { //if what is coming is single and being checked towards single values
+      if (item.count === 1) {
+        //if what is coming is single and being checked towards single values
         if (
           item.positionId1 === updatedRecord.positionId1 ||
           (updatedRecord.positionId2 && item.positionId1 === updatedRecord.positionId2) ||
@@ -742,14 +766,17 @@ async function updateFreeFieldLocationNeighbours(locationNeighbourId: string, is
       }
 
       if (item.count === 2) {
-        if (updatedRecord.count === 1) { //if what is coming is single and it's checked with double
-          if (item.positionId1 === updatedRecord.positionId1) { //if what is coming is single and is the first value of the double
+        if (updatedRecord.count === 1) {
+          //if what is coming is single and it's checked with double
+          if (item.positionId1 === updatedRecord.positionId1) {
+            //if what is coming is single and is the first value of the double
             const element = singleRecords.find((i) => i.positionId1 === item.positionId2)
             if (element?.free) {
               freeNeighbourPositions.push(item.id)
             }
           }
-          if (item.positionId2 === updatedRecord.positionId1) { //if what is coming is single and is the second value of the double
+          if (item.positionId2 === updatedRecord.positionId1) {
+            //if what is coming is single and is the second value of the double
             const element = singleRecords.find((i) => i.positionId1 === item.positionId1)
             if (element?.free) {
               freeNeighbourPositions.push(item.id)
@@ -758,46 +785,50 @@ async function updateFreeFieldLocationNeighbours(locationNeighbourId: string, is
         }
 
         if (updatedRecord.count === 2) {
-          if (item.positionId1 === updatedRecord.positionId1) { //if double checked is incoming double, make it free
+          if (item.positionId1 === updatedRecord.positionId1) {
+            //if double checked is incoming double, make it free
             freeNeighbourPositions.push(item.id)
           } else {
-
-            if(item.positionId1 === updatedRecord.positionId2) { // if first double is coming and being checked with second double
+            if (item.positionId1 === updatedRecord.positionId2) {
+              // if first double is coming and being checked with second double
               const element = singleRecords.find((i) => i.positionId1 === item.positionId2)
               if (element?.free) {
                 freeNeighbourPositions.push(item.id)
               }
-            } else { // if second double is coming and being checked with first double
+            } else {
+              // if second double is coming and being checked with first double
               const element = singleRecords.find((i) => i.positionId1 === item.positionId1)
               if (element?.free) {
                 freeNeighbourPositions.push(item.id)
               }
             }
-          
           }
         }
       }
 
       if (item.count === 3) {
-        if (updatedRecord.count === 1) { //if all single different than what is being changed are free, the triple should be free
-          let isTripleFree = true;
-          for(const single of singleRecords) {
-            if(!single.free && single.positionId1 != updatedRecord.positionId1) {
-              isTripleFree = false;
-              break;
+        if (updatedRecord.count === 1) {
+          //if all single different than what is being changed are free, the triple should be free
+          let isTripleFree = true
+          for (const single of singleRecords) {
+            if (!single.free && single.positionId1 != updatedRecord.positionId1) {
+              isTripleFree = false
+              break
             }
           }
-          if(isTripleFree) {
+          if (isTripleFree) {
             freeNeighbourPositions.push(item.id)
           }
         }
         if (updatedRecord.count === 2) {
-          if(item.positionId1 === updatedRecord.positionId1) { // First double check versus triple
+          if (item.positionId1 === updatedRecord.positionId1) {
+            // First double check versus triple
             const element = singleRecords.find((i) => i.positionId1 === item.positionId3)
             if (element?.free) {
               freeNeighbourPositions.push(item.id)
             }
-          } else { //second double check versus triple
+          } else {
+            //second double check versus triple
             const element = singleRecords.find((i) => i.positionId1 === item.positionId1)
             if (element?.free) {
               freeNeighbourPositions.push(item.id)
@@ -809,10 +840,9 @@ async function updateFreeFieldLocationNeighbours(locationNeighbourId: string, is
 
     // generate prisma query
     await prismaClient.locationNeighbours.updateMany({
-      where: {id: {in: freeNeighbourPositions}},
-      data: { free: true}
+      where: { id: { in: freeNeighbourPositions } },
+      data: { free: true }
     })
-
   }
 }
 

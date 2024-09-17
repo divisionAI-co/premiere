@@ -122,35 +122,6 @@ const MagazineDetails = () => {
     return true;
   });
 
-  const filterPositions = (
-    positions: any,
-    selectedRowId: any,
-    rightNeighbourValue: any,
-    leftNeighbourValue: any,
-    field: any
-  ) => {
-    return positions.filter((position: any) => {
-      if (position.value === selectedRowId) {
-        return false;
-      }
-
-      if (
-        field.name === "leftNeighbour" &&
-        position.value === rightNeighbourValue
-      ) {
-        return false;
-      }
-
-      if (
-        field.name === "rightNeighbour" &&
-        position.value === leftNeighbourValue
-      ) {
-        return false;
-      }
-
-      return true;
-    });
-  };
 
   const handleNavigate = (palletId: string, code: string) => {
     navigate(`/bancali/${palletId}`, { state: { bancaliCode: code } });
@@ -438,7 +409,6 @@ const MagazineDetails = () => {
                           ) {
                             return null;
                           }
-
                           return (
                             <Select
                               key={field.name}
