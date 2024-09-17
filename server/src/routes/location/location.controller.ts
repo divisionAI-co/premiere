@@ -7,6 +7,8 @@ import {
   findAllLocations,
   findAllFreeLocations,
   findLocationById,
+  getLocationNeighbours,
+  findNeighbours,
   modifyLocation
 } from '@services/location/location.service'
 
@@ -46,6 +48,36 @@ locationRouter.get('/locations/free', async (req: ExtendedRequest, res: Response
   }
 })
 
+locationRouter.get('/location/neighbours', async (req: ExtendedRequest, res: Response, next: NextFunction) => {
+  try {
+    const page = parseInt(req.query.page as string, 10) || 1
+    const pageSize = parseInt(req.query.pageSize as string, 10) || 10
+    const neighbourDetails = {
+      neighbourPosition: req.query.neighbourPosition as string,
+      count: req.query.count as string,
+      warehouseId: req.query.warehouseId as string,
+      exclude:  req.query.exclude as string,
+    }
+    res.status(200).json(await findNeighbours(req.userFromToken!, { page, pageSize }, neighbourDetails))
+  } catch (error) {
+    next(error)
+  }
+})
+
+locationRouter.get('/neighbours', async (req: ExtendedRequest, res: Response, next: NextFunction) => {
+  try {
+    const neighbourDetails = {
+      id: req.query.id as string,
+      warehouseId: req.query.warehouseId as string,
+      rightNeighbour: req.query.rightNeighbour as string,
+      leftNeighbour: req.query.leftNeighbour as string
+    }
+    res.status(200).json(await getLocationNeighbours(neighbourDetails))
+  } catch (error) {
+    next(error)
+  }
+})
+
 locationRouter.get('/locations/:id', async (req: ExtendedRequest, res: Response, next: NextFunction) => {
   try {
     const location = await findLocationById(req.params.id, req.userFromToken!)
@@ -70,6 +102,7 @@ locationRouter.delete(
     }
   }
 )
+
 locationRouter.patch(
   '/locations/:id',
   permissionMiddleware,
@@ -88,7 +121,8 @@ locationRouter.patch(
         monthlyCost,
         rightNeighbour,
         leftNeighbour,
-        isLocationFull
+        isLocationFull,
+        warehouseId
       } = req.body
       res.status(200).json(
         await modifyLocation(req.params.id, {
@@ -104,7 +138,8 @@ locationRouter.patch(
           monthlyCost,
           rightNeighbour,
           leftNeighbour,
-          isLocationFull
+          isLocationFull,
+          warehouseId
         })
       )
     } catch (error) {

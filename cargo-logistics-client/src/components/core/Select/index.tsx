@@ -12,6 +12,7 @@ interface SelectProps {
       name: string;
     };
   }) => void;
+  onFocus?: () => void; 
   disabled?: boolean;
   required?: boolean;
 }
@@ -22,6 +23,7 @@ const Select = ({
   options,
   selectedOption,
   onOptionSelect,
+  onFocus,
   disabled,
   required,
 }: SelectProps) => {
@@ -40,7 +42,7 @@ const Select = ({
     setInternalOptions(modifiedOptions);
   }, [options]);
   const handleChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    const selectedValue = event.target.value;
+    const selectedValue = event.target.value || null;
 
     const selectedLabel = internalOptions.find(
       (option) => option.value === selectedValue
@@ -71,6 +73,7 @@ const Select = ({
         onChange={handleChange}
         disabled={disabled}
         key={selectedOption?.value}
+        onFocus={onFocus}
       >
         {Array.isArray(internalOptions) &&
           internalOptions?.map((option: OptionType, index) => (

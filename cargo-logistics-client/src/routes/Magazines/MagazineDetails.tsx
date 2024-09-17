@@ -3,7 +3,7 @@ import Input from "../../components/core/Input";
 import QuickActions from "../../components/QuickActions";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
 import useMagazineDetails, { Types, positionTypes } from "./useMagazineDetails";
-import { createRef, useContext, useMemo } from "react";
+import { createRef, useContext, useEffect, useMemo } from "react";
 import { Context } from "../../context";
 import { Tabs } from "../../enum";
 import { enqueueSnackbar } from "notistack";
@@ -35,6 +35,8 @@ const MagazineDetails = () => {
 
     selectedRow,
     setSelectedRow,
+    setLeftValue,
+    setRightValue,
 
     showInputs,
     setShowInputs,
@@ -75,6 +77,18 @@ const MagazineDetails = () => {
     "FATTURAZIONE",
   ];
 
+  useEffect(() => {
+    if (formFields && formFields.rightNeighbour !== undefined) {
+      // Only update state if the value is different
+      setRightValue(formFields.rightNeighbour.value || "");
+    }
+
+    if (formFields && formFields.leftNeighbour !== undefined) {
+      // Only update state if the value is different
+      setLeftValue(formFields.leftNeighbour.value || "");
+    }
+  }, [formFields?.rightNeighbour, formFields?.leftNeighbour]);
+
   const actionsToShow = useMemo(() => {
     if (!tabs || !Array.isArray(tabs)) {
       return [actions?.[0]];
@@ -100,12 +114,6 @@ const MagazineDetails = () => {
       />
     );
   }
-  const patterns = {
-    0: "^[A-Za-z0-9]{0,2}$",
-    1: "^[A-Za-z0-9]{0,4}$",
-    2: "^[A-Za-z0-9]{0,3}$",
-    3: ".*",
-  };
 
   const filteredColumns = columns.filter((column) => {
     if (column.key === "mqBillable" && user.role !== "ADMIN") {
@@ -114,48 +122,10 @@ const MagazineDetails = () => {
     return true;
   });
 
-  // const handleNavigate = () => {
-  //   navigate("/bancali");
-  // };
-
-  const filterPositions = (
-    positions: any,
-    selectedRowId: any,
-    rightNeighbourValue: any,
-    leftNeighbourValue: any,
-    field: any
-  ) => {
-    return positions.filter((position: any) => {
-      if (position.value === selectedRowId) {
-        return false;
-      }
-
-      if (
-        field.name === "leftNeighbour" &&
-        position.value === rightNeighbourValue
-      ) {
-        return false;
-      }
-
-      if (
-        field.name === "rightNeighbour" &&
-        position.value === leftNeighbourValue
-      ) {
-        return false;
-      }
-
-      return true;
-    });
-  };
-
-  const findCoordinatesById = (id: string) => {
-    const position = positions.find((pos) => pos.id === id);
-    return position ? position.code : null;
-  };
 
   const handleNavigate = (palletId: string, code: string) => {
-    navigate(`/bancali/${palletId}`, {state: {bancaliCode: code}})
-  }
+    navigate(`/bancali/${palletId}`, { state: { bancaliCode: code } });
+  };
 
   return (
     <div>
@@ -439,34 +409,13 @@ const MagazineDetails = () => {
                           ) {
                             return null;
                           }
-
-                          let optionsToDisplay = field.options;
-
-                          if (
-                            field.name === "rightNeighbour" ||
-                            field.name === "leftNeighbour"
-                          ) {
-                            const selectedRowId = positions[selectedRow]?.id;
-                            const rightNeighbourValue =
-                              formFields["rightNeighbour"]?.value;
-                            const leftNeighbourValue =
-                              formFields["leftNeighbour"]?.value;
-                            optionsToDisplay = filterPositions(
-                              field?.options,
-                              selectedRowId,
-                              rightNeighbourValue,
-                              leftNeighbourValue,
-                              field
-                            );
-                          }
-
                           return (
                             <Select
                               key={field.name}
                               name={field.name}
                               label={field.label}
                               selectedOption={formFields[field.name]}
-                              options={optionsToDisplay}
+                              options={field.options}
                               onOptionSelect={(e) => {
                                 handleEditInputChange(e);
                               }}
@@ -479,6 +428,7 @@ const MagazineDetails = () => {
                                     positionTypes[0].value)
                               }
                               required={field.required}
+                              onFocus={field.onFocus}
                             />
                           );
                         }
@@ -514,7 +464,7 @@ const MagazineDetails = () => {
                     <div className="flex flex-row justify-between">
                       <span className="font-bold">Contiene: </span>
                       <span>
-                        {positions[selectedRow].pallet?.map((it, index) => (
+                        {positions[selectedRow]?.pallet?.map((it, index) => (
                           <span
                             key={index}
                             onClick={() => handleNavigate(it.id, it.code)}
@@ -550,16 +500,12 @@ const MagazineDetails = () => {
                     {positions[selectedRow]?.type === "Area organizzata" ? (
                       <>
                         <div className="flex flex-row justify-between">
-                          <span className="font-bold">AP1:</span>
-                          {findCoordinatesById(
-                            positions[selectedRow]?.rightNeighbour
-                          )}
+                          <span className="font-bold">APS:</span>
+                          {positions[selectedRow]?.leftNeighbour}
                         </div>
                         <div className="flex flex-row justify-between">
-                          <span className="font-bold">AP2:</span>
-                          {findCoordinatesById(
-                            positions[selectedRow]?.leftNeighbour
-                          )}
+                          <span className="font-bold">APD:</span>
+                          {positions[selectedRow]?.rightNeighbour}
                         </div>
                       </>
                     ) : (
