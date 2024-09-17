@@ -364,7 +364,6 @@ async function findNeighbours(
     exclude: string
   }
 ) {
-  console.log(neighbourDetails)
   let paramCount = parseInt(neighbourDetails.count)
   let validLocations: any = []
 
