@@ -153,24 +153,40 @@ async function findAllLocations(
     where: { ...whereFilter, ...showJollyLocationsQuery },
     include: {
       pallet: {
-        select: {
-          id: true,
-          code: true,
-          dimension: true,
-          department: {
-            select: {
-              name: true
-            }
-          },
-          company: {
-            select: {
-              name: true
-            }
-          }
+        include: {
+          locationNeighbour: true,
+          department: true,
+          company: true
         }
       }
     }
   })
+
+  const newLocations = locations.reduce((a: { [key: string]: (typeof locations)[0] }, b) => {
+    a[b.id] = b
+    return a
+  }, {})
+
+  const procesedPalletIds: string[] = [];
+
+  locations.forEach((location) => {
+    location.pallet.forEach((pallet) => {
+      if (!procesedPalletIds.includes(pallet.id)) {
+        if (pallet.locationNeighbour.positionId1 !== location.id) {
+          newLocations[pallet.locationNeighbour.positionId1].pallet.push(pallet)
+        }
+        if (pallet.locationNeighbour.positionId2 && pallet.locationNeighbour.positionId2 !== location.id) {
+          newLocations[pallet.locationNeighbour.positionId2].pallet.push(pallet)
+        }
+        if (pallet.locationNeighbour.positionId3 && pallet.locationNeighbour.positionId3 !== location.id) {
+          newLocations[pallet.locationNeighbour.positionId3].pallet.push(pallet)
+        }
+
+        procesedPalletIds.push(pallet.id)
+      }
+    })
+  })
+
   const totalCount = await prismaClient.location.count({ where: whereFilter })
   const totalPages = Math.ceil(totalCount / pagination.pageSize)
 
@@ -336,7 +352,7 @@ async function createLocation(locationDetails: {
     }
 
     const newNeighbours = await generateNeighbours(location.id)
-    await insertNewNeighbours(newNeighbours)
+    await insertNewNeighbours(newNeighbours, locationDetails.warehouseId)
     if (location.type !== 'Area organizzata') {
       await prismaClient.locationNeighbours.updateMany({
         where: {
@@ -601,7 +617,7 @@ async function modifyLocation(
     await handleNeighboursChange(location, locationDetails, id)
 
     const newCombinations = await generateNeighbours(updatedLocation.id)
-    await insertNewNeighbours(newCombinations)
+    await insertNewNeighbours(newCombinations, locationDetails.warehouseId)
     return updatedLocation
   })
 }
@@ -898,12 +914,16 @@ async function updateLocationFullStatus(locationId: string, isFull: boolean) {
   }
 }
 
-async function getExistingNeighbours() {
-  return prismaClient.locationNeighbours.findMany()
+async function getExistingNeighbours(warehouseId: string) {
+  return prismaClient.locationNeighbours.findMany({
+    where: {
+      warehouseId
+    }
+  })
 }
 
-async function insertNewNeighbours(newNeighbours: any[]) {
-  const existingNeighbours = await getExistingNeighbours()
+async function insertNewNeighbours(newNeighbours: any[], warehouseId: string) {
+  const existingNeighbours = await getExistingNeighbours(warehouseId)
 
   // Create a map for quick lookup using generateKey to ensure consistency
   const existingMap = new Map(
@@ -946,9 +966,9 @@ async function generateNeighbours(locationId: string) {
   FROM
   public."Location" loc
   LEFT JOIN public."Location" left_loc
-      ON loc."leftNeighbour" = left_loc.coordinates
+      ON (loc."leftNeighbour" = left_loc.coordinates AND loc."warehouseId" = left_loc."warehouseId")
   LEFT JOIN public."Location" right_loc
-      ON loc."rightNeighbour" = right_loc.coordinates
+      ON (loc."rightNeighbour" = right_loc.coordinates AND loc."warehouseId" = right_loc."warehouseId")
     WHERE loc.id = ${locationId};
 `
 

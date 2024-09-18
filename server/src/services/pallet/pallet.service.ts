@@ -480,11 +480,6 @@ async function createPallet(palletDetails: {
   departmentId?: string
 }) {
   try {
-    const hasEnoughSpace = await checkFreeSpaceCreate(palletDetails.locationId, palletDetails.mqEffective)
-  
-    if (!hasEnoughSpace) {
-      throw { statusCode: 400, message: 'Spazio insufficiente per aggiungere il pallet.' }
-    }
     const location = await prismaClient.location.findUnique({
       where: { id: palletDetails.locationId },
       include: { pallet: true }
@@ -492,6 +487,14 @@ async function createPallet(palletDetails: {
     if (!location) {
       throw { statusCode: 404, message: 'Posizione non trovata!' }
     }
+    if(location.type !== 'Area organizzata') {
+      const hasEnoughSpace = await checkFreeSpaceCreate(palletDetails.locationId, palletDetails.mqEffective)
+    
+      if (!hasEnoughSpace) {
+        throw { statusCode: 400, message: 'Spazio insufficiente per aggiungere il pallet.' }
+      }
+    }
+
     // if (location && location.pallet.length && location.coordinates !== SPECIAL_LOCATION_COORDINATES) {
     //   throw { statusCode: 400, message: 'Location coordinates are already used in this warehouse' }
     // }
