@@ -766,9 +766,9 @@ const useMagazineDetails = (
   const leftOptions = [{ label: "No adjacente", value: null }];
   if (Array.isArray(locationNeighbours)) {
     leftOptions.push(
-      ...locationNeighbours.map((el: any) => ({
-        label: el.coordinates,
-        value: el.coordinates,
+      ...locationNeighbours?.map((el: any) => ({
+        label: el?.coordinates,
+        value: el?.coordinates,
       }))
     );
   }
@@ -788,9 +788,9 @@ const useMagazineDetails = (
   const rightOptions = [{ label: "No adjacente", value: null }];
   if (Array.isArray(locationNeighbours)) {
     rightOptions.push(
-      ...locationNeighbours.map((el: any) => ({
-        label: el.coordinates,
-        value: el.coordinates,
+      ...locationNeighbours?.map((el: any) => ({
+        label: el?.coordinates,
+        value: el?.coordinates,
       }))
     );
   }
