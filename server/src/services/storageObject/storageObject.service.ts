@@ -119,7 +119,8 @@ async function modifyStorageObject(
     society?: string
     reserved?: string
     contactPerson?: string
-    entryDate?: string
+    entryDate?: string,
+    warehouseId: string,
   }
 ) {
   removeUndefined(modifiedStorageObject)
@@ -234,6 +235,7 @@ async function createStorageObject(storageObject: {
   society?: string
   reserved?: null | string
   contactPerson: string
+  warehouseId: string
 }) {
   const missingFields = []
 
