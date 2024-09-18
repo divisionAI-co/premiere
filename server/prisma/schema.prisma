@@ -70,6 +70,7 @@ model Warehouse {
   country         String?
   location        Location[]
   LocationNeighbours LocationNeighbours[]
+  StorageObject   StorageObject[]
   clientCompany   ClientCompany? @relation(fields: [clientCompanyId], references: [id])
   clientCompanyId String?
   order           Int            @default(autoincrement())
@@ -176,7 +177,8 @@ model StorageObject {
   palletId            String?
   department          Department        @relation(fields: [departmentId], references: [id])
   departmentId        String
-  warehouseId         String?
+  warehouse           Warehouse         @relation(fields: [warehouseId], references: [id])
+  warehouseId         String
 }
 
 model LocationNeighbours {

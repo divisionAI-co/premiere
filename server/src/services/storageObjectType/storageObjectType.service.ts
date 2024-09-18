@@ -41,6 +41,12 @@ const includes = {
       },
       department: {
         select: { id: true, name: true, clientCompany: { select: { id: true, name: true, code: true } } }
+      },
+      warehouse: {
+        select: {
+          id: true,
+          name: true
+        }
       }
     }
   }

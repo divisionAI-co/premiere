@@ -42,7 +42,7 @@ const Select = ({
     setInternalOptions(modifiedOptions);
   }, [options]);
   const handleChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    const selectedValue = event.target.value || null;
+    const selectedValue = event.target.value;
 
     const selectedLabel = internalOptions.find(
       (option) => option.value === selectedValue

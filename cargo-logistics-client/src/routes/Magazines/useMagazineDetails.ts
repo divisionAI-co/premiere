@@ -28,6 +28,10 @@ export const positionTypes = [
   },
 ];
 
+enum EmptyOption {
+  value = "NO ADJACENTE"
+}
+
 const useMagazineDetails = (
   enqueueSnackbar: EnqueueSnackbar,
   magazziniId?: string
@@ -472,7 +476,7 @@ const useMagazineDetails = (
       queryKey: ["locationNeighbours", positions?.[selectedRow]],
       queryFn: async () => {
         try {
-          if (!selectedRow || !positions[selectedRow]) return;
+          if (selectedRow === undefined || !positions[selectedRow]) return;
           const response = await axios.get(
             `${process.env.REACT_URI}/api/neighbours`,
             {
@@ -655,6 +659,9 @@ const useMagazineDetails = (
     return `${corsia}-${campata}-${posto}`;
   };
 
+const rightNeighbour = formFields?.rightNeighbour?.value !== EmptyOption.value ? formFields?.rightNeighbour?.value : null
+const leftNeighbour = formFields?.leftNeighbour?.value !== EmptyOption.value ? formFields?.leftNeighbour?.value : null
+
   const addNewPosition = () => {
     const coordinates = checkPositionFormat(
       formFields.corsia,
@@ -689,8 +696,8 @@ const useMagazineDetails = (
         clientToInvoice: clientToInvoice?.id,
         cdc: formFields.cdc,
         monthlyCost: formFields.monthlyCost,
-        rightNeighbour: formFields?.rightNeighbour?.value || null,
-        leftNeighbour: formFields?.leftNeighbour?.value || null,
+        rightNeighbour: rightNeighbour,
+        leftNeighbour: leftNeighbour,
         // isLocationFull: false,
       },
     });
@@ -733,8 +740,8 @@ const useMagazineDetails = (
         clientToInvoice: clientToInvoice?.id,
         cdc: formFields.cdc,
         monthlyCost: formFields?.monthlyCost?.toString(),
-        rightNeighbour: formFields?.rightNeighbour?.value || null,
-        leftNeighbour: formFields?.leftNeighbour?.value || null,
+        rightNeighbour: rightNeighbour,
+        leftNeighbour: leftNeighbour,
 
         fileIds: files.filter((el) => el.id).map((it) => it.id),
       },
@@ -763,7 +770,7 @@ const useMagazineDetails = (
     }
   }
 
-  const leftOptions = [{ label: "No adjacente", value: null }];
+  const leftOptions = [{ label: EmptyOption.value, value: EmptyOption.value }];
   if (Array.isArray(locationNeighbours)) {
     leftOptions.push(
       ...locationNeighbours?.map((el: any) => ({
@@ -779,13 +786,13 @@ const useMagazineDetails = (
           (el: any) => el.coordinates !== positions[selectedRow!]?.code
         )
         .map((el: any) => ({
-          label: el.coordinates,
-          value: el.coordinates,
+          label: el?.coordinates,
+          value: el?.coordinates,
         }))
     );
   }
 
-  const rightOptions = [{ label: "No adjacente", value: null }];
+  const rightOptions = [{ label: EmptyOption.value, value: EmptyOption.value }];
   if (Array.isArray(locationNeighbours)) {
     rightOptions.push(
       ...locationNeighbours?.map((el: any) => ({
@@ -798,11 +805,11 @@ const useMagazineDetails = (
     rightOptions.push(
       ...rightNeighbours?.validNeighbours
         .filter(
-          (el: any) => el.coordinates !== positions[selectedRow!]?.code
+          (el: any) => el?.coordinates !== positions[selectedRow!]?.code
         )
         .map((el: any) => ({
-          label: el.coordinates,
-          value: el.coordinates,
+          label: el?.coordinates,
+          value: el?.coordinates,
         }))
     );
   }
