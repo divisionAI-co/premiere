@@ -29,7 +29,7 @@ export const positionTypes = [
 ];
 
 enum EmptyOption {
-  value = "NO ADJACENTE"
+  value = "NO ADIACENTE"
 }
 
 const useMagazineDetails = (
@@ -886,6 +886,7 @@ const leftNeighbour = formFields?.leftNeighbour?.value !== EmptyOption.value ? f
         onFocus: handleRightNeighbourSelect,
       },
       {
+        label: "MQ EFFETTIVA",
         name: editFields.mqEffective,
         value: formFields[editFields.mqEffective],
         type: Types.TEXT,
