@@ -176,6 +176,7 @@ model StorageObject {
   palletId            String?
   department          Department        @relation(fields: [departmentId], references: [id])
   departmentId        String
+  warehouseId         String?
 }
 
 model LocationNeighbours {
