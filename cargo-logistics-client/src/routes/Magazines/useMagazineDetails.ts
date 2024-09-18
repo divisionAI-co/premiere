@@ -472,7 +472,7 @@ const useMagazineDetails = (
       queryKey: ["locationNeighbours", positions?.[selectedRow]],
       queryFn: async () => {
         try {
-          if (!selectedRow || !positions[selectedRow]) return;
+          if (selectedRow === undefined || !positions[selectedRow]) return;
           const response = await axios.get(
             `${process.env.REACT_URI}/api/neighbours`,
             {
@@ -522,6 +522,7 @@ const useMagazineDetails = (
               `${process.env.REACT_URI}/api/locations/add`,
               data
             );
+            console.log(data)
 
             if (res.status.toString().startsWith("2")) {
               await axios.post(
@@ -763,7 +764,7 @@ const useMagazineDetails = (
     }
   }
 
-  const leftOptions = [{ label: "No adjacente", value: null }];
+  const leftOptions: any = [];
   if (Array.isArray(locationNeighbours)) {
     leftOptions.push(
       ...locationNeighbours?.map((el: any) => ({
@@ -779,13 +780,13 @@ const useMagazineDetails = (
           (el: any) => el.coordinates !== positions[selectedRow!]?.code
         )
         .map((el: any) => ({
-          label: el.coordinates,
-          value: el.coordinates,
+          label: el?.coordinates,
+          value: el?.coordinates,
         }))
     );
   }
 
-  const rightOptions = [{ label: "No adjacente", value: null }];
+  const rightOptions: any = [];
   if (Array.isArray(locationNeighbours)) {
     rightOptions.push(
       ...locationNeighbours?.map((el: any) => ({
@@ -798,11 +799,11 @@ const useMagazineDetails = (
     rightOptions.push(
       ...rightNeighbours?.validNeighbours
         .filter(
-          (el: any) => el.coordinates !== positions[selectedRow!]?.code
+          (el: any) => el?.coordinates !== positions[selectedRow!]?.code
         )
         .map((el: any) => ({
-          label: el.coordinates,
-          value: el.coordinates,
+          label: el?.coordinates,
+          value: el?.coordinates,
         }))
     );
   }
