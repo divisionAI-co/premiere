@@ -783,7 +783,7 @@ const leftNeighbour = formFields?.leftNeighbour?.value !== EmptyOption.value ? f
     leftOptions.push(
       ...leftNeighbours?.validNeighbours
         .filter(
-          (el: any) => el.coordinates !== positions[selectedRow!]?.code
+          (el: any) => el.coordinates !== positions?.[selectedRow!]?.code
         )
         .map((el: any) => ({
           label: el?.coordinates,
@@ -805,7 +805,7 @@ const leftNeighbour = formFields?.leftNeighbour?.value !== EmptyOption.value ? f
     rightOptions.push(
       ...rightNeighbours?.validNeighbours
         .filter(
-          (el: any) => el?.coordinates !== positions[selectedRow!]?.code
+          (el: any) => el?.coordinates !== positions?.[selectedRow!]?.code
         )
         .map((el: any) => ({
           label: el?.coordinates,
