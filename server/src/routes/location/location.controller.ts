@@ -41,6 +41,8 @@ locationRouter.get('/locations/free', async (req: ExtendedRequest, res: Response
       mqEffective: req.query.mqEffective as string,
       showJollyLocations: showJollyLocations,
       free: req.query.free as string,
+      // companyId: req.query.companyId as string,
+      // cdc: req.query.cdc as string
     }
     res.status(200).json(await findAllFreeLocations(req.userFromToken!, { page, pageSize }, locationDetails))
   } catch (error) {
@@ -57,6 +59,7 @@ locationRouter.get('/location/neighbours', async (req: ExtendedRequest, res: Res
       count: req.query.count as string,
       warehouseId: req.query.warehouseId as string,
       exclude:  req.query.exclude as string,
+      coordinates: req.query.coordinates as string
     }
     res.status(200).json(await findNeighbours(req.userFromToken!, { page, pageSize }, neighbourDetails))
   } catch (error) {

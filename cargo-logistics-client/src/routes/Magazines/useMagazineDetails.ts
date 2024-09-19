@@ -225,8 +225,8 @@ const useMagazineDetails = (
     clientToInvoice?: string;
     cdc?: string;
     monthlyCost?: string;
-    rightNeighbour?: string;
-    leftNeighbour?: string;
+    rightNeighbour?: string | null;
+    leftNeighbour?: string | null;
   }>({});
 
   const [files, setFiles] = useState([]);
@@ -240,10 +240,23 @@ const useMagazineDetails = (
   const handleEditInputChange = (e: {
     target: { name: string; value: string; id?: string };
   }) => {
-    setFormFields((prev) => ({
-      ...prev,
-      [e.target.name]: e.target.value,
-    }));
+    const { name, value } = e.target;
+
+    setFormFields((prev) => {
+      if (name === 'corsia' || name === 'campata') {
+        return {
+          ...prev,
+          [name]: value,
+          leftNeighbour: null,
+          rightNeighbour: null,
+        };
+      }
+
+      return {
+        ...prev,
+        [name]: value,
+      };
+    });
   };
 
   const {
@@ -424,6 +437,7 @@ const useMagazineDetails = (
               count: leftValue ? "2" : "1",
               neighbourPosition: "right",
               exclude: leftValue || "",
+              coordinates: formFields.corsia?.concat(`-${formFields.campata}`)
             },
           }
         );
@@ -438,7 +452,7 @@ const useMagazineDetails = (
         return error;
       }
     },
-    // enabled: false,
+    enabled: false,
   });
 
   const { data: leftNeighbours, refetch: refetchLeftNeighbours } = useQuery({
@@ -454,6 +468,7 @@ const useMagazineDetails = (
               count: rightValue ? "2" : "1",
               neighbourPosition: "left",
               exclude: rightValue || "",
+              coordinates: formFields.corsia?.concat(`-${formFields.campata}`)
             },
           }
         );
@@ -468,7 +483,7 @@ const useMagazineDetails = (
         return error;
       }
     },
-    // enabled: false,
+    enabled: false,
   });
 
   const { data: locationNeighbours, refetch: refetchLocationNeighbours } =
@@ -757,14 +772,14 @@ const leftNeighbour = formFields?.leftNeighbour?.value !== EmptyOption.value ? f
   };
 
   function handleLeftNeighbourSelect() {
-    if (rightValue) {
+    if (rightValue || (formFields.corsia && formFields.campata)) {
       refetchLeftNeighbours();
       // Array.isArray(locationNeighbours) ? locationNeighbours.filter((el: any) => el.coordinates !== rightValue) : ""
     }
   }
 
   function handleRightNeighbourSelect() {
-    if (leftValue) {
+    if (leftValue || (formFields.corsia && formFields.campata)) {
       refetchRightNeighbours();
       // Array.isArray(locationNeighbours) ? locationNeighbours.filter((el: any) => el.coordinates !== leftValue) : ""
     }

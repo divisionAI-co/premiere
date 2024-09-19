@@ -163,36 +163,6 @@ const useEditBancale = ({
   const handleFilesChanges = (e: Blob[]) => {
     setFiles(e);
   };
-  // const { data: locations, refetch: refetchLocations } = useQuery({
-  //   queryKey: ["locations"],
-  //   queryFn: async () => {
-  //     try {
-  //       if (!formValues.magazine.value) {
-  //         return;
-  //       }
-  //       const res = await axios.get(`${process.env.REACT_URI}/api/locations`, {
-  //         params: {
-  //           warehouseId: formValues.magazine.value,
-  //           // available: true,
-  //           showJollyLocations: true,
-  //         },
-  //       });
-  //       return res?.data?.data;
-  //     } catch (error) {
-  //       enqueueSnackbar(
-  //         // @ts-expect-error-error
-  //         (error?.response?.data ||
-  //           error?.message ||
-  //           "Qualcosa è andato storto") +
-  //           " | Tentare di ottenere posizioni disponibili",
-  //         {
-  //           variant: "error",
-  //         }
-  //       );
-  //       return error;
-  //     }
-  //   },
-  // });
   
   const calculateMqEffective = () => {
     if(Number(formValues.mqEffective) > 0 && Number(formValues.mqEffective) <= 1) {
@@ -217,6 +187,9 @@ const useEditBancale = ({
             warehouseId: formValues.magazine.value,
             mqEffective: calculateMqEffective(),
             showJollyLocations: true,
+            // companyId: formValues.client.value,
+            // departmentId: formValues.department.value,
+            // cdc: formValues.cdc
           },
         });
         const data = res?.data?.data.filter((x) => !x.isLocationFull);

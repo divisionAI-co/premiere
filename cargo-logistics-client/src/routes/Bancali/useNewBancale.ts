@@ -100,7 +100,10 @@ const useNewBancale = ({
   const calculateMqEffective = () => {
     if(Number(formValues.mqEffective) > 0 && Number(formValues.mqEffective) <= 1) {
       return 1;
-    } else if(Number(formValues.mqEffective) > 1 && Number(formValues.mqEffective) <= 2) {
+    } else if (
+      Number(formValues.mqEffective) > 1 &&
+      Number(formValues.mqEffective) <= 2
+    ) {
       return 2;
     } else if(Number(formValues.mqEffective) > 2 && Number(formValues.mqEffective) <= 3) {
       return 3;
@@ -115,14 +118,20 @@ const useNewBancale = ({
         if (!formValues.magazine.value) {
           return [];
         }
-        const res = await axios.get(`${process.env.REACT_URI}/api/locations/free`, {
-          params: {
-            warehouseId: formValues.magazine.value,
-            mqEffective: calculateMqEffective(),
-            showJollyLocations: true,
-            free: true,
-          },
-        });
+        const res = await axios.get(
+          `${process.env.REACT_URI}/api/locations/free`,
+          {
+            params: {
+              warehouseId: formValues.magazine.value,
+              mqEffective: calculateMqEffective(),
+              showJollyLocations: true,
+              free: true,
+              // companyId: formValues.client.value,
+              // departmentId: formValues.department.value,
+              // cdc: formValues.cdc,
+            },
+          }
+        );
         const data = res?.data?.data.filter((x) => !x.isLocationFull);
         return res?.data?.data.filter((x) => !x.isLocationFull);
       } catch (error) {
@@ -219,17 +228,13 @@ const useNewBancale = ({
     queryKey: ["departments"],
     queryFn: async () => {
       if (!formValues[fieldNames.client]) return [];
-      const client = formValues[fieldNames.client];
-      const clientId = clients && clients?.find(
-        (el) => el.label === client.value.trim()
-      )?.id;
 
       try {
         const res = await axios.get(
           `${process.env.REACT_URI}/api/departments`,
           {
             params: {
-              clientCompanyId: clientId,
+              clientCompanyId: formValues[fieldNames.client].value,
             },
           }
         );
@@ -343,7 +348,14 @@ const useNewBancale = ({
         value: fieldNames[fieldNames.client],
         type: Types.SELECTION,
         required: true,
-        options: clients,
+        options:
+          Array.isArray(clients) &&
+          clients?.map((el: { label: string; name: string; id: string }) => {
+            return {
+              label: el.label,
+              value: el.id,
+            };
+          }),
       },
       {
         label: "DEPARTMENT",
@@ -541,11 +553,8 @@ const useNewBancale = ({
     } = formValues;
 
     const selectedLocation = locations?.find(
-      (el) =>
-        el.name === `${aisle.label}-${position.label}-${post.label}`
+      (el) => el.name === `${aisle.label}-${position.label}-${post.label}`
     );
-
-    const clientId = clients?.find((x) => x.label === client.value.trim())?.id;
 
     // const locationCdc = selectedLocation?.cdc || "";
     // const shouldCreateBancale =
@@ -569,9 +578,9 @@ const useNewBancale = ({
       isOccupiedBySingleObject: dimension?.value === "2",
       fileIds: files.filter((el) => el.id).map((it) => it.id),
       cdc,
-      clientId,
+      clientId: client?.value,
       departmentId: department?.value,
-      locationNeighbourId: selectedLocation?.id
+      locationNeighbourId: selectedLocation?.id,
     };
 
     mutate({ type: ACTION_TYPES.ADD, data });
