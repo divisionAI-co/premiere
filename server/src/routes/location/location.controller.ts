@@ -57,6 +57,7 @@ locationRouter.get('/location/neighbours', async (req: ExtendedRequest, res: Res
       count: req.query.count as string,
       warehouseId: req.query.warehouseId as string,
       exclude:  req.query.exclude as string,
+      coordinates: req.query.coordinates as string
     }
     res.status(200).json(await findNeighbours(req.userFromToken!, { page, pageSize }, neighbourDetails))
   } catch (error) {

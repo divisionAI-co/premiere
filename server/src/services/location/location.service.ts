@@ -6,7 +6,7 @@ import {
   validateLocationDetails
 } from './location.utils'
 import prismaClient from '../../../prisma/client'
-import { Role, User } from '@prisma/client'
+import { Role, User, Location as prismaLocation } from '@prisma/client'
 import { deleteFilesInStorageForEntity, getBase64FilesInStorageForEntity, SPECIAL_LOCATION_COORDINATES } from '@/utils'
 import fs from 'fs/promises'
 import { generateName, sortPositions, generateKey } from '../../utils/helperFunctionsNeighbours'
@@ -377,7 +377,8 @@ async function findNeighbours(
     warehouseId: string
     neighbourPosition: string
     count: string
-    exclude: string
+    exclude: string,
+    coordinates: string
   }
 ) {
   let paramCount = parseInt(neighbourDetails.count)
@@ -387,14 +388,14 @@ async function findNeighbours(
   if (neighbourDetails?.neighbourPosition === 'right') {
     validLocations = await prismaClient.location.findMany({
       where: {
-        AND: [{ warehouseId: neighbourDetails.warehouseId }, { rightNeighbour: null }]
+        AND: [{ warehouseId: neighbourDetails.warehouseId }, { rightNeighbour: null }, {coordinates: {startsWith: neighbourDetails.coordinates}}]
       }
     })
   }
   if (neighbourDetails?.neighbourPosition === 'left') {
     validLocations = await prismaClient.location.findMany({
       where: {
-        AND: [{ warehouseId: neighbourDetails.warehouseId }, { rightNeighbour: null }]
+        AND: [{ warehouseId: neighbourDetails.warehouseId }, { rightNeighbour: null }, {coordinates: {startsWith: neighbourDetails.coordinates}}]
       }
     })
   }
@@ -427,10 +428,7 @@ async function findNeighbours(
     }
   }
 
-  //@ts-ignore
-  // const matchedLocations = validLocations.filter((location) => filteredPositionIds.includes(location.id))
-
-  const matchedLocations = validLocations.filter((location) => {
+  const matchedLocations = validLocations.filter((location: prismaLocation) => {
     const isExcluded = location.coordinates === neighbourDetails.exclude
     return filteredPositionIds.includes(location.id) && !isExcluded
   })

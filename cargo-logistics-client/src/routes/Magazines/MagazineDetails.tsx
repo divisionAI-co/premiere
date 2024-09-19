@@ -80,12 +80,12 @@ const MagazineDetails = () => {
   useEffect(() => {
     if (formFields && formFields.rightNeighbour !== undefined) {
       // Only update state if the value is different
-      setRightValue(formFields.rightNeighbour.value || "");
+      setRightValue(formFields?.rightNeighbour?.value || "");
     }
 
     if (formFields && formFields.leftNeighbour !== undefined) {
       // Only update state if the value is different
-      setLeftValue(formFields.leftNeighbour.value || "");
+      setLeftValue(formFields?.leftNeighbour?.value || "");
     }
   }, [formFields?.rightNeighbour, formFields?.leftNeighbour]);
 
@@ -121,7 +121,6 @@ const MagazineDetails = () => {
     }
     return true;
   });
-
 
   const handleNavigate = (palletId: string, code: string) => {
     navigate(`/bancali/${palletId}`, { state: { bancaliCode: code } });
@@ -175,12 +174,12 @@ const MagazineDetails = () => {
                               const palletsId = row.pallet?.map(
                                 (pallet) => pallet.id
                               );
-                              const palletsMqEffective =
-                                Array.isArray(pallets) ?
-                                pallets
-                                  ?.filter((x) => palletsId.includes(x.id))
-                                  .map((x) => toInteger(x.mqEffective))
-                                  .reduce((a, b) => a + b, 0) : [];
+                              const palletsMqEffective = Array.isArray(pallets)
+                                ? pallets
+                                    ?.filter((x) => palletsId.includes(x.id))
+                                    .map((x) => toInteger(x.mqEffective))
+                                    .reduce((a, b) => a + b, 0)
+                                : [];
                               const palletsMqBillable =
                                 pallets &&
                                 pallets
@@ -425,7 +424,8 @@ const MagazineDetails = () => {
                                     positionTypes[0].value) ||
                                 (field.name === "clientToInvoice" &&
                                   formFields["type"]?.value !==
-                                    positionTypes[0].value)
+                                    positionTypes[0].value) ||
+                              ((field.name === "rightNeighbour" || field.name === "leftNeighbour") && (!formFields["corsia"] || !formFields["campata"]))
                               }
                               required={field.required}
                               onFocus={field.onFocus}
