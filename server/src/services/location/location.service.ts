@@ -256,7 +256,10 @@ async function findAllFreeLocations(
   const locations = await prismaClient.locationNeighbours.findMany({
     skip,
     // take,
-    where: whereFilter
+    where: whereFilter,
+    orderBy: {
+      name: 'asc'
+    }
   })
   const totalCount = await prismaClient.locationNeighbours.count({ where: whereFilter })
   const totalPages = Math.ceil(totalCount / pagination.pageSize)
