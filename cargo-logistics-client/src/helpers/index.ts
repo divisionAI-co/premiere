@@ -133,16 +133,15 @@ export const addAllOptions = (
 };
 
 export const createPallet = (pallet: any | null) => {
-  // console.log(pallet)
   if(pallet !== null) return pallet
 
   return {
     "location": {
         "coordinates": "",
         "warehouse": {
-            "id": "-",
-            "name": "-",
-            "streetName": "-",
+            "id": "",
+            "name": "",
+            "streetName": "",
             "postCode": null,
             "locality": null,
             "province": null,
@@ -154,4 +153,8 @@ export const createPallet = (pallet: any | null) => {
     "code": "-",
     "id": ""
 }
+}
+
+export const createWarehouse = (warehouse: any) => {
+  return warehouse;
 }

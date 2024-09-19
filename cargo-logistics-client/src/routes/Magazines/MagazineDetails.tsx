@@ -176,11 +176,11 @@ const MagazineDetails = () => {
                                 (pallet) => pallet.id
                               );
                               const palletsMqEffective =
-                                pallets &&
+                                Array.isArray(pallets) ?
                                 pallets
                                   ?.filter((x) => palletsId.includes(x.id))
                                   .map((x) => toInteger(x.mqEffective))
-                                  .reduce((a, b) => a + b, 0);
+                                  .reduce((a, b) => a + b, 0) : [];
                               const palletsMqBillable =
                                 pallets &&
                                 pallets

@@ -29,7 +29,7 @@ export const positionTypes = [
 ];
 
 enum EmptyOption {
-  value = "NO ADJACENTE"
+  value = "NO ADIACENTE"
 }
 
 const useMagazineDetails = (
@@ -783,7 +783,7 @@ const leftNeighbour = formFields?.leftNeighbour?.value !== EmptyOption.value ? f
     leftOptions.push(
       ...leftNeighbours?.validNeighbours
         .filter(
-          (el: any) => el.coordinates !== positions[selectedRow!]?.code
+          (el: any) => el.coordinates !== positions?.[selectedRow!]?.code
         )
         .map((el: any) => ({
           label: el?.coordinates,
@@ -805,7 +805,7 @@ const leftNeighbour = formFields?.leftNeighbour?.value !== EmptyOption.value ? f
     rightOptions.push(
       ...rightNeighbours?.validNeighbours
         .filter(
-          (el: any) => el?.coordinates !== positions[selectedRow!]?.code
+          (el: any) => el?.coordinates !== positions?.[selectedRow!]?.code
         )
         .map((el: any) => ({
           label: el?.coordinates,
@@ -886,6 +886,7 @@ const leftNeighbour = formFields?.leftNeighbour?.value !== EmptyOption.value ? f
         onFocus: handleRightNeighbourSelect,
       },
       {
+        label: "MQ EFFETTIVA",
         name: editFields.mqEffective,
         value: formFields[editFields.mqEffective],
         type: Types.TEXT,

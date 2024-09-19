@@ -129,6 +129,9 @@ const ObjectDetails = () => {
   const handleNavigate = () => {
     navigate(`/bancali/${palletId}`, {state: {bancaliCode: code}})
   }
+  const position = typeDetails?.storageObjects[selectedObject.index]?.position;
+  const warehouseName = typeDetails?.storageObjects[selectedObject.index]?.warehouse?.name;
+
   return (
     <div className="my-18">
       <div className="flex flex-row border-b-2 border-blue py-2">
@@ -596,10 +599,7 @@ const ObjectDetails = () => {
                           {"Posizione"} :
                         </div>
                         <div className="basis-1/2 flex justify-start">
-                          {
-                            typeDetails?.storageObjects[selectedObject.index]
-                              ?.position
-                          }
+                          {position ? position : warehouseName}
                         </div>
                       </div>
                       <div className="flex items-start">

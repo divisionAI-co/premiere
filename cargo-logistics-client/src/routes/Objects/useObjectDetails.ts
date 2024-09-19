@@ -8,7 +8,7 @@ import { Context } from "../../context";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import { addAllOptions, addExternalSupplier } from "../../helpers";
-import { createPallet } from "../../helpers/index";
+import { createPallet, createWarehouse } from "../../helpers/index";
 
 const useObjectDetails = (
   id: string,
@@ -101,6 +101,7 @@ const useObjectDetails = (
                       : undefined,
                   };
                 }) || [],
+              warehouse: createWarehouse(el.warehouse),
             }))
             .sort((a: { name: string }, b: { name: string }) =>
               a?.name > b?.name ? -1 : 1
@@ -168,8 +169,8 @@ const useObjectDetails = (
           ...selectedObject,
           entryDate: new Date(selectedObject?.entryDate).getDate(),
           magazine: {
-            label: selectedObject?.pallet?.location?.warehouse?.name,
-            value: selectedObject?.pallet?.location?.warehouse?.id,
+            label: selectedObject?.pallet?.location?.warehouse?.name ? selectedObject?.pallet?.location?.warehouse?.name : selectedObject?.warehouse?.name,
+            value: selectedObject?.pallet?.location?.warehouse?.id ? selectedObject?.pallet?.location?.warehouse?.id : selectedObject?.warehouse?.id,
           },
           note: selectedObject?.note,
           company: {
@@ -860,6 +861,24 @@ const useObjectDetails = (
     },
   });
 
+  const objectFieldNames = {
+    id: "id",
+    name: "name",
+    quantity: "quantity",
+    company: "company",
+    department: "department",
+    cdc: "cdc",
+    society: "society",
+    reserved: "reserved",
+    contactPerson: "contactPerson",
+    origin: "origin",
+    entryDate: "entryDate",
+    magazine: "magazine",
+    pallet: "pallet",
+    state: "state",
+    note: "note",
+  };
+
   const addNewObject = () => {
     const data = {
       name: objectInputValues[objectFieldNames.name] || "",
@@ -882,27 +901,10 @@ const useObjectDetails = (
       storageObjectTypeId: id,
       palletId: objectInputValues[objectFieldNames.pallet]?.value || null,
       departmentId: objectInputValues[objectFieldNames.department]?.value,
+      warehouseId: objectInputValues[objectFieldNames.magazine]?.value,
     };
 
     objectMutate({ action: ACTION_TYPES.ADD, data });
-  };
-
-  const objectFieldNames = {
-    id: "id",
-    name: "name",
-    quantity: "quantity",
-    company: "company",
-    department: "department",
-    cdc: "cdc",
-    society: "society",
-    reserved: "reserved",
-    contactPerson: "contactPerson",
-    origin: "origin",
-    entryDate: "entryDate",
-    magazine: "magazine",
-    pallet: "pallet",
-    state: "state",
-    note: "note",
   };
 
   const magazineValue = objectInputValues[objectFieldNames.magazine]?.value;
@@ -931,6 +933,7 @@ const useObjectDetails = (
       palletId: isMatchingWarehouse ? null : palletId,
       departmentId: objectInputValues[objectFieldNames.department]?.value,
       fileIds: objectFiles.filter((el) => el.id).map((it) => it.id),
+      warehouseId: objectInputValues[objectFieldNames.magazine]?.value,
     };
 
     objectMutate({ action: ACTION_TYPES.EDIT, data, id: selectedObject.id });
@@ -973,6 +976,7 @@ const useObjectDetails = (
       contactPerson: objectInputValues[objectFieldNames.contactPerson],
       palletId: selectedObject[objectFieldNames.pallet].id,
       departmentId: selectedObject[objectFieldNames.department].id,
+      warehouseId: selectedObject[objectFieldNames.magazine].id
     };
 
     objectMutate({

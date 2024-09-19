@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { EnqueueSnackbar } from "notistack";
 import { useEffect, useState } from "react";
-import {createPallet} from "../../helpers/index"
+import {createPallet, createWarehouse} from "../../helpers/index"
 
 const useObjects = (enqueueSnackbar: EnqueueSnackbar) => {
   const [totalPages, setTotalPages] = useState(1);
@@ -60,6 +60,7 @@ const useObjects = (enqueueSnackbar: EnqueueSnackbar) => {
                           : undefined,
                       };
                     }) || [],
+                    warehouse: createWarehouse(el.warehouse),
                 }))
                 .sort((a: { name: string }, b: { name: string }) =>
                   a?.name > b?.name ? -1 : 1
