@@ -219,8 +219,11 @@ async function findAllFreeLocations(
     mqEffective: string
     showJollyLocations?: string
     free: string
+    // companyId: string
+    // cdc: string
   }
 ) {
+  // const cdc = locationDetails.cdc === '' ? null : locationDetails.cdc
   if (!locationDetails.mqEffective) {
     throw { statusCode: 400, message: 'Please provide value mq effective' }
   }
@@ -230,6 +233,21 @@ async function findAllFreeLocations(
 
   let whereFilter = {}
   let mqEffective = Number(locationDetails.mqEffective)
+  let validLocations: prismaLocation[] = []
+
+  // if( locationDetails.companyId || cdc ) {
+  //   validLocations = await prismaClient.location.findMany({
+  //     where: {
+  //       AND: [
+  //         {clientToInvoice: locationDetails.companyId},
+  //         {cdc: cdc},
+  //         {warehouseId: locationDetails.warehouseId}
+  //       ]
+  //     }
+  //   })
+  // }
+
+  // let locationIds = validLocations.map((location: prismaLocation) => location.id)
 
   if (mqEffective === 1 || mqEffective === 2 || mqEffective === 3) {
     if (Role.ADMIN === userFromToken.role) {
