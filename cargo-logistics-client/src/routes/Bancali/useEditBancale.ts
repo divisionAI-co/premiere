@@ -4,6 +4,7 @@ import axios from "axios";
 import { useEffect, useMemo, useState } from "react";
 import { MagazineType } from "../Magazines";
 import { EnqueueSnackbar } from "notistack";
+import { positionTypes } from "../../routes/Magazines/useMagazineDetails";
 
 export enum Types {
   TEXT = "text",
@@ -99,6 +100,10 @@ const useEditBancale = ({
     department: {
       label: pallet?.department || "",
       value: pallet?.departmentId
+    },
+    type: {
+      label: pallet?.type,
+      value: pallet?.type
     }
   });
 
@@ -158,6 +163,7 @@ const useEditBancale = ({
     department: "department",
     mqEffective: "mqEffective",
     mqBillable: "mqBillable",
+    type: "type",
   };
 
   const handleFilesChanges = (e: Blob[]) => {
@@ -187,13 +193,12 @@ const useEditBancale = ({
             warehouseId: formValues.magazine.value,
             mqEffective: calculateMqEffective(),
             showJollyLocations: true,
-            // companyId: formValues.client.value,
-            // departmentId: formValues.department.value,
-            // cdc: formValues.cdc
+            type: formValues.type.value,
+            companyId: formValues.type.value === 'Area Libera a forfait' ?  formValues.client.value : '',
+            cdc: formValues.type.value === 'Area Libera a forfait' ? formValues.cdc : '',
           },
         });
-        const data = res?.data?.data.filter((x) => !x.isLocationFull);
-        return res?.data?.data.filter((x) => !x.isLocationFull);
+        return res?.data?.data;
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
@@ -212,7 +217,7 @@ const useEditBancale = ({
 
   useEffect(() => {
     refetchLocations();
-  }, [formValues.magazine]);
+  }, [formValues.magazine, formValues.client, formValues.cdc, formValues.type]);
 
   const createTreeFromLocations = (coordinates: string[]) => {
     const availableCoordinates: any = {};
@@ -359,6 +364,14 @@ const useEditBancale = ({
       {
         label: "DIVIDER",
         name: "POSIZIONE",
+      },
+      {
+        label: "TIPO",
+        name: fieldNames.type,
+        value: formValues[fieldNames.type],
+        type: Types.SELECTION,
+        required: true,
+        options: positionTypes
       },
       {
         label: "MAGAZZINO",
@@ -571,6 +584,7 @@ const useEditBancale = ({
         mqEffective: formValues.mqEffective ? formValues.mqEffective : "",
         mqBillable: formValues.mqBillable ? formValues.mqBillable : "",
         departmentId: formValues.department.value ? formValues.department.value : "",
+        type: formValues.type.value ? formValues.type.value : ""
       },
     };
     mutate({
@@ -622,6 +636,10 @@ const useEditBancale = ({
         label: pallet.department,
         value: pallet?.departmentId,
       },
+      type: {
+        label: pallet.type,
+        value: pallet.type
+      }
     });
     refetchLocations();
   };

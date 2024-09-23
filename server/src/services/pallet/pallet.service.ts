@@ -18,7 +18,8 @@ const includes = {
     select: {
       warehouse: { select: { name: true, id: true } },
       coordinates: true,
-      note: true
+      note: true,
+      type: true,
     }
   },
   storageObject: { include: { storageObjectType: true } }
@@ -454,6 +455,7 @@ async function findNotFlaggedPallets(
       file: (await getBase64FilesInStorageForEntity('pallet', others.id)) || [],
       warehouse: location.warehouse.name,
       warehouseDetails: location.warehouse,
+      locationType: location.type,
       storageObjectType: categorizeByTypes(storageObject)
     }))
   )
@@ -596,11 +598,17 @@ async function modifyPallet(
     departmentId: string | null
   }
 ) {
-  const locationId = typeof modifiedPallet.locationId === 'string' ? modifiedPallet.locationId : modifiedPallet.locationId?.set;
-  if(locationId) {
-    const hasFreeSpace = await checkFreeSpaceUpdate(locationId, id, modifiedPallet.mqEffective);
-    if(!hasFreeSpace) {
-      throw { statusCode: 400, message: 'Spazio insufficiente nell ubicazione per aggiornare il bancale.'}
+  const locationId =
+    typeof modifiedPallet.locationId === 'string' ? modifiedPallet.locationId : modifiedPallet.locationId?.set
+
+  const location = await prismaClient.location.findUnique({
+    where: { id: locationId },
+    include: { pallet: true }
+  })
+  if (location?.type !== 'Area organizzata' && locationId) {
+    const hasFreeSpace = await checkFreeSpaceUpdate(locationId, id, modifiedPallet.mqEffective)
+    if (!hasFreeSpace) {
+      throw { statusCode: 400, message: 'Spazio insufficiente per aggiornare il bancale.' }
     }
   }
 
