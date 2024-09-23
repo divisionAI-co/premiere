@@ -28,7 +28,7 @@ export const positionTypes = [
   },
 ];
 
-enum EmptyOption {
+export enum EmptyOption {
   value = "NO ADIACENTE"
 }
 
@@ -98,12 +98,12 @@ const useMagazineDetails = (
             [editFields.cdc]: positions[selectedRow].cdc,
             [editFields.monthlyCost]: positions[selectedRow].monthlyCost,
             [editFields.rightNeighbour]: {
-              value: positions[selectedRow].rightNeighbour,
-              label: positions[selectedRow].rightNeighbour,
+              value: positions[selectedRow].rightNeighbour ? positions[selectedRow].rightNeighbour : EmptyOption.value,
+              label: positions[selectedRow].rightNeighbour ? positions[selectedRow].rightNeighbour : EmptyOption.value,
             },
             [editFields.leftNeighbour]: {
-              value: positions[selectedRow].leftNeighbour,
-              label: positions[selectedRow].leftNeighbour,
+              value: positions[selectedRow].leftNeighbour ? positions[selectedRow].leftNeighbour : EmptyOption.value,
+              label: positions[selectedRow].leftNeighbour ? positions[selectedRow].leftNeighbour : EmptyOption.value,
             },
           });
         setIsModifying(true);
@@ -674,8 +674,8 @@ const useMagazineDetails = (
     return `${corsia}-${campata}-${posto}`;
   };
 
-const rightNeighbour = formFields?.rightNeighbour?.value !== EmptyOption.value ? formFields?.rightNeighbour?.value : null
-const leftNeighbour = formFields?.leftNeighbour?.value !== EmptyOption.value ? formFields?.leftNeighbour?.value : null
+  const rightNeighbour = formFields?.rightNeighbour?.value !== EmptyOption.value ? formFields?.rightNeighbour?.value : null
+  const leftNeighbour = formFields?.leftNeighbour?.value !== EmptyOption.value ? formFields?.leftNeighbour?.value : null
 
   const addNewPosition = () => {
     const coordinates = checkPositionFormat(

@@ -421,7 +421,7 @@ async function findNeighbours(
       where: {
         AND: [
           { warehouseId: neighbourDetails.warehouseId },
-          { rightNeighbour: null },
+          { leftNeighbour: null },
           { coordinates: { startsWith: neighbourDetails.coordinates } }
         ]
       }
