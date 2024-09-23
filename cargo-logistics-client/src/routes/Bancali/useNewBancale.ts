@@ -6,6 +6,7 @@ import { MagazineType } from "../Magazines";
 import { EnqueueSnackbar } from "notistack";
 import { formatPalletesData } from "./useBancali";
 import { checkIfPositionHasEnoughSpace } from "./helper";
+import { positionTypes } from "../../routes/Magazines/useMagazineDetails";
 
 export enum Types {
   TEXT = "text",
@@ -30,6 +31,7 @@ const initialFormSate = {
   client: "",
   cdc: "",
   department: "",
+  type: "",
 };
 
 const useNewBancale = ({
@@ -59,57 +61,31 @@ const useNewBancale = ({
     client: "client",
     cdc: "cdc",
     department: "department",
+    type: "type",
   };
 
   const handleFilesChanges = (e: Blob[]) => {
     setFiles(e);
   };
 
-  // const { data: locations, refetch: refetchLocations } = useQuery({
-  //   queryKey: ["locations"],
-  //   queryFn: async () => {
-  //     try {
-  //       if (!formValues.magazine.value) {
-  //         return [];
-  //       }
-  //       const res = await axios.get(`${process.env.REACT_URI}/api/locations`, {
-  //         params: {
-  //           warehouseId: formValues.magazine.value,
-  //           // available: true,
-  //           showJollyLocations: true,
-  //         },
-  //       });
-  //       const data = res?.data?.data.filter((x) => !x.isLocationFull);
-  //       return res?.data?.data.filter((x) => !x.isLocationFull);
-  //     } catch (error) {
-  //       enqueueSnackbar(
-  //         // @ts-expect-error-error
-  //         (error?.response?.data ||
-  //           error?.message ||
-  //           "Qualcosa è andato storto") +
-  //           " | Tentare di ottenere posizioni disponibili",
-  //         {
-  //           variant: "error",
-  //         }
-  //       );
-  //       return error;
-  //     }
-  //   },
-  // });
-
   const calculateMqEffective = () => {
-    if(Number(formValues.mqEffective) > 0 && Number(formValues.mqEffective) <= 1) {
+    if (
+      Number(formValues.mqEffective) > 0 &&
+      Number(formValues.mqEffective) <= 1
+    ) {
       return 1;
     } else if (
       Number(formValues.mqEffective) > 1 &&
       Number(formValues.mqEffective) <= 2
     ) {
       return 2;
-    } else if(Number(formValues.mqEffective) > 2 && Number(formValues.mqEffective) <= 3) {
+    } else if (
+      Number(formValues.mqEffective) > 2 &&
+      Number(formValues.mqEffective) <= 3
+    ) {
       return 3;
-    } else 
-      return Number(formValues.mqEffective);
-  }
+    } else return Number(formValues.mqEffective);
+  };
 
   const { data: locations, refetch: refetchLocations } = useQuery({
     queryKey: ["locations"],
@@ -126,14 +102,13 @@ const useNewBancale = ({
               mqEffective: calculateMqEffective(),
               showJollyLocations: true,
               free: true,
-              // companyId: formValues.client.value,
-              // departmentId: formValues.department.value,
-              // cdc: formValues.cdc,
+              type: formValues.type.value,
+              companyId: formValues.type.value === 'Area Libera a forfait' ?  formValues.client.value : '',
+              cdc: formValues.type.value === 'Area Libera a forfait' ? formValues.cdc : '',
             },
           }
         );
-        const data = res?.data?.data.filter((x) => !x.isLocationFull);
-        return res?.data?.data.filter((x) => !x.isLocationFull);
+        return res?.data?.data;
       } catch (error) {
         enqueueSnackbar(
           // @ts-expect-error-error
@@ -152,7 +127,7 @@ const useNewBancale = ({
 
   useEffect(() => {
     refetchLocations();
-  }, [formValues.magazine]);
+  }, [formValues.magazine, formValues.client, formValues.cdc, formValues.type]);
 
   const createTreeFromLocations = (coordinates: string[]) => {
     const availableCoordinates = {};
@@ -269,14 +244,14 @@ const useNewBancale = ({
       try {
         refetchLocations();
         // Reset fields
-        setFormValues(prevValues => ({
+        setFormValues((prevValues) => ({
           ...prevValues,
-          [fieldNames.aisle]: { value: '' },
-          [fieldNames.position]: { value: '' },
-          [fieldNames.post]: { value: '' },
+          [fieldNames.aisle]: { value: "" },
+          [fieldNames.position]: { value: "" },
+          [fieldNames.post]: { value: "" },
         }));
       } catch (error) {
-        console.error('Error fetching coordinates:', error);
+        console.error("Error fetching coordinates:", error);
       }
     }
   };
@@ -377,6 +352,14 @@ const useNewBancale = ({
         name: "POSIZIONE",
       },
       {
+        label: "TIPO",
+        name: fieldNames.type,
+        value: formValues[fieldNames.type],
+        type: Types.SELECTION,
+        required: true,
+        options: positionTypes,
+      },
+      {
         label: "MAGAZZINO",
         name: fieldNames.magazine,
         value: formValues[fieldNames.magazine],
@@ -390,6 +373,7 @@ const useNewBancale = ({
               value: el.id,
             };
           }),
+        dependsOn: fieldNames.type,
       },
       {
         label: "CORSIA",
@@ -439,6 +423,8 @@ const useNewBancale = ({
       formValues[fieldNames.client],
       departments,
       clients,
+      formValues[fieldNames.type],
+      formValues[fieldNames.cdc]
     ]
   );
 
@@ -550,6 +536,7 @@ const useNewBancale = ({
       cdc,
       department,
       dimension,
+      type,
     } = formValues;
 
     const selectedLocation = locations?.find(
@@ -581,6 +568,7 @@ const useNewBancale = ({
       clientId: client?.value,
       departmentId: department?.value,
       locationNeighbourId: selectedLocation?.id,
+      type: type?.value,
     };
 
     mutate({ type: ACTION_TYPES.ADD, data });
