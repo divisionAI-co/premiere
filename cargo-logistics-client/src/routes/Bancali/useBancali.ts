@@ -34,6 +34,7 @@ export const formatPalletesData = (response: AxiosResponse) => {
         isOccupiedBySingleObject: item?.isOccupiedBySingleObject,
         storageObjectType: item?.storageObjectType,
         flag: item?.flag,
+        type: item?.locationType,
         images:
           item.file?.map((it: any) => {
             return {

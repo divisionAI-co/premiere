@@ -167,7 +167,7 @@ async function findAllLocations(
     return a
   }, {})
 
-  const procesedPalletIds: string[] = [];
+  const procesedPalletIds: string[] = []
 
   locations.forEach((location) => {
     location.pallet.forEach((pallet) => {
@@ -215,15 +215,16 @@ async function findAllFreeLocations(
   },
   locationDetails: {
     warehouseId: string
-    available: boolean
+    // available: boolean
     mqEffective: string
     showJollyLocations?: string
     free: string
-    // companyId: string
-    // cdc: string
+    type: string
+    companyId: string
+    cdc: string
   }
 ) {
-  // const cdc = locationDetails.cdc === '' ? null : locationDetails.cdc
+  const cdc = locationDetails.cdc === '' ? null : locationDetails.cdc
   if (!locationDetails.mqEffective) {
     throw { statusCode: 400, message: 'Please provide value mq effective' }
   }
@@ -235,37 +236,46 @@ async function findAllFreeLocations(
   let mqEffective = Number(locationDetails.mqEffective)
   let validLocations: prismaLocation[] = []
 
-  // if( locationDetails.companyId || cdc ) {
-  //   validLocations = await prismaClient.location.findMany({
-  //     where: {
-  //       AND: [
-  //         {clientToInvoice: locationDetails.companyId},
-  //         {cdc: cdc},
-  //         {warehouseId: locationDetails.warehouseId}
-  //       ]
-  //     }
-  //   })
-  // }
-
-  // let locationIds = validLocations.map((location: prismaLocation) => location.id)
-
-  if (mqEffective === 1 || mqEffective === 2 || mqEffective === 3) {
-    if (Role.ADMIN === userFromToken.role) {
+  if ((locationDetails.type === 'Area Libera a forfait')) {
+    if (locationDetails.companyId || cdc) {
+      validLocations = await prismaClient.location.findMany({
+        where: {
+          AND: [
+            { clientToInvoice: locationDetails.companyId },
+            { cdc: cdc },
+            { warehouseId: locationDetails.warehouseId }
+          ]
+        }
+      })
+    }
+    let locationIds = validLocations.map((location: prismaLocation) => location.id)
+    if (locationIds) {
       whereFilter = {
-        AND: [{ warehouseId: locationDetails.warehouseId }, { OR: [{ count: mqEffective }, { count: 4 }] }]
+        ...whereFilter,
+        AND: [
+          { warehouseId: locationDetails.warehouseId },
+          { count: 4 },
+          { OR: [{ positionId1: { in: locationIds } }] }
+        ]
       }
     }
   } else {
-    if (Role.ADMIN === userFromToken.role) {
-      whereFilter = {
-        warehouseId: locationDetails.warehouseId,
-        count: 4
+    if (mqEffective === 1 || mqEffective === 2 || mqEffective === 3) {
+      if (Role.ADMIN === userFromToken.role) {
+        whereFilter = {
+          ...whereFilter,
+          AND: [{ warehouseId: locationDetails.warehouseId }, { OR: [{ count: mqEffective }, { count: 4 }] }]
+        }
+      }
+    } else {
+      if (Role.ADMIN === userFromToken.role) {
+        whereFilter = { ...whereFilter, warehouseId: locationDetails.warehouseId, count: 4 }
       }
     }
-  }
 
-  if (locationDetails.free === 'true' ?? true) {
-    whereFilter = { ...whereFilter, free: true }
+    if (locationDetails.free === 'true' ?? true) {
+      whereFilter = { ...whereFilter, free: true }
+    }
   }
 
   pagination.page = pagination.page < 0 ? 1 : pagination.page
@@ -291,22 +301,22 @@ async function getLocationNeighbours(locationDetails: {
   rightNeighbour: string
   leftNeighbour: string
 }) {
-  let result = [];
+  let result = []
   try {
-    if(locationDetails.leftNeighbour){
+    if (locationDetails.leftNeighbour) {
       const leftNeighbour = await prismaClient.location.findFirst({
         where: { AND: [{ coordinates: locationDetails.leftNeighbour }, { warehouseId: locationDetails.warehouseId }] }
       })
-      result.push(leftNeighbour);
+      result.push(leftNeighbour)
     }
-    if(locationDetails.rightNeighbour) {
+    if (locationDetails.rightNeighbour) {
       const rightNeighbour = await prismaClient.location.findFirst({
         where: { AND: [{ coordinates: locationDetails.rightNeighbour }, { warehouseId: locationDetails.warehouseId }] }
       })
-      result.push(rightNeighbour);
+      result.push(rightNeighbour)
     }
 
-    return result;
+    return result
   } catch (error) {
     console.error('Failed to update isLocationFull status:', error)
     throw { statusCode: 500, message: 'Failed to update location status' }
@@ -398,7 +408,7 @@ async function findNeighbours(
     warehouseId: string
     neighbourPosition: string
     count: string
-    exclude: string,
+    exclude: string
     coordinates: string
   }
 ) {
@@ -409,14 +419,22 @@ async function findNeighbours(
   if (neighbourDetails?.neighbourPosition === 'right') {
     validLocations = await prismaClient.location.findMany({
       where: {
-        AND: [{ warehouseId: neighbourDetails.warehouseId }, { rightNeighbour: null }, {coordinates: {startsWith: neighbourDetails.coordinates}}]
+        AND: [
+          { warehouseId: neighbourDetails.warehouseId },
+          { leftNeighbour: null },
+          { coordinates: { startsWith: neighbourDetails.coordinates } }
+        ]
       }
     })
   }
   if (neighbourDetails?.neighbourPosition === 'left') {
     validLocations = await prismaClient.location.findMany({
       where: {
-        AND: [{ warehouseId: neighbourDetails.warehouseId }, { rightNeighbour: null }, {coordinates: {startsWith: neighbourDetails.coordinates}}]
+        AND: [
+          { warehouseId: neighbourDetails.warehouseId },
+          { rightNeighbour: null },
+          { coordinates: { startsWith: neighbourDetails.coordinates } }
+        ]
       }
     })
   }

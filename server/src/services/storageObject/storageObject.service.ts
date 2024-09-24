@@ -304,7 +304,10 @@ async function createStorageObject(storageObject: {
   try {
     removeUndefined(storageObject)
     if (storageObject.name) {
-      return await prismaClient.storageObject.create({ data: { ...storageObject } })
+      return await prismaClient.storageObject.create({ 
+        data: { 
+          ...storageObject
+        } })
     } else {
       // @ts-expect-error-error
       return generateEanCodeAndSave(5, storageObject, 'name', async (object) => {

@@ -16,6 +16,7 @@ import ImagePlaceholder from "../../assets/ImagePlaceholder.png";
 import Select from "../../components/core/Select/index";
 import noteImg from "../../assets/noteIcon.png";
 import { toInteger } from "lodash";
+import { EmptyOption } from "./useMagazineDetails";
 
 const MagazineDetails = () => {
   const navigate = useNavigate();
@@ -80,12 +81,12 @@ const MagazineDetails = () => {
   useEffect(() => {
     if (formFields && formFields.rightNeighbour !== undefined) {
       // Only update state if the value is different
-      setRightValue(formFields?.rightNeighbour?.value || "");
+      setRightValue(formFields?.rightNeighbour?.value === EmptyOption.value ? "" : formFields?.rightNeighbour?.value);
     }
 
     if (formFields && formFields.leftNeighbour !== undefined) {
       // Only update state if the value is different
-      setLeftValue(formFields?.leftNeighbour?.value || "");
+      setLeftValue(formFields?.leftNeighbour?.value === EmptyOption.value ? "" : formFields?.leftNeighbour?.value);
     }
   }, [formFields?.rightNeighbour, formFields?.leftNeighbour]);
 
@@ -501,11 +502,11 @@ const MagazineDetails = () => {
                       <>
                         <div className="flex flex-row justify-between">
                           <span className="font-bold">APS:</span>
-                          {positions[selectedRow]?.leftNeighbour}
+                          {positions[selectedRow]?.leftNeighbour ? positions[selectedRow]?.leftNeighbour : EmptyOption.value}
                         </div>
                         <div className="flex flex-row justify-between">
                           <span className="font-bold">APD:</span>
-                          {positions[selectedRow]?.rightNeighbour}
+                          {positions[selectedRow]?.rightNeighbour ? positions[selectedRow]?.rightNeighbour : EmptyOption.value}
                         </div>
                       </>
                     ) : (

@@ -474,6 +474,31 @@ const useObjectDetails = (
     },
   });
 
+  const objectFieldNames = {
+    id: "id",
+    name: "name",
+    quantity: "quantity",
+    company: "company",
+    department: "department",
+    cdc: "cdc",
+    society: "society",
+    reserved: "reserved",
+    contactPerson: "contactPerson",
+    origin: "origin",
+    entryDate: "entryDate",
+    magazine: "magazine",
+    pallet: "pallet",
+    state: "state",
+    note: "note",
+  };
+
+  const warehouseId = objectInputValues?.[objectFieldNames.magazine]?.value;
+  const companyId = objectInputValues?.[objectFieldNames.company]?.value;
+  const departmentId = objectInputValues?.[objectFieldNames.department]?.value
+    ? objectInputValues?.[objectFieldNames.department]?.value
+    : null;
+  const cdc = objectInputValues?.cdc;
+
   const { data: pallets } = useQuery({
     queryKey: [
       "clients",
@@ -489,10 +514,10 @@ const useObjectDetails = (
         }
         const res = await axios.get(`${process.env.REACT_URI}/api/object/pallets`, {
           params: {
-            warehouseId: objectInputValues?.[objectFieldNames.magazine]?.value,
-            company: objectInputValues?.[objectFieldNames.company]?.value,
-            department: objectInputValues?.[objectFieldNames.department]?.value ? objectInputValues?.[objectFieldNames.department]?.value : null,
-            cdc: objectInputValues?.cdc,
+            warehouseId: warehouseId,
+            company: companyId,
+            department: departmentId,
+            cdc: cdc,
           },
         });
 
@@ -861,24 +886,6 @@ const useObjectDetails = (
     },
   });
 
-  const objectFieldNames = {
-    id: "id",
-    name: "name",
-    quantity: "quantity",
-    company: "company",
-    department: "department",
-    cdc: "cdc",
-    society: "society",
-    reserved: "reserved",
-    contactPerson: "contactPerson",
-    origin: "origin",
-    entryDate: "entryDate",
-    magazine: "magazine",
-    pallet: "pallet",
-    state: "state",
-    note: "note",
-  };
-
   const addNewObject = () => {
     const data = {
       name: objectInputValues[objectFieldNames.name] || "",
@@ -976,7 +983,7 @@ const useObjectDetails = (
       contactPerson: objectInputValues[objectFieldNames.contactPerson],
       palletId: selectedObject[objectFieldNames.pallet].id,
       departmentId: selectedObject[objectFieldNames.department].id,
-      warehouseId: selectedObject[objectFieldNames.magazine].id
+      warehouseId: selectedObject?.pallet?.location?.warehouse?.id || selectedObject?.warehouse?.id,
     };
 
     objectMutate({
@@ -1043,9 +1050,9 @@ const useObjectDetails = (
     {
       fieldName: objectSeperateFieldNames.id,
       label: "NEW ID",
-      fieldType: FieldTypes.NUMBER,
+      fieldType: FieldTypes.INPUT,
       pattern: "^[A-Za-z0-9]{0,5}$",
-      required: true,
+      // required: true,
     },
     {
       fieldName: objectSeperateFieldNames.quantity,
