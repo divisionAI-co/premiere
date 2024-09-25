@@ -225,6 +225,7 @@ async function findAllFreeLocations(
   }
 ) {
   const cdc = locationDetails.cdc === '' ? null : locationDetails.cdc
+  const free = locationDetails.free === 'true' ? true : false
   if (!locationDetails.mqEffective) {
     throw { statusCode: 400, message: 'Please provide value mq effective' }
   }
@@ -235,8 +236,9 @@ async function findAllFreeLocations(
   let whereFilter = {}
   let mqEffective = Number(locationDetails.mqEffective)
   let validLocations: prismaLocation[] = []
+  let validLocationAreaComune: prismaLocation[] = []
 
-  if ((locationDetails.type === 'Area Libera a forfait')) {
+  if (locationDetails.type === 'Area Libera a forfait') {
     if (locationDetails.companyId || cdc) {
       validLocations = await prismaClient.location.findMany({
         where: {
@@ -248,34 +250,46 @@ async function findAllFreeLocations(
         }
       })
     }
-    let locationIds = validLocations.map((location: prismaLocation) => location.id)
+    const locationIds = validLocations.map((location: prismaLocation) => location.id)
     if (locationIds) {
       whereFilter = {
         ...whereFilter,
-        AND: [
-          { warehouseId: locationDetails.warehouseId },
-          { count: 4 },
-          { OR: [{ positionId1: { in: locationIds } }] }
-        ]
+        AND: [{ warehouseId: locationDetails.warehouseId }, { count: 4 }, { positionId1: { in: locationIds } }]
       }
     }
-  } else {
+    if (locationDetails.free === 'true' ?? true) {
+      whereFilter = { ...whereFilter, free: true }
+    }
+  }
+
+  if (locationDetails.type === 'Area organizzata') {
     if (mqEffective === 1 || mqEffective === 2 || mqEffective === 3) {
       if (Role.ADMIN === userFromToken.role) {
         whereFilter = {
           ...whereFilter,
-          AND: [{ warehouseId: locationDetails.warehouseId }, { OR: [{ count: mqEffective }, { count: 4 }] }]
+          AND: [{ warehouseId: locationDetails.warehouseId }, { count: mqEffective }, { free: free }]
         }
       }
     } else {
-      if (Role.ADMIN === userFromToken.role) {
-        whereFilter = { ...whereFilter, warehouseId: locationDetails.warehouseId, count: 4 }
-      }
+      return { totalPages: 0, currentPage: pagination.page, data: [] }
     }
   }
 
-  if (locationDetails.free === 'true' ?? true) {
-    whereFilter = { ...whereFilter, free: true }
+  if (locationDetails.type === 'Area Libera comune') {
+    validLocationAreaComune = await prismaClient.location.findMany({
+      where: { AND: [{ warehouseId: locationDetails.warehouseId }, { type: 'Area Libera comune' }] }
+    })
+
+    const locationIds = validLocationAreaComune.map((location: prismaLocation) => location.id)
+    if (locationIds) {
+      whereFilter = {
+        ...whereFilter,
+        AND: [{ warehouseId: locationDetails.warehouseId }, { count: 4 }, { positionId1: { in: locationIds } }]
+      }
+    }
+    if (locationDetails.free === 'true' ?? true) {
+      whereFilter = { ...whereFilter, free: true }
+    }
   }
 
   pagination.page = pagination.page < 0 ? 1 : pagination.page
@@ -1089,8 +1103,8 @@ async function generateNeighbours(locationId: string) {
 async function updateIsFreeLocationNeighbours(locationId: string, isFull: boolean) {
   try {
     const locationToUpdate = await prismaClient.locationNeighbours.findFirst({
-      where: {positionId1: locationId},
-      select: {id: true}
+      where: { positionId1: locationId },
+      select: { id: true }
     })
     await prismaClient.locationNeighbours.update({
       where: { id: locationToUpdate?.id },
