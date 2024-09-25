@@ -301,6 +301,9 @@ const useMagazineDetails = (
                 company: {
                   name: string | null;
                 };
+                locationNeighbour: {
+                  free: string,
+                }
               }>;
             }) => {
               // Transform the pallet array to only include code and dimension
@@ -310,6 +313,7 @@ const useMagazineDetails = (
                 dimension: p.dimension,
                 departmentName: p.department?.name || "",
                 companyName: p.company?.name || "",
+                free: p.locationNeighbour.free,
               }));
               // Change image link below and add note field, from BE
               let prefferedClient = null;

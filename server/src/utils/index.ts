@@ -8,7 +8,7 @@ import * as console from 'node:console'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { filenameSplitter } from '@services/upload/upload.service'
-import { updateLocationFullStatus } from '@/services/location/location.service'
+import { updateLocationFullStatus, updateIsFreeLocationNeighbours} from '@/services/location/location.service'
 
 const ONE_HOUR_IN_SECONDS = 3600
 
@@ -208,12 +208,14 @@ async function updateLocationStatus(locationId: string, availableSpace: number, 
   }
 
   if (availableSpace === mqEffectiveToAdd) {
-    await updateLocationFullStatus(locationId, true)
+    // await updateLocationFullStatus(locationId, true)
+    await updateIsFreeLocationNeighbours(locationId, false)
     return true;
   }
 
   if (availableSpace > mqEffectiveToAdd) {
-    await updateLocationFullStatus(locationId, false)
+    // await updateLocationFullStatus(locationId, false)
+    await updateIsFreeLocationNeighbours(locationId, true)
     return true;
   }
 }

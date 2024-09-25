@@ -265,7 +265,7 @@ const MagazineDetails = () => {
                                   ) : it.key === "code" ? (
                                     <div
                                       className={`${
-                                        row?.isLocationFull
+                                        row?.pallet[0]?.free === false
                                           ? "text-red-600 font-semibold"
                                           : "text-green-600 font-semibold"
                                       }`}
