@@ -272,10 +272,10 @@ async function findAllFreeLocations(
         whereFilter = { ...whereFilter, warehouseId: locationDetails.warehouseId, count: 4 }
       }
     }
+  }
 
-    if (locationDetails.free === 'true' ?? true) {
-      whereFilter = { ...whereFilter, free: true }
-    }
+  if (locationDetails.free === 'true' ?? true) {
+    whereFilter = { ...whereFilter, free: true }
   }
 
   pagination.page = pagination.page < 0 ? 1 : pagination.page
