@@ -11,7 +11,7 @@ import { generateEanCode, generateEanCodeAndSave } from '@services/storageObject
 import { findAllStorageObjectTypes } from '@services/storageObjectType/storageObjectType.service'
 import fs from 'fs/promises'
 import { checkFreeSpaceCreate, checkFreeSpaceUpdate } from '@/utils'
-import { updateLocationFullStatus } from '../location/location.service'
+import { updateLocationFullStatus, updateIsFreeLocationNeighbours } from '../location/location.service'
 
 const includes = {
   location: {
@@ -568,10 +568,11 @@ async function deletePallet(id: string) {
         }
       })
 
-      await updateFreeFieldLocationNeighbours(pallet.locationNeighbourId, true)
+      // await updateFreeFieldLocationNeighbours(pallet.locationNeighbourId, true)
+      // await updateIsFreeLocationNeighbours(pallet.locationId, false)
 
       if (pallet?.locationId) {
-        await updateLocationFullStatus(pallet.locationId, false)
+        await updateIsFreeLocationNeighbours(pallet.locationId, true)
       }
     } catch (error) {
       console.error(error)

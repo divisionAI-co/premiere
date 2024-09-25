@@ -272,10 +272,10 @@ async function findAllFreeLocations(
         whereFilter = { ...whereFilter, warehouseId: locationDetails.warehouseId, count: 4 }
       }
     }
+  }
 
-    if (locationDetails.free === 'true' ?? true) {
-      whereFilter = { ...whereFilter, free: true }
-    }
+  if (locationDetails.free === 'true' ?? true) {
+    whereFilter = { ...whereFilter, free: true }
   }
 
   pagination.page = pagination.page < 0 ? 1 : pagination.page
@@ -1086,6 +1086,24 @@ async function generateNeighbours(locationId: string) {
   return transformedRows
 }
 
+async function updateIsFreeLocationNeighbours(locationId: string, isFull: boolean) {
+  try {
+    const locationToUpdate = await prismaClient.locationNeighbours.findFirst({
+      where: {positionId1: locationId},
+      select: {id: true}
+    })
+    await prismaClient.locationNeighbours.update({
+      where: { id: locationToUpdate?.id },
+      data: {
+        free: isFull
+      }
+    })
+  } catch (error) {
+    console.error('Impossibile aggiornare lo stato isLocationFull:', error)
+    throw { statusCode: 500, message: 'Impossibile aggiornare lo stato della posizione' }
+  }
+}
+
 export {
   findLocationById,
   createLocation,
@@ -1095,5 +1113,6 @@ export {
   getLocationNeighbours,
   modifyLocation,
   findNeighbours,
-  updateLocationFullStatus
+  updateLocationFullStatus,
+  updateIsFreeLocationNeighbours
 }
