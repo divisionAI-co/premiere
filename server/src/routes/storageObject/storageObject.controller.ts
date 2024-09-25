@@ -134,11 +134,21 @@ storageObjectRouter.post(
         society,
         reserved,
         contactPerson,
+        entryDate,
         warehouseId
       } = req.body
       if (state && !State[state as State]) {
         return next(new Error('Invalid state'))
       }
+      let formattedEntryDate = entryDate;
+      if (entryDate) {
+        try {
+          formattedEntryDate = formatDateToRandomISO(entryDate);
+        } catch (error) {
+          return next(new Error('Invalid entryDate format'));
+        }
+      }
+
       res.status(201).json(
         await createStorageObject({
           name,
@@ -155,6 +165,7 @@ storageObjectRouter.post(
           society,
           reserved,
           contactPerson,
+          entryDate: formattedEntryDate,
           warehouseId
         })
       )

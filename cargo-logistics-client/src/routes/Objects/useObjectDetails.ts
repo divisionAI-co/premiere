@@ -890,6 +890,7 @@ const useObjectDetails = (
     const data = {
       name: objectInputValues[objectFieldNames.name] || "",
       eanCode: objectInputValues[objectFieldNames.id] || "",
+      entryDate: objectInputValues[objectFieldNames.entryDate],
       note: objectInputValues[objectFieldNames.note],
       description: "description",
       company: objectInputValues[objectFieldNames.company].value,
