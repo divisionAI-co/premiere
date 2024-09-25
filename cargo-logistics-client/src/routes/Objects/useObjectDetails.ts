@@ -501,7 +501,7 @@ const useObjectDetails = (
 
   const { data: pallets } = useQuery({
     queryKey: [
-      "clients",
+      "pallets",
       objectInputValues.magazine,
       objectInputValues.department,
       objectInputValues.company,
@@ -918,8 +918,9 @@ const useObjectDetails = (
   const magazineValue = objectInputValues[objectFieldNames.magazine]?.value;
   const palletId = objectInputValues[objectFieldNames.pallet]?.value;
   const clientWarehouses = magazines?.clientWarehouses;
-
   const isMatchingWarehouse = clientWarehouses?.some(warehouse => warehouse?.value === magazineValue)
+  const isPremiereWarehouse = magazines?.warehouses?.some(warehouse => warehouse?.value === magazineValue)
+  const shouldSaveObject = isPremiereWarehouse && pallets?.length === 0 ? false : true;
 
   const editObject = () => {
     const data = {
@@ -1257,6 +1258,8 @@ const useObjectDetails = (
     barcode2,
 
     magazines,
+
+    shouldSaveObject,
   };
 };
 

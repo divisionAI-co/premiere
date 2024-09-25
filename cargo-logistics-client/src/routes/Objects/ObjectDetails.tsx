@@ -85,6 +85,8 @@ const ObjectDetails = () => {
     barcode2,
 
     magazines,
+
+    shouldSaveObject
   } = useObjectDetails(typeId ?? "", enqueueSnackbar, navigate);
   const formRef = createRef<HTMLFormElement>();
   const { clients } = useClients(enqueueSnackbar);
@@ -412,7 +414,12 @@ const ObjectDetails = () => {
                       setShowObjectInputs(false);
                       setIsModifyingObject(false);
                     }}
-                    onSave={isModifyingObject ? editObject : addNewObject}
+                    onSave={() => 
+                      shouldSaveObject ? 
+                        (isModifyingObject ? 
+                          editObject() : addNewObject())
+                      : enqueueSnackbar("Devi selezionare bancale prima di salvare", { variant: "info" })
+                    }
                   />
                 </>
               ) : (
@@ -439,8 +446,10 @@ const ObjectDetails = () => {
                             onClick={handleNavigate}
                             className="cursor-pointer text-blue-500 hover:underline"
                           >
-                            {typeDetails?.storageObjects[selectedObject.index]
-                              ?.pallet?.code}
+                            {
+                              typeDetails?.storageObjects[selectedObject.index]
+                                ?.pallet?.code
+                            }
                           </span>
                         </div>
                       </div>
