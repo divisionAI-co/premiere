@@ -584,7 +584,6 @@ const useEditBancale = ({
         mqEffective: formValues.mqEffective ? formValues.mqEffective : "",
         mqBillable: formValues.mqBillable ? formValues.mqBillable : "",
         departmentId: formValues.department.value ? formValues.department.value : "",
-        type: formValues.type.value ? formValues.type.value : ""
       },
     };
     mutate({
