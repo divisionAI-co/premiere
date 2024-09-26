@@ -180,7 +180,8 @@ const useEditBancale = ({
     } else 
       return Number(formValues.mqEffective);
   }
-
+  const paramCoordinates = pallet && `${pallet.aisle}-${pallet.position}-${pallet.post}`
+  
   const { data: locations, refetch: refetchLocations } = useQuery({
     queryKey: ["locations"],
     queryFn: async () => {
@@ -188,14 +189,14 @@ const useEditBancale = ({
         if (!formValues.magazine.value) {
           return [];
         }
-        const res = await axios.get(`${process.env.REACT_URI}/api/locations/free`, {
+        const res = await axios.get(`${process.env.REACT_URI}/api/locations/available`, {
           params: {
             warehouseId: formValues.magazine.value,
             mqEffective: calculateMqEffective(),
-            showJollyLocations: true,
             type: formValues.type.value,
             companyId: formValues.type.value === 'Area Libera a forfait' ?  formValues.client.value : '',
             cdc: formValues.type.value === 'Area Libera a forfait' ? formValues.cdc : '',
+            coordinates: paramCoordinates
           },
         });
         return res?.data?.data;
@@ -244,13 +245,22 @@ const useEditBancale = ({
 
   useEffect(() => {
     const arrayOfCoordinates: any = [];
+    const coordinates = `${pallet.aisle}-${pallet.position}-${pallet.post}`;
+    let filteredCoordinates: any = [];
 
     Array.isArray(locations) &&
       locations?.forEach((el: { name: string }) => {
         arrayOfCoordinates.push(el.name);
       });
 
-    setCoordinates(createTreeFromLocations(arrayOfCoordinates));
+    if (formValues?.type?.label !== pallet.type) {
+      filteredCoordinates = arrayOfCoordinates.filter(
+        (coord: string) => coord !== coordinates
+      );
+      setCoordinates(createTreeFromLocations(filteredCoordinates));
+    } else {
+      setCoordinates(createTreeFromLocations(arrayOfCoordinates));
+    }
   }, [locations]);
 
   const handleBlur = async () => {
@@ -353,6 +363,7 @@ const useEditBancale = ({
         options: departments || [],
         type: Types.SELECTION,
         dependsOn: fieldNames.client,
+        required: true,
       },
       {
         label: "CDC",

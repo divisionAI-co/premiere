@@ -95,13 +95,11 @@ const useNewBancale = ({
           return [];
         }
         const res = await axios.get(
-          `${process.env.REACT_URI}/api/locations/free`,
+          `${process.env.REACT_URI}/api/locations/available`,
           {
             params: {
               warehouseId: formValues.magazine.value,
               mqEffective: calculateMqEffective(),
-              showJollyLocations: true,
-              free: true,
               type: formValues.type.value,
               companyId: formValues.type.value === 'Area Libera a forfait' ?  formValues.client.value : '',
               cdc: formValues.type.value === 'Area Libera a forfait' ? formValues.cdc : '',

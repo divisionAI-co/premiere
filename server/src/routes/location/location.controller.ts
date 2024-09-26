@@ -30,20 +30,19 @@ locationRouter.get('/locations', async (req: ExtendedRequest, res: Response, nex
   }
 })
 
-locationRouter.get('/locations/free', async (req: ExtendedRequest, res: Response, next: NextFunction) => {
+locationRouter.get('/locations/available', async (req: ExtendedRequest, res: Response, next: NextFunction) => {
   try {
     const page = parseInt(req.query.page as string, 10) || 1
     const pageSize = parseInt(req.query.pageSize as string, 10) || 10
     const showJollyLocations = req.query.showJollyLocations as string
     const locationDetails = {
       warehouseId: req.query.warehouseId as string,
-      // available: (req.query.available as string) === 'false',
       mqEffective: req.query.mqEffective as string,
       showJollyLocations: showJollyLocations,
-      free: req.query.free as string,
       type: req.query.type as string,
       companyId: req.query.companyId as string,
-      cdc: req.query.cdc as string
+      cdc: req.query.cdc as string,
+      coordinates: req.query.coordinates as string
     }
     res.status(200).json(await findAllFreeLocations(req.userFromToken!, { page, pageSize }, locationDetails))
   } catch (error) {

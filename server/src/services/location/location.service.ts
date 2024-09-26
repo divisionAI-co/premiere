@@ -215,17 +215,17 @@ async function findAllFreeLocations(
   },
   locationDetails: {
     warehouseId: string
-    // available: boolean
     mqEffective: string
     showJollyLocations?: string
-    free: string
     type: string
     companyId: string
-    cdc: string
+    cdc: string,
+    coordinates: string,
   }
 ) {
   const cdc = locationDetails.cdc === '' ? null : locationDetails.cdc
-  const free = locationDetails.free === 'true' ? true : false
+  const coordinates = locationDetails.coordinates ?? locationDetails.coordinates
+
   if (!locationDetails.mqEffective) {
     throw { statusCode: 400, message: 'Please provide value mq effective' }
   }
@@ -252,22 +252,49 @@ async function findAllFreeLocations(
     }
     const locationIds = validLocations.map((location: prismaLocation) => location.id)
     if (locationIds) {
-      whereFilter = {
-        ...whereFilter,
-        AND: [{ warehouseId: locationDetails.warehouseId }, { count: 4 }, { positionId1: { in: locationIds } }]
+      if(coordinates) {
+        whereFilter = {
+          ...whereFilter,
+          OR: [
+            {
+              AND: [
+                { warehouseId: locationDetails.warehouseId },
+                { count: 4 },
+                { positionId1: { in: locationIds } },
+                { free: true }
+              ]
+            },
+            { AND: [{ name: coordinates }, { warehouseId: locationDetails.warehouseId }] }
+          ]
+        }
+      } else {
+        whereFilter = {
+          ...whereFilter,
+          AND: [
+            { warehouseId: locationDetails.warehouseId },
+            { count: 4 },
+            { positionId1: { in: locationIds } },
+            { free: true }
+          ]
+        }
       }
-    }
-    if (locationDetails.free === 'true' ?? true) {
-      whereFilter = { ...whereFilter, free: true }
     }
   }
 
   if (locationDetails.type === 'Area organizzata') {
     if (mqEffective === 1 || mqEffective === 2 || mqEffective === 3) {
-      if (Role.ADMIN === userFromToken.role) {
+      if(coordinates) {
         whereFilter = {
           ...whereFilter,
-          AND: [{ warehouseId: locationDetails.warehouseId }, { count: mqEffective }, { free: free }]
+          OR: [
+            { AND: [{ warehouseId: locationDetails.warehouseId }, { count: mqEffective }, { free: true }] },
+            { AND: [{ name: coordinates }, { warehouseId: locationDetails.warehouseId }] }
+          ]
+        }
+      } else {
+        whereFilter = {
+          ...whereFilter,
+          AND: [{ warehouseId: locationDetails.warehouseId }, { count: mqEffective }, { free: true }]
         }
       }
     } else {
@@ -282,13 +309,32 @@ async function findAllFreeLocations(
 
     const locationIds = validLocationAreaComune.map((location: prismaLocation) => location.id)
     if (locationIds) {
-      whereFilter = {
-        ...whereFilter,
-        AND: [{ warehouseId: locationDetails.warehouseId }, { count: 4 }, { positionId1: { in: locationIds } }]
+      if(coordinates) {
+        whereFilter = {
+          ...whereFilter,
+          OR: [
+            {
+              AND: [
+                { warehouseId: locationDetails.warehouseId },
+                { count: 4 },
+                { positionId1: { in: locationIds } },
+                { free: true }
+              ]
+            },
+            { AND: [{ name: coordinates }, { warehouseId: locationDetails.warehouseId }] }
+          ]
+        }
+      } else {
+        whereFilter = {
+          ...whereFilter,
+          AND: [
+            { warehouseId: locationDetails.warehouseId },
+            { count: 4 },
+            { positionId1: { in: locationIds } },
+            { free: true }
+          ]
+        }
       }
-    }
-    if (locationDetails.free === 'true' ?? true) {
-      whereFilter = { ...whereFilter, free: true }
     }
   }
 
