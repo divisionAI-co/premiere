@@ -142,6 +142,7 @@ const renderInput = ({
         <DatePickerComponent
           key={`${key}_formValues_4`}
           label={label}
+          value={value as string}
           onDateChange={(date) => {
             handleInputChange({
               target: { name: key, value: date },

@@ -167,7 +167,7 @@ const useObjectDetails = (
         setShowTypeInputs(false);
         setObjectInputValues({
           ...selectedObject,
-          entryDate: new Date(selectedObject?.entryDate).getDate(),
+          entryDate: selectedObject?.entryDate,
           magazine: {
             label: selectedObject?.pallet?.location?.warehouse?.name ? selectedObject?.pallet?.location?.warehouse?.name : selectedObject?.warehouse?.name,
             value: selectedObject?.pallet?.location?.warehouse?.id ? selectedObject?.pallet?.location?.warehouse?.id : selectedObject?.warehouse?.id,
