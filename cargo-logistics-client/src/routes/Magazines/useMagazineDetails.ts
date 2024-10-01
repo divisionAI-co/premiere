@@ -929,7 +929,7 @@ const useMagazineDetails = (
         name: editFields.clientToInvoice,
         value: formFields[editFields.clientToInvoice],
         type: Types.SELECTION,
-        required: false,
+        required: true,
         options:
           Array.isArray(clients) &&
           clients?.map((el: { label: string; name: string; id: string }) => {
@@ -952,6 +952,7 @@ const useMagazineDetails = (
         value: formFields[editFields.monthlyCost],
         type: Types.TEXT,
         pattern: "^[0-9]{0,6}$",
+        required: true,
       },
       {
         label: "NOTE",
