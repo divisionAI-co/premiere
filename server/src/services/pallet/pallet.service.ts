@@ -568,8 +568,8 @@ async function deletePallet(id: string) {
         }
       })
 
-      // await updateFreeFieldLocationNeighbours(pallet.locationNeighbourId, true)
-      // await updateIsFreeLocationNeighbours(pallet.locationId, false)
+      await updateFreeFieldLocationNeighbours(pallet.locationNeighbourId, true)
+      await updateIsFreeLocationNeighbours(pallet.locationId, false)
 
       if (pallet?.locationId) {
         await updateIsFreeLocationNeighbours(pallet.locationId, true)
