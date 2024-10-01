@@ -120,7 +120,6 @@ async function modifyStorageObject(
     reserved?: string
     contactPerson?: string
     entryDate?: string,
-    warehouseId: string,
   }
 ) {
   removeUndefined(modifiedStorageObject)
@@ -236,7 +235,6 @@ async function createStorageObject(storageObject: {
   reserved?: null | string
   contactPerson: string
   entryDate?: string,
-  warehouseId: string
 }) {
   const missingFields = []
 
@@ -278,6 +276,12 @@ async function createStorageObject(storageObject: {
     where: { name: storageObject.name, storageObjectTypeId: storageObject.storageObjectTypeId }
   })
   if (storageObjectWithSameName) {
+    throw { statusCode: 400, message: 'Storage Object with this name already exists!' }
+  }
+  const clientStorageObjectWithSameName = await prismaClient.clientStorageObject.findFirst({
+    where: { name: storageObject.name, storageObjectTypeId: storageObject.storageObjectTypeId }
+  })
+  if (clientStorageObjectWithSameName) {
     throw { statusCode: 400, message: 'Storage Object with this name already exists!' }
   }
   const department = await prismaClient.department.findUnique({ where: { id: storageObject.departmentId } })

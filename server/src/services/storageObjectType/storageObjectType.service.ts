@@ -41,6 +41,28 @@ const includes = {
       },
       department: {
         select: { id: true, name: true, clientCompany: { select: { id: true, name: true, code: true } } }
+      }
+    }
+  },
+  clientStorageObject: {
+    select: {
+      id: true,
+      name: true,
+      note: true,
+      description: true,
+      company: true,
+      quantity: true,
+      state: true,
+      entryDate: true,
+      origin: true,
+      updatedAt: true,
+      flag: true,
+      cdc: true,
+      society: true,
+      reserved: true,
+      contactPerson: true,
+      department: {
+        select: { id: true, name: true, clientCompany: { select: { id: true, name: true, code: true } } }
       },
       warehouse: {
         select: {

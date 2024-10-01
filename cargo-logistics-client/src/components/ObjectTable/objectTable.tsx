@@ -54,8 +54,8 @@ export const ObjectTable = ({
               </thead>
               <tbody>
                 {storageObjects?.map((row, index) => {
-                  row["magazine"] = row.pallet.location.warehouse.name ? row.pallet.location.warehouse.name : row.warehouse.name;
-                  row["position"] = row.pallet.location.coordinates ? row.pallet.location.coordinates : row.warehouse.name;
+                  row["magazine"] = row.pallet.location.warehouse.name;
+                  row["position"] = row.pallet.location.coordinates;
                   row.entryDate = row.entryDate.includes(".")
                     ? moment(row.entryDate).format("DD/MM/YYYY")
                     : row.entryDate;

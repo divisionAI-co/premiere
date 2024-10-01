@@ -8,7 +8,7 @@ import { Context } from "../../context";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import { addAllOptions, addExternalSupplier } from "../../helpers";
-import { createPallet, createWarehouse } from "../../helpers/index";
+import { createPallet } from "../../helpers/index";
 
 const useObjectDetails = (
   id: string,
@@ -101,7 +101,6 @@ const useObjectDetails = (
                       : undefined,
                   };
                 }) || [],
-              warehouse: createWarehouse(el.warehouse),
             }))
             .sort((a: { name: string }, b: { name: string }) =>
               a?.name > b?.name ? -1 : 1
@@ -169,8 +168,8 @@ const useObjectDetails = (
           ...selectedObject,
           entryDate: selectedObject?.entryDate,
           magazine: {
-            label: selectedObject?.pallet?.location?.warehouse?.name ? selectedObject?.pallet?.location?.warehouse?.name : selectedObject?.warehouse?.name,
-            value: selectedObject?.pallet?.location?.warehouse?.id ? selectedObject?.pallet?.location?.warehouse?.id : selectedObject?.warehouse?.id,
+            label: selectedObject?.pallet?.location?.warehouse?.name,
+            value: selectedObject?.pallet?.location?.warehouse?.id,
           },
           note: selectedObject?.note,
           company: {
@@ -779,6 +778,7 @@ const useObjectDetails = (
       id: string;
     }) => {
       try {
+        let res;
         const success = () => {
           setObjectInputValues({});
           setShowObjectInputs(false);
@@ -792,11 +792,23 @@ const useObjectDetails = (
             objectFiles.forEach((file) => {
               formData.append("files", file);
             });
+            
+            if (objectInputValues[objectFieldNames.pallet]?.value) {
+              res = await axios.post(
+                `${process.env.REACT_URI}/api/storageObjects/add`,
+                data
+              );
+            } else {
+              res = await axios.post(
+                `${process.env.REACT_URI}/api/client/storage/objects/add`,
+                data
+              );
+            }
 
-            const res = await axios.post(
-              `${process.env.REACT_URI}/api/storageObjects/add`,
-              data
-            );
+            // const res = await axios.post(
+            //   `${process.env.REACT_URI}/api/storageObjects/add`,
+            //   data
+            // );
 
             if (res.status.toString().startsWith("2")) {
               await axios.post(
@@ -856,15 +868,26 @@ const useObjectDetails = (
             return res?.data;
           }
           case ACTION_TYPES.DELETE: {
+            let res;
             if (!selectedObject.id) {
               return;
             }
-            const res = await axios.delete(
-              `${process.env.REACT_URI}/api/storageObjects/${selectedObject?.id}`
-            );
-            enqueueSnackbar(res.data.message, {
-              variant: "success",
-            });
+
+            if(selectedObject.pallet.id !== '') {
+              res = await axios.delete(
+                `${process.env.REACT_URI}/api/storageObjects/${selectedObject?.id}`
+              );
+            } else {
+              res = await axios.delete(
+                `${process.env.REACT_URI}/api/client/storage/objects/${selectedObject?.id}`
+              );
+            }
+
+            // enqueueSnackbar(res.data.message, {
+            //   variant: "success",
+            // });
+
+            success();
 
             refetchTypeObjects();
 
@@ -985,7 +1008,7 @@ const useObjectDetails = (
       contactPerson: objectInputValues[objectFieldNames.contactPerson],
       palletId: selectedObject[objectFieldNames.pallet].id,
       departmentId: selectedObject[objectFieldNames.department].id,
-      warehouseId: selectedObject?.pallet?.location?.warehouse?.id || selectedObject?.warehouse?.id,
+      // warehouseId: selectedObject?.pallet?.location?.warehouse?.id || selectedObject?.warehouse?.id,
     };
 
     objectMutate({

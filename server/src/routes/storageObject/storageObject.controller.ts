@@ -71,7 +71,6 @@ storageObjectRouter.patch(
         flag,
         fileIds,
         entryDate,
-        warehouseId,
       } = req.body
       if (state && !State[state as State]) {
         return next(new Error('Invalid state'))
@@ -105,7 +104,6 @@ storageObjectRouter.patch(
           flag,
           fileIds,
           entryDate: formattedEntryDate,
-          warehouseId,
         })
       )
     } catch (error) {
@@ -135,7 +133,6 @@ storageObjectRouter.post(
         reserved,
         contactPerson,
         entryDate,
-        warehouseId
       } = req.body
       if (state && !State[state as State]) {
         return next(new Error('Invalid state'))
@@ -166,7 +163,6 @@ storageObjectRouter.post(
           reserved,
           contactPerson,
           entryDate: formattedEntryDate,
-          warehouseId
         })
       )
     } catch (error) {

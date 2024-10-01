@@ -1,0 +1,262 @@
+import { Role, State, User } from '@prisma/client'
+import prismaClient from '../../../prisma/client'
+import { deleteFilesInStorageForEntity, getBase64FilesInStorageForEntity, removeUndefined } from '../../utils'
+import fs from 'fs/promises'
+import { generateEanCodeAndSave } from '../storageObjectType/storageObjectType.utils'
+
+// async function findAllStorageObjects(
+//   userFromToken: User,
+//   pagination: {
+//     page: number
+//     pageSize: number
+//   }
+// ) {
+//   let whereFilter = {}
+//   if (Role.ADMIN == userFromToken.role) {
+//   }
+//   if (Role.COWORKER == userFromToken.role) {
+//     whereFilter = {
+//       department: {
+//         clientCompany: {
+//           coworker: { some: { id: { equals: userFromToken.id } } }
+//         }
+//       }
+//     }
+//   }
+//   if (Role.CLIENT == userFromToken.role) {
+//     whereFilter = {
+//       department: {
+//         clients: { some: { id: { equals: userFromToken.id } } }
+//       }
+//     }
+//   }
+//   pagination.page = pagination.page < 0 ? 1 : pagination.page
+//   const skip = (pagination.page - 1) * pagination.pageSize
+//   const take = pagination.pageSize > 50 ? 10 : pagination.pageSize
+//   const storageObjects = await prismaClient.storageObject.findMany({ skip, take, where: whereFilter })
+//   const totalCount = await prismaClient.storageObject.count({ where: whereFilter })
+//   const totalPages = Math.ceil(totalCount / pagination.pageSize)
+//   return { totalPages, currentPage: pagination.page, data: storageObjects }
+// }
+
+// async function findStorageObjectById(id: string, userFromToken: User) {
+//   let storageObject
+//   if (Role.ADMIN == userFromToken.role) {
+//     storageObject = await prismaClient.storageObject.findUnique({ where: { id } })
+//   }
+//   if (Role.COWORKER == userFromToken.role) {
+//     storageObject = await prismaClient.storageObject.findUnique({
+//       where: {
+//         id: id,
+//         department: {
+//           clientCompany: { coworker: { some: { id: { equals: userFromToken.id } } } }
+//         }
+//       }
+//     })
+//   }
+//   if (Role.CLIENT == userFromToken.role) {
+//     storageObject = await prismaClient.storageObject.findUnique({
+//       where: {
+//         id,
+//         department: {
+//           clients: { some: { id: { equals: userFromToken.id } } }
+//         }
+//       }
+//     })
+//   }
+//   if (!storageObject) {
+//     return null
+//   }
+//   return { ...storageObject, file: (await getBase64FilesInStorageForEntity('storageObject', storageObject.id)) || [] }
+// }
+
+async function deleteClientStorageObjectById(id: string) {
+  return prismaClient.$transaction(async () => {
+    await deleteFilesInStorageForEntity('storageObject', id);
+
+    const storageObject = await prismaClient.clientStorageObject.findUnique({
+      where: { id },
+    });
+
+    if (!storageObject) {
+      throw { statusCode: 404, message: 'Storage object not found!' };
+    }
+
+    try {
+      await prismaClient.clientStorageObject.delete({ where: { id } });
+    } catch (error: any) {
+      console.error(error);
+      throw { statusCode: error.statusCode || 400, message: error.message || 'Could not delete storage object' };
+    }
+  });
+}
+
+async function modifyClientStorageObject(
+  id: string,
+  modifiedStorageObject: {
+    name?: string
+    note?: string
+    description?: string
+    quantity?: number
+    state?: State
+    origin?: string
+    company?: string
+    storageObjectTypeId?: string
+    departmentId?: string
+    flag?: boolean
+    fileIds?: string[]
+    cdc?: string
+    society?: string
+    reserved?: string
+    contactPerson?: string
+    entryDate?: string,
+    warehouseId: string,
+  }
+) {
+  removeUndefined(modifiedStorageObject)
+  return prismaClient.$transaction(async () => {
+    try {
+      let fileQuery = {}
+      if (modifiedStorageObject.fileIds) {
+        const storageObjectFiles = await prismaClient.file.findMany({ where: { storageObjectId: id } })
+        const filesToDelete = storageObjectFiles.filter((file) => !modifiedStorageObject.fileIds?.includes(file.id))
+        if (filesToDelete.length > 0) {
+          fileQuery = {
+            files: {
+              set: [],
+              connect: modifiedStorageObject.fileIds?.map((fileId) => ({ id: fileId }))
+            }
+          }
+          await Promise.all(filesToDelete.map((file) => fs.unlink(file.path)))
+          await prismaClient.file.deleteMany({ where: { id: { in: filesToDelete.map((f) => f.id) } } })
+        }
+      }
+      delete modifiedStorageObject.fileIds
+
+      if (!modifiedStorageObject.name) {
+        const clientStorageObject = await prismaClient.clientStorageObject.findUnique({ where: { id } })
+        if (clientStorageObject?.name) {
+          modifiedStorageObject.name = clientStorageObject.name
+        }
+      }
+
+      if (modifiedStorageObject.name) {
+        return await prismaClient.clientStorageObject.update({
+          where: { id },
+          data: { ...modifiedStorageObject, ...fileQuery }
+        })
+      } else {
+        //@ts-ignore
+        return generateEanCodeAndSave(5, { ...modifiedStorageObject, ...fileQuery }, 'name', async (object) => {
+          return await prismaClient.clientStorageObject.update({
+            where: { id },
+            data: { ...object }
+          })
+        })
+      }
+    } catch (error) {
+      console.error(error)
+      throw { statusCode: 400, message: 'Could not modify Storage Object' }
+    }
+  })
+}
+
+async function createClientStorageObject(storageObject: {
+  name: string
+  note?: string
+  description?: string
+  quantity: number
+  state: State
+  origin?: string
+  company?: string
+  departmentId: string
+  storageObjectTypeId: string
+  cdc?: string
+  society?: string
+  reserved?: null | string
+  contactPerson: string
+  entryDate?: string,
+  warehouseId: string,
+}) {
+  const missingFields: string[] = []
+
+  // Check each required field and add to missingFields if undefined or null
+  if (!storageObject.quantity) {
+    missingFields.push('pezzi')
+  }
+  if (!storageObject.state) {
+    missingFields.push('stato')
+  }
+  if (!storageObject.departmentId) {
+    missingFields.push('dipartimento')
+  }
+  if (!storageObject.storageObjectTypeId) {
+    missingFields.push('storageObjectTypeId')
+  }
+  if (!storageObject.warehouseId) {
+    missingFields.push('warehouse')
+  }
+
+  if (missingFields.length > 0) {
+    throw {
+      statusCode: 400,
+      message: `Mancano i campi obbligatori: ${missingFields.join(', ')}`
+    }
+  }
+
+  //Find if another object exists with the same name in the same storageTye  storageObjectTypeId
+  const clientStorageObjectWithSameName = await prismaClient.clientStorageObject.findFirst({
+    where: { name: storageObject.name, storageObjectTypeId: storageObject.storageObjectTypeId }
+  })
+  if (clientStorageObjectWithSameName) {
+    throw { statusCode: 400, message: 'Storage Object with this name already exists!' }
+  }
+  const storageObjectWithSameName = await prismaClient.storageObject.findFirst({
+    where: {name: storageObject.name, storageObjectTypeId: storageObject.storageObjectTypeId}
+  })
+  if(storageObjectWithSameName) {
+    throw { statusCode: 400, message: 'Storage Object with this name already exists!' }
+  }
+  const department = await prismaClient.department.findUnique({ where: { id: storageObject.departmentId } })
+  if (!department) {
+    throw { statusCode: 404, message: 'Department with this id does not exists!' }
+  }
+  const storageObjectType = await prismaClient.storageObjectType.findUnique({
+    where: { id: storageObject.storageObjectTypeId }
+  })
+  if (!storageObjectType) {
+    throw { statusCode: 404, message: 'Storage ObjectType with this id does not exists!' }
+  }
+  const warehouse = await prismaClient.warehouse.findUnique({
+    where: { id: storageObject.warehouseId }
+  })
+  if (!warehouse) {
+    throw { statusCode: 404, message: 'Storage warehouse with this id does not exists!' }
+  }
+
+  try {
+    removeUndefined(storageObject)
+    if (storageObject.name) {
+      return await prismaClient.clientStorageObject.create({ 
+        data: { 
+          ...storageObject
+        } })
+    } else {
+      //@ts-ignore
+      return generateEanCodeAndSave(5, storageObject, 'name', async (object) => {
+        return await prismaClient.clientStorageObject.create({ data: { ...object } })
+      })
+    }
+  } catch (error) {
+    console.error(error)
+    throw { statusCode: 400, message: 'Could not create Storage Object' }
+  }
+}
+
+export {
+//   findAllStorageObjects,
+//   findStorageObjectById,
+  deleteClientStorageObjectById,
+  modifyClientStorageObject,
+  createClientStorageObject
+}

@@ -29,6 +29,7 @@ model Department {
   id              String          @id @default(uuid())
   name            String
   storageObject   StorageObject[]
+  clientStorageObject ClientStorageObject[]
   clientCompany   ClientCompany   @relation(fields: [clientCompanyId], references: [id])
   clientCompanyId String
   clients         User[]          @relation("CompanyClientsToDepartment")
@@ -70,7 +71,7 @@ model Warehouse {
   country         String?
   location        Location[]
   LocationNeighbours LocationNeighbours[]
-  StorageObject   StorageObject[]
+  ClientStorageObject   ClientStorageObject[]
   clientCompany   ClientCompany? @relation(fields: [clientCompanyId], references: [id])
   clientCompanyId String?
   order           Int            @default(autoincrement())
@@ -132,6 +133,7 @@ model StorageObjectType {
   description   String?
   quantityType  QuantityType
   storageObject StorageObject[]
+  clientStorageObject ClientStorageObject[]
   file          File[]
 }
 
@@ -142,6 +144,8 @@ model File {
   storageObjectId     String?
   storageObjectType   StorageObjectType? @relation(fields: [storageObjectTypeId], references: [id], onDelete: Cascade)
   storageObjectTypeId String?
+  clientStorageObjectType   ClientStorageObject? @relation(fields: [clientStorageObjectTypeId], references: [id], onDelete: Cascade)
+  clientStorageObjectTypeId String?
   pallet              Pallet?            @relation(fields: [palletId], references: [id], onDelete: Cascade)
   palletId            String?
   location            Location?          @relation(fields: [locationId], references: [id], onDelete: Cascade)
@@ -175,6 +179,29 @@ model StorageObject {
   storageObjectTypeId String
   pallet              Pallet?            @relation(fields: [palletId], references: [id])
   palletId            String?
+  department          Department        @relation(fields: [departmentId], references: [id])
+  departmentId        String
+}
+
+model ClientStorageObject {
+  id                  String            @id @default(uuid())
+  name                String            @unique //this is the id of the object
+  note                String?
+  description         String?
+  company             String?
+  quantity            Int
+  cdc                 String?
+  society             String?
+  reserved            String?
+  contactPerson       String?
+  state               State
+  files               File[]
+  flag                Boolean           @default(false)
+  entryDate           DateTime          @default(now())
+  origin              String?
+  updatedAt           DateTime          @updatedAt
+  storageObjectType   StorageObjectType @relation(fields: [storageObjectTypeId], references: [id])
+  storageObjectTypeId String
   department          Department        @relation(fields: [departmentId], references: [id])
   departmentId        String
   warehouse           Warehouse         @relation(fields: [warehouseId], references: [id])
