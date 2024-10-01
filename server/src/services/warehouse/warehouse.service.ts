@@ -263,7 +263,7 @@ async function createWarehouse(warehouseDetails: WarehouseType) {
       })
       const locationNeighbour = await prismaClient.locationNeighbours.create({
         data: {
-          positionId1: SPECIAL_LOCATION_COORDINATES,
+          positionId1: location.id,
           positionId2: null,
           positionId3: null,
           free: true,
