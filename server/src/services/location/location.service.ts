@@ -838,6 +838,15 @@ async function handleNeighboursChange(oldLocation: any, newLocation: any, locati
         })
       }
     }
+
+    await prismaClient.locationNeighbours.deleteMany({
+      where: {
+        AND: [
+          { OR: [{ positionId1: oldRightNeighbour?.id }, { positionId2: oldRightNeighbour?.id }, { positionId3: oldRightNeighbour?.id }] },
+          { OR: [{ count: 3 }, { count: 2 }] }
+        ]
+      }
+    })
   }
 
   if (newLocation.leftNeighbour !== oldLocation.leftNeighbour) {
@@ -866,6 +875,15 @@ async function handleNeighboursChange(oldLocation: any, newLocation: any, locati
         })
       }
     }
+
+    await prismaClient.locationNeighbours.deleteMany({
+      where: {
+        AND: [
+          { OR: [{ positionId1: oldLeftNeighbour?.id }, { positionId2: oldLeftNeighbour?.id }, { positionId3: oldLeftNeighbour?.id }] },
+          { OR: [{ count: 3 }, { count: 2 }] }
+        ]
+      }
+    })
   }
 
   if (newLocation.leftNeighbour && newLocation.rightNeighbour === null) {
