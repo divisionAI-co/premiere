@@ -62,54 +62,65 @@ const useObjectDetails = (
         const res = await axios.get(
           `${process.env.REACT_URI}/api/storageObjectTypes/${id}`
         );
+        
+        const unifiedStorageObjects = [
+          ...(res?.data?.storageObject?.map((el) => ({
+            ...el,
+            entryDate: el?.entryDate
+              ? moment(el?.entryDate).format("DD/MM/YYYY")
+              : el?.entryDate,
+            updatedAt: el?.updatedAt
+              ? moment(el?.updatedAt).format("DD/MM/YYYY")
+              : el?.updatedAt,
+            pallet: createPallet(el.pallet),
+            images:
+              el.file?.map((it) => ({
+                ...it,
+                content: it?.path
+                  ? `${process.env.REACT_URI}/uploads/${it.path}`
+                  : undefined,
+              })) || [],
+          })) || []),
+          ...(res?.data?.clientStorageObject?.map((el) => ({
+            ...el,
+            entryDate: el?.entryDate
+              ? moment(el?.entryDate).format("DD/MM/YYYY")
+              : el?.entryDate,
+            updatedAt: el?.updatedAt
+              ? moment(el?.updatedAt).format("DD/MM/YYYY")
+              : el?.updatedAt,
+          })) || []),
+        ];
+  
+        // Sort the unified array by name
+        const sortedUnifiedStorageObjects = unifiedStorageObjects.sort(
+          (a, b) => (a?.name > b?.name ? -1 : 1)
+        );
+  
         const mappedResponse = {
           label: res?.data?.name,
           id: res?.data?.id,
           eanCode: res?.data?.eanCode,
           images:
-            res?.data?.file?.map((it) => {
-              return {
-                ...it,
-                content: `${process.env.REACT_URI}/uploads/${it.path}`,
-              };
-            }) || [],
+            res?.data?.file?.map((it) => ({
+              ...it,
+              content: `${process.env.REACT_URI}/uploads/${it.path}`,
+            })) || [],
           dimensions: res?.data?.dimensions,
           description: res?.data?.description,
           quantityType: [
             {
               label:
-                res?.data?.quantityType == "MULTIPLE" ? "Multiplo" : "Singolo",
+                res?.data?.quantityType === "MULTIPLE" ? "Multiplo" : "Singolo",
               value: res?.data?.quantityType,
             },
           ],
-          storageObjects: res?.data?.storageObject
-            ?.map((el) => ({
-              ...el,
-              entryDate: el?.entryDate
-                ? moment(el?.entryDate).format("DD/MM/YYYY")
-                : el?.entryDate,
-              updatedAt: el?.updatedAt
-                ? moment(el?.updatedAt).format("DD/MM/YYYY")
-                : el?.updatedAt,
-              pallet: createPallet(el.pallet),
-              images:
-                el.file?.map((it) => {
-                  return {
-                    ...it,
-                    content: it?.path
-                      ? `${process.env.REACT_URI}/uploads/${it.path}`
-                      : undefined,
-                  };
-                }) || [],
-            }))
-            .sort((a: { name: string }, b: { name: string }) =>
-              a?.name > b?.name ? -1 : 1
-            ),
+          storageObjects: sortedUnifiedStorageObjects, // Merged storageObjects
         };
+  
         return mappedResponse;
       } catch (error) {
         enqueueSnackbar(
-          // @ts-expect-error-error
           (error?.response?.data ||
             error?.message ||
             "Qualcosa è andato storto") + " | Trying to get objects",
@@ -120,8 +131,8 @@ const useObjectDetails = (
         return error;
       }
     },
-  });
-
+  });  
+  
   const typeActions = [
     {
       label: "Modifica",
@@ -168,8 +179,8 @@ const useObjectDetails = (
           ...selectedObject,
           entryDate: selectedObject?.entryDate,
           magazine: {
-            label: selectedObject?.pallet?.location?.warehouse?.name,
-            value: selectedObject?.pallet?.location?.warehouse?.id,
+            label: selectedObject?.pallet ? selectedObject?.pallet?.location?.warehouse?.name : selectedObject?.warehouse?.name,
+            value: selectedObject?.pallet ? selectedObject?.pallet?.location?.warehouse?.id : selectedObject?.warehouse?.id,
           },
           note: selectedObject?.note,
           company: {
@@ -766,6 +777,10 @@ const useObjectDetails = (
     mutate({ action: ACTION_TYPES.EDIT, data });
   };
 
+  const magazineValue = objectInputValues[objectFieldNames.magazine]?.value;
+  const isMatchingWarehouse = magazines?.clientWarehouses?.some(warehouse => warehouse?.value === magazineValue)
+  const isPremiereWarehouse = magazines?.warehouses?.some(warehouse => warehouse?.value === magazineValue)
+
   const { mutate: objectMutate } = useMutation({
     mutationKey: ["object"],
     mutationFn: async ({
@@ -833,25 +848,80 @@ const useObjectDetails = (
                 formData.append("files", file);
               });
 
-            const res = await axios.patch(
-              `${process.env.REACT_URI}/api/storageObjects/${id}`,
-              data
-            );
-
-            if (res.status.toString().startsWith("2")) {
-              await axios.post(
-                `${process.env.REACT_URI}/api/upload?entity=storageObject&id=${res.data?.id}`,
-                formData,
-                {
-                  params: {
-                    headers: { "Content-Type": "multipart/form-data" },
-                  },
+            if(isPremiereWarehouse){
+              const selectedObjectWarehouseType = magazines?.warehouses?.some(warehouse => warehouse?.value === selectedObject?.pallet?.location?.warehouse?.id)
+              if(selectedObjectWarehouseType) {
+                const res = await axios.patch(
+                  `${process.env.REACT_URI}/api/storageObjects/${id}`,
+                  data
+                );
+                if (res.status.toString().startsWith("2")) {
+                  await axios.post(
+                    `${process.env.REACT_URI}/api/upload?entity=storageObject&id=${res.data?.id}`,
+                    formData,
+                    {
+                      params: {
+                        headers: { "Content-Type": "multipart/form-data" },
+                      },
+                    }
+                  );
                 }
-              );
+                
+                success();
+                return res?.data;
+              } else {
+                const res = await axios.post(
+                  `${process.env.REACT_URI}/api/storageObjects/add`,
+                  data
+                );
+
+                await axios.delete(
+                  `${process.env.REACT_URI}/api/client/storage/objects/${selectedObject?.id}`
+                );
+
+                success();
+                return res?.data;
+              }
+            } 
+
+            if(isMatchingWarehouse){
+              const selectedObjectWarehouseType = magazines?.clientWarehouses?.some(warehouse => warehouse?.value === selectedObject?.warehouse?.id)
+              if(selectedObjectWarehouseType) {
+                const res = await axios.patch(
+                  `${process.env.REACT_URI}/api/client/storage/objects/${id}`,
+                  data
+                );
+                if (res.status.toString().startsWith("2")) {
+                  await axios.post(
+                    `${process.env.REACT_URI}/api/upload?entity=storageObject&id=${res.data?.id}`,
+                    formData,
+                    {
+                      params: {
+                        headers: { "Content-Type": "multipart/form-data" },
+                      },
+                    }
+                  );
+                }
+                
+                success();
+                return res?.data;
+              } else {
+                const res = await axios.post(
+                  `${process.env.REACT_URI}/api/client/storage/objects/add`,
+                  data
+                );
+
+                await axios.delete(
+                  `${process.env.REACT_URI}/api/storageObjects/${selectedObject?.id}`
+                );
+
+                success();
+                return res?.data;
+              }
             }
-            success();
-            return res?.data;
           }
+
+
           case ACTION_TYPES.SEPARA: {
             const res = await axios.post(
               `${process.env.REACT_URI}/api/storageObjects/add`,
@@ -873,7 +943,7 @@ const useObjectDetails = (
               return;
             }
 
-            if(selectedObject.pallet.id !== '') {
+            if(selectedObject?.pallet) {
               res = await axios.delete(
                 `${process.env.REACT_URI}/api/storageObjects/${selectedObject?.id}`
               );
@@ -938,11 +1008,7 @@ const useObjectDetails = (
     objectMutate({ action: ACTION_TYPES.ADD, data });
   };
 
-  const magazineValue = objectInputValues[objectFieldNames.magazine]?.value;
   const palletId = objectInputValues[objectFieldNames.pallet]?.value;
-  const clientWarehouses = magazines?.clientWarehouses;
-  const isMatchingWarehouse = clientWarehouses?.some(warehouse => warehouse?.value === magazineValue)
-  const isPremiereWarehouse = magazines?.warehouses?.some(warehouse => warehouse?.value === magazineValue)
   const shouldSaveObject = isPremiereWarehouse && pallets?.length === 0 ? false : true;
 
   const editObject = () => {
