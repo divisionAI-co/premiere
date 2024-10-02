@@ -11,6 +11,7 @@ import { deleteFilesInStorageForEntity, getBase64FilesInStorageForEntity, SPECIA
 import fs from 'fs/promises'
 import { generateName, sortPositions, generateKey } from '../../utils/helperFunctionsNeighbours'
 import { Location } from '../../types/index'
+import warehouseRouter from '@/routes/warehouse/warehouse.controller'
 const { v4: uuidv4 } = require('uuid')
 
 //TODO: Add files, max 2 files, img or pdf. no other types
@@ -867,14 +868,89 @@ async function handleNeighboursChange(oldLocation: any, newLocation: any, locati
     }
   }
 
-  await prismaClient.locationNeighbours.deleteMany({
-    where: {
-      AND: [
-        { OR: [{ positionId1: locationId }, { positionId2: locationId }, { positionId3: locationId }] },
-        { OR: [{ count: 3 }, { count: 2 }] }
-      ]
+  if (newLocation.leftNeighbour && newLocation.rightNeighbour === null) {
+    const newLeftNeighbour = await prismaClient.location.findFirst({
+      where: {
+        AND: [{ coordinates: newLocation.leftNeighbour }, { warehouseId: newLocation.warehouseId }]
+      }
+    })
+
+    if (newLeftNeighbour?.leftNeighbour) {
+      if (newLeftNeighbour?.leftNeighbour != null) {
+        const leftLeftNeighbour = await prismaClient.location.findFirst({
+          where: {
+            AND: [{ coordinates: newLeftNeighbour.leftNeighbour }, { warehouseId: newLeftNeighbour.warehouseId }]
+          }
+        })
+
+        const positions = [newLeftNeighbour.leftNeighbour, newLocation.leftNeighbour, newLocation.coordinates].filter(
+          Boolean
+        )
+        const name = generateName(positions)
+
+        await prismaClient.locationNeighbours.create({
+          data: {
+            id: uuidv4(),
+            positionId1: leftLeftNeighbour!.id,
+            positionId2: newLeftNeighbour.id,
+            positionId3: locationId,
+            free: true,
+            priority: 1,
+            count: 3,
+            warehouseId: newLocation.warehouseId,
+            name: name
+          }
+        })
+      }
     }
-  })
+  }
+
+  if (newLocation.rightNeighbour && newLocation.leftNeighbour === null) {
+    const newRightNeighbour = await prismaClient.location.findFirst({
+      where: {
+        AND: [{ coordinates: newLocation.rightNeighbour }, { warehouseId: newLocation.warehouseId }]
+      }
+    })
+
+    if (newRightNeighbour?.rightNeighbour) {
+      if (newRightNeighbour?.rightNeighbour != null) {
+        const rightRightNeighbour = await prismaClient.location.findFirst({
+          where: {
+            AND: [{ coordinates: newRightNeighbour.rightNeighbour }, { warehouseId: newRightNeighbour.warehouseId }]
+          }
+        })
+        const positions = [
+          newLocation.coordinates,
+          newLocation.rightNeighbour,
+          newRightNeighbour.rightNeighbour
+        ].filter(Boolean)
+        const name = generateName(positions)
+
+        await prismaClient.locationNeighbours.create({
+          data: {
+            id: uuidv4(),
+            positionId1: locationId,
+            positionId2: newRightNeighbour.id,
+            positionId3: rightRightNeighbour?.id,
+            free: true,
+            priority: 1,
+            count: 3,
+            warehouseId: newLocation.warehouseId,
+            name: name
+          }
+        })
+      }
+    }
+  }
+
+  // await prismaClient.locationNeighbours.deleteMany({
+  //   where: {
+  //     AND: [
+  //       { OR: [{ positionId1: locationId }, { positionId2: locationId }, { positionId3: locationId }] },
+  //       { OR: [{ count: 3 }, { count: 2 }] }
+  //     ]
+  //   }
+  // })
 }
 
 async function deleteLocation(id: string) {
