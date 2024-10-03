@@ -971,9 +971,9 @@ const useObjectDetails = (
               );
             }
 
-            // enqueueSnackbar(res.data.message, {
-            //   variant: "success",
-            // });
+            enqueueSnackbar(res.data.message, {
+              variant: "success",
+            });
 
             success();
 
