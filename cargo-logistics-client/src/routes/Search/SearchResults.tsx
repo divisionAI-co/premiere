@@ -324,7 +324,7 @@ const SearchResults = ({
                               {Array.isArray(item.storageObject) &&
                                 item?.storageObject?.map(
                                   (row: StorageObject, index: number) => {
-                                    row.position = `${row.pallet.location.coordinates}, ${row.pallet.location.warehouse.name}`;
+                                    row.position = `${row?.pallet?.location?.coordinates}, ${row?.pallet?.location?.warehouse?.name}`;
                                     row.entryDate = row.entryDate.includes(".")
                                       ? moment(row.entryDate).format("DD/MM/YYYY")
                                       : row.entryDate;
@@ -376,7 +376,13 @@ const SearchResults = ({
                                                   />
                                                 ) : it.key === "entryDate" ? (
                                                   <>{row[it.key]}</>
-                                                ) : (
+                                                ) : it.key === "position" ? (
+                                                  row?.pallet?.location ? <>
+                                                    {row?.position}
+                                                  </> : <>
+                                                  {row?.warehouse?.name}
+                                                  </>
+                                                )  : (
                                                   <>
                                                     {it?.key2
                                                       ? it?.key3

@@ -33,12 +33,21 @@ export async function search(
       ? { departmentId: { in: searchDetails.departmentId } }
       : { departmentId: searchDetails.departmentId }
   }
-  let warehouseQuery = {}
+
+  let warehouseQuery = {};
   if (searchDetails.warehouseId) {
     const warehouseEquality = Array.isArray(searchDetails.warehouseId)
       ? { warehouseId: { in: searchDetails.warehouseId } }
-      : { warehouseId: searchDetails.warehouseId }
-    warehouseQuery = { pallet: { location: { ...warehouseEquality } } }
+      : { warehouseId: searchDetails.warehouseId };
+    warehouseQuery = { pallet: { location: { ...warehouseEquality } } };
+  }
+
+  let clientWarehouseQuery = {};
+  if (searchDetails.warehouseId) {
+    const warehouseEquality = Array.isArray(searchDetails.warehouseId)
+      ? { warehouseId: { in: searchDetails.warehouseId } }
+      : { warehouseId: searchDetails.warehouseId };
+    clientWarehouseQuery = { warehouse: {...warehouseEquality} };
   }
   let nameQuery = {}
   if (searchDetails.name) {
@@ -52,13 +61,26 @@ export async function search(
             OR: [
               { location: { coordinates: { contains: searchDetails.name, mode: 'insensitive' } } },
               { code: { contains: searchDetails.name, mode: 'insensitive' } }
-            ]  
+            ]
           }
         },
       ]
-    }
+    };
   }
-  let flagQuery = {}
+
+  let clientNameQuery = {};
+  if (searchDetails.name) {
+    clientNameQuery = {
+      OR: [
+        { storageObjectType: { name: { contains: searchDetails.name, mode: 'insensitive' } } },
+        { storageObjectType: { description: { contains: searchDetails.name, mode: 'insensitive' } } },
+        { storageObjectType: { eanCode: { contains: searchDetails.name, mode: 'insensitive' } } },
+        { name: { contains: searchDetails.name, mode: 'insensitive' } },
+      ]
+    };
+  }
+
+  let flagQuery = {};
   if (searchDetails.flag !== undefined) {
     flagQuery = Array.isArray(searchDetails.flag)
       ? {
@@ -87,21 +109,23 @@ export async function search(
     }
   }
 
-  const whereFilter = {
+  // Search for StorageObjects
+  const storageObjectWhereFilter = {
     AND: [
       { ...clientCompanyQuery },
       { ...departmentQuery },
-      { ...warehouseQuery },
+      { ...clientWarehouseQuery },
       { ...nameQuery },
       { ...permissionConstraint },
       { ...flagQuery }
     ]
-  }
+  };
+
   const storageObjects = await prismaClient.storageObject.findMany({
-    where: whereFilter,
+    where: storageObjectWhereFilter,
     include: {
-      storageObjectType:{
-        include:{
+      storageObjectType: {
+        include: {
           file: true
         }
       },
@@ -117,6 +141,7 @@ export async function search(
       },
       pallet: {
         select: {
+          id: true,
           code: true,
           location: {
             select: {
@@ -131,15 +156,73 @@ export async function search(
         }
       },
     }
-  })
+  });
 
-  const storageObjectTypesToReturn = await Promise.all(
-    storageObjects.map(async (so, ind) => ({
+  // Search for ClientStorageObjects
+  const clientStorageObjectWhereFilter = {
+    AND: [
+      { ...clientCompanyQuery },
+      { ...departmentQuery },
+      { ...warehouseQuery },
+      { ...clientNameQuery },
+      { ...permissionConstraint },
+      { ...flagQuery }
+    ]
+  };
+
+  const clientStorageObjects = await prismaClient.clientStorageObject.findMany({
+    where: clientStorageObjectWhereFilter,
+    include: {
+      storageObjectType: {
+        include: {
+          file: true
+        }
+      },
+      department: {
+        select: {
+          name: true,
+          clientCompany: {
+            select: {
+              name: true
+            }
+          }
+        }
+      },
+      warehouse: {
+        select: {
+          id: true,
+          name: true
+        }
+      }
+    }
+  });
+
+  // Combine both results
+  const combinedObjects = [
+    ...storageObjects.map(so => ({
       ...so,
-      file: (await getBase64FilesInStorageForEntity('storageObject', so.id)) || [],
+      pallet: so.pallet ? { code: so.pallet.code, location: so.pallet.location } : null, // Handle pallet if it exists
+      warehouse: so.pallet?.location?.warehouse || null, // Get warehouse from pallet if it exists
+      palletId: so.pallet?.id || null, // Ensure palletId exists
+      type: 'storageObject', // To differentiate the types
+    })),
+    ...clientStorageObjects.map(cso => ({
+      ...cso,
+      pallet: null, // clientStorageObject doesn't have a pallet
+      warehouse: cso.warehouse, // clientStorageObject has a warehouse directly
+      palletId: null, // Explicitly set palletId to null for clientStorageObject
+      type: 'clientStorageObject', // To differentiate the types
+    })),
+  ];
+
+  const objectsWithFiles = await Promise.all(
+    combinedObjects.map(async (obj) => ({
+      ...obj,
+      file: (await getBase64FilesInStorageForEntity('storageObject', obj.id)) || [],
     }))
-  )  
-  const categorizedObjects = categorizeByTypes(storageObjectTypesToReturn);
+  );
+
+  const categorizedObjects = categorizeByTypes(objectsWithFiles);
 
   const categorizedObjectsWithImages =  await Promise.all(
     categorizedObjects.map(async (current, ind) => ({
@@ -148,8 +231,9 @@ export async function search(
     }))
   )
 
-  const totalCount = categorizedObjectsWithImages.length
-  const totalPages = Math.ceil(totalCount / pagination.pageSize)
-  const paginatedData = categorizedObjectsWithImages.slice(skip, skip + take)
-  return { totalPages, currentPage: pagination.page, data: paginatedData }
+  const totalCount = categorizedObjectsWithImages.length;
+  const totalPages = Math.ceil(totalCount / pagination.pageSize);
+  const paginatedData = categorizedObjectsWithImages.slice(skip, skip + take);
+  
+  return { totalPages, currentPage: pagination.page, data: paginatedData };
 }
