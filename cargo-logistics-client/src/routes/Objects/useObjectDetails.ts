@@ -961,19 +961,20 @@ const useObjectDetails = (
               return;
             }
 
-            if(selectedObject?.pallet) {
+            if (selectedObject?.pallet) {
               res = await axios.delete(
                 `${process.env.REACT_URI}/api/storageObjects/${selectedObject?.id}`
               );
+              if (res?.data?.message) {
+                enqueueSnackbar(res?.data?.message, {
+                  variant: "success",
+                });
+              }
             } else {
               res = await axios.delete(
                 `${process.env.REACT_URI}/api/client/storage/objects/${selectedObject?.id}`
               );
             }
-
-            enqueueSnackbar(res.data.message, {
-              variant: "success",
-            });
 
             success();
 
