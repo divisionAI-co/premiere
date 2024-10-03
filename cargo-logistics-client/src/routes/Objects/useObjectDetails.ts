@@ -870,13 +870,14 @@ const useObjectDetails = (
                 success();
                 return res?.data;
               } else {
-                const res = await axios.post(
-                  `${process.env.REACT_URI}/api/storageObjects/add`,
-                  data
-                );
 
                 await axios.delete(
                   `${process.env.REACT_URI}/api/client/storage/objects/${selectedObject?.id}`
+                );
+
+                const res = await axios.post(
+                  `${process.env.REACT_URI}/api/storageObjects/add`,
+                  data
                 );
 
                 success();
@@ -906,13 +907,14 @@ const useObjectDetails = (
                 success();
                 return res?.data;
               } else {
-                const res = await axios.post(
-                  `${process.env.REACT_URI}/api/client/storage/objects/add`,
-                  data
-                );
 
                 await axios.delete(
                   `${process.env.REACT_URI}/api/storageObjects/${selectedObject?.id}`
+                );
+
+                const res = await axios.post(
+                  `${process.env.REACT_URI}/api/client/storage/objects/add`,
+                  data
                 );
 
                 success();
@@ -920,7 +922,6 @@ const useObjectDetails = (
               }
             }
           }
-
 
           case ACTION_TYPES.SEPARA: {
             const res = await axios.post(
