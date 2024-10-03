@@ -924,19 +924,36 @@ const useObjectDetails = (
           }
 
           case ACTION_TYPES.SEPARA: {
-            const res = await axios.post(
-              `${process.env.REACT_URI}/api/storageObjects/add`,
-              data.newData
-            );
 
-            if (res.status.toString().startsWith("2")) {
-              const res2 = await axios.patch(
-                `${process.env.REACT_URI}/api/storageObjects/${id}`,
-                data.editData
+            if(selectedObject[objectFieldNames.pallet]) {
+              const res = await axios.post(
+                `${process.env.REACT_URI}/api/storageObjects/add`,
+                data.newData
               );
-              success();
+  
+              if (res.status.toString().startsWith("2")) {
+                const res2 = await axios.patch(
+                  `${process.env.REACT_URI}/api/storageObjects/${id}`,
+                  data.editData
+                );
+                success();
+              }
+              return res?.data;
+            } else {
+              const res = await axios.post(
+                `${process.env.REACT_URI}/api/client/storage/objects/add`,
+                data.newData
+              );
+  
+              if (res.status.toString().startsWith("2")) {
+                const res2 = await axios.patch(
+                  `${process.env.REACT_URI}/api/client/storage/objects/${id}`,
+                  data.editData
+                );
+                success();
+              }
+              return res?.data;
             }
-            return res?.data;
           }
           case ACTION_TYPES.DELETE: {
             let res;
@@ -1073,9 +1090,9 @@ const useObjectDetails = (
       society: objectInputValues[objectFieldNames.society],
       reserved: objectInputValues[objectFieldNames.reserved]?.value,
       contactPerson: objectInputValues[objectFieldNames.contactPerson],
-      palletId: selectedObject[objectFieldNames.pallet].id,
+      palletId: selectedObject[objectFieldNames.pallet] && selectedObject[objectFieldNames.pallet].id,
       departmentId: selectedObject[objectFieldNames.department].id,
-      // warehouseId: selectedObject?.pallet?.location?.warehouse?.id || selectedObject?.warehouse?.id,
+      warehouseId: selectedObject?.warehouse?.id,
     };
 
     objectMutate({
