@@ -1073,11 +1073,20 @@ async function deleteLocation(id: string) {
       await prismaClient.location.updateMany({
         where: {
           warehouseId: location.warehouseId,
-          OR: [{ rightNeighbour: location.coordinates }, { leftNeighbour: location.coordinates }]
+          OR: [{ rightNeighbour: location.coordinates }]
         },
         data: {
           rightNeighbour: null,
-          leftNeighbour: null
+        }
+      })
+
+      await prismaClient.location.updateMany({
+        where: {
+          warehouseId: location.warehouseId,
+          OR: [{ leftNeighbour: location.coordinates }]
+        },
+        data: {
+          leftNeighbour: null,
         }
       })
 
