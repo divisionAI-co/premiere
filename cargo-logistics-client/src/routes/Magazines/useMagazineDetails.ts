@@ -50,6 +50,7 @@ const useMagazineDetails = (
         setIsModifying(false);
         setShowInputs(true);
         // alert('Functionality temporary disabled')
+        setSelectedRow(undefined)
       },
       isDependentOnRowSelect: false,
     },
