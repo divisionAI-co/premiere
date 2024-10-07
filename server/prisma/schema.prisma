@@ -7,121 +7,111 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum Role {
-  ADMIN
-  CLIENT
-  COWORKER
-}
-
 model ClientCompany {
-  id         String       @id @default(uuid())
-  name       String       @unique
-  code       String       @unique
-  gucciShowroom Int       @default(0)
-  department Department[]
-  warehouse  Warehouse[]
-  coworker   User[]       @relation("CoworkerToCompany")
-  order      Int          @default(autoincrement())
-  pallets    Pallet[]     @relation
+  id            String       @id @default(uuid())
+  name          String       @unique
+  code          String       @unique
+  order         Int          @default(autoincrement())
+  gucciShowroom Int          @default(0)
+  department    Department[]
+  pallets       Pallet[]
+  warehouse     Warehouse[]
+  coworker      User[]       @relation("CoworkerToCompany")
 }
 
 model Department {
   id              String          @id @default(uuid())
   name            String
-  storageObject   StorageObject[]
-  clientCompany   ClientCompany   @relation(fields: [clientCompanyId], references: [id])
   clientCompanyId String
-  clients         User[]          @relation("CompanyClientsToDepartment")
   order           Int             @default(autoincrement())
-  pallets         Pallet[]        @relation
+  clientCompany   ClientCompany   @relation(fields: [clientCompanyId], references: [id])
+  pallets         Pallet[]
+  storageObject   StorageObject[]
+  clients         User[]          @relation("CompanyClientsToDepartment")
 }
 
 model User {
-  id                  String                @id @default(uuid())
-  username            String                @unique
+  id                  String                   @id @default(uuid())
+  username            String                   @unique
   password            String
-  email               String                @unique
+  email               String                   @unique
   role                Role
-  department          Department[]          @relation("CompanyClientsToDepartment")
-  company             ClientCompany[]       @relation("CoworkerToCompany")
   companyId           String
-  order               Int                   @default(autoincrement())
-  isUserActive        Boolean               @default(false)
-  createdAt           DateTime              @default(now())
+  order               Int                      @default(autoincrement())
+  createdAt           DateTime                 @default(now())
+  isUserActive        Boolean                  @default(false)
+  sys_period          Unsupported("tstzrange") @default(dbgenerated("tstzrange(now(), NULL::timestamp with time zone, '[]'::text)"))
   AccountConfirmation AccountConfirmation[]
+  department          Department[]             @relation("CompanyClientsToDepartment")
+  company             ClientCompany[]          @relation("CoworkerToCompany")
 }
 
 model AccountConfirmation {
   id         String   @id @default(uuid())
-  user       User     @relation(fields: [userId], references: [id])
   userId     String
   token      String   @unique
   expiryDate DateTime
   createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], map: "AccountConfirmation_userId_fkey")
 }
 
 model Warehouse {
-  id              String         @id @default(uuid())
-  name            String
-  streetName      String?
-  postCode        String?
-  locality        String?
-  province        String?
-  country         String?
-  location        Location[]
+  id                 String               @id @default(uuid())
+  name               String
+  streetName         String?
+  postCode           String?
+  locality           String?
+  province           String?
+  country            String?
+  clientCompanyId    String?
+  order              Int                  @default(autoincrement())
+  location           Location[]
   LocationNeighbours LocationNeighbours[]
-  StorageObject   StorageObject[]
-  clientCompany   ClientCompany? @relation(fields: [clientCompanyId], references: [id])
-  clientCompanyId String?
-  order           Int            @default(autoincrement())
+  StorageObject      StorageObject[]
+  clientCompany      ClientCompany?       @relation(fields: [clientCompanyId], references: [id])
 }
 
 model Pallet {
-  id                       String          @id @default(uuid())
+  id                       String             @id @default(uuid())
   note                     String?
-  code                     String?         @unique
+  code                     String?            @unique
   dimension                String
-  mqEffective              String?
-  mqBillable               String?
-  isOccupiedBySingleObject Boolean         @default(false)
-  location                 Location        @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  isOccupiedBySingleObject Boolean            @default(false)
   locationId               String
-  locationNeighbour        LocationNeighbours @relation(fields: [locationNeighbourId], references: [id], onDelete: Cascade)
+  createdAt                DateTime           @default(now())
+  flag                     Boolean            @default(false)
+  mqBillable               String?
+  mqEffective              String?
+  cdc                      String?
+  clientId                 String?
+  departmentId             String?
   locationNeighbourId      String
-  storageObject            StorageObject[]
-  createdAt                DateTime        @default(now())
   file                     File[]
-  flag                     Boolean         @default(false)
-  cdc    String?
-  company                 ClientCompany?   @relation(fields: [clientId], references: [id], onDelete: Cascade)
-  clientId  String?
-  department               Department?     @relation(fields: [departmentId], references: [id], onDelete: Cascade)
-  departmentId  String?
+  company                  ClientCompany?     @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  department               Department?        @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  location                 Location           @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  locationNeighbour        LocationNeighbours @relation(fields: [locationNeighbourId], references: [id], onDelete: Cascade)
+  storageObject            StorageObject[]
 }
 
 model Location {
-  id          String    @id @default(uuid())
-  note        String?
-  coordinates String
-  warehouse   Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
-  warehouseId String
-  pallet      Pallet[]
-  file        File[]
-  type        String?
-  mqEffective         String?
-  mqBillable        String?
-  prefferedClient         String?
-  clientToInvoice         String?
-  cdc         String?
-  monthlyCost         String?
-  isLocationFull Boolean?
-  rightNeighbour String?
-  leftNeighbour String?
-}
-
-enum QuantityType {
-  SINGLE
-  MULTIPLE
+  id              String    @id @default(uuid())
+  note            String?
+  coordinates     String
+  warehouseId     String
+  cdc             String?
+  clientToInvoice String?
+  monthlyCost     String?
+  mqBillable      String?
+  mqEffective     String?
+  prefferedClient String?
+  type            String?
+  leftNeighbour   String?
+  rightNeighbour  String?
+  isLocationFull  Boolean?
+  file            File[]
+  warehouse       Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  pallet          Pallet[]
 }
 
 model StorageObjectType {
@@ -131,66 +121,91 @@ model StorageObjectType {
   dimensions    String
   description   String?
   quantityType  QuantityType
-  storageObject StorageObject[]
   file          File[]
+  storageObject StorageObject[]
 }
 
 model File {
   id                  String             @id @default(uuid())
   path                String
-  storageObject       StorageObject?     @relation(fields: [storageObjectId], references: [id], onDelete: Cascade)
   storageObjectId     String?
-  storageObjectType   StorageObjectType? @relation(fields: [storageObjectTypeId], references: [id], onDelete: Cascade)
   storageObjectTypeId String?
-  pallet              Pallet?            @relation(fields: [palletId], references: [id], onDelete: Cascade)
   palletId            String?
-  location            Location?          @relation(fields: [locationId], references: [id], onDelete: Cascade)
   locationId          String?
+  location            Location?          @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  pallet              Pallet?            @relation(fields: [palletId], references: [id], onDelete: Cascade)
+  storageObject       StorageObject?     @relation(fields: [storageObjectId], references: [id], onDelete: Cascade)
+  storageObjectType   StorageObjectType? @relation(fields: [storageObjectTypeId], references: [id], onDelete: Cascade)
+}
+
+model StorageObject {
+  id                  String            @id @default(uuid())
+  name                String            @unique
+  note                String?
+  description         String?
+  company             String?
+  quantity            Int
+  state               State
+  flag                Boolean           @default(false)
+  entryDate           DateTime          @default(now())
+  origin              String?
+  updatedAt           DateTime          @updatedAt
+  storageObjectTypeId String
+  palletId            String?
+  departmentId        String
+  cdc                 String?
+  contactPerson       String?
+  reserved            String?
+  society             String?
+  warehouseId         String
+  files               File[]
+  department          Department        @relation(fields: [departmentId], references: [id])
+  pallet              Pallet?           @relation(fields: [palletId], references: [id])
+  storageObjectType   StorageObjectType @relation(fields: [storageObjectTypeId], references: [id])
+  warehouse           Warehouse         @relation(fields: [warehouseId], references: [id])
+}
+
+model LocationNeighbours {
+  id          String    @id @default(uuid())
+  positionId1 String
+  positionId2 String?
+  positionId3 String?
+  free        Boolean   @default(true)
+  priority    Int       @default(1)
+  count       Int       @default(1)
+  warehouseId String
+  name        String
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  pallet      Pallet[]
+}
+
+model UserHistory {
+  uniqueId     String   @id @default(dbgenerated("gen_random_uuid()::text")) @db.Text
+  id           String
+  username     String
+  password     String
+  email        String
+  role         Role
+  companyId    String
+  order        Int
+  createdAt    DateTime
+  isUserActive Boolean
+  sys_period   Unsupported("tstzrange") @default(dbgenerated("tstzrange(now(), NULL::timestamp with time zone, '[]'::text)"))
+}
+
+enum Role {
+  ADMIN
+  CLIENT
+  COWORKER
+}
+
+enum QuantityType {
+  SINGLE
+  MULTIPLE
 }
 
 enum State {
   NUOVO
   BUONO
   PESSIMO
-}
-
-model StorageObject {
-  id                  String            @id @default(uuid())
-  name                String            @unique //this is the id of the object
-  note                String?
-  description         String?
-  company             String?
-  quantity            Int
-  cdc                 String?
-  society             String?
-  reserved            String?
-  contactPerson       String?
-  state               State
-  files               File[]
-  flag                Boolean           @default(false)
-  entryDate           DateTime          @default(now())
-  origin              String?
-  updatedAt           DateTime          @updatedAt
-  storageObjectType   StorageObjectType @relation(fields: [storageObjectTypeId], references: [id])
-  storageObjectTypeId String
-  pallet              Pallet?            @relation(fields: [palletId], references: [id])
-  palletId            String?
-  department          Department        @relation(fields: [departmentId], references: [id])
-  departmentId        String
-  warehouse           Warehouse         @relation(fields: [warehouseId], references: [id])
-  warehouseId         String
-}
-
-model LocationNeighbours {
-  id              String    @id @default(uuid())
-  name            String
-  positionId1     String
-  positionId2    String?
-  positionId3   String?
-  free          Boolean @default(true)
-  priority      Int  @default(1)
-  count         Int  @default(1)
-  warehouse     Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
-  warehouseId   String 
-  pallet        Pallet[]
 }
