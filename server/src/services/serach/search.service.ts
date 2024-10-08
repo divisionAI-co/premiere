@@ -45,10 +45,11 @@ export async function search(
   let clientWarehouseQuery = {};
   if (searchDetails.warehouseId) {
     const warehouseEquality = Array.isArray(searchDetails.warehouseId)
-      ? { warehouseId: { in: searchDetails.warehouseId } }
-      : { warehouseId: searchDetails.warehouseId };
+      ? { id: { in: searchDetails.warehouseId } }
+      : { id: searchDetails.warehouseId };
     clientWarehouseQuery = { warehouse: {...warehouseEquality} };
   }
+
   let nameQuery = {}
   if (searchDetails.name) {
     nameQuery = {
@@ -114,7 +115,7 @@ export async function search(
     AND: [
       { ...clientCompanyQuery },
       { ...departmentQuery },
-      { ...clientWarehouseQuery },
+      { ...warehouseQuery },
       { ...nameQuery },
       { ...permissionConstraint },
       { ...flagQuery }
@@ -163,7 +164,7 @@ export async function search(
     AND: [
       { ...clientCompanyQuery },
       { ...departmentQuery },
-      { ...warehouseQuery },
+      { ...clientWarehouseQuery },
       { ...clientNameQuery },
       { ...permissionConstraint },
       { ...flagQuery }
