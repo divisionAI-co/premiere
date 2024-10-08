@@ -253,7 +253,20 @@ const useEditBancale = ({
         arrayOfCoordinates.push(el.name);
       });
 
-    if (formValues?.type?.label !== pallet.type) {
+      if (
+        formValues?.type?.label !== pallet.type || 
+        (formValues?.type?.label === "Area Libera a forfait" && 
+          (formValues?.cdc !== pallet.cdc || formValues?.client?.value !== pallet?.clientId))
+      ) {
+        if (formValues?.type?.label === "Area Libera a forfait") {
+          setFormValues((prev) => ({
+            ...prev,
+            [fieldNames.aisle]: "",
+            [fieldNames.position]: "",
+            [fieldNames.post]: "",
+          }));
+        }
+
       filteredCoordinates = arrayOfCoordinates.filter(
         (coord: string) => coord !== coordinates
       );
@@ -261,7 +274,7 @@ const useEditBancale = ({
     } else {
       setCoordinates(createTreeFromLocations(arrayOfCoordinates));
     }
-  }, [locations]);
+  }, [locations, formValues.cdc, formValues.client.value, formValues.type, pallet.cdc, pallet.clientId ]);
 
   const handleBlur = async () => {
     if (formValues.mqEffective && formValues.magazine) {
