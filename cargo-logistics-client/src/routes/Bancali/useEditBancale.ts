@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { MagazineType } from "../Magazines";
 import { EnqueueSnackbar } from "notistack";
 import { positionTypes } from "../../routes/Magazines/useMagazineDetails";
+import { calculateMqEffective } from "./helper";
 
 export enum Types {
   TEXT = "text",
@@ -169,19 +170,12 @@ const useEditBancale = ({
   const handleFilesChanges = (e: Blob[]) => {
     setFiles(e);
   };
-  
-  const calculateMqEffective = () => {
-    if(Number(formValues.mqEffective) > 0 && Number(formValues.mqEffective) <= 1) {
-      return 1;
-    } else if(Number(formValues.mqEffective) > 1 && Number(formValues.mqEffective) <= 2) {
-      return 2;
-    } else if(Number(formValues.mqEffective) > 2 && Number(formValues.mqEffective) <= 3) {
-      return 3;
-    } else 
-      return Number(formValues.mqEffective);
-  }
+
   const paramCoordinates = pallet && `${pallet.aisle}-${pallet.position}-${pallet.post}`
-  
+  const mqEffectiveValue = calculateMqEffective(formValues)
+  const companyIdValue = formValues.type.value === 'Area Libera a forfait' ?  formValues.client.value : '';
+  const cdcValue = formValues.type.value === 'Area Libera a forfait' ? formValues.cdc : '';
+
   const { data: locations, refetch: refetchLocations } = useQuery({
     queryKey: ["locations"],
     queryFn: async () => {
@@ -192,10 +186,10 @@ const useEditBancale = ({
         const res = await axios.get(`${process.env.REACT_URI}/api/locations/available`, {
           params: {
             warehouseId: formValues.magazine.value,
-            mqEffective: calculateMqEffective(),
+            mqEffective: mqEffectiveValue,
             type: formValues.type.value,
-            companyId: formValues.type.value === 'Area Libera a forfait' ?  formValues.client.value : '',
-            cdc: formValues.type.value === 'Area Libera a forfait' ? formValues.cdc : '',
+            companyId: companyIdValue,
+            cdc: cdcValue,
             coordinates: paramCoordinates
           },
         });
