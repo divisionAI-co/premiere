@@ -49,7 +49,6 @@ const useMagazineDetails = (
         setFormFields({});
         setIsModifying(false);
         setShowInputs(true);
-        // alert('Functionality temporary disabled')
         setSelectedRow(undefined)
       },
       isDependentOnRowSelect: false,
@@ -110,7 +109,6 @@ const useMagazineDetails = (
         setIsModifying(true);
         setShowInputs(true);
       },
-      // onClick: () => alert('Functionality temporary disabled'),
       isDependentOnRowSelect: true,
     },
     {
@@ -127,7 +125,6 @@ const useMagazineDetails = (
             onCancel: () => {},
           });
       },
-      // onClick: () => alert('Functionality temporary disabled'),
       isDependentOnRowSelect: true,
     },
   ];
@@ -718,7 +715,6 @@ const useMagazineDetails = (
         monthlyCost: formFields.monthlyCost,
         rightNeighbour: rightNeighbour,
         leftNeighbour: leftNeighbour,
-        // isLocationFull: false,
       },
     });
   };
