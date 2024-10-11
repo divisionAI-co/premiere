@@ -455,6 +455,32 @@ const useEditBancale = ({
     [formValues, clients, departments, magazines, coordinates]
   );
 
+  useEffect(() => {
+    const dimensionValue = formValues[fieldNames.dimension]?.value || "";
+    setFormValues((prev) => ({
+      ...prev,
+      [fieldNames.mq]:
+        dimensionValue === "STANDARD"
+          ? "2"
+          : dimensionValue === "FUORI_MISURA"
+          ? "4"
+          : "",
+      [fieldNames.mqEffective]:
+        dimensionValue === "STANDARD"
+          ? "1"
+          : dimensionValue === "FUORI_MISURA"
+          ? "2"
+          : "",
+      [fieldNames.mqBillable]:
+        dimensionValue === "STANDARD"
+          ? "2"
+          : dimensionValue === "FUORI_MISURA"
+          ? "4"
+          : "",
+    }));
+    // Everytime the dimension changes
+  }, [formValues[fieldNames.dimension]]);
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.name == fieldNames.dimension) {
       setFormValues((prev) => ({

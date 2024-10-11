@@ -4,7 +4,6 @@ import axios from "axios";
 import { useEffect, useMemo, useState } from "react";
 import { MagazineType } from "../Magazines";
 import { EnqueueSnackbar } from "notistack";
-import { formatPalletesData } from "./useBancali";
 import { positionTypes } from "../../routes/Magazines/useMagazineDetails";
 import { calculateMqEffective } from "./helper";
 
@@ -411,10 +410,6 @@ const useNewBancale = ({
     ]
   );
 
-  const dimensionIndex = fields.findIndex(
-    (it) => it.name == fieldNames.dimension
-  );
-
   useEffect(() => {
     const dimensionValue = formValues[fieldNames.dimension]?.value || "";
     setFormValues((prev) => ({
@@ -525,17 +520,6 @@ const useNewBancale = ({
     const selectedLocation = locations?.find(
       (el) => el.name === `${aisle.label}-${position.label}-${post.label}`
     );
-
-    // const locationCdc = selectedLocation?.cdc || "";
-    // const shouldCreateBancale =
-    //   selectedLocation?.clientToInvoice === clientId && locationCdc === cdc;
-
-    // if (
-    //   !shouldCreateBancale &&
-    //   selectedLocation.type === "Area Libera a forfait"
-    // ) {
-    //   return enqueueSnackbar("Cannot create bancale", { variant: "info" });
-    // }
 
     const data = {
       locationId: selectedLocation?.positionId1,
