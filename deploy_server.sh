@@ -24,7 +24,7 @@ REMOTE_COMMANDS="
   npx prisma generate || { echo 'Npx prisma generate failed in $SERVER_DIR'; exit 1; }
   npm run migrate || { echo 'Npm run migrate failed in $SERVER_DIR'; exit 1; }
   npm run build || { echo 'Npm run build failed in $SERVER_DIR'; exit 1; }
-  pm2 restart all || { echo 'Pm2 restart all failed'; exit 1; }
+  pm2 restart premiere || { echo 'Pm2 restart premiere failed'; exit 1; }
   echo 'Deployment pipeline executed successfully!'
 "
 

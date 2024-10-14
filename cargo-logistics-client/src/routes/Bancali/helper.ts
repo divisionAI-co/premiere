@@ -1,20 +1,10 @@
-export const checkIfPositionHasEnoughSpace = (
-  pallets: any[],
-  location: any,
-  mqEffective: string
-) => {
-  // pallets in the location
-  const locationPallets = pallets.filter((x) => {
-    if (`${x.aisle}-${x.position}-${x.post}` === location.coordinates) {
-      return x;
-    }
-  });
-  const totalMq = locationPallets.reduce(
-    (acc, val) => acc + Number(val.mqEffective),
-    0
-  );
-  if (Number(location.mqEffective) < Number(totalMq) + Number(mqEffective)) {
-    return false;
-  }
-  return true;
-};
+export const calculateMqEffective = (formValues: any) => {
+  if(Number(formValues.mqEffective) > 0 && Number(formValues.mqEffective) <= 1) {
+    return 1;
+  } else if(Number(formValues.mqEffective) > 1 && Number(formValues.mqEffective) <= 2) {
+    return 2;
+  } else if(Number(formValues.mqEffective) > 2 && Number(formValues.mqEffective) <= 3) {
+    return 3;
+  } else 
+    return Number(formValues.mqEffective);
+}

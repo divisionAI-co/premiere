@@ -400,6 +400,15 @@ async function createLocation(locationDetails: {
   isLocationFull: boolean
 }) {
   await validateLocationDetails(locationDetails)
+  if (
+    locationDetails.type === 'Area organizzata' &&
+    locationDetails.rightNeighbour != null &&
+    locationDetails.leftNeighbour != null &&
+    locationDetails.rightNeighbour === locationDetails.leftNeighbour
+  ) {
+    throw { statusCode: 400, message: 'La posizione non può avere lo stesso vicino a sinistra e a destra' }
+  }
+
   const specialCoordinates = await getSpecialValueCoordinates(locationDetails.coordinates, locationDetails.warehouseId)
   return prismaClient.$transaction(async () => {
     if (specialCoordinates.length > 0) {
@@ -558,6 +567,15 @@ async function modifyLocation(
     warehouseId: string
   }
 ) {
+  if (
+    locationDetails.type === 'Area organizzata' &&
+    locationDetails.rightNeighbour != null &&
+    locationDetails.leftNeighbour != null &&
+    locationDetails.rightNeighbour === locationDetails.leftNeighbour
+  ) {
+    throw { statusCode: 400, message: 'La posizione non può avere lo stesso vicino a sinistra e a destra' }
+  }
+
   const location = await prismaClient.location.findUnique({ where: { id } })
   if (!location) {
     throw { statusCode: 400, message: 'Location not found.' }

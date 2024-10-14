@@ -34,7 +34,7 @@ const Activate = () => {
       </div>
       <div className="login-container w-fit">
         <Input
-          label={"Input your Password"}
+          label={"Inserisci la password che vuoi utilizzare"}
           inputName={"password"}
           type="password"
           value={password}

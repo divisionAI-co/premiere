@@ -49,7 +49,6 @@ const useMagazineDetails = (
         setFormFields({});
         setIsModifying(false);
         setShowInputs(true);
-        // alert('Functionality temporary disabled')
         setSelectedRow(undefined)
       },
       isDependentOnRowSelect: false,
@@ -110,7 +109,6 @@ const useMagazineDetails = (
         setIsModifying(true);
         setShowInputs(true);
       },
-      // onClick: () => alert('Functionality temporary disabled'),
       isDependentOnRowSelect: true,
     },
     {
@@ -127,7 +125,6 @@ const useMagazineDetails = (
             onCancel: () => {},
           });
       },
-      // onClick: () => alert('Functionality temporary disabled'),
       isDependentOnRowSelect: true,
     },
   ];
@@ -718,7 +715,6 @@ const useMagazineDetails = (
         monthlyCost: formFields.monthlyCost,
         rightNeighbour: rightNeighbour,
         leftNeighbour: leftNeighbour,
-        // isLocationFull: false,
       },
     });
   };
@@ -779,21 +775,20 @@ const useMagazineDetails = (
   function handleLeftNeighbourSelect() {
     if (rightValue || (formFields.corsia && formFields.campata)) {
       refetchLeftNeighbours();
-      // Array.isArray(locationNeighbours) ? locationNeighbours.filter((el: any) => el.coordinates !== rightValue) : ""
     }
   }
 
   function handleRightNeighbourSelect() {
     if (leftValue || (formFields.corsia && formFields.campata)) {
       refetchRightNeighbours();
-      // Array.isArray(locationNeighbours) ? locationNeighbours.filter((el: any) => el.coordinates !== leftValue) : ""
     }
   }
 
   const leftOptions = [{ label: EmptyOption.value, value: EmptyOption.value }];
   if (Array.isArray(locationNeighbours)) {
     leftOptions.push(
-      ...locationNeighbours?.map((el: any) => ({
+      ...locationNeighbours?.filter((el: any) => el.coordinates !== formFields?.rightNeighbour?.value)
+      .map((el: any) => ({
         label: el?.coordinates,
         value: el?.coordinates,
       }))
@@ -815,7 +810,8 @@ const useMagazineDetails = (
   const rightOptions = [{ label: EmptyOption.value, value: EmptyOption.value }];
   if (Array.isArray(locationNeighbours)) {
     rightOptions.push(
-      ...locationNeighbours?.map((el: any) => ({
+      ...locationNeighbours?.filter((el: any) => el.coordinates != formFields?.leftNeighbour?.value)
+      .map((el: any) => ({
         label: el?.coordinates,
         value: el?.coordinates,
       }))

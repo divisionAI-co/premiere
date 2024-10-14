@@ -599,6 +599,32 @@ async function modifyPallet(
     departmentId: string | null
   }
 ) {
+  const oldClientId = await prismaClient.pallet.findFirst({
+    where: {id: id},
+    select: {clientId: true}
+  })
+
+  const oldDepartmentId = await prismaClient.pallet.findFirst({
+    where: {id: id},
+    select: {departmentId: true}
+  })
+
+  const oldCdc = await prismaClient.pallet.findFirst({
+    where: {id: id},
+    select: {cdc: true}
+  })
+
+  if(modifiedPallet.clientId !== oldClientId?.clientId || modifiedPallet.departmentId !== oldDepartmentId?.departmentId || modifiedPallet.cdc !== oldCdc?.cdc) {
+    const storageObjectsPalletIds = await prismaClient.storageObject.findMany({
+      select: {palletId: true}
+    })
+  
+    const palletHasObject = storageObjectsPalletIds.some(it => it.palletId === id)
+    if(palletHasObject) {
+      throw { statusCode: 400, message: 'Bancale non vuoto - puoi cambiare Cliente, Dipartimento CDC sono in bancali vuoti' }
+    }
+  }
+
   const locationId =
     typeof modifiedPallet.locationId === 'string' ? modifiedPallet.locationId : modifiedPallet.locationId?.set
 

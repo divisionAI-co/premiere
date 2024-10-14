@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { MagazineType } from "../Magazines";
 import { EnqueueSnackbar } from "notistack";
 import { positionTypes } from "../../routes/Magazines/useMagazineDetails";
+import { calculateMqEffective } from "./helper";
 
 export enum Types {
   TEXT = "text",
@@ -169,19 +170,12 @@ const useEditBancale = ({
   const handleFilesChanges = (e: Blob[]) => {
     setFiles(e);
   };
-  
-  const calculateMqEffective = () => {
-    if(Number(formValues.mqEffective) > 0 && Number(formValues.mqEffective) <= 1) {
-      return 1;
-    } else if(Number(formValues.mqEffective) > 1 && Number(formValues.mqEffective) <= 2) {
-      return 2;
-    } else if(Number(formValues.mqEffective) > 2 && Number(formValues.mqEffective) <= 3) {
-      return 3;
-    } else 
-      return Number(formValues.mqEffective);
-  }
+
   const paramCoordinates = pallet && `${pallet.aisle}-${pallet.position}-${pallet.post}`
-  
+  const mqEffectiveValue = calculateMqEffective(formValues)
+  const companyIdValue = formValues.type.value === 'Area Libera a forfait' ?  formValues.client.value : '';
+  const cdcValue = formValues.type.value === 'Area Libera a forfait' ? formValues.cdc : '';
+
   const { data: locations, refetch: refetchLocations } = useQuery({
     queryKey: ["locations"],
     queryFn: async () => {
@@ -192,10 +186,10 @@ const useEditBancale = ({
         const res = await axios.get(`${process.env.REACT_URI}/api/locations/available`, {
           params: {
             warehouseId: formValues.magazine.value,
-            mqEffective: calculateMqEffective(),
+            mqEffective: mqEffectiveValue,
             type: formValues.type.value,
-            companyId: formValues.type.value === 'Area Libera a forfait' ?  formValues.client.value : '',
-            cdc: formValues.type.value === 'Area Libera a forfait' ? formValues.cdc : '',
+            companyId: companyIdValue,
+            cdc: cdcValue,
             coordinates: paramCoordinates
           },
         });
@@ -253,7 +247,20 @@ const useEditBancale = ({
         arrayOfCoordinates.push(el.name);
       });
 
-    if (formValues?.type?.label !== pallet.type) {
+      if (
+        formValues?.type?.label !== pallet.type || 
+        (formValues?.type?.label === "Area Libera a forfait" && 
+          (formValues?.cdc !== pallet.cdc || formValues?.client?.value !== pallet?.clientId))
+      ) {
+        if (formValues?.type?.label === "Area Libera a forfait") {
+          setFormValues((prev) => ({
+            ...prev,
+            [fieldNames.aisle]: "",
+            [fieldNames.position]: "",
+            [fieldNames.post]: "",
+          }));
+        }
+
       filteredCoordinates = arrayOfCoordinates.filter(
         (coord: string) => coord !== coordinates
       );
@@ -261,7 +268,7 @@ const useEditBancale = ({
     } else {
       setCoordinates(createTreeFromLocations(arrayOfCoordinates));
     }
-  }, [locations]);
+  }, [locations, formValues.cdc, formValues.client.value, formValues.type, pallet.cdc, pallet.clientId ]);
 
   const handleBlur = async () => {
     if (formValues.mqEffective && formValues.magazine) {
@@ -447,6 +454,32 @@ const useEditBancale = ({
     ],
     [formValues, clients, departments, magazines, coordinates]
   );
+
+  useEffect(() => {
+    const dimensionValue = formValues[fieldNames.dimension]?.value || "";
+    setFormValues((prev) => ({
+      ...prev,
+      [fieldNames.mq]:
+        dimensionValue === "STANDARD"
+          ? "2"
+          : dimensionValue === "FUORI_MISURA"
+          ? "4"
+          : "",
+      [fieldNames.mqEffective]:
+        dimensionValue === "STANDARD"
+          ? "1"
+          : dimensionValue === "FUORI_MISURA"
+          ? "2"
+          : "",
+      [fieldNames.mqBillable]:
+        dimensionValue === "STANDARD"
+          ? "2"
+          : dimensionValue === "FUORI_MISURA"
+          ? "4"
+          : "",
+    }));
+    // Everytime the dimension changes
+  }, [formValues[fieldNames.dimension]]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.name == fieldNames.dimension) {
