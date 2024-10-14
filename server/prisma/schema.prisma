@@ -17,6 +17,7 @@ model ClientCompany {
   pallets       Pallet[]
   warehouse     Warehouse[]
   coworker      User[]       @relation("CoworkerToCompany")
+  sys_period    Unsupported("tstzrange") @default(dbgenerated("tstzrange(now(), NULL::timestamp with time zone, '[]'::text)"))
 }
 
 model Department {
@@ -28,6 +29,7 @@ model Department {
   pallets         Pallet[]
   storageObject   StorageObject[]
   clients         User[]          @relation("CompanyClientsToDepartment")
+  sys_period      Unsupported("tstzrange") @default(dbgenerated("tstzrange(now(), NULL::timestamp with time zone, '[]'::text)"))
 }
 
 model User {
@@ -69,6 +71,7 @@ model Warehouse {
   LocationNeighbours LocationNeighbours[]
   StorageObject      StorageObject[]
   clientCompany      ClientCompany?       @relation(fields: [clientCompanyId], references: [id])
+  sys_period         Unsupported("tstzrange") @default(dbgenerated("tstzrange(now(), NULL::timestamp with time zone, '[]'::text)"))
 }
 
 model Pallet {
@@ -92,6 +95,7 @@ model Pallet {
   location                 Location           @relation(fields: [locationId], references: [id], onDelete: Cascade)
   locationNeighbour        LocationNeighbours @relation(fields: [locationNeighbourId], references: [id], onDelete: Cascade)
   storageObject            StorageObject[]
+  sys_period               Unsupported("tstzrange") @default(dbgenerated("tstzrange(now(), NULL::timestamp with time zone, '[]'::text)"))
 }
 
 model Location {
@@ -163,6 +167,7 @@ model StorageObject {
   pallet              Pallet?           @relation(fields: [palletId], references: [id])
   storageObjectType   StorageObjectType @relation(fields: [storageObjectTypeId], references: [id])
   warehouse           Warehouse         @relation(fields: [warehouseId], references: [id])
+  sys_period          Unsupported("tstzrange") @default(dbgenerated("tstzrange(now(), NULL::timestamp with time zone, '[]'::text)"))
 }
 
 model LocationNeighbours {
@@ -191,6 +196,82 @@ model UserHistory {
   createdAt    DateTime
   isUserActive Boolean
   sys_period   Unsupported("tstzrange") @default(dbgenerated("tstzrange(now(), NULL::timestamp with time zone, '[]'::text)"))
+}
+
+model ClientCompanyHistory {
+  uniqueId      String        @id @default(dbgenerated("gen_random_uuid()::text")) @db.Text
+  id            String       
+  name          String       
+  code          String       
+  order         Int          
+  gucciShowroom Int 
+  sys_period    Unsupported("tstzrange") @default(dbgenerated("tstzrange(now(), NULL::timestamp with time zone, '[]'::text)"))        
+}
+
+model DepartmentHistory {
+  uniqueId        String   @id @default(dbgenerated("gen_random_uuid()::text")) @db.Text
+  id              String          
+  name            String
+  clientCompanyId String
+  order           Int            
+  sys_period      Unsupported("tstzrange") @default(dbgenerated("tstzrange(now(), NULL::timestamp with time zone, '[]'::text)"))
+}
+
+model StorageObjectHistory {
+  uniqueId            String   @id @default(dbgenerated("gen_random_uuid()::text")) @db.Text
+  id                  String           
+  name                String           
+  note                String?
+  description         String?
+  company             String?
+  quantity            Int
+  state               State
+  flag                Boolean           
+  entryDate           DateTime          
+  origin              String?
+  updatedAt           DateTime          
+  storageObjectTypeId String
+  palletId            String?
+  departmentId        String
+  cdc                 String?
+  contactPerson       String?
+  reserved            String?
+  society             String?
+  warehouseId         String
+  sys_period          Unsupported("tstzrange") @default(dbgenerated("tstzrange(now(), NULL::timestamp with time zone, '[]'::text)"))
+}
+
+model WarehouseHistory {
+  uniqueId           String   @id @default(dbgenerated("gen_random_uuid()::text")) @db.Text
+  id                 String               
+  name               String
+  streetName         String?
+  postCode           String?
+  locality           String?
+  province           String?
+  country            String?
+  clientCompanyId    String?
+  order              Int                  
+  sys_period         Unsupported("tstzrange") @default(dbgenerated("tstzrange(now(), NULL::timestamp with time zone, '[]'::text)"))
+}
+
+model PalletHistory {
+  uniqueId                 String   @id @default(dbgenerated("gen_random_uuid()::text")) @db.Text
+  id                       String             
+  note                     String?
+  code                     String?            
+  dimension                String
+  isOccupiedBySingleObject Boolean            
+  locationId               String
+  createdAt                DateTime           
+  flag                     Boolean            
+  mqBillable               String?
+  mqEffective              String?
+  cdc                      String?
+  clientId                 String?
+  departmentId             String?
+  locationNeighbourId      String
+  sys_period               Unsupported("tstzrange") @default(dbgenerated("tstzrange(now(), NULL::timestamp with time zone, '[]'::text)"))
 }
 
 enum Role {
