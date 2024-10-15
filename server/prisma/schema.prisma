@@ -189,7 +189,7 @@ model LocationNeighbours {
 }
 
 model UserHistory {
-  uniqueId     String   @id @default(dbgenerated("gen_random_uuid()::text")) @db.Text
+  uniqueId     String   @id @default(dbgenerated("(gen_random_uuid())::text"))
   id           String
   username     String
   password     String
@@ -203,7 +203,7 @@ model UserHistory {
 }
 
 model ClientCompanyHistory {
-  uniqueId      String        @id @default(dbgenerated("gen_random_uuid()::text")) @db.Text
+  uniqueId      String        @id @default(dbgenerated("(gen_random_uuid())::text"))
   id            String       
   name          String       
   code          String       
@@ -213,7 +213,7 @@ model ClientCompanyHistory {
 }
 
 model DepartmentHistory {
-  uniqueId        String   @id @default(dbgenerated("gen_random_uuid()::text")) @db.Text
+  uniqueId        String   @id @default(dbgenerated("(gen_random_uuid())::text"))
   id              String          
   name            String
   clientCompanyId String
@@ -222,7 +222,7 @@ model DepartmentHistory {
 }
 
 model StorageObjectHistory {
-  uniqueId            String   @id @default(dbgenerated("gen_random_uuid()::text")) @db.Text
+  uniqueId            String   @id @default(dbgenerated("(gen_random_uuid())::text"))
   id                  String           
   name                String           
   note                String?
@@ -246,7 +246,7 @@ model StorageObjectHistory {
 }
 
 model StorageObjectTypeHistory {
-  uniqueId      String                   @id @default(dbgenerated("gen_random_uuid()::text")) @db.Text
+  uniqueId      String                   @id @default(dbgenerated("(gen_random_uuid())::text"))
   id            String          
   name          String
   eanCode       String          
@@ -257,7 +257,7 @@ model StorageObjectTypeHistory {
 }
 
 model WarehouseHistory {
-  uniqueId           String   @id @default(dbgenerated("gen_random_uuid()::text")) @db.Text
+  uniqueId           String   @id @default(dbgenerated("(gen_random_uuid())::text"))
   id                 String               
   name               String
   streetName         String?
@@ -271,7 +271,7 @@ model WarehouseHistory {
 }
 
 model PalletHistory {
-  uniqueId                 String   @id @default(dbgenerated("gen_random_uuid()::text")) @db.Text
+  uniqueId                 String   @id @default(dbgenerated("(gen_random_uuid())::text"))
   id                       String             
   note                     String?
   code                     String?            
@@ -290,7 +290,7 @@ model PalletHistory {
 }
 
 model LocationHistory {
-  uniqueId        String   @id @default(dbgenerated("gen_random_uuid()::text")) @db.Text
+  uniqueId        String   @id @default(dbgenerated("(gen_random_uuid())::text"))
   id              String    
   note            String?
   coordinates     String
@@ -309,7 +309,7 @@ model LocationHistory {
 }
 
 model LocationNeighboursHistory {
-  uniqueId    String   @id @default(dbgenerated("gen_random_uuid()::text")) @db.Text
+  uniqueId    String   @id @default(dbgenerated("(gen_random_uuid())::text"))
   id          String    
   positionId1 String
   positionId2 String?
