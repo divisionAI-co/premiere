@@ -11,14 +11,14 @@ import useObjectDetails from "../../routes/Objects/useObjectDetails";
 import { useNavigate } from "react-router-dom";
 import { getMonth } from "../../helpers/date";
 import axios from "axios";
-import { generateReportExcel } from "../../helpers/pdf/reportXls";
+import { generateFirstReportExcel } from "../../helpers/pdf/reportXls";
 
 const initialCompany = {
     label: '',
     value: ''
 }
 
-const Report = () => {
+const FirstReport = () => {
     const { tabs } = useContext(Context);
     const navigate = useNavigate();
     const [hasError, setHasError] = useState(false);
@@ -50,7 +50,7 @@ const Report = () => {
         ).then((response) => {
             setHasError(response?.data?.length < 1);
             if (response?.data?.length > 0) {
-                generateReportExcel(response?.data)
+                generateFirstReportExcel(response?.data)
             }
         }).catch((error) => console.log(error));
     }
@@ -141,4 +141,4 @@ const Report = () => {
    ) 
 }
 
-export default Report;
+export default FirstReport;

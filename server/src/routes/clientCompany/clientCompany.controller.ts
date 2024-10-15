@@ -7,7 +7,8 @@ import {
   findAllClientCompanies,
   findClientCompanyById,
   getClientCompanyReport,
-  modifyClientCompany
+  modifyClientCompany,
+  getClientCompanyReportSecond
 } from '@services/clientCompany/clientCompany.service'
 
 const clientCompanyRouter = Router()
@@ -77,6 +78,18 @@ clientCompanyRouter.get(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       res.status(201).json(await getClientCompanyReport(req.query))
+    } catch (error) {
+      next(error)
+    }
+  }
+)
+
+clientCompanyRouter.get(
+  '/clientCompaniesReports/second',
+  permissionMiddleware,
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      res.status(201).json(await getClientCompanyReportSecond(req.query))
     } catch (error) {
       next(error)
     }
