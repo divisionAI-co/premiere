@@ -157,12 +157,12 @@ async function getClientCompanyReport(payload: { companyId?: string; startDate?:
         w.name AS "warehouseName", 
         sot.name AS "storageObjectType", 
         so.quantity
-      FROM "StorageObject" so
-      INNER JOIN "Pallet" p ON so."palletId" = p.id
-      INNER JOIN "Location" l ON p."locationId" = l.id
-      INNER JOIN "Warehouse" w ON l."warehouseId" = w.id
-      INNER JOIN "Department" d ON so."departmentId" = d.id
-      INNER JOIN "StorageObjectType" sot ON so."storageObjectTypeId" = sot.id
+      FROM StorageObjectsView so
+      INNER JOIN PalletsView p ON so."palletId" = p.id
+      INNER JOIN LocationsView l ON p."locationId" = l.id
+      INNER JOIN WarehouseView w ON l."warehouseId" = w.id
+      INNER JOIN DepartmentsView d ON so."departmentId" = d.id
+      INNER JOIN StorageObjectTypesView sot ON so."storageObjectTypeId" = sot.id
       WHERE so."company" = ${payload.companyId}
       AND l.type = 'Area Libera a forfait'
       AND so.sys_period && tstzrange(${startDate}::timestamptz, ${endDate}::timestamptz, '[]')
@@ -231,48 +231,16 @@ async function getClientCompanyReportSecond(payload: { companyId?: string; start
         w.name AS "warehouseName", 
         sot.name AS "storageObjectType", 
         so.quantity
-      FROM "StorageObject" so
-      INNER JOIN "Pallet" p ON so."palletId" = p.id
-      INNER JOIN "Location" l ON p."locationId" = l.id
-      INNER JOIN "Warehouse" w ON l."warehouseId" = w.id
-      INNER JOIN "Department" d ON so."departmentId" = d.id
-      INNER JOIN "StorageObjectType" sot ON so."storageObjectTypeId" = sot.id
+ 	    FROM StorageObjectsView so   
+      INNER JOIN PalletsView p ON so."palletId" = p.id
+      INNER JOIN LocationsView l ON p."locationId" = l.id
+      INNER JOIN WarehouseView w ON l."warehouseId" = w.id
+      INNER JOIN DepartmentsView d ON so."departmentId" = d.id
+      INNER JOIN StorageObjectTypesView sot ON so."storageObjectTypeId" = sot.id
       WHERE so."company" = ${payload.companyId}
+      AND (l."type" = 'Area organizzata' OR l."type" = 'Area Libera comune')
       AND so.sys_period && tstzrange(${startDate}::timestamptz, ${endDate}::timestamptz, '[]')
-
-      UNION ALL
-      
-      SELECT
-        soh.id,
-        dh.name AS "departmentName", 
-        soh.cdc, 
-        soh."entryDate" AS "entryDate", 
-        ph.id AS "palletId", 
-        ph.code AS "palletCode", 
-        ph."mqEffective" AS "palletMqEffective",
-        ph."mqBillable" AS "palletMqBillable",  
-        lh.id AS "locationId", 
-        lh.coordinates, 
-        lh.type, 
-        lh."monthlyCost" AS "monthlyCost", 
-        lh.cdc AS "locationCdc", 
-        lh."mqEffective" AS "locationMqEffective", 
-        lh."mqBillable" AS "locationMqBillable", 
-        wh.id AS "warehouseId", 
-        wh.name AS "warehouseName", 
-        soth.name AS "storageObjectType", 
-        soh.quantity
-      FROM "StorageObjectHistory" soh
-      INNER JOIN "PalletHistory" ph ON soh."palletId" = ph.id
-      INNER JOIN "LocationHistory" lh ON ph."locationId" = lh.id
-      INNER JOIN "WarehouseHistory" wh ON lh."warehouseId" = wh.id
-      INNER JOIN "DepartmentHistory" dh ON soh."departmentId" = dh.id
-      INNER JOIN "StorageObjectTypeHistory" soth ON soh."storageObjectTypeId" = soth.id
-      WHERE soh."company" = ${payload.companyId}
-      AND lh.type IN ('Area organizzata', 'Area Libera comune')
-      AND soh.sys_period && tstzrange(${startDate}::timestamptz, ${endDate}::timestamptz, '[]')
       `
-
     return dataToReturn
   } catch (error) {
     console.error(error)
