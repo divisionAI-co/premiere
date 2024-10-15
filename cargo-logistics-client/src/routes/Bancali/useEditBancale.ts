@@ -212,7 +212,7 @@ const useEditBancale = ({
 
   useEffect(() => {
     refetchLocations();
-  }, [formValues.magazine, formValues.client, formValues.cdc, formValues.type]);
+  }, [formValues.magazine, formValues.client, formValues.cdc, formValues.type, formValues.mqEffective]);
 
   const createTreeFromLocations = (coordinates: string[]) => {
     const availableCoordinates: any = {};
@@ -250,7 +250,8 @@ const useEditBancale = ({
       if (
         formValues?.type?.label !== pallet.type || 
         (formValues?.type?.label === "Area Libera a forfait" && 
-          (formValues?.cdc !== pallet.cdc || formValues?.client?.value !== pallet?.clientId))
+          (formValues?.cdc !== pallet.cdc || formValues?.client?.value !== pallet?.clientId)) || 
+          (formValues?.mqEffective !== pallet.mqEffective)
       ) {
         if (formValues?.type?.label === "Area Libera a forfait") {
           setFormValues((prev) => ({
@@ -268,7 +269,7 @@ const useEditBancale = ({
     } else {
       setCoordinates(createTreeFromLocations(arrayOfCoordinates));
     }
-  }, [locations, formValues.cdc, formValues.client.value, formValues.type, pallet.cdc, pallet.clientId ]);
+  }, [locations, formValues.cdc, formValues.client.value, formValues.type, formValues?.mqEffective, pallet.mqEffective, pallet.cdc, pallet.clientId ]);
 
   const handleBlur = async () => {
     if (formValues.mqEffective && formValues.magazine) {
