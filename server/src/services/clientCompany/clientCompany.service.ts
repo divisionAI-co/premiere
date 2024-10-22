@@ -1,5 +1,5 @@
 import prismaClient from '../../../prisma/client'
-import { Role, User } from '@prisma/client'
+import { Prisma, Role, User } from '@prisma/client'
 import { removeUndefined } from '@/utils'
 
 async function createClientCompany(clientCompanyDetails: { name: string; code: string; gucciShowroom: number }) {
@@ -82,51 +82,166 @@ async function modifyClientCompany(
   }
 }
 
+type LocationData = {
+  totalMqEffective: number
+  usedMqEffective: number
+}
+
+type StorageObjectFirstReport = {
+  id: string
+  departmentName: string
+  cdc: string | null
+  entryDate: Date
+  palletId: string
+  palletCode: string
+  palletMqEffective: number
+  locationId: string
+  coordinates: string | null
+  type: string
+  monthlyCost: number | null
+  locationCdc: string | null
+  locationMqEffective: number
+  palletMqBillable: number
+  warehouseId: string
+  warehouseName: string
+  storageObjectType: string
+  quantity: number
+  locationFreeSpace?: number
+}
+
+type StorageObjectSecondReport = {
+  id: string
+  departmentName: string
+  cdc: string | null
+  entryDate: Date
+  palletId: string
+  palletCode: string
+  palletMqEffective: number
+  locationId: string
+  coordinates: string | null
+  type: string
+  monthlyCost: number | null
+  locationCdc: string | null
+  locationMqEffective: number
+  palletMqBillable: number
+  warehouseId: string
+  warehouseName: string
+  storageObjectType: string
+  quantity: number
+}
+
 async function getClientCompanyReport(payload: { companyId?: string; startDate?: string; endDate?: string }) {
   removeUndefined(payload)
   try {
-    return await prismaClient.storageObject.findMany({
-      where: {
-        company: payload.companyId,
-        entryDate: {
-          gte: new Date(payload?.startDate ?? ''),
-          lte: new Date(payload?.endDate ?? '')
+    const startDate = payload.startDate ? new Date(payload.startDate).toISOString() : null
+    const endDate = payload.endDate ? new Date(payload.endDate).toISOString() : null
+
+    const dataToReturn = await prismaClient.$queryRaw<StorageObjectFirstReport[]>`
+      SELECT 
+        so.id, 
+        d.name AS "departmentName", 
+        so.cdc, 
+        so."entryDate" AS "entryDate", 
+        p.id AS "palletId", 
+        p.code AS "palletCode", 
+        p."mqEffective" AS "palletMqEffective",
+        p."mqBillable" AS "palletMqBillable",  
+        l.id AS "locationId", 
+        l.coordinates, 
+        l.type, 
+        l."monthlyCost" AS "monthlyCost", 
+        l.cdc AS "locationCdc", 
+        l."mqEffective" AS "locationMqEffective", 
+        l."mqBillable" AS "locationMqBillable", 
+        w.id AS "warehouseId", 
+        w.name AS "warehouseName", 
+        sot.name AS "storageObjectType", 
+        so.quantity
+      FROM StorageObjectsView so
+      INNER JOIN PalletsView p ON so."palletId" = p.id
+      INNER JOIN LocationsView l ON p."locationId" = l.id
+      INNER JOIN WarehouseView w ON l."warehouseId" = w.id
+      INNER JOIN DepartmentsView d ON so."departmentId" = d.id
+      INNER JOIN StorageObjectTypesView sot ON so."storageObjectTypeId" = sot.id
+      WHERE so."company" = ${payload.companyId}
+      AND l.type = 'Area Libera a forfait'
+      AND so.sys_period && tstzrange(${startDate}::timestamptz, ${endDate}::timestamptz, '[]')
+      `
+
+    const locationMap: Record<string, LocationData> = {}
+
+    dataToReturn.map((item) => {
+      const locationId = item?.locationId
+      const palletMqEffective = item?.palletMqEffective
+
+      if (locationId) {
+        if (!locationMap[locationId]) {
+          locationMap[locationId] = {
+            totalMqEffective: Number(item?.locationMqEffective) ?? 0,
+            usedMqEffective: 0
+          }
         }
-      },
-      select: {
-        id: true,
-        department: {
-          select: {
-            name: true
-          }
-        },
-        cdc: true,
-        entryDate: true,
-        pallet: {
-          select: {
-            id: true,
-            code: true,
-            location: {
-              select: {
-                warehouse: {
-                  select: {
-                    id: true,
-                    name: true
-                  }
-                },
-                coordinates: true
-              }
-            }
-          }
-        },
-        storageObjectType: {
-          select: {
-            name: true
-          }
-        },
-        quantity: true
+
+        locationMap[locationId].usedMqEffective += Number(palletMqEffective)
       }
     })
+
+    dataToReturn.map((item) => {
+      const locationId = item?.locationId
+      if (locationId) {
+        const freeSpace = Math.max(
+          locationMap[locationId].totalMqEffective - locationMap[locationId].usedMqEffective,
+          0
+        )
+        item.locationFreeSpace = freeSpace
+      }
+    })
+
+    return dataToReturn
+  } catch (error) {
+    console.error(error)
+    throw { statusCode: 400, message: 'Could not found reports.' }
+  }
+}
+
+async function getClientCompanyReportSecond(payload: { companyId?: string; startDate?: string; endDate?: string }) {
+  removeUndefined(payload)
+  try {
+    const startDate = payload.startDate ? new Date(payload.startDate).toISOString() : null
+    const endDate = payload.endDate ? new Date(payload.endDate).toISOString() : null
+
+    const dataToReturn = await prismaClient.$queryRaw<StorageObjectSecondReport[]>`
+      SELECT 
+        so.id, 
+        d.name AS "departmentName", 
+        so.cdc, 
+        so."entryDate" AS "entryDate", 
+        p.id AS "palletId", 
+        p.code AS "palletCode", 
+        p."mqEffective" AS "palletMqEffective",
+        p."mqBillable" AS "palletMqBillable",  
+        l.id AS "locationId", 
+        l.coordinates, 
+        l.type, 
+        l."monthlyCost" AS "monthlyCost", 
+        l.cdc AS "locationCdc", 
+        l."mqEffective" AS "locationMqEffective", 
+        l."mqBillable" AS "locationMqBillable", 
+        w.id AS "warehouseId", 
+        w.name AS "warehouseName", 
+        sot.name AS "storageObjectType", 
+        so.quantity
+ 	    FROM StorageObjectsView so   
+      INNER JOIN PalletsView p ON so."palletId" = p.id
+      INNER JOIN LocationsView l ON p."locationId" = l.id
+      INNER JOIN WarehouseView w ON l."warehouseId" = w.id
+      INNER JOIN DepartmentsView d ON so."departmentId" = d.id
+      INNER JOIN StorageObjectTypesView sot ON so."storageObjectTypeId" = sot.id
+      WHERE so."company" = ${payload.companyId}
+      AND (l."type" = 'Area organizzata' OR l."type" = 'Area Libera comune')
+      AND so.sys_period && tstzrange(${startDate}::timestamptz, ${endDate}::timestamptz, '[]')
+      `
+    return dataToReturn
   } catch (error) {
     console.error(error)
     throw { statusCode: 400, message: 'Could not found reports.' }
@@ -139,5 +254,6 @@ export {
   findClientCompanyById,
   deleteClientCompany,
   modifyClientCompany,
-  getClientCompanyReport
+  getClientCompanyReport,
+  getClientCompanyReportSecond
 }

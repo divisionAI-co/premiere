@@ -9,7 +9,8 @@
     "dev": "tsc-alias && nodemon src/server.ts",
     "start": "node dist/src/server.js",
     "build": "npx prisma generate && tsc && tsc-alias",
-    "migrate": "npx prisma migrate dev --name init"
+    "migrate": "npx prisma migrate dev --name init",
+    "seed": "ts-node prisma/seeds/seed.ts"
   },
   "type": "commonjs",
   "dependencies": {
