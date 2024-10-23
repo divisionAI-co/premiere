@@ -33,7 +33,7 @@ CREATE TABLE "ClientStorageObject" (
     "storageObjectTypeId" TEXT NOT NULL,
     "departmentId" TEXT NOT NULL,
     "warehouseId" TEXT NOT NULL,
-
+    "sys_period" tstzrange NOT NULL DEFAULT tstzrange(now(), NULL::timestamp with time zone, '[]'::text),
     CONSTRAINT "ClientStorageObject_pkey" PRIMARY KEY ("id")
 );
 
