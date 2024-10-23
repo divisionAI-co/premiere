@@ -140,8 +140,8 @@ export const createPallet = (pallet: any | null) => {
         "coordinates": "",
         "warehouse": {
             "id": "",
-            "name": "",
-            "streetName": "",
+            "name": "-",
+            "streetName": "-",
             "postCode": null,
             "locality": null,
             "province": null,
@@ -153,8 +153,4 @@ export const createPallet = (pallet: any | null) => {
     "code": "-",
     "id": ""
 }
-}
-
-export const createWarehouse = (warehouse: any) => {
-  return warehouse;
 }

@@ -41,6 +41,28 @@ const includes = {
       },
       department: {
         select: { id: true, name: true, clientCompany: { select: { id: true, name: true, code: true } } }
+      }
+    }
+  },
+  clientStorageObject: {
+    select: {
+      id: true,
+      name: true,
+      note: true,
+      description: true,
+      company: true,
+      quantity: true,
+      state: true,
+      entryDate: true,
+      origin: true,
+      updatedAt: true,
+      flag: true,
+      cdc: true,
+      society: true,
+      reserved: true,
+      contactPerson: true,
+      department: {
+        select: { id: true, name: true, clientCompany: { select: { id: true, name: true, code: true } } }
       },
       warehouse: {
         select: {
@@ -121,29 +143,44 @@ async function findAllStorageObjectTypes(
         el.storageObject = el.storageObject.filter((it) =>
           user?.department.map((it) => it.id).includes(it.department.id)
         )
+        el.clientStorageObject = el.clientStorageObject.filter((it) =>
+          user?.department.map((it) => it.id).includes(it.department.id)
+        )
       }
       if (storageObjectCode) {
         el.storageObject = el.storageObject.filter((it) => it?.pallet?.code === storageObjectCode)
       }
       const storageObjectsWithFiles = await Promise.all(
-        el.storageObject.map(async (it) => {
+        el?.storageObject?.map(async (it) => {
           return {
             ...it,
             file: [(await getBase64FilesInStorageForEntity('storageObject', it.id))[0]] || []
           }
         })
       )
-      return storageObjectsWithFiles
+      const clientStorageObjectsWithFiles = await Promise.all(
+        el?.clientStorageObject?.map(async (it) => {
+          return {
+            ...it,
+            file: [(await getBase64FilesInStorageForEntity('storageObject', it.id))[0]] || []
+          }
+        })
+      )
+      return {
+        storageObjects: storageObjectsWithFiles,
+        clientStorageObjects: clientStorageObjectsWithFiles
+      }
     })
   )
 
   const storageObjectTypesToReturn = await Promise.all(
     storageObjectTypes.map(async (so, ind) => ({
       ...so,
-      storageObject: objectsWithFiles[ind],
+      storageObject: objectsWithFiles[ind].storageObjects,
+      clientStorageObject: objectsWithFiles[ind].clientStorageObjects,
       file: (await getBase64FilesInStorageForEntity('storageObjectType', so.id)) || []
     }))
-  )
+  );
 
   return { totalPages, currentPage: pagination.page, data: storageObjectTypesToReturn }
 }
@@ -203,17 +240,25 @@ async function findStorageObjectTypeById(id: string, userFromToken: User) {
     )
   }
 
-  const { storageObject, ...rest } = storageObjectType
+  const { storageObject, clientStorageObject, ...rest } = storageObjectType
 
   const newStorageObject = await Promise.all(
     storageObject.map(async (so) => ({
       ...so,
       file: (await getBase64FilesInStorageForEntity('storageObject', so.id)) || []
-    }))
+    })),
   )
+  const newClientStorageObjects = await Promise.all(
+    clientStorageObject.map(async (so) => ({
+      ...so,
+      file: (await getBase64FilesInStorageForEntity('storageObject', so.id)) || []
+    }))
+  );
+
   return {
     ...rest,
     storageObject: newStorageObject,
+    clientStorageObject: newClientStorageObjects,
     file: (await getBase64FilesInStorageForEntity('storageObjectType', id)) || []
   }
 }

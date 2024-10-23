@@ -54,15 +54,15 @@ export const ObjectTable = ({
               </thead>
               <tbody>
                 {storageObjects?.map((row, index) => {
-                  row["magazine"] = row.pallet.location.warehouse.name ? row.pallet.location.warehouse.name : row.warehouse.name;
-                  row["position"] = row.pallet.location.coordinates ? row.pallet.location.coordinates : row.warehouse.name;
-                  row.entryDate = row.entryDate.includes(".")
-                    ? moment(row.entryDate).format("DD/MM/YYYY")
-                    : row.entryDate;
-                  row.updatedAt = row.updatedAt.includes(".")
-                    ? moment(row.updatedAt).format("DD/MM/YYYY")
-                    : row.updatedAt;
-                  row.position = `${row.position}${row.pallet.location.coordinates !== '' ? "," : ''} ${row.pallet.location.warehouse.name}`;
+                    row["magazine"] = row.pallet?.location?.warehouse.name;
+                    row["position"] = row.pallet?.location?.coordinates;
+                    row.entryDate = row.entryDate.includes(".")
+                      ? moment(row.entryDate).format("DD/MM/YYYY")
+                      : row.entryDate;
+                    row.updatedAt = row.updatedAt.includes(".")
+                      ? moment(row.updatedAt).format("DD/MM/YYYY")
+                      : row.updatedAt;
+                    row.position = `${row.position}${row.pallet?.location?.coordinates !== '' ? "," : ''} ${row.pallet?.location?.warehouse.name}`;
                   return (
                     <>
                       <tr
@@ -93,6 +93,12 @@ export const ObjectTable = ({
                                 />
                               ) : it.key === "images" ? (
                                 <TableObjectImage storageObject={row[it.key]?.[0]} /> 
+                              ) : it.key === "position" ? (
+                                row?.pallet?.location ? <>
+                                  {row?.position}
+                                </> : <>
+                                {row?.warehouse?.name}
+                                </>
                               ) : it.key === "note" ? (
                                 <img
                                   src={noteImg}

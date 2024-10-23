@@ -28,6 +28,7 @@ model Department {
   clientCompany   ClientCompany   @relation(fields: [clientCompanyId], references: [id])
   pallets         Pallet[]
   storageObject   StorageObject[]
+  clientStorageObject ClientStorageObject[]
   clients         User[]          @relation("CompanyClientsToDepartment")
   sys_period      Unsupported("tstzrange") @default(dbgenerated("tstzrange(now(), NULL::timestamp with time zone, '[]'::text)"))
 }
@@ -69,7 +70,7 @@ model Warehouse {
   order              Int                  @default(autoincrement())
   location           Location[]
   LocationNeighbours LocationNeighbours[]
-  StorageObject      StorageObject[]
+  ClientStorageObject  ClientStorageObject[]
   clientCompany      ClientCompany?       @relation(fields: [clientCompanyId], references: [id])
   sys_period         Unsupported("tstzrange") @default(dbgenerated("tstzrange(now(), NULL::timestamp with time zone, '[]'::text)"))
 }
@@ -128,6 +129,7 @@ model StorageObjectType {
   quantityType  QuantityType
   file          File[]
   storageObject StorageObject[]
+  clientStorageObject ClientStorageObject[]
   sys_period    Unsupported("tstzrange") @default(dbgenerated("tstzrange(now(), NULL::timestamp with time zone, '[]'::text)"))
 }
 
@@ -136,6 +138,8 @@ model File {
   path                String
   storageObjectId     String?
   storageObjectTypeId String?
+  clientStorageObjectType   ClientStorageObject? @relation(fields: [clientStorageObjectTypeId], references: [id], onDelete: Cascade)
+  clientStorageObjectTypeId String?
   palletId            String?
   locationId          String?
   location            Location?          @relation(fields: [locationId], references: [id], onDelete: Cascade)
@@ -164,13 +168,36 @@ model StorageObject {
   contactPerson       String?
   reserved            String?
   society             String?
-  warehouseId         String
   files               File[]
   department          Department        @relation(fields: [departmentId], references: [id])
   pallet              Pallet?           @relation(fields: [palletId], references: [id])
   storageObjectType   StorageObjectType @relation(fields: [storageObjectTypeId], references: [id])
-  warehouse           Warehouse         @relation(fields: [warehouseId], references: [id])
   sys_period          Unsupported("tstzrange") @default(dbgenerated("tstzrange(now(), NULL::timestamp with time zone, '[]'::text)"))
+}
+
+model ClientStorageObject {
+  id                  String            @id @default(uuid())
+  name                String            @unique //this is the id of the object
+  note                String?
+  description         String?
+  company             String?
+  quantity            Int
+  cdc                 String?
+  society             String?
+  reserved            String?
+  contactPerson       String?
+  state               State
+  files               File[]
+  flag                Boolean           @default(false)
+  entryDate           DateTime          @default(now())
+  origin              String?
+  updatedAt           DateTime          @updatedAt
+  storageObjectType   StorageObjectType @relation(fields: [storageObjectTypeId], references: [id])
+  storageObjectTypeId String
+  department          Department        @relation(fields: [departmentId], references: [id])
+  departmentId        String
+  warehouse           Warehouse         @relation(fields: [warehouseId], references: [id])
+  warehouseId         String
 }
 
 model LocationNeighbours {
@@ -204,36 +231,36 @@ model UserHistory {
 
 model ClientCompanyHistory {
   uniqueId      String        @id @default(dbgenerated("(gen_random_uuid())::text"))
-  id            String       
-  name          String       
-  code          String       
-  order         Int          
-  gucciShowroom Int 
-  sys_period    Unsupported("tstzrange") @default(dbgenerated("tstzrange(now(), NULL::timestamp with time zone, '[]'::text)"))        
+  id            String
+  name          String
+  code          String
+  order         Int
+  gucciShowroom Int
+  sys_period    Unsupported("tstzrange") @default(dbgenerated("tstzrange(now(), NULL::timestamp with time zone, '[]'::text)"))
 }
 
 model DepartmentHistory {
   uniqueId        String   @id @default(dbgenerated("(gen_random_uuid())::text"))
-  id              String          
+  id              String
   name            String
   clientCompanyId String
-  order           Int            
+  order           Int
   sys_period      Unsupported("tstzrange") @default(dbgenerated("tstzrange(now(), NULL::timestamp with time zone, '[]'::text)"))
 }
 
 model StorageObjectHistory {
   uniqueId            String   @id @default(dbgenerated("(gen_random_uuid())::text"))
-  id                  String           
-  name                String           
+  id                  String
+  name                String
   note                String?
   description         String?
   company             String?
   quantity            Int
   state               State
-  flag                Boolean           
-  entryDate           DateTime          
+  flag                Boolean
+  entryDate           DateTime
   origin              String?
-  updatedAt           DateTime          
+  updatedAt           DateTime
   storageObjectTypeId String
   palletId            String?
   departmentId        String
@@ -247,9 +274,9 @@ model StorageObjectHistory {
 
 model StorageObjectTypeHistory {
   uniqueId      String                   @id @default(dbgenerated("(gen_random_uuid())::text"))
-  id            String          
+  id            String
   name          String
-  eanCode       String          
+  eanCode       String
   dimensions    String
   description   String?
   quantityType  QuantityType
@@ -258,7 +285,7 @@ model StorageObjectTypeHistory {
 
 model WarehouseHistory {
   uniqueId           String   @id @default(dbgenerated("(gen_random_uuid())::text"))
-  id                 String               
+  id                 String
   name               String
   streetName         String?
   postCode           String?
@@ -266,20 +293,20 @@ model WarehouseHistory {
   province           String?
   country            String?
   clientCompanyId    String?
-  order              Int                  
+  order              Int
   sys_period         Unsupported("tstzrange") @default(dbgenerated("tstzrange(now(), NULL::timestamp with time zone, '[]'::text)"))
 }
 
 model PalletHistory {
   uniqueId                 String   @id @default(dbgenerated("(gen_random_uuid())::text"))
-  id                       String             
+  id                       String
   note                     String?
-  code                     String?            
+  code                     String?
   dimension                String
-  isOccupiedBySingleObject Boolean            
+  isOccupiedBySingleObject Boolean
   locationId               String
-  createdAt                DateTime           
-  flag                     Boolean            
+  createdAt                DateTime
+  flag                     Boolean
   mqBillable               String?
   mqEffective              String?
   cdc                      String?
@@ -291,7 +318,7 @@ model PalletHistory {
 
 model LocationHistory {
   uniqueId        String   @id @default(dbgenerated("(gen_random_uuid())::text"))
-  id              String    
+  id              String
   note            String?
   coordinates     String
   warehouseId     String
@@ -310,13 +337,13 @@ model LocationHistory {
 
 model LocationNeighboursHistory {
   uniqueId    String   @id @default(dbgenerated("(gen_random_uuid())::text"))
-  id          String    
+  id          String
   positionId1 String
   positionId2 String?
   positionId3 String?
-  free        Boolean   
-  priority    Int       
-  count       Int       
+  free        Boolean
+  priority    Int
+  count       Int
   warehouseId String
   name        String
   sys_period  Unsupported("tstzrange") @default(dbgenerated("tstzrange(now(), NULL::timestamp with time zone, '[]'::text)"))

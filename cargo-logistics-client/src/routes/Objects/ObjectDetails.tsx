@@ -111,14 +111,14 @@ const ObjectDetails = () => {
   if (typeDetailsError) {
     return <TryAgain retryFn={refetchTypeObjects} />;
   }
-  const shouldDisplayFields = clients?.find(
+  const shouldDisplayFields = clients && clients?.find(
     (x) =>
       x.label ===
       typeDetails?.storageObjects[selectedObject.index]?.department
         ?.clientCompany?.name
   )?.gucciShowroom;
 
-  const shouldDisplayFieldsCreate = clients?.find(
+  const shouldDisplayFieldsCreate = clients && clients?.find(
     (x) => x.label === objectInputValues.company?.label
   )?.gucciShowroom;
 
@@ -131,8 +131,7 @@ const ObjectDetails = () => {
   const handleNavigate = () => {
     navigate(`/bancali/${palletId}`, {state: {bancaliCode: code}})
   }
-  const position = typeDetails?.storageObjects[selectedObject.index]?.position;
-  const warehouseName = typeDetails?.storageObjects[selectedObject.index]?.warehouse?.name;
+  const position = typeDetails?.storageObjects[selectedObject.index]?.position != 'undefined, undefined' ? typeDetails?.storageObjects[selectedObject.index]?.position : '';
 
   return (
     <div className="my-18">
@@ -414,11 +413,15 @@ const ObjectDetails = () => {
                       setShowObjectInputs(false);
                       setIsModifyingObject(false);
                     }}
-                    onSave={() => 
-                      shouldSaveObject ? 
-                        (isModifyingObject ? 
-                          editObject() : addNewObject())
-                      : enqueueSnackbar("Devi selezionare bancale prima di salvare", { variant: "info" })
+                    onSave={() =>
+                      shouldSaveObject
+                        ? isModifyingObject
+                          ? editObject()
+                          : addNewObject()
+                        : enqueueSnackbar(
+                            "Devi selezionare bancale prima di salvare",
+                            { variant: "info" }
+                          )
                     }
                   />
                 </>
@@ -597,10 +600,12 @@ const ObjectDetails = () => {
                           {"Magazzino"} :
                         </div>
                         <div className="basis-1/2 flex justify-start">
-                          {
-                            typeDetails?.storageObjects[selectedObject.index]
-                              ?.magazine
-                          }
+                          {typeDetails?.storageObjects[selectedObject.index]
+                            ?.magazine
+                            ? typeDetails?.storageObjects[selectedObject.index]
+                                ?.magazine
+                            : typeDetails?.storageObjects[selectedObject.index]
+                                ?.warehouse?.name}
                         </div>
                       </div>
                       <div className="flex items-start">
@@ -608,7 +613,7 @@ const ObjectDetails = () => {
                           {"Posizione"} :
                         </div>
                         <div className="basis-1/2 flex justify-start">
-                          {position ? position : warehouseName}
+                          {position ? position : ""}
                         </div>
                       </div>
                       <div className="flex items-start">

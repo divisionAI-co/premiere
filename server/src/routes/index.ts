@@ -8,6 +8,7 @@ import departmentRouter from '@routes/department/department.controller'
 import locationRouter from '@routes/location/location.controller'
 import palletRouter from '@routes/pallet/pallet.controller'
 import storageObjectRouter from '@routes/storageObject/storageObject.controller'
+import clientStorageObjectRouter from '@routes/clientStorageObject/clientStorageObject.controller'
 import storageObjectTypeRouter from '@routes/storageObjectType/storageObjectType.controller'
 import clientCompanyRouter from '@routes/clientCompany/clientCompany.controller'
 import orderRouter from '@routes/order/order.controller'
@@ -22,6 +23,7 @@ const apiRouter = Router()
   .use(userRouter)
   .use(clientCompanyRouter)
   .use(storageObjectRouter)
+  .use(clientStorageObjectRouter)
   .use(storageObjectTypeRouter)
   .use(warehouseRouter)
   .use(departmentRouter)

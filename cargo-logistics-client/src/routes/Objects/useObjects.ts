@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { EnqueueSnackbar } from "notistack";
 import { useEffect, useState } from "react";
-import {createPallet, createWarehouse} from "../../helpers/index"
+import {createPallet} from "../../helpers/index"
 
 const useObjects = (enqueueSnackbar: EnqueueSnackbar) => {
   const [totalPages, setTotalPages] = useState(1);
@@ -33,44 +33,60 @@ const useObjects = (enqueueSnackbar: EnqueueSnackbar) => {
         const mappedResponse =
           Array.isArray(res?.data?.data) &&
           res?.data?.data?.map((el) => {
+            const unifiedStorageObjects = [
+              ...(el.storageObject?.map((obj) => ({
+                ...obj,
+                pallet: createPallet(obj.pallet),
+                images:
+                  obj.file?.map((file) => ({
+                    ...file,
+                    content: file?.path
+                      ? `${process.env.REACT_URI}/uploads/${file?.path}`
+                      : null,
+                  })) || [],
+                entryDate: obj?.entryDate
+                  ? moment(obj?.entryDate).format("DD/MM/YYYY")
+                  : obj?.entryDate,
+                updatedAt: obj?.updatedAt
+                  ? moment(obj?.updatedAt).format("DD/MM/YYYY")
+                  : obj?.updatedAt,
+              })) || []),
+              ...(el.clientStorageObject?.map((clientObj) => ({
+                ...clientObj,
+                entryDate: clientObj?.entryDate
+                  ? moment(clientObj?.entryDate).format("DD/MM/YYYY")
+                  : clientObj?.entryDate,
+                updatedAt: clientObj?.updatedAt
+                  ? moment(clientObj?.updatedAt).format("DD/MM/YYYY")
+                  : clientObj?.updatedAt,
+              })) || []),
+            ];
+  
+            // Sort the unified array by name
+            const sortedUnifiedStorageObjects = unifiedStorageObjects.sort(
+              (a, b) => (a?.name > b?.name ? -1 : 1)
+            );
+  
             return {
               images:
-                el.file?.map((it) => {
-                  return {
-                    ...it,
-                    content: it.path ? `${process.env.REACT_URI}/uploads/${it.path}` : null,
-                  };
-                }) || [],
+                el.file?.map((file) => ({
+                  ...file,
+                  content: file?.path
+                    ? `${process.env.REACT_URI}/uploads/${file?.path}`
+                    : null,
+                })) || [],
               label: el?.name,
               id: el?.id,
               eanCode: el?.eanCode,
               dimensions: el?.dimensions,
               description: el?.description,
               quantityType: el?.quantityType,
-              storageObjects: el.storageObject
-                ?.map((el) => ({
-                  ...el,
-                  pallet: createPallet(el.pallet), 
-                  images:
-                    el.file?.map((it) => {
-                      return {
-                        ...it,
-                        content: it?.path
-                          ? `${process.env.REACT_URI}/uploads/${it.path}`
-                          : undefined,
-                      };
-                    }) || [],
-                    warehouse: createWarehouse(el.warehouse),
-                }))
-                .sort((a: { name: string }, b: { name: string }) =>
-                  a?.name > b?.name ? -1 : 1
-                ),
+              storageObjects: sortedUnifiedStorageObjects,
             };
           });
         return mappedResponse;
       } catch (error) {
         enqueueSnackbar(
-          // @ts-expect-error-error
           (error?.response?.data || error?.message || "Qualcosa è andato storto") +
             ` | Tentare di ottenere oggetti`,
           {
