@@ -1017,7 +1017,7 @@ const useObjectDetails = (
       society: objectInputValues[objectFieldNames.society] || null,
       reserved:
         objectInputValues[objectFieldNames.reserved]?.value || "Non compilato",
-      contactPerson: objectInputValues[objectFieldNames.contactPerson] || "-",
+      contactPerson: objectInputValues[objectFieldNames.contactPerson] || "",
       storageObjectTypeId: id,
       palletId: objectInputValues[objectFieldNames.pallet]?.value || null,
       departmentId: objectInputValues[objectFieldNames.department]?.value,
