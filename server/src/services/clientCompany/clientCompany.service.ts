@@ -137,7 +137,7 @@ async function getClientCompanyReport(payload: { companyId?: string; startDate?:
     const endDate = payload.endDate ? new Date(payload.endDate).toISOString() : null
 
     const dataToReturn = await prismaClient.$queryRaw<StorageObjectFirstReport[]>`
-      SELECT 
+      SELECT DISTINCT ON (p.id)
         so.id, 
         d.name AS "departmentName", 
         so.cdc, 
@@ -211,7 +211,7 @@ async function getClientCompanyReportSecond(payload: { companyId?: string; start
     const endDate = payload.endDate ? new Date(payload.endDate).toISOString() : null
 
     const dataToReturn = await prismaClient.$queryRaw<StorageObjectSecondReport[]>`
-      SELECT 
+      SELECT DISTINCT ON (p.id)
         so.id, 
         d.name AS "departmentName", 
         so.cdc, 
@@ -239,6 +239,38 @@ async function getClientCompanyReportSecond(payload: { companyId?: string; start
       INNER JOIN StorageObjectTypesView sot ON so."storageObjectTypeId" = sot.id
       WHERE so."company" = ${payload.companyId}
       AND (l."type" = 'Area organizzata' OR l."type" = 'Area Libera comune')
+      AND so.sys_period && tstzrange(${startDate}::timestamptz, ${endDate}::timestamptz, '[]')
+
+      UNION ALL 
+
+      SELECT DISTINCT ON (p.id)
+        so.id, 
+        d.name AS "departmentName", 
+        so.cdc, 
+        so."entryDate" AS "entryDate", 
+        p.id AS "palletId", 
+        p.code AS "palletCode", 
+        p."mqEffective" AS "palletMqEffective",
+        p."mqBillable" AS "palletMqBillable",  
+        l.id AS "locationId", 
+        l.coordinates, 
+        l.type, 
+        l."monthlyCost" AS "monthlyCost", 
+        l.cdc AS "locationCdc", 
+        l."mqEffective" AS "locationMqEffective", 
+        l."mqBillable" AS "locationMqBillable", 
+        w.id AS "warehouseId", 
+        w.name AS "warehouseName", 
+        sot.name AS "storageObjectType", 
+        so.quantity
+      FROM "StorageObject" so
+      INNER JOIN "Pallet" p ON so."palletId" = p.id
+      INNER JOIN "Location" l ON p."locationId" = l.id
+      INNER JOIN "Warehouse" w ON l."warehouseId" = w.id
+      INNER JOIN "Department" d ON so."departmentId" = d.id
+      INNER JOIN "StorageObjectType" sot ON so."storageObjectTypeId" = sot.id
+      WHERE so."company" = ${payload.companyId}
+      AND l.type = 'Area Libera a forfait'
       AND so.sys_period && tstzrange(${startDate}::timestamptz, ${endDate}::timestamptz, '[]')
       `
     return dataToReturn
