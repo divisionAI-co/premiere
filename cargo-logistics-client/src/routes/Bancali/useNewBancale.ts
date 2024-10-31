@@ -109,7 +109,7 @@ const useNewBancale = ({
 
   useEffect(() => {
     refetchLocations();
-  }, [formValues.magazine, formValues.client, formValues.cdc, formValues.type]);
+  }, [formValues.magazine, formValues.client, formValues.cdc, formValues.type, formValues.mqEffective]);
 
   const createTreeFromLocations = (coordinates: string[]) => {
     const availableCoordinates = {};
