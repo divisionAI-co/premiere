@@ -56,7 +56,7 @@ const columns = [
     key: "name",
   },
   {
-    label: "Data",
+    label: "Data Primo Ingresso",
     key: "entryDate",
   },
   {
@@ -93,24 +93,24 @@ const bancaliColumns = [
   {
     label: "F",
     key: "isFlagged",
-    direction: 'center'
+    direction: "center",
   },
   {
     label: "Im",
     key: "images",
-    direction: 'center'
+    direction: "center",
   },
   {
     label: "N",
     key: "note",
-    direction: 'center'
+    direction: "center",
   },
   {
     label: "Codice",
     key: "code",
   },
   {
-    label: "Data",
+    label: "Data Primo Ingresso",
     key: "date",
   },
   {

@@ -564,7 +564,7 @@ const ObjectDetails = () => {
                       </div>
                       <div className="flex items-start">
                         <div className="basis-1/2 flex justify-start font-bold uppercase">
-                          {"Data ingresso"} :
+                          {"Data Primo Ingresso"} :
                         </div>
                         <div className="basis-1/2 flex justify-start">
                           {
@@ -593,6 +593,19 @@ const ObjectDetails = () => {
                             typeDetails?.storageObjects[selectedObject.index]
                               ?.updatedAt
                           }
+                        </div>
+                      </div>
+                      <div className="flex items-start">
+                        <div className="basis-1/2 flex justify-start font-bold uppercase">
+                          {"Data Ultimo Movimento"} :
+                        </div>
+                        <div className="basis-1/2 flex justify-start">
+                          <div>
+                            {
+                              typeDetails?.storageObjects[selectedObject.index]
+                                ?.lastMovementDate
+                            }
+                          </div>
                         </div>
                       </div>
                       <div className="flex items-start">
