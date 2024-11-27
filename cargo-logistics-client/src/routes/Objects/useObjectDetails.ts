@@ -503,6 +503,7 @@ const useObjectDetails = (
     contactPerson: "contactPerson",
     origin: "origin",
     entryDate: "entryDate",
+    lastMovementDate: "lastMovementDate",
     magazine: "magazine",
     pallet: "pallet",
     state: "state",
@@ -1029,6 +1030,7 @@ const useObjectDetails = (
       palletId: objectInputValues[objectFieldNames.pallet]?.value || null,
       departmentId: objectInputValues[objectFieldNames.department]?.value,
       warehouseId: objectInputValues[objectFieldNames.magazine]?.value,
+      lastMovementDate: objectInputValues[objectFieldNames.lastMovementDate],
     };
 
     objectMutate({ action: ACTION_TYPES.ADD, data });
@@ -1050,14 +1052,14 @@ const useObjectDetails = (
       origin: objectInputValues[objectFieldNames.origin].value,
       cdc: objectInputValues[objectFieldNames.cdc] || "",
       society: objectInputValues[objectFieldNames.society],
-      reserved:
-        objectInputValues[objectFieldNames.reserved]?.value || "",
+      reserved: objectInputValues[objectFieldNames.reserved]?.value || "",
       contactPerson: objectInputValues[objectFieldNames.contactPerson],
       storageObjectTypeId: id,
       palletId: isMatchingWarehouse ? null : palletId,
       departmentId: objectInputValues[objectFieldNames.department]?.value,
       fileIds: objectFiles.filter((el) => el.id).map((it) => it.id),
       warehouseId: objectInputValues[objectFieldNames.magazine]?.value,
+      lastMovementDate: objectInputValues[objectFieldNames.lastMovementDate],
     };
 
     objectMutate({ action: ACTION_TYPES.EDIT, data, id: selectedObject.id });
@@ -1258,6 +1260,11 @@ const useObjectDetails = (
       {
         fieldName: objectFieldNames.entryDate,
         label: "DATA PRIMO INGRESSO",
+        fieldType: FieldTypes.DATE,
+      },
+      {
+        fieldName: objectFieldNames.lastMovementDate,
+        label: "DATA ULTIMO MOVIMENTO",
         fieldType: FieldTypes.DATE,
       },
       {
