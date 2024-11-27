@@ -56,8 +56,8 @@ const columns = [
     key: "name",
   },
   {
-    label: "Data Primo Ingresso",
-    key: "entryDate",
+    label: "Data Ultimo Movimento",
+    key: "lastMovementDate",
   },
   {
     label: "Cliente",
