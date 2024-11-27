@@ -1,10 +1,10 @@
-import { Role, State, User } from '@prisma/client'
-import prismaClient from '../../../prisma/client'
 import { deleteFilesInStorageForEntity, getBase64FilesInStorageForEntity, removeUndefined } from '@/utils'
+import { Role, State, User } from '@prisma/client'
 import fs from 'fs/promises'
-import { generateEanCodeAndSave } from '../storageObjectType/storageObjectType.utils'
+import prismaClient from '../../../prisma/client'
 import { isLastStorageObjectInPallet } from '../../utils/index'
 import { deletePallet } from '../pallet/pallet.service'
+import { generateEanCodeAndSave } from '../storageObjectType/storageObjectType.utils'
 
 async function findAllStorageObjects(
   userFromToken: User,
@@ -74,30 +74,30 @@ async function findStorageObjectById(id: string, userFromToken: User) {
 
 async function deleteStorageObjectById(id: string) {
   return prismaClient.$transaction(async () => {
-    await deleteFilesInStorageForEntity('storageObject', id);
+    await deleteFilesInStorageForEntity('storageObject', id)
 
     const storageObject = await prismaClient.storageObject.findUnique({
       where: { id },
-      select: { palletId: true },
-    });
+      select: { palletId: true }
+    })
 
     if (!storageObject) {
-      throw { statusCode: 404, message: 'Storage object not found!' };
+      throw { statusCode: 404, message: 'Storage object not found!' }
     }
 
-    const { palletId } = storageObject;
+    const { palletId } = storageObject
 
     try {
-      await prismaClient.storageObject.delete({ where: { id } });
+      await prismaClient.storageObject.delete({ where: { id } })
 
       if (palletId) {
-        await findPalletToDelete(palletId);
+        await findPalletToDelete(palletId)
       }
     } catch (error: any) {
-      console.error(error);
-      throw { statusCode: error.statusCode || 400, message: error.message || 'Could not delete storage object' };
+      console.error(error)
+      throw { statusCode: error.statusCode || 400, message: error.message || 'Could not delete storage object' }
     }
-  });
+  })
 }
 
 async function modifyStorageObject(
@@ -119,7 +119,7 @@ async function modifyStorageObject(
     society?: string
     reserved?: string
     contactPerson?: string
-    entryDate?: string,
+    entryDate?: string
   }
 ) {
   removeUndefined(modifiedStorageObject)
@@ -171,12 +171,17 @@ async function modifyStorageObject(
           data: { ...modifiedStorageObject, ...fileQuery }
         })
       } else {
-        updatedStorageObject = await generateEanCodeAndSave(5, { ...modifiedStorageObject, ...fileQuery }, 'name', async (object: any) => {
-              return await prismaClient.storageObject.update({
-                where: { id },
-                data: { ...object }
-              })
-        })
+        updatedStorageObject = await generateEanCodeAndSave(
+          5,
+          { ...modifiedStorageObject, ...fileQuery },
+          'name',
+          async (object: any) => {
+            return await prismaClient.storageObject.update({
+              where: { id },
+              data: { ...object }
+            })
+          }
+        )
       }
 
       // Check if the quantity is reduced to zero or the object is effectively removed
@@ -234,7 +239,7 @@ async function createStorageObject(storageObject: {
   society?: string
   reserved?: null | string
   contactPerson: string
-  entryDate?: string,
+  entryDate?: string
 }) {
   const missingFields = []
 
@@ -309,10 +314,11 @@ async function createStorageObject(storageObject: {
   try {
     removeUndefined(storageObject)
     if (storageObject.name) {
-      return await prismaClient.storageObject.create({ 
-        data: { 
+      return await prismaClient.storageObject.create({
+        data: {
           ...storageObject
-        } })
+        }
+      })
     } else {
       // @ts-expect-error-error
       return generateEanCodeAndSave(5, storageObject, 'name', async (object) => {
@@ -326,9 +332,9 @@ async function createStorageObject(storageObject: {
 }
 
 export {
+  createStorageObject,
+  deleteStorageObjectById,
   findAllStorageObjects,
   findStorageObjectById,
-  deleteStorageObjectById,
-  modifyStorageObject,
-  createStorageObject
+  modifyStorageObject
 }

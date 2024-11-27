@@ -1,13 +1,13 @@
-import { QuantityType, Role, User } from '@prisma/client'
-import prismaClient from '../../../prisma/client'
 import {
   deleteFilesInStorageForEntity,
   getBase64FilesInStorageForEntity,
   removeUndefined,
   validateDimensions
 } from '@/utils'
+import { QuantityType, Role, User } from '@prisma/client'
 import { generateEanCodeAndSave } from '@services/storageObjectType/storageObjectType.utils'
 import fs from 'fs/promises'
+import prismaClient from '../../../prisma/client'
 
 const includes = {
   storageObject: {
@@ -27,6 +27,7 @@ const includes = {
       society: true,
       reserved: true,
       contactPerson: true,
+      lastMovementDate: true,
       pallet: {
         select: {
           location: {
@@ -54,6 +55,7 @@ const includes = {
       quantity: true,
       state: true,
       entryDate: true,
+      lastMovementDate: true,
       origin: true,
       updatedAt: true,
       flag: true,
@@ -180,7 +182,7 @@ async function findAllStorageObjectTypes(
       clientStorageObject: objectsWithFiles[ind].clientStorageObjects,
       file: (await getBase64FilesInStorageForEntity('storageObjectType', so.id)) || []
     }))
-  );
+  )
 
   return { totalPages, currentPage: pagination.page, data: storageObjectTypesToReturn }
 }
@@ -246,14 +248,14 @@ async function findStorageObjectTypeById(id: string, userFromToken: User) {
     storageObject.map(async (so) => ({
       ...so,
       file: (await getBase64FilesInStorageForEntity('storageObject', so.id)) || []
-    })),
+    }))
   )
   const newClientStorageObjects = await Promise.all(
     clientStorageObject.map(async (so) => ({
       ...so,
       file: (await getBase64FilesInStorageForEntity('storageObject', so.id)) || []
     }))
-  );
+  )
 
   return {
     ...rest,
@@ -395,9 +397,9 @@ async function createStorageObjectType(storageObjectType: {
 }
 
 export {
+  createStorageObjectType,
+  deleteStorageObjectTypeById,
   findAllStorageObjectTypes,
   findStorageObjectTypeById,
-  deleteStorageObjectTypeById,
-  modifyStorageObjectType,
-  createStorageObjectType
+  modifyStorageObjectType
 }

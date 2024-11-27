@@ -159,6 +159,7 @@ model StorageObject {
   state               State
   flag                Boolean           @default(false)
   entryDate           DateTime          @default(now())
+  lastMovementDate    DateTime?
   origin              String?
   updatedAt           DateTime          @updatedAt
   storageObjectTypeId String
@@ -190,6 +191,7 @@ model ClientStorageObject {
   files               File[]
   flag                Boolean           @default(false)
   entryDate           DateTime          @default(now())
+  lastMovementDate    DateTime?
   origin              String?
   updatedAt           DateTime          @updatedAt
   storageObjectType   StorageObjectType @relation(fields: [storageObjectTypeId], references: [id])
@@ -260,6 +262,7 @@ model StorageObjectHistory {
   state               State
   flag                Boolean
   entryDate           DateTime
+  lastMovementDate    DateTime?
   origin              String?
   updatedAt           DateTime
   storageObjectTypeId String
@@ -286,7 +289,8 @@ model ClientStorageObjectHistory {
   contactPerson       String?
   state               State
   flag                Boolean           
-  entryDate           DateTime          
+  entryDate           DateTime     
+  lastMovementDate    DateTime?     
   origin              String?
   updatedAt           DateTime          @updatedAt
   storageObjectTypeId String

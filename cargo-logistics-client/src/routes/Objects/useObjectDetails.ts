@@ -72,6 +72,9 @@ const useObjectDetails = (
             updatedAt: el?.updatedAt
               ? moment(el?.updatedAt).format("DD/MM/YYYY")
               : el?.updatedAt,
+            lastMovementDate: el?.lastMovementDate
+              ? moment(el?.lastMovementDate).format("DD/MM/YYYY")
+              : el?.lastMovementDate,
             pallet: createPallet(el.pallet),
             images:
               el.file?.map((it) => ({
@@ -179,8 +182,12 @@ const useObjectDetails = (
           ...selectedObject,
           entryDate: selectedObject?.entryDate,
           magazine: {
-            label: selectedObject?.pallet ? selectedObject?.pallet?.location?.warehouse?.name : selectedObject?.warehouse?.name,
-            value: selectedObject?.pallet ? selectedObject?.pallet?.location?.warehouse?.id : selectedObject?.warehouse?.id,
+            label: selectedObject?.pallet
+              ? selectedObject?.pallet?.location?.warehouse?.name
+              : selectedObject?.warehouse?.name,
+            value: selectedObject?.pallet
+              ? selectedObject?.pallet?.location?.warehouse?.id
+              : selectedObject?.warehouse?.id,
           },
           note: selectedObject?.note,
           company: {
@@ -1250,7 +1257,7 @@ const useObjectDetails = (
       },
       {
         fieldName: objectFieldNames.entryDate,
-        label: "DATA",
+        label: "DATA PRIMO INGRESSO",
         fieldType: FieldTypes.DATE,
       },
       {

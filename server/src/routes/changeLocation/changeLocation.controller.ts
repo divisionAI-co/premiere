@@ -59,10 +59,16 @@ changeLocationRouter.post('/changeLocation', async (req: Request, res: Response,
             // If client companyId of the warehouse is null means that the object is inside a premiere warehouse
             // @ts-expect-error-error
             if (element?.pallet?.location?.warehouse?.clientCompanyId == null) return
-            await prismaClient.storageObject.update({
+            const update = {
               where: { id: element.id },
-              data: { palletId: palletId?.id, flag: false, origin: currentObjects[ind]?.pallet?.location?.warehouse.name }
-            })
+              data: {
+                palletId: palletId?.id,
+                flag: false,
+                origin: currentObjects[ind]?.pallet?.location?.warehouse.name,
+                lastMovementDate: new Date().toISOString()
+              }
+            }
+            await prismaClient.storageObject.update(update)
           })
         )
 
@@ -133,12 +139,18 @@ changeLocationRouter.post('/changeLocation', async (req: Request, res: Response,
 
         await Promise.all(
           objectsOfThisClient.map(async (element) => {
+            const udpated = {
+              palletId: palletId?.id,
+              flag: false,
+              origin: element?.pallet && element?.pallet?.location?.warehouse?.name,
+              lastMovementDate: new Date().toISOString()
+            }
             // If client companyId of the warehouse is not null means that the object is inside a client's magazine
             // @ts-expect-error-err
             if (element?.pallet && element?.pallet?.location && element?.pallet?.location?.warehouse && element?.pallet?.location?.warehouse?.clientCompanyId != null) return
             await prismaClient.storageObject.update({
               where: { id: element.id },
-              data: { palletId: palletId?.id, flag: false, origin: element?.pallet && element?.pallet?.location?.warehouse?.name }
+              data: udpated
             })
           })
         )
