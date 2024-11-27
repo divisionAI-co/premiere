@@ -71,6 +71,7 @@ storageObjectRouter.patch(
         flag,
         fileIds,
         entryDate,
+        lastMovementDate,
       } = req.body
       if (state && !State[state as State]) {
         return next(new Error('Invalid state'))
@@ -84,6 +85,15 @@ storageObjectRouter.patch(
            return next(new Error('Invalid entryDate format'));
          }
        }
+
+       let formattedLastMovementDate = lastMovementDate;
+        if (lastMovementDate) {
+          try {
+            formattedLastMovementDate = formatDateToRandomISO(lastMovementDate);
+          } catch (error) {
+            return next(new Error('Invalid lastMovementDate format'));
+          }
+        }
 
       res.status(200).json(
         await modifyStorageObject(req.params.id, {
@@ -104,6 +114,7 @@ storageObjectRouter.patch(
           flag,
           fileIds,
           entryDate: formattedEntryDate,
+          lastMovementDate: formattedLastMovementDate,
         })
       )
     } catch (error) {

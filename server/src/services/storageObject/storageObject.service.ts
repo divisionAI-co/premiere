@@ -120,6 +120,7 @@ async function modifyStorageObject(
     reserved?: string
     contactPerson?: string
     entryDate?: string
+    lastMovementDate?: string
   }
 ) {
   removeUndefined(modifiedStorageObject)
