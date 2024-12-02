@@ -1,10 +1,10 @@
-import { useContext, useEffect, useState } from "react";
-import { Context } from "../../context";
-import { addTuttiOption, removeTuttiOption } from "../../helpers";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import axios from "axios";
-import { SearchResults as SearchResultsEnum } from "../../enum";
 import { EnqueueSnackbar } from "notistack";
+import { useContext, useEffect, useState } from "react";
+import { Context } from "../../context";
+import { SearchResults as SearchResultsEnum } from "../../enum";
+import { addTuttiOption, removeTuttiOption } from "../../helpers";
 
 const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
   const [totalPages, setTotalPages] = useState(1);
@@ -156,7 +156,7 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
             clientCompanyId,
           },
         });
-  
+
         return res.data?.data?.map((el) => ({
           ...el,
           label: el.name,
@@ -167,23 +167,27 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
         return [];
       }
     };
-  
+
     const fetchDepartmentsAndWarehouses = async () => {
-      if (user.role === "CLIENT" && results.length > 0 && results[0]?.data?.data?.[0]?.id) {
+      if (
+        user.role === "CLIENT" &&
+        results.length > 0 &&
+        results[0]?.data?.data?.[0]?.id
+      ) {
         const clientCompanyId = results[0].data?.data?.[0]?.id;
-  
+
         const [departments, warehouses] = await Promise.all([
-          fetchData('departments', clientCompanyId),
-          fetchData('warehouses', clientCompanyId),
+          fetchData("departments", clientCompanyId),
+          fetchData("warehouses", clientCompanyId),
         ]);
-  
+
         setClientDepartments(departments);
         setClientWarehousesSearch(warehouses);
       }
     };
-  
+
     fetchDepartmentsAndWarehouses();
-  }, [user.role, results[0].data?.data?.[0]?.id]);  
+  }, [user.role, results[0].data?.data?.[0]?.id]);
 
   const { data: departments } = useQuery({
     queryKey: ["departments", searchCriteria.clients],
@@ -310,7 +314,7 @@ const useSearch = (enqueueSnackbar: EnqueueSnackbar) => {
         })) || [],
     },
     {
-      tile: "MAGAZZINI PREMIERE",
+      tile: "MAGAZZINI PRESSO PREMIERE",
       fieldName: "premiere_magazines",
       options:
         addTuttiOption(results[1]?.data?.data)?.map((el) => ({

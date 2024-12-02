@@ -41,7 +41,7 @@ const Pagination = ({
               setPageNumber(1);
             }}
             min="1"
-            className="border border-blue w-12 px-2"
+            className="border border-blue w-14 px-2"
           />
           Articoli per pagina
         </div>

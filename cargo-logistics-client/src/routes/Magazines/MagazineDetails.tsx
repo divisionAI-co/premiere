@@ -117,7 +117,7 @@ const MagazineDetails = () => {
   }
 
   const filteredColumns = columns.filter((column) => {
-    if (column.key === "mqBillable" && user.role !== "ADMIN") {
+    if (column.key === "mqBillable" && user.role !== "ADMIN" ) {
       return false;
     }
     return true;

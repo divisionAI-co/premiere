@@ -1,20 +1,20 @@
+import { enqueueSnackbar } from "notistack";
+import { createRef, useContext } from "react";
 import { Link } from "react-router-dom";
-import Input from "../../components/core/Input";
 import EditIcon from "../../assets/Edit.svg";
-import MinusIcon from "../../assets/Minus.svg";
 import HandleIcon from "../../assets/Handle.svg";
+import MinusIcon from "../../assets/Minus.svg";
+import BulletListItem from "../../components/core/BulletListItem";
+import useDrag from "../../components/core/DraggableList/useDrag";
+import Input from "../../components/core/Input";
+import TryAgain from "../../components/core/TryAgain";
 import QuickActions from "../../components/QuickActions";
 import SaveCancelButtons from "../../components/SaveCancelButtons";
-import useMagazines from "./useMagazines";
-import { createRef, useContext } from "react";
 import { Context } from "../../context";
 import { Tabs } from "../../enum";
-import { enqueueSnackbar } from "notistack";
-import MagazineShimmering from "./MagazineShimmering";
-import TryAgain from "../../components/core/TryAgain";
-import useDrag from "../../components/core/DraggableList/useDrag";
 import useModifyOrder, { OrderEntities } from "../../hooks/useModifyOrder";
-import BulletListItem from "../../components/core/BulletListItem";
+import MagazineShimmering from "./MagazineShimmering";
+import useMagazines from "./useMagazines";
 
 export type MagazineType = {
   id: string;
@@ -98,39 +98,47 @@ const Magazines = () => {
 
       <div className="ml-xl">
         {/* Title */}
-        <h1 className="flex page-title text-2xl my-4">Magazzini Premiere</h1>
+        <h1 className="flex page-title text-2xl my-4">
+          MAGAZZINI PRESSO PREMIERE
+        </h1>
 
         <div className="w-fit">
           {/* New Magazine */}
           {showNewMagazineForm && (
             <div className="my-8">
-              <form action="#" ref={formRef} onSubmit={event => event.preventDefault() }>
-              <Input
-                label={"Nome Magazzino"}
-                inputName={"Nome Magazzino"}
-                type="text"
-                value={newMagazineInfo}
-                onChange={(e) => {
-                  setNewMagazineInfo(e.target.value);
-                }}
-                required
-              />
-              {/* Buttons */}
-              <SaveCancelButtons
-                onCancel={() => {
-                  setShowNewMagazineForm(false);
-                }}
-                onSave={() => {
-                  if(formRef.current?.checkValidity()) addNewMagazine();
-                }}
-              />
+              <form
+                action="#"
+                ref={formRef}
+                onSubmit={(event) => event.preventDefault()}
+              >
+                <Input
+                  label={"Nome Magazzino"}
+                  inputName={"Nome Magazzino"}
+                  type="text"
+                  value={newMagazineInfo}
+                  onChange={(e) => {
+                    setNewMagazineInfo(e.target.value);
+                  }}
+                  required
+                />
+                {/* Buttons */}
+                <SaveCancelButtons
+                  onCancel={() => {
+                    setShowNewMagazineForm(false);
+                  }}
+                  onSave={() => {
+                    if (formRef.current?.checkValidity()) addNewMagazine();
+                  }}
+                />
               </form>
             </div>
           )}
 
           {/* List of magazines */}
           <div className="flex flex-col">
-            {Array.isArray(magazines) && magazines.length === 0 && !showNewMagazineForm && (<p>No magazzini</p>)}
+            {Array.isArray(magazines) &&
+              magazines.length === 0 &&
+              !showNewMagazineForm && <p>No magazzini</p>}
             {Array.isArray(magazines) &&
               list?.map((magazine: MagazineType, ind: number) => {
                 return (
@@ -202,29 +210,36 @@ const Magazines = () => {
                       {showEditMagazine.status &&
                         showEditMagazine.row === ind && (
                           <div className="my-8">
-                            <form action="#" ref={formRef} onSubmit={event => event.preventDefault() }>
-                            <Input
-                              label={"Nome Magazzino"}
-                              inputName={"Edit Magazino"}
-                              value={editMagazineInfo}
-                              type="text"
-                              onChange={(e) => {
-                                setEditMagazineInfo(e.target.value);
-                              }}
-                              required
-                            />
-                            {/* Buttons */}
-                            <SaveCancelButtons
-                              onCancel={() => {
-                                setShowEditMagazine({ status: false, row: 0 });
-                                setEditMagazineInfo("");
-                              }}
-                              onSave={() => {
-                                if(formRef.current?.checkValidity()){
-                                  editMagazine(magazine.id);
-                                }
-                              }}
-                            />
+                            <form
+                              action="#"
+                              ref={formRef}
+                              onSubmit={(event) => event.preventDefault()}
+                            >
+                              <Input
+                                label={"Nome Magazzino"}
+                                inputName={"Edit Magazino"}
+                                value={editMagazineInfo}
+                                type="text"
+                                onChange={(e) => {
+                                  setEditMagazineInfo(e.target.value);
+                                }}
+                                required
+                              />
+                              {/* Buttons */}
+                              <SaveCancelButtons
+                                onCancel={() => {
+                                  setShowEditMagazine({
+                                    status: false,
+                                    row: 0,
+                                  });
+                                  setEditMagazineInfo("");
+                                }}
+                                onSave={() => {
+                                  if (formRef.current?.checkValidity()) {
+                                    editMagazine(magazine.id);
+                                  }
+                                }}
+                              />
                             </form>
                           </div>
                         )}

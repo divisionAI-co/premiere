@@ -88,9 +88,9 @@ const SearchCriteriaSideBar = () => {
       {/* MAGAZINE PREMIERE */}
       {searchCriteria.premiere_magazines.length > 0 && (
         <div className="flex flex-col mt-2">
-          <h4 className="flex">MAGAZZINI PREMIERE</h4>
+          <h4 className="flex">MAGAZZINI PRESSO PREMIERE</h4>
           <div className="ml-4">
-          {checkTuttiOption(searchCriteria.premiere_magazines) ? (
+            {checkTuttiOption(searchCriteria.premiere_magazines) ? (
               <BulletListItem message="Tutti" />
             ) : (
               Array.isArray(searchCriteria.premiere_magazines) &&
@@ -102,7 +102,8 @@ const SearchCriteriaSideBar = () => {
                     </BulletListItem>
                   );
                 }
-              ))}
+              )
+            )}
           </div>
         </div>
       )}
@@ -111,9 +112,10 @@ const SearchCriteriaSideBar = () => {
         <div className="flex flex-col mt-2">
           <h4 className="flex">MAGAZZINI CLIENTE</h4>
           <div className="ml-4">
-          {checkTuttiOption(searchCriteria.clients_magazines) ? (
+            {checkTuttiOption(searchCriteria.clients_magazines) ? (
               <BulletListItem message="Tutti" />
-            ) : (Array.isArray(searchCriteria.clients_magazines) &&
+            ) : (
+              Array.isArray(searchCriteria.clients_magazines) &&
               removeTuttiOption(searchCriteria?.clients_magazines).map(
                 (el: { label: string }) => {
                   return (
@@ -122,7 +124,8 @@ const SearchCriteriaSideBar = () => {
                     </BulletListItem>
                   );
                 }
-              ))}
+              )
+            )}
           </div>
         </div>
       )}

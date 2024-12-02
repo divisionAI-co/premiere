@@ -156,7 +156,7 @@ export const rolePermissionsMap = {
     //   to: "magazzini",
     // },
     [Tabs.PALLETS]: {
-      show: false,
+      show: true,
       canEdit: false,
       label: "Bancali",
       to: "bancali",
