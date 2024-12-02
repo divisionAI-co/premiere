@@ -341,7 +341,7 @@ const Bancali = () => {
                 emptyText={
                   pallets?.length < 1
                     ? ""
-                    : "Non sono presenti pallet flaggati in questa magazzini."
+                    : "Non ci sono presenti pallet flaggati in questi magazzini."
                 }
                 onFlagClick={(id, flag) => storePalletFlag(id, flag)}
               />
@@ -381,7 +381,7 @@ const Bancali = () => {
                 emptyText={
                   flaggedPallets?.length > 0
                     ? ""
-                    : "Non sono presenti pallet in questa magazzini."
+                    : "Non ci sono presenti pallet in questi magazzini."
                 }
                 selectedRow={selectedRow}
                 onFlagClick={(id, flag) => storePalletFlag(id, flag)}
