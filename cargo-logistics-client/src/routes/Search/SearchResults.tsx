@@ -1,20 +1,20 @@
-import Pagination from "../../components/core/Pagination";
-import FlagSmall from "../../assets/FlagSmall.png";
-import FlagSelected from "../../assets/FlagIconSelected.png";
-import ImagePlaceholder from "../../assets/ImagePlaceholder.png";
-import noteImg from "../../assets/noteIcon.png";
-import { useNavigate } from "react-router-dom";
-import { SearchResults as SearchResultsEnum, StorageObject } from "../../enum";
-import { objectTypeColumns } from "../Objects/constants";
-import QuickActions from "../../components/QuickActions";
-import { useState } from "react";
-import Select from "../../components/core/Select";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import axios from "axios";
-import SaveCancelButtons from "../../components/SaveCancelButtons";
-import useSearchResults from "./useSearchResults";
+import moment from "moment";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import FlagSelected from "../../assets/FlagIconSelected.png";
+import FlagSmall from "../../assets/FlagSmall.png";
+import ImagePlaceholder from "../../assets/ImagePlaceholder.png";
+import noteImg from "../../assets/noteIcon.png";
+import Pagination from "../../components/core/Pagination";
+import Select from "../../components/core/Select";
 import TryAgain from "../../components/core/TryAgain";
-import moment from 'moment';
+import QuickActions from "../../components/QuickActions";
+import SaveCancelButtons from "../../components/SaveCancelButtons";
+import { SearchResults as SearchResultsEnum, StorageObject } from "../../enum";
+import { objectTypeColumns } from "../Objects/constants";
+import useSearchResults from "./useSearchResults";
 
 const SearchResults = ({
   searchResults,
@@ -235,7 +235,7 @@ const SearchResults = ({
                     label={
                       showInputs.inputs.includes("client")
                         ? "PROVENIENZA/DESTINAZIONE"
-                        : "MAGAZZINI PREMIERE"
+                        : "MAGAZZINI PRESSO PREMIERE"
                     }
                     options={
                       showInputs.inputs.includes("client")
@@ -290,17 +290,21 @@ const SearchResults = ({
                       }}
                     >
                       <img
-                        src={item?.file?.[0]?.path ? `${process.env.REACT_URI}/uploads/${item?.file?.[0]?.path}` : ImagePlaceholder}
+                        src={
+                          item?.file?.[0]?.path
+                            ? `${process.env.REACT_URI}/uploads/${item?.file?.[0]?.path}`
+                            : ImagePlaceholder
+                        }
                         alt="object_type_image"
-                        crossOrigin=''
+                        crossOrigin=""
                         className="h-[122px] w-[122px] object-cover border border-black"
                       />
                       <div>
                         <h3 className="flex font-bold">
                           {item?.storageObject?.length
-                                ? `${item?.storageObject?.length} x `
-                                : ""}
-                              {item.name}
+                            ? `${item?.storageObject?.length} x `
+                            : ""}
+                          {item.name}
                           {` [${item.eanCode}]`}
                         </h3>
                         {/* Table */}
@@ -326,9 +330,11 @@ const SearchResults = ({
                                   (row: StorageObject, index: number) => {
                                     row.position = `${row?.pallet?.location?.coordinates}, ${row?.pallet?.location?.warehouse?.name}`;
                                     row.entryDate = row.entryDate.includes(".")
-                                      ? moment(row.entryDate).format("DD/MM/YYYY")
+                                      ? moment(row.entryDate).format(
+                                          "DD/MM/YYYY"
+                                        )
                                       : row.entryDate;
-                                    
+
                                     return (
                                       <>
                                         <tr key={index} className={`mx-8`}>
@@ -345,7 +351,7 @@ const SearchResults = ({
                                                         ? FlagSelected
                                                         : FlagSmall
                                                     }
-                                                    crossOrigin=''
+                                                    crossOrigin=""
                                                     alt=""
                                                     className="w-5 h-5"
                                                     onClick={async (event) => {
@@ -359,9 +365,13 @@ const SearchResults = ({
                                                   />
                                                 ) : it.key === "images" ? (
                                                   <img
-                                                    src={row.file?.[0]?.path ? `${process.env.REACT_URI}/uploads/${row.file?.[0]?.path}` : ImagePlaceholder}
+                                                    src={
+                                                      row.file?.[0]?.path
+                                                        ? `${process.env.REACT_URI}/uploads/${row.file?.[0]?.path}`
+                                                        : ImagePlaceholder
+                                                    }
                                                     alt=""
-                                                    crossOrigin=''
+                                                    crossOrigin=""
                                                     className="w-5 h-5 border"
                                                   />
                                                 ) : it.key === "note" ? (
@@ -377,19 +387,21 @@ const SearchResults = ({
                                                 ) : it.key === "entryDate" ? (
                                                   <>{row[it.key]}</>
                                                 ) : it.key === "position" ? (
-                                                  row?.pallet?.location ? <>
-                                                    {row?.position}
-                                                  </> : <>
-                                                  {row?.warehouse?.name}
-                                                  </>
-                                                )  : (
+                                                  row?.pallet?.location ? (
+                                                    <>{row?.position}</>
+                                                  ) : (
+                                                    <>{row?.warehouse?.name}</>
+                                                  )
+                                                ) : (
                                                   <>
                                                     {it?.key2
                                                       ? it?.key3
                                                         ? row?.[it.key]?.[
                                                             it.key2
                                                           ]?.[it.key3]
-                                                        : row?.[it.key]?.[it.key2]
+                                                        : row?.[it.key]?.[
+                                                            it.key2
+                                                          ]
                                                       : row?.[it.key]}
                                                   </>
                                                 )}
@@ -415,7 +427,6 @@ const SearchResults = ({
             </div>
           )}
         </div>
-
       </div>
     </div>
   );

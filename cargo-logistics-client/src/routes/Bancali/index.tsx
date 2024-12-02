@@ -1,33 +1,33 @@
-import { createRef, useContext, useEffect, useMemo, useState } from "react";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
+import { createRef, useContext, useEffect, useMemo, useState } from "react";
 
-import NewBancale from "./NewBancale";
-import { useNavigate } from "react-router-dom";
-import QuickActions from "../../components/QuickActions";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import axios from "axios";
-import { Context } from "../../context";
-import { Tabs } from "../../enum";
-import Barcode from "react-jsbarcode";
-import BarcodeImage from "../../assets/Barcode.png";
-import { addTuttiOption, formatDate, removeTuttiOption } from "../../helpers";
-import TryAgain from "../../components/core/TryAgain";
-import BancaliShimmering from "./BancaliShimmering";
 import { enqueueSnackbar } from "notistack";
-import EditBancale from "./EditBancale";
-import FilesViewer from "../../components/core/FilesViewer";
+import Barcode from "react-jsbarcode";
+import { useNavigate } from "react-router-dom";
+import BarcodeImage from "../../assets/Barcode.png";
 import { BancaliTable } from "../../components/BancaliTable";
-import Select from "../../components/core/Select";
-import SaveCancelButtons from "../../components/SaveCancelButtons";
 import CheckboxOptions from "../../components/core/CheckBoxOptions";
-import useBancali from "./useBancali";
+import FilesViewer from "../../components/core/FilesViewer";
 import Pagination from "../../components/core/Pagination";
+import Select from "../../components/core/Select";
+import TryAgain from "../../components/core/TryAgain";
+import QuickActions from "../../components/QuickActions";
+import SaveCancelButtons from "../../components/SaveCancelButtons";
+import { Context } from "../../context";
+import { Tabs, UserTypes } from "../../enum";
+import { addTuttiOption } from "../../helpers";
+import BancaliShimmering from "./BancaliShimmering";
+import EditBancale from "./EditBancale";
+import NewBancale from "./NewBancale";
+import useBancali from "./useBancali";
 
 const Bancali = () => {
   const navigate = useNavigate();
 
-  const { tabs, setShowConfirmationModal } = useContext(Context);
+  const { tabs, setShowConfirmationModal, user } = useContext(Context);
 
   const [selectedRadioInput, setSelectedRadioInput] = useState([
     {
@@ -115,7 +115,6 @@ const Bancali = () => {
     refetchFlaggedPallets,
   } = useBancali(selectedRadioInput);
 
-
   const storePalletFlag = async (id: string, flag: boolean) => {
     try {
       await axios.patch(`${process.env.REACT_URI}/api/pallets/${id}`, { flag });
@@ -192,7 +191,6 @@ const Bancali = () => {
       },
     },
   ];
-
 
   const { mutate: deletePallet } = useMutation({
     mutationKey: ["pallets"],
@@ -308,10 +306,10 @@ const Bancali = () => {
         <div className="flex flex-row gap-3 justify-between">
           {/* Left side */}
           <div className="basis-2/3">
-            {/* MAGAZZINI PREMIERE */}
+            {/* MAGAZZINI PRESSO PREMIERE */}
             <div className="w-full justify-start">
               <h3 className="border-b-2 border-gray text-lg mb-4 flex flex-row  h-[35px]">
-                MAGAZZINI PREMIERE
+                MAGAZZINI PRESSO PREMIERE
               </h3>
               <div className="flex flex-row">
                 <CheckboxOptions
@@ -343,7 +341,7 @@ const Bancali = () => {
                 emptyText={
                   pallets?.length < 1
                     ? ""
-                    : "Non sono presenti pallet flaggati in questa magazzini."
+                    : "Non ci sono presenti pallet flaggati in questi magazzini."
                 }
                 onFlagClick={(id, flag) => storePalletFlag(id, flag)}
               />
@@ -383,7 +381,7 @@ const Bancali = () => {
                 emptyText={
                   flaggedPallets?.length > 0
                     ? ""
-                    : "Non sono presenti pallet in questa magazzini."
+                    : "Non ci sono presenti pallet in questi magazzini."
                 }
                 selectedRow={selectedRow}
                 onFlagClick={(id, flag) => storePalletFlag(id, flag)}
@@ -462,7 +460,9 @@ const Bancali = () => {
                   )}
                   <FilesViewer files={getObjectArray[selectedRow]?.images} />
                   <div className="flex flex-row text-start">
-                    <div className="basis-1/2 font-bold">Data:</div>
+                    <div className="basis-1/2 font-bold">
+                      Data Creazione Bancale:
+                    </div>
                     <div className="basis-1/2">
                       {getObjectArray[selectedRow]?.date}
                     </div>
@@ -517,18 +517,31 @@ const Bancali = () => {
                       {getObjectArray[selectedRow]?.cdc}
                     </div>
                   </div>
-                  <div className="flex flex-row text-start">
-                    <div className="basis-1/2 font-bold">MQ EFFETTIVA:</div>
-                    <div className="basis-1/2">
-                      {getObjectArray[selectedRow]?.mqEffective}
+                  {user?.role === UserTypes.CLIENT ? (
+                    <div className="flex flex-row text-start">
+                      <div className="basis-1/2 font-bold">MQ:</div>
+                      <div className="basis-1/2">
+                        {getObjectArray[selectedRow]?.mqEffective}
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex flex-row text-start">
-                    <div className="basis-1/2 font-bold">MQ FATTURABILE:</div>
-                    <div className="basis-1/2">
-                      {getObjectArray[selectedRow]?.mqBillable}
-                    </div>
-                  </div>
+                  ) : (
+                    <>
+                      <div className="flex flex-row text-start">
+                        <div className="basis-1/2 font-bold">MQ EFFETTIVA:</div>
+                        <div className="basis-1/2">
+                          {getObjectArray[selectedRow]?.mqEffective}
+                        </div>
+                      </div>
+                      <div className="flex flex-row text-start">
+                        <div className="basis-1/2 font-bold">
+                          MQ FATTURABILE:
+                        </div>
+                        <div className="basis-1/2">
+                          {getObjectArray[selectedRow]?.mqBillable}
+                        </div>
+                      </div>
+                    </>
+                  )}
                   {getObjectArray[selectedRow]?.note && (
                     <div className="flex flex-row text-start">
                       <div className="basis-1/2 font-bold">Nota:</div>

@@ -1,5 +1,5 @@
-import { useCallback, useContext, useEffect, useState } from "react";
-import { ACTION_TYPES, OptionType, UserTypes, userTypeOptions } from "../../enum";
+import { useContext, useEffect, useState } from "react";
+import { ACTION_TYPES, OptionType, userTypeOptions } from "../../enum";
 import { Context } from "../../context";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import axios from "axios";
