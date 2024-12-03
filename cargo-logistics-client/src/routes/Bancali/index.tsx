@@ -519,7 +519,7 @@ const Bancali = () => {
                   </div>
                   {user?.role === UserTypes.CLIENT ? (
                     <div className="flex flex-row text-start">
-                      <div className="basis-1/2 font-bold">MQ FATTURABILE:</div>
+                      <div className="basis-1/2 font-bold">MQ:</div>
                       <div className="basis-1/2">
                         {getObjectArray[selectedRow]?.mqBillable}
                       </div>
