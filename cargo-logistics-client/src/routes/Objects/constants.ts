@@ -110,7 +110,7 @@ const bancaliColumns = [
     key: "code",
   },
   {
-    label: "Data Primo Ingresso",
+    label: "Data Creazione",
     key: "date",
   },
   {
