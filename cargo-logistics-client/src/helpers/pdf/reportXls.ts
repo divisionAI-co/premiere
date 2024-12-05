@@ -92,6 +92,7 @@ export const generateSecondReportExcel = (data: any) => {
       item.cdc,
       item.palletMqEffective,
       item.palletMqBillable,
+      item.warehouseName,
     ]);
   });
 
@@ -103,6 +104,7 @@ export const generateSecondReportExcel = (data: any) => {
     "CDC",
     "Mq effettivi",
     "Mq fatturabili",
+    "Magazzino",
   ];
 
   // Create a new workbook
