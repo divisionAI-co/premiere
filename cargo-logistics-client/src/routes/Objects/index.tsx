@@ -190,12 +190,18 @@ const Objects = () => {
                                           "DD/MM/YYYY"
                                         )
                                       : row.updatedAt;
-                                    row.lastMovementDate = row.lastMovementDate
-                                      ? format(
-                                          new Date(row.lastMovementDate),
-                                          "dd/MM/yyyy"
-                                        )
-                                      : row.lastMovementDate;
+                                    try {
+                                      row.lastMovementDate =
+                                        row.lastMovementDate
+                                          ? format(
+                                              new Date(row.lastMovementDate),
+                                              "dd/MM/yyyy"
+                                            )
+                                          : row.lastMovementDate;
+                                    } catch (error) {
+                                      row.lastMovementDate =
+                                        row.lastMovementDate;
+                                    }
                                     row["magazine"] =
                                       row?.pallet?.location?.warehouse.name;
                                     row["position"] = row.pallet
