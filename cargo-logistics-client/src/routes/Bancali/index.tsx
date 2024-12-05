@@ -299,6 +299,14 @@ const Bancali = () => {
         <QuickActions actions={actionsToShow} />
       )}
 
+      {user?.role === UserTypes.CLIENT && (
+        <QuickActions
+          actions={actions.filter(
+            (action) => action.label === "Visualizza selezionato"
+          )}
+        />
+      )}
+
       <div className="ml-xl">
         {/* Title */}
         <h1 className="flex page-title text-2xl my-4">Bancali</h1>
@@ -533,7 +541,9 @@ const Bancali = () => {
                         </div>
                       </div>
                       <div className="flex flex-row text-start">
-                        <div className="basis-1/2 font-bold">MQ FATTURABILE:</div>
+                        <div className="basis-1/2 font-bold">
+                          MQ FATTURABILE:
+                        </div>
                         <div className="basis-1/2">
                           {getObjectArray[selectedRow]?.mqBillable}
                         </div>
