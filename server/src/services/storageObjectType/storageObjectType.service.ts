@@ -116,15 +116,18 @@ async function findAllStorageObjectTypes(
     }
   })
   if (Role.CLIENT === userFromToken.role) {
-    const departments = user?.department.map((it) => it.id)
-    whereFilter = {
-      storageObject: {
-        some: {
-          departmentId: { in: departments }
+      const departments = user?.department.map((it) => it.id)
+      whereFilter = {
+        storageObject: {
+          some: {
+            OR: [
+              { departmentId: { in: departments } },
+              { society: null }
+            ]
+          }
         }
       }
     }
-  }
   pagination.page = pagination.page < 0 ? 1 : pagination.page
   const skip = (pagination.page - 1) * pagination.pageSize
   const take = pagination.pageSize > 50 ? 10 : pagination.pageSize
