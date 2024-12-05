@@ -9,6 +9,7 @@ import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import { addAllOptions, addExternalSupplier } from "../../helpers";
 import { createPallet } from "../../helpers/index";
+import { format } from "date-fns";
 
 const useObjectDetails = (
   id: string,
@@ -92,6 +93,8 @@ const useObjectDetails = (
             updatedAt: el?.updatedAt
               ? moment(el?.updatedAt).format("DD/MM/YYYY")
               : el?.updatedAt,
+            lastMovementDate: el?.lastMovementDate
+            ? format(new Date(el?.lastMovementDate), "dd/MM/yyyy") : el?.lastMovementDate,
           })) || []),
         ];
   
@@ -1030,7 +1033,7 @@ const useObjectDetails = (
       palletId: objectInputValues[objectFieldNames.pallet]?.value || null,
       departmentId: objectInputValues[objectFieldNames.department]?.value,
       warehouseId: objectInputValues[objectFieldNames.magazine]?.value,
-      lastMovementDate: objectInputValues[objectFieldNames.lastMovementDate],
+      lastMovementDate: objectInputValues[objectFieldNames.lastMovementDate] || new Date(),
     };
 
     objectMutate({ action: ACTION_TYPES.ADD, data });

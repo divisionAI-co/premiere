@@ -1,24 +1,25 @@
-import Pagination from "../../components/core/Pagination";
-import FlagSmall from "../../assets/FlagSmall.png";
-import FlagSelected from "../../assets/FlagIconSelected.png";
-import useObjects from "./useObjects";
-import { useNavigate } from "react-router-dom";
-import ObjectShimmering from "./ObjectShimmering";
+import { format } from "date-fns";
+import moment from "moment";
 import { enqueueSnackbar } from "notistack";
+import { useContext } from "react";
+import { useNavigate } from "react-router-dom";
+import FlagSelected from "../../assets/FlagIconSelected.png";
+import FlagSmall from "../../assets/FlagSmall.png";
+import ImagePdfPlaceholder from "../../assets/ImagePdfPlaceholder.png";
 import ImagePlaceholder from "../../assets/ImagePlaceholder.png";
 import noteImg from "../../assets/noteIcon.png";
-import QuickActions from "../../components/QuickActions";
-import { Context } from "../../context";
-import { useContext } from "react";
-import useObjectDetails from "./useObjectDetails";
-import { Tabs } from "../../enum";
-import renderInput from "../../components/core/RenderInput";
-import SaveCancelButtons from "../../components/SaveCancelButtons";
 import FilesInput from "../../components/core/FilesInput";
+import Pagination from "../../components/core/Pagination";
+import renderInput from "../../components/core/RenderInput";
+import { TableObjectImage } from "../../components/ObjectTable/TableObjectImage";
+import QuickActions from "../../components/QuickActions";
+import SaveCancelButtons from "../../components/SaveCancelButtons";
+import { Context } from "../../context";
+import { Tabs } from "../../enum";
 import { objectTypeColumns } from "./constants";
-import moment from "moment";
-import ImagePdfPlaceholder from "../../assets/ImagePdfPlaceholder.png";
-import { TableObjectImage } from '../../components/ObjectTable/TableObjectImage';
+import ObjectShimmering from "./ObjectShimmering";
+import useObjectDetails from "./useObjectDetails";
+import useObjects from "./useObjects";
 
 const Objects = () => {
   const {
@@ -59,9 +60,7 @@ const Objects = () => {
   return (
     <div>
       {/* Title */}
-      {
-        tabs?.find((item) => item.tabName === Tabs.OBJECTS)?.canEdit
-        && 
+      {tabs?.find((item) => item.tabName === Tabs.OBJECTS)?.canEdit && (
         <QuickActions
           actions={
             tabs &&
@@ -72,7 +71,7 @@ const Objects = () => {
               : undefined
           }
         />
-      }
+      )}
       <div className="ml-xl">
         <h1 className="flex page-title text-2xl my-4">Oggetti</h1>
         <div className="flex flex-col">
@@ -128,26 +127,29 @@ const Objects = () => {
                           navigate(`/objects/${item.id}`);
                         }}
                       >
-                        <div className="h-[122px]  w-[122px] shrink-0 min-h-[122px] min-w-[122px]"> 
-                          {
-                            item?.images?.[0]?.name.includes('.pdf') ? (
-                              <a href={item?.images?.[0]?.content} target="_blank" onClick={event => event.stopPropagation()}>
-                                <img
-                                  src={ImagePdfPlaceholder}
-                                  alt="type_image"
-                                  className="w-[100px] h-[100px] border border-black object-cover"
-                                />
-                              </a>
-                            )
-                            :(
+                        <div className="h-[122px]  w-[122px] shrink-0 min-h-[122px] min-w-[122px]">
+                          {item?.images?.[0]?.name.includes(".pdf") ? (
+                            <a
+                              href={item?.images?.[0]?.content}
+                              target="_blank"
+                              onClick={(event) => event.stopPropagation()}
+                            >
+                              <img
+                                src={ImagePdfPlaceholder}
+                                alt="type_image"
+                                className="w-[100px] h-[100px] border border-black object-cover"
+                              />
+                            </a>
+                          ) : (
                             <img
-                              src={item?.images?.[0]?.content ?? ImagePlaceholder}
-                              crossOrigin=''
+                              src={
+                                item?.images?.[0]?.content ?? ImagePlaceholder
+                              }
+                              crossOrigin=""
                               alt="object_type_image"
                               className="h-[122px]  w-[122px] object-cover border border-black"
-                            />)
-                          }
-                        
+                            />
+                          )}
                         </div>
                         <div className="flex flex-col justify-start">
                           <h3 className="flex font-bold">
@@ -188,11 +190,24 @@ const Objects = () => {
                                           "DD/MM/YYYY"
                                         )
                                       : row.updatedAt;
+                                    row.lastMovementDate = row.lastMovementDate
+                                      ? format(
+                                          new Date(row.lastMovementDate),
+                                          "dd/MM/yyyy"
+                                        )
+                                      : row.lastMovementDate;
                                     row["magazine"] =
                                       row?.pallet?.location?.warehouse.name;
-                                    row[
-                                      "position"
-                                    ] = row.pallet ? `${row?.pallet?.location?.coordinates}${row?.pallet?.location.coordinates !== '' ? ',' : ''} ${row?.pallet?.location.warehouse.name}` : `${row?.warehouse?.name}`;
+                                    row["position"] = row.pallet
+                                      ? `${row?.pallet?.location?.coordinates}${
+                                          row?.pallet?.location.coordinates !==
+                                          ""
+                                            ? ","
+                                            : ""
+                                        } ${
+                                          row?.pallet?.location.warehouse.name
+                                        }`
+                                      : `${row?.warehouse?.name}`;
 
                                     return (
                                       <>
@@ -213,7 +228,7 @@ const Objects = () => {
                                                         ? FlagSelected
                                                         : FlagSmall
                                                     }
-                                                    crossOrigin=''
+                                                    crossOrigin=""
                                                     alt=""
                                                     className="w-5 h-5 border"
                                                     onClick={(event) => {
@@ -225,14 +240,18 @@ const Objects = () => {
                                                     }}
                                                   />
                                                 ) : it.key === "images" ? (
-                                                  <TableObjectImage storageObject={row[it.key]?.[0]} />
+                                                  <TableObjectImage
+                                                    storageObject={
+                                                      row[it.key]?.[0]
+                                                    }
+                                                  />
                                                 ) : it.key === "note" ? (
                                                   <img
                                                     src={noteImg}
                                                     alt=""
                                                     width={15}
                                                     height={15}
-                                                    crossOrigin=''
+                                                    crossOrigin=""
                                                     className="w-5 h-5 border"
                                                     data-tip={row[it.key]}
                                                     title={row[it.key]}

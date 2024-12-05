@@ -241,6 +241,7 @@ async function createStorageObject(storageObject: {
   reserved?: null | string
   contactPerson: string
   entryDate?: string
+  lastMovementDate?: string
 }) {
   const missingFields = []
 

@@ -130,15 +130,18 @@ clientStorageObjectRouter.post(
         reserved,
         contactPerson,
         entryDate,
-        warehouseId
+        warehouseId,
+        lastMovementDate,
       } = req.body
       if (state && !State[state as State]) {
         return next(new Error('Invalid state'))
       }
       let formattedEntryDate = entryDate;
+      let formattedLastMovementDate = lastMovementDate;
       if (entryDate) {
         try {
           formattedEntryDate = formatDateToRandomISO(entryDate);
+          formattedLastMovementDate = formatDateToRandomISO(lastMovementDate);
         } catch (error) {
           return next(new Error('Invalid entryDate format'));
         }
@@ -160,6 +163,7 @@ clientStorageObjectRouter.post(
           reserved,
           contactPerson,
           entryDate: formattedEntryDate,
+          lastMovementDate: formattedLastMovementDate,
           warehouseId
         })
       )

@@ -59,6 +59,9 @@ const useObjects = (enqueueSnackbar: EnqueueSnackbar) => {
                 updatedAt: clientObj?.updatedAt
                   ? moment(clientObj?.updatedAt).format("DD/MM/YYYY")
                   : clientObj?.updatedAt,
+                lastMovementDate: clientObj?.lastMovementDate
+                  ? moment(clientObj?.lastMovementDate).format("DD/MM/YYYY")
+                  : clientObj?.lastMovementDate,
               })) || []),
             ];
   

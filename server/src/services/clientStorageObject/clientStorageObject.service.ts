@@ -176,6 +176,7 @@ async function createClientStorageObject(storageObject: {
   reserved?: null | string
   contactPerson: string
   entryDate?: string,
+  lastMovementDate?: string,
   warehouseId: string,
 }) {
   const missingFields: string[] = []
