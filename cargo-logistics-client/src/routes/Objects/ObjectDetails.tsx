@@ -1,20 +1,20 @@
-import { ObjectTable } from "./../../components/ObjectTable/objectTable";
+import { enqueueSnackbar } from "notistack";
+import { createRef, useContext, useMemo } from "react";
+import Barcode from "react-jsbarcode";
 import { useNavigate, useParams } from "react-router-dom";
 import BarcodeImage from "../../assets/Barcode.png";
-import Barcode from "react-jsbarcode";
-import QuickActions from "../../components/QuickActions";
-import renderInput from "../../components/core/RenderInput";
-import SaveCancelButtons from "../../components/SaveCancelButtons";
-import useObjectDetails from "./useObjectDetails";
-import { createRef, useContext, useMemo } from "react";
-import { Context } from "../../context";
-import { Tabs } from "../../enum";
-import { enqueueSnackbar } from "notistack";
-import TryAgain from "../../components/core/TryAgain";
-import ObjectDetailsShimmering from "./ObjectDetailsShimmering";
 import FilesInput from "../../components/core/FilesInput";
 import FilesViewer from "../../components/core/FilesViewer";
+import renderInput from "../../components/core/RenderInput";
+import TryAgain from "../../components/core/TryAgain";
+import QuickActions from "../../components/QuickActions";
+import SaveCancelButtons from "../../components/SaveCancelButtons";
+import { Context } from "../../context";
+import { Tabs } from "../../enum";
 import useClients from "../Client/useClients";
+import { ObjectTable } from "./../../components/ObjectTable/objectTable";
+import ObjectDetailsShimmering from "./ObjectDetailsShimmering";
+import useObjectDetails from "./useObjectDetails";
 
 const checkIfValuesArentValid = (data: string[], inputData: any) => {
   if (data?.length < 1) return false;
@@ -86,7 +86,7 @@ const ObjectDetails = () => {
 
     magazines,
 
-    shouldSaveObject
+    shouldSaveObject,
   } = useObjectDetails(typeId ?? "", enqueueSnackbar, navigate);
   const formRef = createRef<HTMLFormElement>();
   const { clients } = useClients(enqueueSnackbar);
@@ -111,27 +111,33 @@ const ObjectDetails = () => {
   if (typeDetailsError) {
     return <TryAgain retryFn={refetchTypeObjects} />;
   }
-  const shouldDisplayFields = clients && clients?.find(
-    (x) =>
-      x.label ===
-      typeDetails?.storageObjects[selectedObject.index]?.department
-        ?.clientCompany?.name
-  )?.gucciShowroom;
+  const shouldDisplayFields =
+    clients &&
+    clients?.find(
+      (x) =>
+        x.label ===
+        typeDetails?.storageObjects[selectedObject.index]?.department
+          ?.clientCompany?.name
+    )?.gucciShowroom;
 
-  const shouldDisplayFieldsCreate = clients && clients?.find(
-    (x) => x.label === objectInputValues.company?.label
-  )?.gucciShowroom;
+  const shouldDisplayFieldsCreate =
+    clients &&
+    clients?.find((x) => x.label === objectInputValues.company?.label)
+      ?.gucciShowroom;
 
   const specificFields = ["society", "reserved", "contactPerson"];
 
-
-  
-  const palletId = typeDetails?.storageObjects[selectedObject.index]?.pallet?.id;
+  const palletId =
+    typeDetails?.storageObjects[selectedObject.index]?.pallet?.id;
   const code = typeDetails?.storageObjects[selectedObject.index]?.pallet?.code;
   const handleNavigate = () => {
-    navigate(`/bancali/${palletId}`, {state: {bancaliCode: code}})
-  }
-  const position = typeDetails?.storageObjects[selectedObject.index]?.position != 'undefined, undefined' ? typeDetails?.storageObjects[selectedObject.index]?.position : '';
+    navigate(`/bancali/${palletId}`, { state: { bancaliCode: code } });
+  };
+  const position =
+    typeDetails?.storageObjects[selectedObject.index]?.position !=
+    "undefined, undefined"
+      ? typeDetails?.storageObjects[selectedObject.index]?.position
+      : "";
 
   return (
     <div className="my-18">
@@ -648,6 +654,17 @@ const ObjectDetails = () => {
             </div>
           </div>
         </div>
+      </div>
+      <div className="flex items-start mx-8 my-2">
+        <span className="text-cl">
+          Pezzi Totali:{" "}
+          {typeDetails?.storageObjects
+            ? typeDetails.storageObjects.reduce(
+                (total, obj) => total + (obj.quantity || 0),
+                0
+              )
+            : "-"}
+        </span>
       </div>
     </div>
   );
