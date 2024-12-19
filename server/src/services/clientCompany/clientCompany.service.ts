@@ -128,6 +128,7 @@ type StorageObjectSecondReport = {
   warehouseName: string
   storageObjectType: string
   quantity: number
+  society: string
 }
 
 async function getClientCompanyReport(payload: { companyId?: string; startDate?: string; endDate?: string }) {
@@ -230,7 +231,8 @@ async function getClientCompanyReportSecond(payload: { companyId?: string; start
         w.id AS "warehouseId", 
         w.name AS "warehouseName", 
         sot.name AS "storageObjectType", 
-        so.quantity
+        so.quantity,
+        so.society AS "society"
  	    FROM StorageObjectsView so   
       INNER JOIN PalletsView p ON so."palletId" = p.id
       INNER JOIN LocationsView l ON p."locationId" = l.id
@@ -262,7 +264,8 @@ async function getClientCompanyReportSecond(payload: { companyId?: string; start
         w.id AS "warehouseId", 
         w.name AS "warehouseName", 
         sot.name AS "storageObjectType", 
-        so.quantity
+        so.quantity,
+        so.society AS "society"
       FROM "StorageObject" so
       INNER JOIN "Pallet" p ON so."palletId" = p.id
       INNER JOIN "Location" l ON p."locationId" = l.id

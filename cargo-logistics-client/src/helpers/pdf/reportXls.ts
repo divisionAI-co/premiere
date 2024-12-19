@@ -1,5 +1,5 @@
-import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
+import * as XLSX from "xlsx";
 
 export const generateFirstReportExcel = (data: any) => {
     if (!data || !Array.isArray(data)) {
@@ -82,7 +82,7 @@ export const generateSecondReportExcel = (data: any) => {
   if (!data || !Array.isArray(data)) {
     return;
   }
-
+  
   const rows: any = [];
   data.map((item) => {
     rows.push([
@@ -90,6 +90,8 @@ export const generateSecondReportExcel = (data: any) => {
       item.type,
       item.palletCode,
       item.cdc,
+      item.departmentName,
+      item.society,
       item.palletMqEffective,
       item.palletMqBillable,
       item.warehouseName,
@@ -102,6 +104,8 @@ export const generateSecondReportExcel = (data: any) => {
     "Tipo Posizione",
     "Bancale ID",
     "CDC",
+    "Dipartimento",
+    "Società",
     "Mq effettivi",
     "Mq fatturabili",
     "Magazzino",
