@@ -22,6 +22,9 @@ const Login = ({
 
   const navigate = useNavigate();
 
+  // Log the API URL to see what's being used
+  console.log("API URL:", process.env.REACT_URI);
+
   const { mutate, error } = useMutation({
     mutationFn: async (userLoginDetails) => {
       const res = await axios.post(
