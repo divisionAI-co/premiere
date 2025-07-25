@@ -43,10 +43,23 @@ model User {
   order               Int                      @default(autoincrement())
   createdAt           DateTime                 @default(now())
   isUserActive        Boolean                  @default(false)
+  failedLoginAttempts Int                      @default(0)
+  lockedUntil         DateTime?
   sys_period          Unsupported("tstzrange") @default(dbgenerated("tstzrange(now(), NULL::timestamp with time zone, '[]'::text)"))
   AccountConfirmation AccountConfirmation[]
+  PasswordHistory     PasswordHistory[]
   department          Department[]             @relation("CompanyClientsToDepartment")
   company             ClientCompany[]          @relation("CoworkerToCompany")
+}
+
+model PasswordHistory {
+  id        String   @id @default(uuid())
+  userId    String
+  password  String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }
 
 model AccountConfirmation {

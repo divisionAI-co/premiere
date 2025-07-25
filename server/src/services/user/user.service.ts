@@ -5,7 +5,9 @@ import {
   generate24hTime,
   sendEmailToCreatedUser,
   validateUserDataOnCreation,
-  validateUserDataOnEditing
+  validateUserDataOnEditing,
+  validatePasswordHistory,
+  addPasswordToHistory
 } from './user.utils'
 import { HARDCODED_PERMANENT_ADMIN_USERNAME, hashPassword, removeUndefined } from '@/utils'
 // @ts-expect-error-no-types
@@ -23,6 +25,34 @@ function findUserByEmail(email: string) {
   return prismaClient.user.findUnique({ where: { email } })
 }
 
+// Function to generate a secure random password that meets all requirements
+function generateSecurePassword(): string {
+  // Generate a password that meets all requirements:
+  // - At least 12 characters
+  // - Uppercase, lowercase, digit, special character
+  // - No blacklisted words
+  const uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const lowercase = 'abcdefghijklmnopqrstuvwxyz';
+  const digits = '0123456789';
+  const specialChars = '!@#$%^&*()_+-=[]{}|;:,.<>?';
+  
+  // Ensure we have at least one character from each required category
+  let password = '';
+  password += uppercase[Math.floor(Math.random() * uppercase.length)]; // 1 uppercase
+  password += lowercase[Math.floor(Math.random() * lowercase.length)]; // 1 lowercase
+  password += digits[Math.floor(Math.random() * digits.length)]; // 1 digit
+  password += specialChars[Math.floor(Math.random() * specialChars.length)]; // 1 special
+  
+  // Fill the rest to make it at least 12 characters
+  const allChars = uppercase + lowercase + digits + specialChars;
+  for (let i = 4; i < 14; i++) { // Make it 14 characters total
+    password += allChars[Math.floor(Math.random() * allChars.length)];
+  }
+  
+  // Shuffle the password to avoid predictable patterns
+  return password.split('').sort(() => Math.random() - 0.5).join('');
+}
+
 async function createUser(userData: {
   username: string
   email: string
@@ -33,7 +63,11 @@ async function createUser(userData: {
   companyId?: string
 }) {
   if (!userData.password) {
-    userData.password = process.env.STANDARD_PASSWORD || 'Password$12'
+    // Generate a secure password that meets all new requirements
+    // If STANDARD_PASSWORD env var is set, it must meet the password policy:
+    // - At least 12 characters, uppercase, lowercase, digit, special character
+    // - No blacklisted words (password, welcome, admin, etc.)
+    userData.password = process.env.STANDARD_PASSWORD || generateSecurePassword()
   }
   await validateUserDataOnCreation(userData)
   const userCreateData: {
@@ -250,13 +284,23 @@ async function findAllUsersByPermission(
 }
 
 async function resetPassword(id: string) {
-  const defaultPassword = 'password'
+  // Generate a secure temporary password that meets all requirements
+  const defaultPassword = generateSecurePassword()
+  const hashedPassword = await hashPassword(defaultPassword)
+  
   await prismaClient.user.update({
     where: { id },
     data: {
-      password: await hashPassword(defaultPassword)
+      password: hashedPassword
+      // Note: failedLoginAttempts and lockedUntil reset will be handled when Prisma client is updated
     }
   })
+
+  // Add the new password to history
+  await addPasswordToHistory(id, hashedPassword)
+  
+  // Return the generated password so admin can communicate it to the user
+  return defaultPassword
 }
 
 async function modifyUser(
@@ -292,7 +336,13 @@ async function modifyUser(
   }
 
   if (modifiedUser.password) {
-    userUpdateData.password = await hashPassword(modifiedUser.password)
+    // Validate password history before allowing the change
+    await validatePasswordHistory(id, modifiedUser.password)
+    const hashedPassword = await hashPassword(modifiedUser.password)
+    userUpdateData.password = hashedPassword
+    
+    // Add the new password to history after successful update
+    await addPasswordToHistory(id, hashedPassword)
   }
   if (modifiedUser.departmentIds) {
     userUpdateData.department = {

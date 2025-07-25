@@ -217,14 +217,196 @@ function validateEmail(email: string) {
   }
 }
 
+// Password blacklist - common passwords to prevent
+const PASSWORD_BLACKLIST = [
+  // Common passwords
+  'password', 'password123', 'password1', 'password12', 'password2023', 'password2024',
+  'welcome', 'welcome123', 'welcome1', 'welcome12',
+  'bienvenue', 'bienvenue123', 
+  'admin', 'admin123', 'administrator', 'administrator123',
+  'user', 'user123', 'test', 'test123',
+  'qwerty', 'qwerty123', 'qwertyuiop',
+  'azerty', 'azerty123',
+  '123456', '12345678', '1234567890', '123456789',
+  'abc123', '123abc',
+  'letmein', 'letmein123',
+  'monkey', 'dragon', 'sunshine', 'football', 'baseball',
+  'superman', 'batman', 'spiderman',
+  'michael', 'jordan', 'princess', 'charlie',
+  'master', 'shadow', 'mustang',
+  // Company/system related
+  'premiere', 'premiere123', 'premiere1',
+  'company', 'company123',
+  'system', 'system123',
+  // Variations
+  'passw0rd', 'p@ssword', 'p@ssw0rd',
+  'welc0me', 'w3lcome',
+  'adm1n', '@dmin',
+  // Keyboard patterns
+  'asdfgh', 'zxcvbn', 'fghijk',
+  '147258', '258369', '369258',
+  // Common dates
+  '20232023', '20242024', '12345', '54321'
+];
+
 export function validatePassword(password: string) {
-  if (!isStrongPassword(password)) {
+  const errors: string[] = [];
+
+  // Minimum length check
+  if (password.length < 12) {
+    errors.push('Password must be at least 12 characters long');
+  }
+
+  // Uppercase check
+  if (!/[A-Z]/.test(password)) {
+    errors.push('Password must include at least one uppercase letter');
+  }
+
+  // Lowercase check
+  if (!/[a-z]/.test(password)) {
+    errors.push('Password must include at least one lowercase letter');
+  }
+
+  // Digit check
+  if (!/\d/.test(password)) {
+    errors.push('Password must include at least one digit');
+  }
+
+  // Special character check
+  if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`]/.test(password)) {
+    errors.push('Password must include at least one special character');
+  }
+
+  // Blacklist check
+  const passwordLower = password.toLowerCase();
+  if (PASSWORD_BLACKLIST.some(blacklisted => passwordLower.includes(blacklisted))) {
+    errors.push('Password contains forbidden words. Please choose a different password');
+  }
+
+  if (errors.length > 0) {
     throw {
       statusCode: 400,
-      message:
-        'Invalid password. Please make sure your password is at least 8 characters long, includes at least a lower case character, an upper case one, a symbol and a number!'
+      message: `Invalid password: ${errors.join(', ')}`
+    };
+  }
+}
+
+// Function to check password history
+export async function validatePasswordHistory(userId: string, newPassword: string) {
+  const passwordHistories = await prismaClient.passwordHistory.findMany({
+    where: { userId },
+    orderBy: { createdAt: 'desc' },
+    take: 8 // Check last 8 passwords
+  });
+
+  // Hash the new password to compare with stored hashes
+  const { hashPassword } = await import('@/utils');
+  const hashedNewPassword = await hashPassword(newPassword);
+
+  // Check if the new password matches any of the last 8 passwords
+  for (const history of passwordHistories) {
+    // In a real implementation, you'd use bcrypt.compare
+    // For now, we'll assume the passwords are hashed the same way
+    const bcrypt = require('bcrypt');
+    const isSamePassword = await bcrypt.compare(newPassword, history.password);
+    if (isSamePassword) {
+      throw {
+        statusCode: 400,
+        message: 'You cannot reuse one of your last 8 passwords. Please choose a different password.'
+      };
     }
   }
+}
+
+// Function to add password to history
+export async function addPasswordToHistory(userId: string, hashedPassword: string) {
+  // Add new password to history
+  await prismaClient.passwordHistory.create({
+    data: {
+      userId,
+      password: hashedPassword
+    }
+  });
+
+  // Keep only the last 8 passwords
+  const passwordHistories = await prismaClient.passwordHistory.findMany({
+    where: { userId },
+    orderBy: { createdAt: 'desc' },
+    skip: 8 // Skip the first 8 (most recent)
+  });
+
+  if (passwordHistories.length > 0) {
+    await prismaClient.passwordHistory.deleteMany({
+      where: {
+        id: {
+          in: passwordHistories.map(p => p.id)
+        }
+      }
+    });
+  }
+}
+
+// Function to handle failed login attempts
+export async function handleFailedLogin(userId: string) {
+  const user = await prismaClient.user.findUnique({
+    where: { id: userId }
+  });
+
+  if (!user) return;
+
+  const failedAttempts = user.failedLoginAttempts + 1;
+  const updateData: any = {
+    failedLoginAttempts: failedAttempts
+  };
+
+  // Lock account after 5 failed attempts for 30 minutes
+  if (failedAttempts >= 5) {
+    const lockoutTime = new Date();
+    lockoutTime.setMinutes(lockoutTime.getMinutes() + 30);
+    updateData.lockedUntil = lockoutTime;
+  }
+
+  await prismaClient.user.update({
+    where: { id: userId },
+    data: updateData
+  });
+}
+
+// Function to check if account is locked
+export async function isAccountLocked(userId: string): Promise<boolean> {
+  const user = await prismaClient.user.findUnique({
+    where: { id: userId },
+    select: { lockedUntil: true, failedLoginAttempts: true }
+  });
+
+  if (!user || !user.lockedUntil) return false;
+
+  const now = new Date();
+  if (user.lockedUntil > now) {
+    return true;
+  }
+
+  // If lockout period has expired, reset the failed attempts
+  await prismaClient.user.update({
+    where: { id: userId },
+    data: {
+      failedLoginAttempts: 0,
+      lockedUntil: null
+    }
+  });
+
+  return false;
+}
+
+// Function to reset failed login attempts on successful login
+export async function resetFailedLoginAttempts(userId: string) {
+  await prismaClient.user.update({
+    where: { id: userId },
+    data: {
+      failedLoginAttempts: 0,
+      lockedUntil: null
+    }
+  });
 }
 
 export function exclude(user: User, keys: string[]) {
