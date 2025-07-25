@@ -382,10 +382,21 @@ export async function isAccountLocked(userId: string): Promise<boolean> {
   if (!user || !user.lockedUntil) return false;
 
   const now = new Date();
+  
+  // Debug logging
+  console.log('=== ACCOUNT LOCK DEBUG ===');
+  console.log('User ID:', userId);
+  console.log('Current time (now):', now.toISOString());
+  console.log('Locked until:', user.lockedUntil.toISOString());
+  console.log('Now > lockedUntil?', now > user.lockedUntil);
+  console.log('Failed attempts:', user.failedLoginAttempts);
+  
   if (user.lockedUntil > now) {
+    console.log('Account is still locked');
     return true;
   }
 
+  console.log('Lockout period expired - unlocking account');
   // If lockout period has expired, reset the failed attempts
   await prismaClient.user.update({
     where: { id: userId },
@@ -395,6 +406,7 @@ export async function isAccountLocked(userId: string): Promise<boolean> {
     }
   });
 
+  console.log('Account unlocked successfully');
   return false;
 }
 
