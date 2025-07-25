@@ -110,6 +110,7 @@ async function createUser(userData: {
   const user = await prismaClient.user.create({
     data: userCreateData
   })
+  await addPasswordToHistory(user.id, userCreateData.password);
 
   if (userData.role === Role.ADMIN || userData.role === Role.COWORKER) {
     // Create token and send in email
