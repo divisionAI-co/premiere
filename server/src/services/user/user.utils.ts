@@ -6,18 +6,37 @@ import isStrongPassword from 'validator/lib/isStrongPassword'
 import nodemailer from 'nodemailer'
 
 const transporter = nodemailer.createTransport({
-  service: 'gmail',
+  host: 'smtp.gmail.com',
+  port: 465,
   secure: true,
-  // To provide auth details, an app password can be created: https://security.google.com/settings/security/apppasswords
   auth: {
     user: process.env.EMAIL,
     pass: process.env.EMAIL_PASSWORD
+  },
+  tls: {
+    rejectUnauthorized: false
+  },
+  debug: true
+});
+
+// Verify the connection configuration
+transporter.verify(function(error, success) {
+  if (error) {
+    console.error('Email transporter verification failed:', error);
+  } else {
+    console.log('Email server is ready to send messages');
   }
-})
+});
 
 const getdefaultMailOptions = (token: string) => {
+  if (!process.env.EMAIL) {
+    throw new Error('EMAIL environment variable is not set');
+  }
   return {
-    from: process.env.EMAIL,
+    from: {
+      name: 'Premiere System',
+      address: process.env.EMAIL
+    },
     subject: 'Your premiere account has been created',
     text: `Your account to log in on premiere's site has been created. You have 24 hours to activate your account at ${process.env.FRONTEND_URL}/activateAccount/${token}`
   }
@@ -252,8 +271,14 @@ export const generate24hTime = () => {
 
 export async function sendEmailToCreatedUser(user: User, token: string) {
   try {
+    console.log('Attempting to send email with config:', {
+      to: user.email,
+      from: process.env.EMAIL,
+      service: 'gmail'
+    });
     await transporter.sendMail({ ...getdefaultMailOptions(token), to: user.email! })
+    console.log('Email sent successfully to:', user.email)
   } catch (error) {
-    console.error('Error sending email to user with email:', user.email)
+    console.error('Error sending email to user with email:', user.email, '\nError details:', error)
   }
 }
