@@ -136,11 +136,14 @@ export const ipAllowlist = (req: Request, res: Response, next: NextFunction) => 
 
 // WAF - Input Validation and Sanitization
 export const inputSanitization = (req: Request, res: Response, next: NextFunction) => {
-  // SQL Injection patterns
+  // SQL Injection patterns (more precise to avoid false positives)
   const sqlInjectionPatterns = [
-    /(\b(union|select|insert|update|delete|drop|create|alter|exec|execute)\b)/gi,
-    /(\'|\"|;|--|\*|\/\*|\*\/)/g,
-    /(\bor\b|\band\b).*(\=|\<|\>)/gi
+    /(\b(union|select|insert|update|delete|drop|create|alter|exec|execute)\s+(all\s+)?(distinct\s+)?[\w\*])/gi,
+    /(\'|\").*(\b(union|select|insert|update|delete|drop|create|alter)\b)/gi,
+    /(\bor\b|\band\b)\s*[\w\'"]*\s*(\=|\<|\>)/gi,
+    /(--\s|\/\*|\*\/)/g,
+    /(\'\s*(or|and)\s*\'\s*=\s*\')/gi,
+    /(\'\s*(or|and)\s*1\s*=\s*1)/gi
   ];
 
   // XSS patterns
@@ -159,9 +162,18 @@ export const inputSanitization = (req: Request, res: Response, next: NextFunctio
     /%2e%2e%5c/gi
   ];
 
-  const checkPayload = (payload: any): boolean => {
+  const checkPayload = (payload: any, key?: string, isPassword?: boolean): boolean => {
     if (typeof payload === 'string') {
-      // Check for SQL injection
+      // Skip password validation for certain fields
+      if (isPassword || key === 'password') {
+        // Only check for obvious script injection in passwords, not SQL patterns
+        if (xssPatterns.some(pattern => pattern.test(payload))) {
+          return false;
+        }
+        return true; // Allow complex passwords with special characters
+      }
+      
+      // Check for SQL injection (but skip for legitimate fields)
       if (sqlInjectionPatterns.some(pattern => pattern.test(payload))) {
         return false;
       }
@@ -179,7 +191,8 @@ export const inputSanitization = (req: Request, res: Response, next: NextFunctio
     
     if (typeof payload === 'object' && payload !== null) {
       for (const key in payload) {
-        if (!checkPayload(payload[key])) {
+        const isPasswordField = key === 'password' || key === 'newPassword' || key === 'currentPassword';
+        if (!checkPayload(payload[key], key, isPasswordField)) {
           return false;
         }
       }
