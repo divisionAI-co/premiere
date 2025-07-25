@@ -1,4 +1,5 @@
 import Input from "../Input";
+import PasswordInput from "../PasswordInput";
 import CheckboxOptions from "../CheckBoxOptions";
 import Select from "../Select";
 import DatePickerComponent from "../Datepicker";
@@ -52,6 +53,26 @@ const renderInput = ({
 }) => {
   switch (fieldType) {
     case FieldTypes.INPUT: {
+      // Use PasswordInput for password fields
+      if (inputType === "password") {
+        return (
+          <PasswordInput
+            key={`${key}_password_input`}
+            inputName={key}
+            label={label}
+            value={value as string}
+            onChange={(e) => handleInputChange({
+              target: {
+                name: e.target.name,
+                value: e.target.value
+              }
+            })}
+            required={required}
+          />
+        );
+      }
+      
+      // Default input for other types
       return (
         <Input
           key={`${key}_formValues_1`}
