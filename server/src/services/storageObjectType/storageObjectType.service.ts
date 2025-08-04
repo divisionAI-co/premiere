@@ -280,8 +280,25 @@ async function deleteStorageObjectTypeById(id: string) {
     await deleteFilesInStorageForEntity('storageObjectType', id)
     try {
       return await prismaClient.storageObjectType.delete({ where: { id } })
-    } catch (error) {
-      console.error(error)
+    } catch (error: any) {
+      console.error('Error deleting StorageObjectType:', error)
+      
+      // If it's a unique constraint error, it might be due to the history trigger
+      // Try to handle this by first cleaning up any problematic history records
+      if (error.code === 'P2002' && error.meta?.target?.includes('id')) {
+        console.log('Attempting to clean up history records before deletion...')
+        try {
+          // Try to delete any existing history records for this id
+          await prismaClient.$executeRaw`DELETE FROM "StorageObjectTypeHistory" WHERE id = ${id}`
+          
+          // Now try the deletion again
+          return await prismaClient.storageObjectType.delete({ where: { id } })
+        } catch (cleanupError) {
+          console.error('Failed to clean up history records:', cleanupError)
+          throw { statusCode: 400, message: 'Could not delete Storage Object Type due to history constraint' }
+        }
+      }
+      
       throw { statusCode: 400, message: 'Could not delete Storage Object Type' }
     }
   })
