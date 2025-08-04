@@ -316,7 +316,19 @@ async function modifyStorageObjectType(
           (file) => !modifiedStorageObjectType.fileIds?.includes(file.id)
         )
         if (filesToDelete.length > 0) {
-          await Promise.all(filesToDelete.map((file) => fs.unlink(file.path)))
+          // Delete files individually to handle missing files gracefully
+          for (const file of filesToDelete) {
+            try {
+              await fs.unlink(file.path)
+            } catch (error: any) {
+              // If file doesn't exist (ENOENT), just log it and continue
+              if (error.code === 'ENOENT') {
+                console.warn(`File not found, skipping deletion: ${file.path}`)
+              } else {
+                console.error(`Error deleting file ${file.path}:`, error)
+              }
+            }
+          }
           await prismaClient.file.deleteMany({ where: { id: { in: filesToDelete.map((f) => f.id) } } })
         }
       }

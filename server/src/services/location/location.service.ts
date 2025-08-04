@@ -668,12 +668,20 @@ async function modifyLocation(
       const locationFiles = await prismaClient.file.findMany({ where: { locationId: id } })
       const filesToDelete = locationFiles.filter((file) => !locationDetails.fileIds?.includes(file.id))
       if (filesToDelete.length > 0) {
-        try {
-          await Promise.all(filesToDelete.map((file) => fs.unlink(file.path)))
-          await prismaClient.file.deleteMany({ where: { id: { in: filesToDelete.map((f) => f.id) } } })
-        } catch (error) {
-          return
+        // Delete files individually to handle missing files gracefully
+        for (const file of filesToDelete) {
+          try {
+            await fs.unlink(file.path)
+          } catch (error: any) {
+            // If file doesn't exist (ENOENT), just log it and continue
+            if (error.code === 'ENOENT') {
+              console.warn(`File not found, skipping deletion: ${file.path}`)
+            } else {
+              console.error(`Error deleting file ${file.path}:`, error)
+            }
+          }
         }
+        await prismaClient.file.deleteMany({ where: { id: { in: filesToDelete.map((f) => f.id) } } })
       }
     }
 
@@ -1251,16 +1259,21 @@ async function generateNeighbours(locationId: string) {
 
 async function updateIsFreeLocationNeighbours(locationId: string, isFull: boolean) {
   try {
-    const locationToUpdate = await prismaClient.locationNeighbours.findFirst({
-      where: { positionId1: locationId },
-      select: { id: true }
+    // Use findFirst + update to avoid trigger issues with updateMany
+    const existingNeighbour = await prismaClient.locationNeighbours.findFirst({
+      where: { positionId1: locationId }
     })
-    await prismaClient.locationNeighbours.update({
-      where: { id: locationToUpdate?.id },
-      data: {
-        free: isFull
-      }
-    })
+    
+    if (existingNeighbour) {
+      await prismaClient.locationNeighbours.update({
+        where: { id: existingNeighbour.id },
+        data: {
+          free: isFull
+        }
+      })
+    } else {
+      console.warn(`No LocationNeighbours record found for locationId: ${locationId}`)
+    }
   } catch (error) {
     console.error('Impossibile aggiornare lo stato isLocationFull:', error)
     throw { statusCode: 500, message: 'Impossibile aggiornare lo stato della posizione' }

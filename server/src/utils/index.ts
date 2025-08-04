@@ -86,14 +86,27 @@ export async function deleteFilesInStorageForEntity(
   id: string
 ) {
   const files = await prismaClient.file.findMany({ where: { [`${entityType}Id`]: id } })
-  const deleteFiles = files.map((file) => fs.unlink(file.path))
+  
+  // Delete files individually to handle missing files gracefully
+  for (const file of files) {
+    try {
+      await fs.unlink(file.path)
+    } catch (error: any) {
+      // If file doesn't exist (ENOENT), just log it and continue
+      if (error.code === 'ENOENT') {
+        console.warn(`File not found, skipping deletion: ${file.path}`)
+      } else {
+        console.error(`Error deleting file ${file.path}:`, error)
+      }
+    }
+  }
+  
   try {
-    await Promise.all(deleteFiles)
     // TODO: This should not be needed, as for the model it's set onDelete: Cascade, but it's not working.
     //  Can be improved later on
     await prismaClient.file.deleteMany({ where: { [`${entityType}Id`]: id } })
   } catch (error) {
-    console.error('Could not find files to delete', error)
+    console.error('Could not delete file records from database', error)
   }
 }
 
