@@ -156,7 +156,7 @@ async function findAllStorageObjectTypes(
         el.storageObject = el.storageObject.filter((it) => it?.pallet?.code === storageObjectCode)
       }
       const storageObjectsWithFiles = await Promise.all(
-        el?.storageObject?.map(async (it) => {
+        (el.storageObject || []).map(async (it) => {
           return {
             ...it,
             file: [(await getBase64FilesInStorageForEntity('storageObject', it.id))[0]] || []
@@ -164,7 +164,7 @@ async function findAllStorageObjectTypes(
         })
       )
       const clientStorageObjectsWithFiles = await Promise.all(
-        el?.clientStorageObject?.map(async (it) => {
+        (el.clientStorageObject || []).map(async (it) => {
           return {
             ...it,
             file: [(await getBase64FilesInStorageForEntity('storageObject', it.id))[0]] || []
@@ -276,30 +276,60 @@ async function deleteStorageObjectTypeById(id: string) {
       message: 'Can not delete Storage Object Type as there are Storage Objects assigned to this type!'
     }
   }
+  
+  const clientObjectsWithType = await prismaClient.clientStorageObject.count({ where: { storageObjectTypeId: id } })
+  if (clientObjectsWithType) {
+    throw {
+      statusCode: 400,
+      message: 'Can not delete Storage Object Type as there are Client Storage Objects assigned to this type!'
+    }
+  }
+
   return prismaClient.$transaction(async () => {
-    await deleteFilesInStorageForEntity('storageObjectType', id)
-    try {
-      return await prismaClient.storageObjectType.delete({ where: { id } })
-    } catch (error: any) {
-      console.error('Error deleting StorageObjectType:', error)
-      
-      // If it's a unique constraint error, it might be due to the history trigger
-      // Try to handle this by first cleaning up any problematic history records
-      if (error.code === 'P2002' && error.meta?.target?.includes('id')) {
-        console.log('Attempting to clean up history records before deletion...')
-        try {
-          // Try to delete any existing history records for this id
-          await prismaClient.$executeRaw`DELETE FROM "StorageObjectTypeHistory" WHERE id = ${id}`
-          
-          // Now try the deletion again
-          return await prismaClient.storageObjectType.delete({ where: { id } })
-        } catch (cleanupError) {
-          console.error('Failed to clean up history records:', cleanupError)
-          throw { statusCode: 400, message: 'Could not delete Storage Object Type due to history constraint' }
+    // Delete files associated with this storage object type
+    const filesToDelete = await prismaClient.file.findMany({ where: { storageObjectTypeId: id } })
+    for (const file of filesToDelete) {
+      try {
+        await fs.unlink(file.path)
+      } catch (error: any) {
+        // If file doesn't exist (ENOENT), just log it and continue
+        if (error.code === 'ENOENT') {
+          console.warn(`File not found, skipping deletion: ${file.path}`)
+        } else {
+          console.error(`Error deleting file ${file.path}:`, error)
         }
       }
+    }
+    
+    // Delete file records from database
+    await prismaClient.file.deleteMany({ where: { storageObjectTypeId: id } })
+    
+    await deleteFilesInStorageForEntity('storageObjectType', id)
+    
+    try {
+      // Temporarily disable the versioning trigger to prevent history constraint issues
+      await prismaClient.$executeRaw`ALTER TABLE "StorageObjectType" DISABLE TRIGGER versioning_trigger`
       
-      throw { statusCode: 400, message: 'Could not delete Storage Object Type' }
+      // Delete any existing history records for this id to avoid conflicts
+      await prismaClient.$executeRaw`DELETE FROM "StorageObjectTypeHistory" WHERE id = ${id}`
+      
+      // Perform the deletion
+      const result = await prismaClient.storageObjectType.delete({ where: { id } })
+      
+      // Re-enable the versioning trigger
+      await prismaClient.$executeRaw`ALTER TABLE "StorageObjectType" ENABLE TRIGGER versioning_trigger`
+      
+      return result
+    } catch (error: any) {
+      // Make sure to re-enable the trigger even if deletion fails
+      try {
+        await prismaClient.$executeRaw`ALTER TABLE "StorageObjectType" ENABLE TRIGGER versioning_trigger`
+      } catch (triggerError) {
+        console.error('Failed to re-enable trigger:', triggerError)
+      }
+      
+      console.error('Error deleting StorageObjectType:', error)
+      throw { statusCode: 400, message: 'Could not delete Storage Object Type due to history constraint' }
     }
   })
 }
