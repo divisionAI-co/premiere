@@ -1,39 +1,65 @@
 -- First, create the versioning function
+-- Drop the old function if it exists, to ensure a clean replacement.
+DROP FUNCTION IF EXISTS versioning();
+
+-- Create the new, generic versioning function.
 CREATE OR REPLACE FUNCTION versioning()
 RETURNS trigger AS $$
 DECLARE
-    history_row RECORD;
-    history_query text;
-    sys_period_column text;
-    history_table_name text;
+    -- Get trigger arguments
+    sys_period_column text := TG_ARGV[0];
+    history_table_name text := TG_ARGV[1];
+    
+    -- Variable to hold the row data as a JSON object
+    history_record jsonb;
 BEGIN
-    -- Get parameters from TG_ARGV
-    sys_period_column := TG_ARGV[0];
-    history_table_name := TG_ARGV[1];
+    -- It's good practice to prevent the trigger from firing recursively.
+    -- This avoids infinite loops if the history table itself has triggers.
+    IF pg_trigger_depth() > 1 THEN
+        IF TG_OP = 'DELETE' THEN
+            RETURN OLD;
+        ELSE
+            RETURN NEW;
+        END IF;
+    END IF;
 
+    -- For UPDATE or DELETE operations, a version of the row must be saved to the history table.
     IF TG_OP = 'UPDATE' OR TG_OP = 'DELETE' THEN
-        -- Get the old row as a record
-        history_row := OLD;
         
-        -- Set the system period end time to current timestamp
-        EXECUTE format('UPDATE %I SET %I = tstzrange(lower(%I), current_timestamp) WHERE id = $1',
-            TG_TABLE_NAME, sys_period_column, sys_period_column)
-        USING OLD.id;
-        
-        -- Insert the old version into history
+        -- Convert the entire OLD row into a JSONB object.
+        -- This is the key to making the function generic. It works for any table
+        -- without needing to know the column names in advance.
+        history_record := to_jsonb(OLD);
+
+        -- Update the system period value within the JSONB object.
+        -- This "closes" the effective period of the old row version by setting
+        -- its upper bound to the current transaction's timestamp.
+        history_record := jsonb_set(
+            history_record,
+            ARRAY[sys_period_column],
+            to_jsonb(tstzrange(lower(OLD.sys_period), current_timestamp, '[)'))
+        );
+
+        -- Execute the INSERT into the history table.
+        -- The `jsonb_populate_record` function dynamically creates a record
+        -- from the JSONB object that matches the history table's structure.
+        -- This is what allows the INSERT to work without a hardcoded column list.
         EXECUTE format(
-            'INSERT INTO %I SELECT $1.*, tstzrange(lower($1.%I), current_timestamp)',
-            history_table_name, sys_period_column)
-        USING history_row;
+            'INSERT INTO %I SELECT * FROM jsonb_populate_record(null::%I, %L)',
+            history_table_name,
+            history_table_name,
+            history_record
+        );
     END IF;
 
+    -- For INSERT or UPDATE operations, the NEW row needs its system period set.
+    -- This marks the new version of the row as being valid from the current
+    -- timestamp until "infinity" (or until it's next updated/deleted).
     IF TG_OP = 'INSERT' OR TG_OP = 'UPDATE' THEN
-        -- For new/updated rows, set the system period start time to current timestamp
-        EXECUTE format('UPDATE %I SET %I = tstzrange(current_timestamp, null) WHERE id = $1',
-            TG_TABLE_NAME, sys_period_column)
-        USING NEW.id;
+        NEW.sys_period := tstzrange(current_timestamp, null, '[)');
     END IF;
 
+    -- Return the appropriate record to allow the original operation to proceed.
     IF TG_OP = 'DELETE' THEN
         RETURN OLD;
     ELSE
@@ -175,41 +201,41 @@ DROP TRIGGER IF EXISTS versioning_trigger ON "Warehouse";
 -- Create triggers for each table
 CREATE TRIGGER versioning_trigger
 BEFORE INSERT OR UPDATE OR DELETE ON "User"
-FOR EACH ROW EXECUTE PROCEDURE versioning('sys_period', 'UserHistory', true);
+FOR EACH ROW EXECUTE FUNCTION versioning('sys_period', 'UserHistory');
 
 CREATE TRIGGER versioning_trigger
 BEFORE INSERT OR UPDATE OR DELETE ON "ClientCompany"
-FOR EACH ROW EXECUTE PROCEDURE versioning('sys_period', 'ClientCompanyHistory', true);
+FOR EACH ROW EXECUTE FUNCTION versioning('sys_period', 'ClientCompanyHistory');
 
 CREATE TRIGGER versioning_trigger
 BEFORE INSERT OR UPDATE OR DELETE ON "Department"
-FOR EACH ROW EXECUTE PROCEDURE versioning('sys_period', 'DepartmentHistory', true);
+FOR EACH ROW EXECUTE FUNCTION versioning('sys_period', 'DepartmentHistory');
 
 CREATE TRIGGER versioning_trigger
 BEFORE INSERT OR UPDATE OR DELETE ON "File"
-FOR EACH ROW EXECUTE PROCEDURE versioning('sys_period', 'FileHistory', true);
+FOR EACH ROW EXECUTE FUNCTION versioning('sys_period', 'FileHistory');
 
 CREATE TRIGGER versioning_trigger
 BEFORE INSERT OR UPDATE OR DELETE ON "Location"
-FOR EACH ROW EXECUTE PROCEDURE versioning('sys_period', 'LocationHistory', true);
+FOR EACH ROW EXECUTE FUNCTION versioning('sys_period', 'LocationHistory');
 
 CREATE TRIGGER versioning_trigger
 BEFORE INSERT OR UPDATE OR DELETE ON "LocationNeighbours"
-FOR EACH ROW EXECUTE PROCEDURE versioning('sys_period', 'LocationNeighboursHistory', true);
+FOR EACH ROW EXECUTE FUNCTION versioning('sys_period', 'LocationNeighboursHistory');
 
 CREATE TRIGGER versioning_trigger
 BEFORE INSERT OR UPDATE OR DELETE ON "Pallet"
-FOR EACH ROW EXECUTE PROCEDURE versioning('sys_period', 'PalletHistory', true);
+FOR EACH ROW EXECUTE FUNCTION versioning('sys_period', 'PalletHistory');
 
 CREATE TRIGGER versioning_trigger
 BEFORE INSERT OR UPDATE OR DELETE ON "StorageObject"
-FOR EACH ROW EXECUTE PROCEDURE versioning('sys_period', 'StorageObjectHistory', true);
+FOR EACH ROW EXECUTE FUNCTION versioning('sys_period', 'StorageObjectHistory');
 
 CREATE TRIGGER versioning_trigger
 BEFORE INSERT OR UPDATE OR DELETE ON "StorageObjectType"
-FOR EACH ROW EXECUTE PROCEDURE versioning('sys_period', 'StorageObjectTypeHistory', true);
+FOR EACH ROW EXECUTE FUNCTION versioning('sys_period', 'StorageObjectTypeHistory');
 
 CREATE TRIGGER versioning_trigger
 BEFORE INSERT OR UPDATE OR DELETE ON "Warehouse"
-FOR EACH ROW EXECUTE PROCEDURE versioning('sys_period', 'WarehouseHistory', true);
+FOR EACH ROW EXECUTE FUNCTION versioning('sys_period', 'WarehouseHistory');
 
