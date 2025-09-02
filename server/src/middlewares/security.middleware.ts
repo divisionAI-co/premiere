@@ -77,7 +77,7 @@ export const rateLimiter = rateLimit({
 // Stricter rate limiting for authentication endpoints
 export const authRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 5, // Limit each IP to 5 login attempts per 15 minutes
+  max: 25, // Increased from 5 to 25 attempts per 15 minutes for better UX while maintaining security
   message: {
     error: 'Too many authentication attempts, please try again later.',
     retryAfter: '15 minutes'
