@@ -61,7 +61,7 @@ export const corsConfig = cors({
 // DDoS Protection - Rate Limiting
 export const rateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // Limit each IP to 100 requests per windowMs
+  max: 500, // Increased from 100 to 500 requests per 15 minutes for better UX
   message: {
     error: 'Too many requests from this IP, please try again later.',
     retryAfter: '15 minutes'
@@ -93,7 +93,7 @@ export const authRateLimiter = rateLimit({
 // Speed limiter - slows down requests when threshold is reached
 export const speedLimiter: any = slowDown({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  delayAfter: 50, // Allow 50 requests per windowMs without delay
+  delayAfter: 200, // Increased from 50 to 200 requests before slowdown for better UX
   delayMs: () => 500, // Fixed function format for v2 compatibility
   maxDelayMs: 20000, // Maximum delay of 20 seconds
   validate: {
