@@ -19,7 +19,7 @@ import {
 } from './middlewares/security.middleware'
 
 // Import country blocking middleware
-import { countryBlock } from './middlewares/countryBlock.middleware'
+import { countryBlock, simpleCountryBlock } from './middlewares/countryBlock.middleware'
 
 dotenv.config()
 const app = express()
@@ -30,7 +30,7 @@ app.set('trust proxy', ['loopback', 'linklocal', 'uniquelocal'])
 
 // Security middlewares in order of importance
 app.use(securityLogger)        // Log security events first
-app.use(countryBlock)         // Block specific countries
+app.use(simpleCountryBlock)   // Block specific countries using IP ranges
 app.use(ipAllowlist)          // Block unauthorized IPs early
 app.use(requestSizeLimit)     // Limit request size
 app.use(securityHeaders)      // Apply security headers (replaces basic helmet)
