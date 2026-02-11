@@ -1,17 +1,20 @@
 import dotenv from "dotenv";
-// Load env file
+
+// Load env file (if present)
 dotenv.config();
 
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// Log the environment variable to debug
-console.log("REACT_URI from env:", process.env.REACT_URI);
+// Determine environment (default to development if not explicitly set)
+const isDev = process.env.NODE_ENV !== "production";
 
-const URI_ENV = process.env.REACT_URI
-  ? process.env.REACT_URI
-  : "https://storage.premiereair.com"; // Default to localhost instead of production URL
-// "https://storage.premiereair.com";
+// Base API URL:
+// - If REACT_URI is set, always use that.
+// - Otherwise, use localhost in development and the original production URL in production.
+const URI_ENV =
+  process.env.REACT_URI ??
+  (isDev ? "http://localhost:3000" : "https://storage.premiereair.com");
 
 // Parse port as number or use default
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 5147;

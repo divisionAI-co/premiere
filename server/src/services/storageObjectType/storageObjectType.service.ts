@@ -6,7 +6,9 @@ import {
 } from '@/utils'
 import { QuantityType, Role, User } from '@prisma/client'
 import { generateEanCodeAndSave } from '@services/storageObjectType/storageObjectType.utils'
+import { filenameSplitter } from '@services/upload/upload.service'
 import fs from 'fs/promises'
+import path from 'path'
 import prismaClient from '../../../prisma/client'
 
 const includes = {
@@ -89,10 +91,14 @@ async function findAllStorageObjectTypes(
       throw { statusCode: 400, message: 'Pallet with this id does not exist' }
     }
   }
-  let whereFilter = {}
-  if (Role.ADMIN === userFromToken.role) {
-  }
+
+  // Step 1: Determine filtering scope based on user role
+  let whereFilter: Record<string, unknown> = {}
+  let departmentIds: string[] = []
+  let coworkerCompanyIds: string[] = []
+
   if (Role.COWORKER === userFromToken.role) {
+    // For coworkers: restrict to types that have objects in companies they belong to
     whereFilter = {
       storageObject: {
         some: {
@@ -104,88 +110,175 @@ async function findAllStorageObjectTypes(
         }
       }
     }
+
+    // Fetch coworker's company IDs once for filtering child objects
+    const coworkerCompanies = await prismaClient.clientCompany.findMany({
+      where: {
+        coworker: {
+          some: { id: userFromToken.id }
+        }
+      },
+      select: { id: true }
+    })
+    coworkerCompanyIds = coworkerCompanies.map((c) => c.id)
   }
-  const user = await prismaClient.user.findUnique({
-    where: { id: userFromToken.id },
-    select: {
-      department: {
-        select: {
-          id: true
-        }
-      }
-    }
-  })
+
   if (Role.CLIENT === userFromToken.role) {
-      const departments = user?.department.map((it) => it.id)
-      whereFilter = {
-        storageObject: {
-          some: {
-            OR: [
-              { departmentId: { in: departments } },
-              { society: null }
-            ]
-          }
+    const user = await prismaClient.user.findUnique({
+      where: { id: userFromToken.id },
+      select: {
+        department: {
+          select: { id: true }
+        }
+      }
+    })
+    departmentIds = user?.department.map((it) => it.id) ?? []
+
+    whereFilter = {
+      storageObject: {
+        some: {
+          OR: [
+            { departmentId: { in: departmentIds } }
+            
+          ]
         }
       }
     }
+  }
+
+  // Step 2: Build pagination and combined where clause
   pagination.page = pagination.page < 0 ? 1 : pagination.page
   const skip = (pagination.page - 1) * pagination.pageSize
   const take = pagination.pageSize > 50 ? 10 : pagination.pageSize
   const filterPalletQuery = palletId ? { storageObject: { some: { palletId } } } : {}
   const flagQuery = flag ? { storageObject: { some: { flag: flag === 'true' } } } : {}
+  const combinedWhere = { ...whereFilter, ...filterPalletQuery, ...flagQuery }
+
+  // Step 3: Fetch storage object types and count (using same where clause)
   const storageObjectTypes = await prismaClient.storageObjectType.findMany({
     skip,
     take,
-    where: { ...whereFilter, ...filterPalletQuery, ...flagQuery },
+    where: combinedWhere,
     include: includes
   })
-  const totalCount = await prismaClient.storageObjectType.count({ where: whereFilter })
+  const totalCount = await prismaClient.storageObjectType.count({ where: combinedWhere })
   const totalPages = Math.ceil(totalCount / pagination.pageSize)
 
-  const objectsWithFiles = await Promise.all(
-    storageObjectTypes.map(async (el) => {
-      if (Role.CLIENT === userFromToken.role) {
-        el.storageObject = el.storageObject.filter((it) =>
-          user?.department.map((it) => it.id).includes(it.department.id)
-        )
-        el.clientStorageObject = el.clientStorageObject.filter((it) =>
-          user?.department.map((it) => it.id).includes(it.department.id)
-        )
-      }
-      if (storageObjectCode) {
-        el.storageObject = el.storageObject.filter((it) => it?.pallet?.code === storageObjectCode)
-      }
-      const storageObjectsWithFiles = await Promise.all(
-        (el.storageObject || []).map(async (it) => {
-          return {
-            ...it,
-            file: [(await getBase64FilesInStorageForEntity('storageObject', it.id))[0]] || []
-          }
-        })
+  const isClient = Role.CLIENT === userFromToken.role
+  const isCoworker = Role.COWORKER === userFromToken.role
+
+  // Step 4: Filter child objects based on user role and collect IDs for batch file fetching
+  const allStorageObjectIds: string[] = []
+  const allClientStorageObjectIds: string[] = []
+  const allTypeIds = storageObjectTypes.map((t) => t.id)
+
+  storageObjectTypes.forEach((el) => {
+    // Apply role-based filtering to child arrays
+    if (isClient) {
+      el.storageObject = el.storageObject.filter((it) => departmentIds.includes(it.department.id))
+      el.clientStorageObject = el.clientStorageObject.filter((it) => departmentIds.includes(it.department.id))
+    }
+
+    if (isCoworker && coworkerCompanyIds.length) {
+      el.storageObject = el.storageObject.filter((it) =>
+        coworkerCompanyIds.includes(it.department.clientCompany.id)
       )
-      const clientStorageObjectsWithFiles = await Promise.all(
-        (el.clientStorageObject || []).map(async (it) => {
-          return {
-            ...it,
-            file: [(await getBase64FilesInStorageForEntity('storageObject', it.id))[0]] || []
-          }
-        })
+      el.clientStorageObject = el.clientStorageObject.filter((it) =>
+        coworkerCompanyIds.includes(it.department.clientCompany.id)
       )
-      return {
-        storageObjects: storageObjectsWithFiles,
-        clientStorageObjects: clientStorageObjectsWithFiles
+    }
+
+    if (storageObjectCode) {
+      el.storageObject = el.storageObject.filter((it) => it?.pallet?.code === storageObjectCode)
+    }
+
+    // Collect IDs for batch file fetching
+    el.storageObject.forEach((obj) => allStorageObjectIds.push(obj.id))
+    el.clientStorageObject.forEach((obj) => allClientStorageObjectIds.push(obj.id))
+  })
+
+  // Step 5: Batch fetch all files for storage objects (reduce N+1)
+  const allObjectIds = [...allStorageObjectIds, ...allClientStorageObjectIds]
+  const objectFilesMap = new Map<string, any[]>()
+  
+  if (allObjectIds.length > 0) {
+    const objectFiles = await prismaClient.file.findMany({
+      where: {
+        storageObjectId: { in: allObjectIds }
       }
     })
-  )
+    
+    // Group files by their parent storage object ID
+    objectFiles.forEach((file) => {
+      if (file.storageObjectId) {
+        if (!objectFilesMap.has(file.storageObjectId)) {
+          objectFilesMap.set(file.storageObjectId, [])
+        }
+        // Process file path directly (matching getBase64FilesInStorageForEntity logic)
+        const fileName = path.basename(file.path).split(filenameSplitter).pop() || path.basename(file.path)
+        
+        objectFilesMap.get(file.storageObjectId)!.push({
+          id: file.id,
+          name: fileName,
+          path: file.path.split('/uploads/')[1] || file.path
+        })
+      }
+    })
+  }
 
-  const storageObjectTypesToReturn = await Promise.all(
-    storageObjectTypes.map(async (so, ind) => ({
+  // Step 6: Batch fetch all files for storage object types (reduce N+1)
+  const typeFilesMap = new Map<string, any[]>()
+  
+  if (allTypeIds.length > 0) {
+    const typeFiles = await prismaClient.file.findMany({
+      where: {
+        storageObjectTypeId: { in: allTypeIds }
+      }
+    })
+    
+    // Group files by their parent storage object type ID
+    typeFiles.forEach((file) => {
+      if (file.storageObjectTypeId) {
+        if (!typeFilesMap.has(file.storageObjectTypeId)) {
+          typeFilesMap.set(file.storageObjectTypeId, [])
+        }
+        // Process file path directly (matching getBase64FilesInStorageForEntity logic)
+        const fileName = path.basename(file.path).split(filenameSplitter).pop() || path.basename(file.path)
+        
+        typeFilesMap.get(file.storageObjectTypeId)!.push({
+          id: file.id,
+          name: fileName,
+          path: file.path.split('/uploads/')[1] || file.path
+        })
+      }
+    })
+  }
+
+  // Step 7: Map files to objects
+  const storageObjectTypesToReturn = storageObjectTypes.map((so) => {
+    const storageObjectsWithFiles = so.storageObject.map((it) => {
+      const files = objectFilesMap.get(it.id) ?? []
+      return {
+        ...it,
+        file: files.length ? [files[0]] : []
+      }
+    })
+
+    const clientStorageObjectsWithFiles = so.clientStorageObject.map((it) => {
+      const files = objectFilesMap.get(it.id) ?? []
+      return {
+        ...it,
+        file: files.length ? [files[0]] : []
+      }
+    })
+
+    return {
       ...so,
-      storageObject: objectsWithFiles[ind].storageObjects,
-      clientStorageObject: objectsWithFiles[ind].clientStorageObjects,
-      file: (await getBase64FilesInStorageForEntity('storageObjectType', so.id)) || []
-    }))
-  )
+      storageObject: storageObjectsWithFiles,
+      clientStorageObject: clientStorageObjectsWithFiles,
+      file: typeFilesMap.get(so.id) ?? []
+    }
+  })
 
   return { totalPages, currentPage: pagination.page, data: storageObjectTypesToReturn }
 }
